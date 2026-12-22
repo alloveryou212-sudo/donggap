@@ -184,7 +184,6 @@ if (!has('no-images')) images();
 for (const f of fs.readdirSync(path.join(ROOT, 'src/core'))) if (f.endsWith('.js')) write(`js/core/${f}`, fs.readFileSync(path.join(ROOT, 'src/core', f)));
 for (const f of fs.readdirSync(path.join(ROOT, 'src/core/screens'))) write(`js/core/screens/${f}`, fs.readFileSync(path.join(ROOT, 'src/core/screens', f)));
 for (const f of fs.readdirSync(path.join(ROOT, 'src/client'))) write(`js/${f}`, fs.readFileSync(path.join(ROOT, 'src/client', f)));
-write('data/names.json', JSON.stringify({ week: model.week, bark: Y1, Y0: model.Y0, names: model.names.map(({ n, y, r, k, cat, catKey, b, id, slug, qid }) => ({ n, y, r, k, cat, catKey, b, id, slug, qid })) }));
 write('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${[[32, PAL[1].bg], [26, PAL[0].bg], [20, PAL[2].bg], [14, PAL[3].bg], [7, PAL[4].bg]].map(([r, c]) => `<circle cx="32" cy="32" r="${r}" fill="${c}"/>`).join('')}</svg>`);
 write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}sitemap.xml\n` : ''}`);
 if (SITE) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.filter((f) => f.endsWith('index.html')).map((f) => `<url><loc>${esc(SITE + encodeURI(f.replace(/index\.html$/, '')))}</loc><lastmod>${model.week.start}</lastmod></url>`).join('\n')}\n</urlset>\n`);

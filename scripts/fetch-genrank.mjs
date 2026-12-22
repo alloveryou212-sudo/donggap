@@ -1,4 +1,5 @@
 // Step 1 of the weekly job: read this week's rankings from the GenRank API (v2) into data/cache/.
+// Kept: for each category this site reads, the names and their ranks for the newest week. Nothing else of the index is stored.
 // The key comes from the environment (GENRANK_API_KEY, a repository secret). It is never written anywhere.
 // API paths used:  GET /runs  ·  GET /categories  ·  GET /categories/{key}/rankings  ·  GET /entities/{id} (only for names that could not be dated)
 // usage: node scripts/fetch-genrank.mjs [--force] [--details 200]
@@ -48,7 +49,7 @@ try {
     try {
       const r = await api(`/categories/${encodeURIComponent(c.key)}/rankings`, { language: LANG, week: done.week_start, limit: cfg.top || 50 });
       if (!week.meta && r.meta) week.meta = r.meta;
-      week.categories[c.key] = { key: c.key, name: c.name_ko || c.name_en || c.key, level: c.level, total: r.total, rankings: (r.rankings || []).map(({ id, slug, name, rank, score, previous_rank }) => ({ id, slug, name, rank, score, previous_rank })) };
+      week.categories[c.key] = { key: c.key, name: c.name_ko || c.name_en || c.key, level: c.level, total: r.total, rankings: (r.rankings || []).map(({ id, slug, name, rank }) => ({ id, slug, name, rank })) };      // only what the pages show: no scores, no history
       week.fetched[c.key] = new Date().toISOString();
     } catch (e) { if (e.quota) throw e; if (e.status === 404) { week.fetched[c.key] = 'not measured'; continue; } console.warn(`skipped ${c.key}: ${e.message}`); }
     if (calls % 20 === 0) fs.writeFileSync(weekFile, JSON.stringify(week));
@@ -64,5 +65,7 @@ try {
 } catch (e) { if (!e.quota) throw e; console.warn(e.message); }
 week.complete = wanted.every((c) => week.fetched[c.key]);
 fs.writeFileSync(weekFile, JSON.stringify(week));
+// the cache holds one week: once the new week is whole, earlier weeks go
+if (week.complete) for (const f of fs.readdirSync(path.join(CACHE, 'weeks'))) if (f !== path.basename(weekFile)) fs.rmSync(path.join(CACHE, 'weeks', f));
 fs.writeFileSync(path.join(CACHE, 'latest.json'), JSON.stringify({ week_start: done.week_start, complete: week.complete, categories: Object.keys(week.categories).length, at: new Date().toISOString() }, null, 1));
 console.log(`${calls} API calls; ${Object.keys(week.categories).length} of ${wanted.length} categories in the cache; daily quota left: ${dayLeft}`);
