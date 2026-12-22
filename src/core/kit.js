@@ -1,0 +1,190 @@
+// The drawing kit: one object, one grammar.
+// A ring is always one year. Colour = the year's 천간 (오행). Real thickness = names AI still calls, born that year.
+// A ring may be "opened" to be read (it then holds text). Controls are capsules lying on the grain, never rings.
+// Everything is drawn through a Canvas 2D context, so the same code paints the live canvas in the browser
+// and, through SvgCtx, writes the static SVG of the first HTML.
+import { gz, INK, BONE } from './ganzhi.js';
+
+export const W = 390, H = 844, M = 20, TAU = Math.PI * 2;
+export const T0 = 1.1;          // thickness of a ring with no names, pt
+export const KN = 1.75;         // added thickness per name, pt, when the tree holds about 190 names
+export const R_GROWTH = 334.25; // what all names add to the radius together: with more names each one adds less, and the tree keeps its size
+export const PITH = 15;         // radius of the pith: everything born before the first ring
+export const CL = 22 * Math.PI / 180;   // the page is a wedge of the tree: type keeps inside two rays at +-22 degrees
+const STACK = [0, 28, 44, 54, 61, 66, 70];   // lens: the six rings on each side of the opened one, widest first
+
+// ---------- fonts. Short names in the drawing code, CSS shorthands for the context.
+// The web files are renamed subsets ("DG Gothic" from Pretendard, "DG Serif" from Noto Serif KR, "DG Digits" from Sofia Sans
+// Extra Condensed); the build measures with the original files, so the family names are swappable.
+const FACES = {
+  SerifBlack: ['900', 'serif'],
+  PreBlack: ['900', 'gothic'], PreBold: ['700', 'gothic'], PreSemiBold: ['600', 'gothic'], PreMedium: ['500', 'gothic'],
+  N9: ['900', 'digits'], N8: ['800', 'digits'],
+};
+const advCache = new Map(), inkCache = new Map();
+let FAMILIES = { gothic: '"DG Gothic"', serif: '"DG Serif"', digits: '"DG Digits"' };
+const cssCache = new Map();
+export function setFamilies(map) { FAMILIES = { ...FAMILIES, ...map }; cssCache.clear(); advCache.clear(); inkCache.clear(); }
+export function css(f) {
+  let c = cssCache.get(f);
+  if (!c) { const m = /^([\d.]+)px (\w+)$/.exec(f); if (!m || !FACES[m[2]]) throw new Error('font ' + f); c = `${FACES[m[2]][0]} ${m[1]}px ${FAMILIES[FACES[m[2]][1]]}`; cssCache.set(f, c); }
+  return c;
+}
+const fsz = (f) => parseFloat(f);
+export const HJ = (s, size = 11) => [s, `${size}px SerifBlack`, 0.3];
+export const NUM = (s, size = 13, w = 8) => [String(s), `${size}px N${w}`, 0.2];
+export const TX = (s, size = 10.5, w = 'SemiBold', tr = -0.1) => [s, `${size}px Pre${w}`, tr];
+
+// ---------- measuring (cached: the live stage asks for the same runs every frame)
+export function advs(ctx, s, font, track = 0) {
+  const key = font + '|' + track + '|' + s; let v = advCache.get(key); if (v) return v;
+  ctx.save(); ctx.font = css(font); const chars = Array.from(s), adv = []; let prev = 0, acc = '';
+  for (const ch of chars) { acc += ch; const w = ctx.measureText(acc).width; adv.push(w - prev + track); prev = w; }
+  ctx.restore(); v = { chars, adv, total: adv.reduce((a, b) => a + b, 0) }; if (advCache.size < 20000) advCache.set(key, v); return v;
+}
+export const clearMeasureCache = () => advCache.clear();
+export const runWidth = (ctx, segs) => segs.reduce((a, [s, f, tr = 0]) => a + advs(ctx, s, f, tr).total, 0);
+function ink(ctx, ch, font) {
+  const key = font + '|' + ch; let v = inkCache.get(key);
+  if (!v) { ctx.save(); ctx.font = css(font); const m = ctx.measureText(ch); ctx.restore(); v = { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight }; inkCache.set(key, v); }
+  return v;
+}
+
+// ---------- type on the grain
+export function arcRun(ctx, segs, cx, cy, r, x, color, opt = {}) {
+  const parts = segs.map(([s, f, tr = 0]) => ({ f, ...advs(ctx, s, f, tr) })), total = parts.reduce((a, p) => a + p.total, 0);
+  if (!(r > 1) || (opt.phi == null && Math.abs((x - cx) / r) > 1)) return { total, phi0: 0, phi1: 0, skipped: true };
+  let phi = opt.phi != null ? opt.phi : Math.asin((x - cx) / r);
+  if (opt.align === 'right') phi -= total / r; else if (opt.align === 'center') phi -= total / (2 * r);
+  const phi0 = phi;
+  ctx.save(); ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.beginRun?.();
+  for (const p of parts) { ctx.font = css(p.f); p.chars.forEach((ch, i) => { const a = p.adv[i], pc = phi + a / (2 * r); ctx.save(); ctx.translate(cx + r * Math.sin(pc), cy - r * Math.cos(pc)); ctx.rotate(pc); ctx.fillText(ch, -a / 2, 0); ctx.restore(); phi += a / r; }); }
+  ctx.endRun?.();
+  ctx.restore();
+  return { total, phi0, phi1: phi, r };
+}
+// small type is clamped to the wedge; if it cannot fit, it is centred on the apex
+export function put(ctx, G, segs, r, x, color, opt = {}) {
+  const big = Math.max(...segs.map((s) => fsz(s[1]))) >= 17, total = runWidth(ctx, segs);
+  if (!(r > 1)) return { total, phi0: 0, phi1: 0, r, skipped: true };
+  if (opt.align === 'center' || opt.phi != null) return arcRun(ctx, segs, G.cx, G.cy, r, x, color, opt);
+  const lim = opt.free ? Math.PI / 2 : CL, q = (x - G.cx) / r;
+  let a = Math.abs(q) <= 1 ? Math.asin(q) : (q < 0 ? -Math.PI / 2 : Math.PI / 2);
+  if (!big && !opt.free && total > 2 * CL * r) return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: -total / (2 * r) });
+  if (opt.align === 'right') { a = Math.min(a, lim); return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: a, align: 'right' }); }
+  a = Math.max(a, -lim);
+  return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: a });
+}
+export const rayX = (G, r, side) => { const q = r * Math.sin(CL), w = G.W || W, m = G.M || M; return side < 0 ? Math.max(m, G.cx - q) : Math.min(w - m, G.cx + q); };
+export const T = (ctx, G, fg) => (segs, yApex, x, opt = {}) => put(ctx, G, segs, G.rApex(yApex), x, opt.color || fg, opt);
+export const xEnd = (G, res) => G.cx + res.r * Math.sin(res.phi1);
+// rigid block: big numerals sit tangent to the grain at their own centre, all digits at one angle
+export function block(ctx, G, segs, yApex, x, color, opt = {}) {
+  const r = G.rApex(yApex), w = runWidth(ctx, segs); if (!(r > 1)) return { w, xr: x };
+  if (!opt.free && opt.align !== 'center') x = opt.align === 'right' ? Math.min(x, rayX(G, r, 1)) : Math.max(x, rayX(G, r, -1));
+  const xc = opt.align === 'right' ? x - w / 2 : opt.align === 'center' ? x : x + w / 2, q = Math.max(-1, Math.min(1, (xc - G.cx) / r)), phi = Math.asin(q);
+  ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); ctx.rotate(phi);
+  ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  let cxx = -w / 2;
+  ctx.beginRun?.();
+  for (const [s, f, tr = 0, dy = 0] of segs) { const a = advs(ctx, s, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { ctx.fillText(ch, cxx, dy); cxx += a.adv[i]; }); }
+  ctx.endRun?.();
+  if (opt.fn) opt.fn(-w / 2, w);
+  ctx.restore();
+  return { w, phi, r };
+}
+export function onArc(ctx, G, r, x, fn, upright = false) { if (!(r > 1) || Math.abs((x - G.cx) / r) > 1) return; const phi = Math.asin((x - G.cx) / r); ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); if (!upright) ctx.rotate(phi); fn(phi); ctx.restore(); }
+export function atPhi(ctx, G, r, phi, fn) { ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); ctx.rotate(phi); fn(); ctx.restore(); }
+export function arcLine(ctx, G, yApex, x0, x1, color, lw, dash) {
+  const r = G.rApex(yApex); if (!(r > 1)) return; const c = (x) => Math.max(-1, Math.min(1, (x - G.cx) / r)), p0 = Math.asin(c(x0)), p1 = Math.asin(c(x1));
+  ctx.save(); if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(G.cx, G.cy, r, p0 - Math.PI / 2, p1 - Math.PI / 2); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); ctx.restore();
+}
+// a control: a capsule lying on the grain. Never a full ring.
+export function capsule(ctx, G, yApexMid, x0, x1, h, fill, stroke) {
+  const r = G.rApex(yApexMid); if (!(r > 1)) return null; const c = (x) => Math.max(-1, Math.min(1, (x - G.cx) / r));
+  return capsulePhi(ctx, G, r, Math.asin(c(x0)), Math.asin(c(x1)), h, fill, stroke);
+}
+export function capsulePhi(ctx, G, r, a0, a1, h, fill, stroke) {
+  const p0 = a0 + (h / 2) / r, p1 = a1 - (h / 2) / r;
+  ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(G.cx, G.cy, r, p0 - Math.PI / 2, p1 - Math.PI / 2);
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = h; ctx.stroke(); ctx.strokeStyle = fill; ctx.lineWidth = h - 2.6; ctx.stroke(); } else { ctx.strokeStyle = fill; ctx.lineWidth = h; ctx.stroke(); }
+  ctx.restore();
+  return { r, mid: (a0 + a1) / 2, a0, a1, h };
+}
+export function capLabel(ctx, G, cap, segs, color, dy = 0) { const w = runWidth(ctx, segs); return arcRun(ctx, segs, G.cx, G.cy, cap.r - dy, 0, color, { phi: cap.mid - w / (2 * (cap.r - dy)) }); }
+export function arrowDown(ctx, x, y, s, color, w = 2.2) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x, y + s * 0.9); ctx.moveTo(x - s * 0.72, y + s * 0.2); ctx.lineTo(x, y + s * 0.95); ctx.lineTo(x + s * 0.72, y + s * 0.2); ctx.stroke(); ctx.restore(); }
+export function arrowNE(ctx, x, y, s, color, w = 1.3) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y - s); ctx.moveTo(x + s * 0.28, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x + s, y - s * 0.28); ctx.stroke(); ctx.restore(); }
+export function arrowE(ctx, x, y, s, color, w = 2) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x + s, y); ctx.moveTo(x + s * 0.21, y - s * 0.79); ctx.lineTo(x + s * 1.06, y); ctx.lineTo(x + s * 0.21, y + s * 0.79); ctx.stroke(); ctx.restore(); }
+export function chev(ctx, x, y, s, up, color, w = 1.5) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); const d = up ? -1 : 1; ctx.moveTo(x - s, y - d * s * 0.55); ctx.lineTo(x, y + d * s * 0.55); ctx.lineTo(x + s, y - d * s * 0.55); ctx.stroke(); ctx.restore(); }
+// a link is a region of the page: on the SVG it becomes a real <a>; on the live canvas the stage lays an anchor over it
+export function link(ctx, href, attrs, fn) { if (!href) return fn(); ctx.beginLink?.(href, attrs || {}); const v = fn(); ctx.endLink?.(); return v; }
+// an invisible arc-shaped target, so a thin label is still easy to tap
+export function hitArc(ctx, G, r, a0, a1, h) { if (!ctx.hit) return; ctx.hit(G.cx, G.cy, r, a0, a1, h); }
+
+// ---------- the tree, built from a model: { Y0, Y1, byYear: {year: count}, namesOf: {year: [name]}, week: {y, w} }
+export function createKit(model) {
+  const { Y0, Y1 } = model;
+  const cnt = (y) => model.byYear[y] || 0;
+  const inTree = Object.keys(model.byYear).reduce((a, y) => a + model.byYear[y], 0), kn = inTree ? R_GROWTH / inTree : KN;
+  const th = (y) => T0 + kn * cnt(y);
+  const PRE = {}; { let r = PITH; for (let y = Y0; y <= Y1 + 200; y++) { PRE[y] = r; r += y <= Y1 ? th(y) : T0; } }
+  function Dd(u) { if (u <= Y0 - 0.5) return PITH; const y = Math.max(Y0, Math.round(u)); return PRE[y] + (u - (y - 0.5)) * (y <= Y1 ? th(y) : T0); }
+  function cum(d) { if (d <= 0) return 0; const i = Math.floor(d); if (i >= 6) return 70 + (d - 6) * 3; return STACK[i] + (STACK[i + 1] - STACK[i]) * (d - i); }
+  function geom(yearF, yT, Hband, o = {}) {
+    const real = !!o.real, rIn = real ? Dd(yearF - 0.5) : 70 + Dd(yearF - 6.5), cx = o.cx != null ? o.cx : W / 2, cy = yT + Hband + rIn;
+    const rOf = (u) => { const x = u - yearF; if (x > 0.5) return rIn + Hband + cum(x - 0.5); if (x >= -0.5) return rIn + (x + 0.5) * Hband; if (real) return Dd(u); if (x >= -6.5) return rIn - cum(-x - 0.5); return Dd(u); };
+    return { yearF, yT, Hband, rIn, cx, cy, rOf, real, rApex: (y) => cy - y, yAt: (r, x) => cy - Math.sqrt(Math.max(0, r * r - (x - cx) * (x - cx))) };
+  }
+  const needsKey = (a, b) => a.e === b.e || (a.e === 2 && b.e === 3) || (a.e === 3 && b.e === 2);   // same colour, or yellow against bone
+  function paintRings(ctx, G, o = {}) {
+    const yc = Math.round(G.yearF), first = Math.min(yc + 14, o.bark ? Y1 : yc + 14);
+    ctx.beginGroup?.('rings');
+    if (o.bark && yc + 14 > Y1) { ctx.save(); ctx.fillStyle = BONE; ctx.fillRect(-4000, -4000, 8000 + W, 8000 + H); for (let y = Y1 + 1; y <= yc + 14; y++) { ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(y + 0.5), 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.setLineDash([1.2, 3.2]); ctx.stroke(); } ctx.restore(); }
+    for (let y = first; y >= Y0; y--) { ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(y + 0.5), 0, TAU); ctx.fillStyle = gz(y).pal.bg; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(G.cx, G.cy, PITH, 0, TAU); ctx.fillStyle = INK; ctx.fill();
+    for (let y = first - 1; y >= Y0; y--) {
+      const g = gz(y), up = gz(y + 1); if (!needsKey(g, up)) continue;
+      const r0 = G.rOf(y - 0.5), r1 = G.rOf(y + 0.5), r2 = G.rOf(y + 1.5), wide = Math.max(r1 - r0, r2 - r1) > 9;
+      ctx.beginPath(); ctx.arc(G.cx, G.cy, r1, 0, TAU); ctx.strokeStyle = g.e === up.e ? g.pal.fg : INK; ctx.lineWidth = wide ? 1.5 : 0.55; ctx.stroke();
+    }
+    if (o.bark && yc + 14 > Y1) { const w = 4.5; ctx.save(); ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(Y1 + 0.5) + w / 2 - 0.2, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = w; ctx.stroke(); ctx.restore(); }
+    ctx.endGroup?.();
+  }
+  const weekSegs = () => [NUM(model.week.y, 12.5), TX('년 ', 10.5), NUM(model.week.w, 12.5), TX('주', 10.5)];
+  function brandRow(ctx, G, fg, yApex, o = {}) {
+    const t = T(ctx, G, fg);
+    link(ctx, o.home, { label: '동갑내기 첫 화면' }, () => t([['同甲', '20px SerifBlack', -0.4], ['  동갑내기', '14px PreBold', -0.3]], yApex, o.M ?? M, { free: true }));
+    link(ctx, o.source, { label: '출처: GenRank.com', ext: true }, () => t([...(o.short ? [] : [TX('출처: GenRank.com  ·  ', 10.5, 'SemiBold')]), ...weekSegs()], yApex, (G.W || W) - (o.M ?? M), { align: 'right', free: true }));
+  }
+  const best = (y) => (model.namesOf[y] || []).slice().sort((a, b) => a.r - b.r)[0];
+  // label a neighbour ring: it is a way to the next year, so it carries a chevron
+  function ringLabel(ctx, G, y, o = {}) {
+    const n = gz(y), r0 = G.rOf(y - 0.5), r1 = G.rOf(y + 0.5), rm = (r0 + r1) / 2 - 3.7, c = n.pal.fg, k = cnt(y);
+    const left = [NUM(y, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5)];
+    return link(ctx, o.href, { label: `${y}년 ${n.ko}년 나이테` }, () => {
+      const b = best(y);
+      const right = o.future ? [TX('아직 자라지 않은 나이테', 10.5)] : k ? [TX(o.name && b ? b.n + (k > 1 ? ' 외 ' : '') : '이름 ', 10.5), ...(o.name && k === 1 ? [] : [NUM(o.name ? k - 1 : k, 12.5), TX('개', 10.5)])] : [TX('이름 없음', 10.5)];
+      const both = runWidth(ctx, left) + runWidth(ctx, right) + (o.chev ? 15 : 0) + 18 <= 2 * CL * rm;      // deep in the tree the wedge holds only the year
+      const a = both ? put(ctx, G, left, rm, M + (o.chev ? 15 : 0), c) : arcRun(ctx, left, G.cx, G.cy, rm, 0, c, { phi: -(runWidth(ctx, left) - (o.chev ? 13 : 0)) / (2 * rm) });
+      if (o.chev) { const ph = a.phi0 - 9.5 / rm; atPhi(ctx, G, rm + 4.2, ph, () => chev(ctx, 0, 0, 3.6, o.chev === 'up', c)); }
+      if (both) put(ctx, G, right, rm, W - M, c, { align: 'right' });
+      if (o.href) hitArc(ctx, G, (r0 + r1) / 2, -CL * 1.25, CL * 1.25, Math.max(r1 - r0, 22));
+      return a;
+    });
+  }
+  function bigPair(ctx, G, g, fg, by, gs, gap) {
+    const rB = G.rApex(by); if (!(rB > 1)) return;
+    const font = `${gs}px SerifBlack`, ms = [g.stem, g.branch].map((ch) => ink(ctx, ch, font));
+    const half = ms.map((m) => (m.l + m.r) / 2);
+    // equal side margins: the outer ink edges, after the lean, sit the same distance from the screen edges
+    const lean = Math.asin(gap / rB), extL = half[0] * Math.cos(lean) + gs * 0.08, extR = half[1] * Math.cos(lean) + gs * 0.08;
+    const dx = (extL - extR) / 2;
+    ctx.save(); ctx.fillStyle = fg; ctx.font = css(font); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.beginRun?.();
+    [[g.stem, -1, ms[0]], [g.branch, 1, ms[1]]].forEach(([ch, side, m]) => onArc(ctx, G, rB, W / 2 + side * gap + dx, () => ctx.fillText(ch, -(m.r - m.l) / 2, 0)));
+    ctx.endRun?.();
+    ctx.restore();
+  }
+  return { model, Y0, Y1, kn, cnt, th, Dd, cum, geom, needsKey, paintRings, brandRow, ringLabel, bigPair, best, weekSegs };
+}

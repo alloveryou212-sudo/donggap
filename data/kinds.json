@@ -1,0 +1,36 @@
+{
+  "language": "ko",
+  "top": 50,
+  "include": ["^content-", "^people-", "^orgs-", "^software-"],
+  "rules": [
+    { "match": "^content-film", "k": "영화", "wd": "film" },
+    { "match": "^content-tv", "k": "방송", "wd": "tv" },
+    { "match": "^content-gaming", "k": "게임", "wd": "game" },
+    { "match": "^content-(books|webnovels)", "k": "책", "wd": "book" },
+    { "match": "^content-(manga|webtoons)", "k": "만화", "wd": "comic" },
+    { "match": "^content-music", "k": "음악", "wd": "music" },
+    { "match": "^content-(youtube|podcasts|news|online)", "k": "채널", "wd": "channel" },
+    { "match": "^people-", "k": "사람", "wd": "person" },
+    { "match": "^orgs-", "k": "회사와 단체", "wd": "org" },
+    { "match": "^software-", "k": "소프트웨어", "wd": "software" },
+    { "match": "^services-", "k": "서비스", "wd": "org" },
+    { "match": "^products-", "k": "제품", "wd": "product" },
+    { "match": "^events-", "k": "행사", "wd": "event" },
+    { "match": "^places-", "k": "장소", "wd": "place" }
+  ],
+  "profiles": {
+    "film": [{ "roots": ["Q11424"], "props": ["P577", "P571"], "pick": "first", "b": "개봉" }],
+    "tv": [{ "roots": ["Q15416", "Q526877"], "props": ["P580", "P577", "P571"], "pick": "first", "b": "첫 방송" }, { "roots": ["Q35127", "Q4830453", "Q43229"], "props": ["P571"], "pick": "first", "b": "시작" }],
+    "game": [{ "roots": ["Q7889"], "props": ["P577", "P571"], "pick": "first", "b": "발매" }],
+    "book": [{ "roots": ["Q7725634", "Q47461344", "Q571", "Q277759"], "props": ["P577", "P571"], "pick": "earliest", "b": "출간" }],
+    "comic": [{ "roots": ["Q1004", "Q7725634", "Q47461344", "Q277759"], "props": ["P577", "P580", "P571"], "pick": "earliest", "b": "연재 시작" }],
+    "music": [{ "roots": ["Q5"], "props": ["P569"], "pick": "first", "b": "출생" }, { "roots": ["Q215380", "Q2088357"], "props": ["P571"], "pick": "first", "b": "결성" }],
+    "channel": [{ "roots": ["Q17558136", "Q24634210", "Q11032", "Q1002697", "Q35127", "Q15416"], "props": ["P571", "P580", "P577"], "pick": "first", "b": "시작" }, { "roots": ["Q5"], "props": ["P569"], "pick": "first", "b": "출생" }],
+    "person": [{ "roots": ["Q5"], "props": ["P569"], "pick": "first", "b": "출생" }, { "roots": ["Q215380", "Q2088357"], "props": ["P571"], "pick": "first", "b": "결성" }],
+    "org": [{ "roots": ["Q43229", "Q4830453", "Q431289", "Q167270", "Q35127"], "props": ["P571"], "pick": "first", "b": "설립" }],
+    "software": [{ "roots": ["Q7397", "Q35127", "Q166142"], "props": ["P577", "P571"], "pick": "earliest", "b": "출시" }, { "roots": ["Q4830453", "Q43229"], "props": ["P571"], "pick": "first", "b": "설립" }],
+    "product": [{ "roots": ["Q2424752", "Q431289", "Q167270", "Q7397"], "props": ["P571", "P577"], "pick": "earliest", "b": "출시" }, { "roots": ["Q4830453", "Q43229"], "props": ["P571"], "pick": "first", "b": "설립" }],
+    "event": [{ "roots": ["Q1656682"], "props": ["P571", "P580"], "pick": "earliest", "b": "첫 회" }],
+    "place": [{ "roots": ["Q41176", "Q43229", "Q2221906"], "props": ["P1619", "P571"], "pick": "earliest", "b": "문을 연 해" }]
+  }
+}

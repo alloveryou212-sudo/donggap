@@ -1,0 +1,77 @@
+// Dev: drive the assembled preview in a simulated DOM. It types years into the first screen, follows links,
+// and then opens every page and checks that every link on it leads somewhere the preview holds.
+// A simulated DOM is not a browser: it has no layout, no keyboard and no touch. This checks the logic, not the feel.
+const { JSDOM, ResourceLoader } = require('jsdom'); const fs = require('fs'); const path = require('path');
+const DIR = path.resolve(process.argv[2] || 'preview'), html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'), BASE = 'https://preview.invalid/a/';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fetched = [];
+// the page's own files, served from the folder; nothing else is reachable
+class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const rel = decodeURIComponent(url.slice(BASE.length)); fetched.push(rel); const p = path.join(DIR, rel); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('404 ' + rel)); } }
+(async () => {
+  const errs = [];
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously', resources: new Files(), url: BASE + 'index.html', pretendToBeVisual: true,
+    beforeParse(w) {
+      w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = function () { w.__into = this.id; };
+      if (!w.CSS) w.CSS = {}; if (!w.CSS.escape) w.CSS.escape = (s) => s.replace(/[^\w-]/g, (c) => '\\' + c);
+      w.matchMedia = () => ({ matches: false });
+      w.addEventListener('error', (e) => errs.push(e.message));
+    },
+  });
+  const w = dom.window, d = w.document;
+  await new Promise((r) => (d.readyState === 'complete' ? r() : w.addEventListener('load', r)));
+  const PV = w.DG_PV, home = d.getElementById('v-home'), view = d.getElementById('v-page'), input = d.querySelector('.yi-input'), go = d.getElementById('go'), yi = d.getElementById('yi'), txt = yi.querySelector('text.n9');
+  const ok = (name, cond, extra = '') => { console.log((cond ? 'ok   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) errs.push('FAIL ' + name); };
+  const type = async (digits, gap = 30) => { input.dispatchEvent(new w.Event('focus')); let v = ''; for (const ch of digits) { v += ch; input.value = v; input.dispatchEvent(new w.Event('input')); await sleep(gap); } };
+  const shown = () => (home.hidden ? view.querySelector('main')?.dataset.year || view.querySelector('h1')?.textContent || 'page' : 'home');
+  const click = async (a) => { a.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(80); };
+
+  ok('field starts empty, no maxlength', input.value === '' && !input.hasAttribute('maxlength'));
+  // 1. the reported case: 1984 on the first screen
+  await type('1984'); ok('fourth digit shows 1984', txt.textContent === '1984' && !go.classList.contains('off'));
+  await sleep(520);
+  ok('typing 1984 opens the 1984 ring', shown() === '1984', `shown=${shown()} hash=${w.location.hash} bg=${d.documentElement.style.background}`);
+  ok('home is hidden, not removed', home.hidden && !!d.getElementById('yi'));
+  // 2. cross to a neighbour ring by its link, then to the 띠동갑 slice, then home
+  await click(view.querySelector('a[href="../../y/1985/"]')); await sleep(60); ok('link to 1985 opens 1985', shown() === '1985' && w.location.hash === '#y1985');
+  await PV.open('y/1998/'); await click(view.querySelector('a[href="#ddi"]')); ok('#ddi jumps inside the page', shown() === '1998' && w.__into === 'ddi');
+  await click(view.querySelector('a[href="card.png"]')); ok('the card link shows the card', PV.at() === 'y/1998/card.png' && view.querySelector('img')?.getAttribute('src') === 'c/1998.png');
+  await click(view.querySelector('.pv-card a')); ok('and leads back to its ring', shown() === '1998');
+  await click(view.querySelector('a[href="../../"]')); ok('첫 화면 goes home', shown() === 'home' && w.location.hash === '#home' && view.innerHTML === '');
+  ok('home remembers 1984 in the field', txt.textContent === '1984' && /y\/1984\/$/.test(go.getAttribute('href')));
+  // 3. the capsule alone, a year before the first ring, a year that has not grown, a half-typed year
+  await click(go); ok('capsule opens the remembered year', shown() === '1984'); await PV.open('');
+  await type('1850'); await sleep(520); ok('1850 opens the pith', /고갱이/.test(shown()), shown()); await PV.open('');
+  await type('2031'); ok('2031 is refused and says why', yi.classList.contains('bad') && go.classList.contains('off') && /2031년은 아직 자라지 않았어요/.test(d.getElementById('yn')?.textContent || '') && d.getElementById('yq').classList.contains('out'), d.getElementById('yn')?.textContent);
+  await sleep(1000); ok('then the field goes back to the last good year', txt.textContent === '1850' && !go.classList.contains('off') && shown() === 'home');
+  await type('20'); ok('two digits: capsule is off', txt.textContent === '20' && go.classList.contains('off')); input.dispatchEvent(new w.Event('blur')); ok('leaving the field restores the year', txt.textContent === '1850' && !go.classList.contains('off'));
+  await type('１９９８'); await sleep(520); ok('full-width digits count', shown() === '1998', shown()); 
+  // 4. back by the address hash
+  w.location.hash = '#y2021'; await sleep(120); ok('hash change opens that page', shown() === '2021');
+  // a page file that is missing: the preview says so and stays where it was
+  fs.renameSync(path.join(DIR, 'p/y1901.js'), path.join(DIR, 'p/y1901.js.off')); await PV.open('y/1901/'); fs.renameSync(path.join(DIR, 'p/y1901.js.off'), path.join(DIR, 'p/y1901.js'));
+  ok('a page that fails to load leaves the old page and says so', shown() === '2021' && /불러오지 못했어요/.test(d.querySelector('.pv-toast')?.textContent || ''));
+  await PV.open('y/1901/'); ok('and a second try works', shown() === '1901');
+  // 5. every page, every link
+  const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about'];
+  const data = JSON.parse(d.getElementById('pv-data').textContent); data.names.forEach((_, i) => keys.push('n' + i)); data.cards.forEach((y) => keys.push('c' + y));
+  let links = 0, inner = 0; const ext = new Map(), bad = [], idsOf = new Map();
+  const ids = async (key) => { if (!idsOf.has(key)) { await PV.open(PV.pathOf(key)); idsOf.set(key, new Set([...(home.hidden ? view : home).querySelectorAll('[id]')].map((e) => e.id))); } return idsOf.get(key); };
+  for (const key of keys) {
+    await PV.open(PV.pathOf(key)); if (PV.at() !== PV.pathOf(key)) { bad.push(`${key}: did not open`); continue; }
+    const scope = home.hidden ? view : home;
+    for (const img of scope.querySelectorAll('img')) if (!fs.existsSync(path.join(DIR, img.getAttribute('src')))) bad.push(`${key}: picture ${img.getAttribute('src')} missing`);
+    const todo = [...scope.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const href of todo) {
+      links++; const to = PV.resolve(href);
+      if (!to) { const h = new URL(href).host; ext.set(h, (ext.get(h) || 0) + 1); continue; }
+      inner++; const k = PV.keyOf(to.path); if (!k) { bad.push(`${key}: ${href} leads nowhere`); continue; }
+      if (to.hash && !(await ids(k)).has(to.hash)) bad.push(`${key}: ${href} has no #${to.hash}`);
+      if (PV.at() !== PV.pathOf(key)) await PV.open(PV.pathOf(key));
+    }
+  }
+  ok(`all ${keys.length} pages open; ${links} links, ${inner} inside the site, none broken`, bad.length === 0, bad.slice(0, 12).join(' | '));
+  console.log('links to other sites:', [...ext].map(([h, n]) => `${h} ${n}`).join(', '));
+  console.log('files fetched:', new Set(fetched).size, '| errors:', errs.length ? errs : 'none');
+  process.exit(errs.length ? 1 : 0);
+})();

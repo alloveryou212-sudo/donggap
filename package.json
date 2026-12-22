@@ -1,0 +1,20 @@
+{
+  "name": "donggap",
+  "version": "1.0.0",
+  "description": "동갑내기: AI가 이번 주에 추천한 이름을 태어난 해의 나이테에 세웁니다",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node scripts/dev/preview.mjs dist preview",
+    "test": "node scripts/dev/t_preview.cjs preview"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
