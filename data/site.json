@@ -4,11 +4,11 @@
 "categories_read":183,
 "categories_complete":true,
 "names_read":7110,
-"same_thing_twice":75,
+"same_thing_twice":79,
 "sources":{"wikidata":2676,"page":1176,"infobox":179},
-"undated_count":3004,
-"undated_why":{"a namesake, or no way to tell":262,"no item with this name":2236,"item found, no date on it":139,"set aside by hand":17,"no item of a fitting kind":341,"not tried yet":4,"its sources disagree":5},
-"pending":4,
+"undated_count":3000,
+"undated_why":{"a namesake, or no way to tell":262,"no item with this name":2236,"item found, no date on it":139,"set aside by hand":17,"no item of a fitting kind":341,"its sources disagree":5},
+"pending":0,
 "names":[
 {"n":"센과 치히로의 행방불명","r":1,"k":"영화","cat":"영화 및 시네마","catKey":"content-film","slug":"센과-치히로의-행방불명","y":2001,"b":"개봉","qid":"Q155653","d":"07-20"},
 {"n":"기생충","r":1,"k":"영화","cat":"한국 영화","catKey":"content-film-korean","slug":"기생충","y":2019,"b":"개봉","qid":"Q61448040","d":"05-21"},
@@ -4182,7 +4182,6 @@
 {"n":"ACA2000","cat":"학원 관리 프로그램","r":12,"why":"no item with this name"},
 {"n":"문자온","cat":"문자 및 알림톡 발송","r":12,"why":"no item with this name"},
 {"n":"봄툰","cat":"웹툰 및 웹소설 플랫폼","r":13,"why":"no item of a fitting kind"},
-{"n":"아마존 (쇼핑몰 플랫폼)","cat":"이커머스 플랫폼","r":13,"why":"not tried yet"},
 {"n":"Google Translate browser extension","cat":"브라우저 확장 프로그램","r":13,"why":"no item with this name"},
 {"n":"이지아이","cat":"고객 지원 및 헬프데스크 소프트웨어","r":13,"why":"no item with this name"},
 {"n":"Kaggle Notebooks","cat":"머신러닝 플랫폼","r":13,"why":"no item with this name"},
@@ -4342,6 +4341,7 @@
 {"n":"WE:IN","cat":"할 일 및 일정 관리","r":18,"why":"no item with this name"},
 {"n":"112","cat":"스팸 및 피싱 차단","r":18,"why":"no item of a fitting kind"},
 {"n":"스마일싸인","cat":"전자계약","r":18,"why":"no item with this name"},
-{"n":"SM","cat":"미디어 및 엔터테인먼트","r":19,"why":"not tried yet"}
+{"n":"슈카월드 (팟캐스트)","cat":"팟캐스트","r":19,"why":"no item of a fitting kind"},
+{"n":"금선사","cat":"종교 단체","r":19,"why":"item found, no date on it"}
 ]
 }
