@@ -584,7 +584,8 @@ for (const e of list) {
   const auto = y && !y.none && y.year != null, hand = c && Number.isInteger(c.year) && /^https?:\/\//.test(c.source || '');
   const handWins = hand && (c.prefer || !auto || !!y.wiki);      // a date on the Wikidata item first, then a year looked up on a page, then what an infobox gave
   if (auto && hand && Math.abs(c.year - y.year) > 1) differ.push(`${e.name}: ${y.year} ${y.b} (${y.wiki ? '위키백과' : 'Wikidata'} ${y.qid}) / ${c.year} ${c.b} (${srcName(c.source)}) [${handWins ? 'the latter' : 'the former'} is used]`);
-  if (o?.year != null) { names.push({ ...base, k: kindBy(top.k, o.b), y: o.year, b: o.b || '태어난 해', srcUrl: o.source || null, src: o.source ? srcName(o.source) : undefined, ...about(o.year), from: 'hand' }); }
+  if (o?.skip) { const w = 'set aside by hand'; why[w] = (why[w] || 0) + 1; undated.push({ n: e.name, cat: top.name, r: top.rank, why: w }); }      // set aside in data/overrides.json: it stands without a year whatever the cache or a looked-up page says
+  else if (o?.year != null) { names.push({ ...base, k: kindBy(top.k, o.b), y: o.year, b: o.b || '태어난 해', srcUrl: o.source || null, src: o.source ? srcName(o.source) : undefined, ...about(o.year), from: 'hand' }); }
   else if (handWins) { names.push({ ...base, k: kindBy(top.k, c.b), y: c.year, b: c.b || '태어난 해', srcUrl: c.source, src: srcName(c.source), ...about(c.year, c.circa), from: 'page' }); }      // looked up by hand, with the page it was read on
   else if (auto) { names.push({ ...base, k: kindBy(top.k, y.b), y: y.year, b: y.b, qid: y.qid, ...(y.md ? { d: y.md } : {}), ...(y.wiki ? { srcUrl: wikiUrl(y.wiki), src: '위키백과' } : {}), ...about(y.year), from: y.wiki ? 'infobox' : 'wikidata' }); }
   else { const w = y?.none || 'not tried yet'; why[w] = (why[w] || 0) + 1; undated.push({ n: e.name, cat: top.name, r: top.rank, why: w }); }
@@ -593,7 +594,7 @@ for (const e of list) {
 // and the tree holds it once, under the better ranked name. Two different things that share a shown name keep their brackets ("전지적 독자 시점 (웹툰)").
 let merged = 0;
 {
-  const same = (x) => x.qid || x.srcUrl || null;
+  const same = (x) => x.qid || (x.srcUrl ? `${x.srcUrl} ${x.y}` : null);      // one source page can date two things (a web novel and its webtoon): only the same page with the same year is the same thing
   const byItem = new Map(); for (const x of names) if (same(x)) { const a = byItem.get(same(x)); if (!a || x.r < a.r || (x.r === a.r && hangul(x.n) && !hangul(a.n))) byItem.set(same(x), x); }
   for (let i = names.length - 1; i >= 0; i--) if (same(names[i]) && byItem.get(same(names[i])) !== names[i]) { names.splice(i, 1); merged++; }
   const byShown = new Map(); for (const x of names) (byShown.get(`${x.y} ${x.n}`) || byShown.set(`${x.y} ${x.n}`, []).get(`${x.y} ${x.n}`)).push(x);

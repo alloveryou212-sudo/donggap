@@ -1795,6 +1795,7 @@
   "year": 1967,
   "b": "출생",
   "source": "https://en.wikipedia.org/wiki/A._R._Rahman",
+  "prefer": true,
   "note": "Indian composer A. R. Rahman; born 6 January 1967 in Madras",
   "sure": "high",
   "checked": "2026-12-23"
@@ -4642,6 +4643,7 @@
   "year": 2005,
   "b": "출간",
   "source": "https://en.wikipedia.org/wiki/All-Star_Superman",
+  "prefer": true,
   "note": "DC Comics twelve-issue series All-Star Superman by Grant Morrison and Frank Quitely; Wikipedia: 'The series ran from November 2005 to October 2008'",
   "sure": "high",
   "checked": "2026-12-23"
@@ -5083,6 +5085,7 @@
   "year": 1982,
   "b": "결성",
   "source": "https://en.wikipedia.org/wiki/Deulgukhwa",
+  "prefer": true,
   "note": "South Korean rock band Deulgukhwa; the article says the band formed in August 1982 (debut album September 1985)",
   "sure": "high",
   "checked": "2026-12-23"
@@ -5748,10 +5751,11 @@
  },
  "677afca6-44d7-4d58-9a27-d296659d167e": {
   "name": "Avast Free",
-  "year": 2001,
+  "year": 1988,
   "b": "출시",
   "source": "https://en.wikipedia.org/wiki/Avast_Antivirus",
-  "note": "Free edition of Avast Antivirus; Wikipedia says Avast Antivirus launched in 1988 and was first offered as a freeware edition in 2001; year given is the free edition",
+  "prefer": true,
+  "note": "The free edition of Avast Antivirus (freeware since 2001); dated as Avast itself, 1988: one thing, one year",
   "sure": "high",
   "checked": "2026-12-23"
  },
@@ -6363,6 +6367,7 @@
   "year": 1982,
   "b": "출간",
   "source": "https://en.wikipedia.org/wiki/V_for_Vendetta",
+  "prefer": true,
   "note": "Comic by Alan Moore and David Lloyd; first published from March 1982 as a serial in the British anthology Warrior (completed by DC 1988-89)",
   "sure": "high",
   "checked": "2026-12-23"
@@ -6868,11 +6873,12 @@
  },
  "ffd37083-77ce-47f6-af97-06165a8affde": {
   "name": "삼프로TV",
-  "year": 2019,
+  "year": 2018,
   "b": "시작",
-  "source": "https://www.tech42.co.kr/?p=48596",
-  "note": "Korean economy/investing YouTube channel 3ProTV; article says the YouTube channel was opened in January 2019",
-  "sure": "high",
+  "source": "https://www.gg.go.kr/myggd/vol158/sub2_2.html",
+  "prefer": true,
+  "note": "삼프로TV began as the podcast 경제의 신과 함께 at the start of 2018 and moved onto YouTube (channel opened January 2019); dated with the podcast: one thing, one year",
+  "sure": "medium",
   "checked": "2026-12-23"
  },
  "51d88736-96db-4f6f-b66a-8dd216ab1041": {
@@ -6895,10 +6901,11 @@
  },
  "a1decd48-3370-48b1-b498-73689cd6e544": {
   "name": "Descript (Studio Sound)",
-  "year": 2021,
+  "year": 2017,
   "b": "출시",
-  "source": "https://www.descript.com/blog/article/new-in-descript-studio-sound-overdub-model-pro-audio-effects-and-more",
-  "note": "Descript's Studio Sound audio-enhancement feature; Descript blog post of 5 Oct 2021 says it was released in beta 'last month' and is now graduating from beta",
+  "source": "https://techcrunch.com/2017/12/12/descript-gets-5m-to-make-sound-editing-like-a-word-document/",
+  "prefer": true,
+  "note": "Studio Sound is a feature of Descript (added in 2021); dated as Descript itself, 2017: one thing, one year",
   "sure": "high",
   "checked": "2026-12-23"
  },
@@ -7931,10 +7938,11 @@
  },
  "a175de68-a500-459b-9885-9d048cc581ed": {
   "name": "PyCharm Community Edition",
-  "year": 2013,
+  "year": 2010,
   "b": "출시",
-  "source": "https://en.wikipedia.org/wiki/PyCharm",
-  "note": "Free open-source edition of JetBrains' Python IDE; Wikipedia says PyCharm became open source on October 22, 2013 (the open-source variant is the Community Edition, introduced with PyCharm 3.0)",
+  "source": "https://www.newswire.ca/news-releases/with-pycharm-python-developers-finally-get-a-powerful-ide-545810692.html",
+  "prefer": true,
+  "note": "The open-source edition of PyCharm (open-sourced in 2013); dated as PyCharm itself, released 13 Oct 2010: one thing, one year",
   "sure": "high",
   "checked": "2026-12-23"
  },
@@ -8237,10 +8245,11 @@
  },
  "0dbb6a7b-2aa2-442d-b27e-baf692b601bb": {
   "name": "SAP S/4HANA Cloud",
-  "year": 2017,
+  "year": 2015,
   "b": "출시",
-  "source": "https://www.techtarget.com/enterprise-software/definition/What-is-SAP-S-4HANA-Cloud",
-  "note": "SaaS edition of SAP's S/4HANA ERP; TechTarget: 'SAP S/4HANA Cloud was launched in February 2017'",
+  "source": "https://en.wikipedia.org/wiki/SAP_S/4HANA",
+  "prefer": true,
+  "note": "The cloud edition of SAP S/4HANA (offered from 2017); dated as S/4HANA itself, launched 3 February 2015: one thing, one year",
   "sure": "high",
   "checked": "2026-12-23"
  },
@@ -8638,6 +8647,546 @@
   "source": "https://www.appbrain.com/app/infinite-painter/com.brakefield.painter",
   "note": "Drawing app Infinite Painter by Infinite Studio; AppBrain page says the app has been available on Google Play since April 2012",
   "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "22e0d963-06b4-4c82-85ab-c5a61058d6ad": {
+  "name": "톰 브래디",
+  "year": 1977,
+  "b": "출생",
+  "source": "https://simple.wikipedia.org/wiki/Tom_Brady",
+  "prefer": true,
+  "note": "American football quarterback Tom Brady; the page says 'born August 3, 1977' (1963 was a namesake)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "070c9958-a453-4278-8ff0-3d130570606c": {
+  "name": "박보검",
+  "year": 1993,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Park_Bo-gum",
+  "prefer": true,
+  "note": "Actor Park Bo-gum; infobox 'Born: June 16, 1993' (the Wikidata item says 1990)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "22ceded8-283e-4d97-aea0-4764997006a5": {
+  "name": "카를로스 알카라스",
+  "year": 2003,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Carlos_Alcaraz",
+  "prefer": true,
+  "note": "Tennis player Carlos Alcaraz; infobox 'Born: 5 May 2003' (2002 is an Argentine footballer of the same name)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7ca8c7f7-2eef-4cc9-9f19-c996c1e205ac": {
+  "name": "Real Madrid",
+  "year": 1902,
+  "b": "설립",
+  "source": "https://www.realmadrid.com/static/en/about-real-madrid/history/football/1902-1910",
+  "prefer": true,
+  "note": "Real Madrid's own history page: 'Its constitution as a company came on the 6th of March 1902'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b55ded5c-9bc1-4738-86d3-d6630df4c8bc": {
+  "name": "Kraftwerk",
+  "year": 1970,
+  "b": "결성",
+  "source": "https://en.wikipedia.org/wiki/Kraftwerk",
+  "prefer": true,
+  "note": "Kraftwerk; the article says 'formed in Düsseldorf in 1970' (the Wikidata item gives 1961)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e75f8bc6-152a-4da3-9e0f-c7c53f7c5602": {
+  "name": "Green Day",
+  "year": 1987,
+  "b": "결성",
+  "source": "https://en.wikipedia.org/wiki/Green_Day",
+  "prefer": true,
+  "note": "Green Day; the article says 'formed in Rodeo, California, in 1987' (the Wikidata item gives 1982)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "99b221f6-42a0-4aa3-b2d4-a1790c4128ff": {
+  "name": "11번가",
+  "year": 2008,
+  "b": "시작",
+  "source": "https://ko.wikipedia.org/wiki/11%EB%B2%88%EA%B0%80",
+  "prefer": true,
+  "note": "11번가; the article says '2008년 2월 사업을 시작한 대한민국 오픈 마켓' (2018 is when 11번가주식회사 was split off)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0f6d5e79-43ec-4cb2-8e13-5bfca044dbda": {
+  "name": "Google Classroom",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_Classroom",
+  "prefer": true,
+  "note": "Google Classroom; infobox 'Release: August 12, 2014'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "859c123a-3a42-49a1-a33d-88ef0226557f": {
+  "name": "종의 기원",
+  "year": 2016,
+  "b": "출간",
+  "source": "https://library.ltikorea.or.kr/ebooks/405660",
+  "prefer": true,
+  "note": "Jeong You-jeong's novel 종의 기원 (the list is mysteries and thrillers, not Darwin); LTI Korea library: 'Published: 2016'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "60945fa0-4a40-4009-8792-8461be2414ae": {
+  "name": "소공녀",
+  "year": 2018,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Microhabitat_(film)",
+  "prefer": true,
+  "note": "Korean independent film 소공녀 (Microhabitat); released March 22, 2018 in South Korea after a first showing at BIFF in October 2017 (1995 is A Little Princess)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3046b9fe-b4d1-41e8-a6fa-c57c15901c89": {
+  "name": "전지적 독자 시점 (웹툰)",
+  "year": 2020,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Omniscient_Reader%27s_Viewpoint",
+  "prefer": true,
+  "note": "The webtoon of Omniscient Reader's Viewpoint: 'May 26, 2020' (the web novel began January 6, 2018)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cb984439-bd4a-4697-925b-cd635d5daecc": {
+  "name": "나 혼자만 레벨업 (웹툰)",
+  "year": 2018,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Solo_Leveling",
+  "prefer": true,
+  "note": "The webtoon of Solo Leveling: 'first serialized in KakaoPage on March 4, 2018' (the web novel began in 2016)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "99c09802-fd93-4176-96f9-7c4446eebab0": {
+  "name": "노트북 (소설)",
+  "year": 1996,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/The_Notebook_(novel)",
+  "prefer": true,
+  "note": "Nicholas Sparks's novel The Notebook; published 'October 1, 1996'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "85e8fc8b-d2d5-469b-a28c-f183ede129bf": {
+  "name": "미 비포 유",
+  "year": 2012,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Me_Before_You_(novel)",
+  "prefer": true,
+  "note": "Jojo Moyes's novel Me Before You; 'first published on 5 January 2012' (2016 is the film)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "075f39b5-8d77-4763-9e67-64ce146dbcbe": {
+  "name": "에피",
+  "year": 2002,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Effie_(musician)",
+  "prefer": true,
+  "note": "Rapper Effie; 'Born: Kim Na-hyun November 2, 2002'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d3eca67d-c341-4513-baaf-18b82d11e5a1": {
+  "name": "인천국제공항공사",
+  "year": 1999,
+  "b": "설립",
+  "source": "https://www.airport.kr/co_ko/571/subview.do",
+  "prefer": true,
+  "note": "인천국제공항공사's own page: '설립근거: 인천국제공항공사법('99.01.26 제정)' (1991 is its forerunner)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2d4b781f-104e-4de5-b5a3-ee88fb3bbefc": {
+  "name": "입학용병",
+  "year": 2020,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Teenage_Mercenary",
+  "prefer": true,
+  "note": "Webtoon 입학용병 (Teenage Mercenary); 'began serialization on … November 7, 2020' (2025 is the anime announcement)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "877d8f20-bea8-4b15-af71-586c97b2fa43": {
+  "name": "드렁큰 타이거",
+  "year": 1998,
+  "b": "결성",
+  "source": "https://en.wikipedia.org/wiki/Drunken_Tiger",
+  "prefer": true,
+  "note": "Drunken Tiger; 'In 1998 … teamed up to form Drunken Tiger', debut in 1999",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "67dc6508-32df-4223-afc9-8235e140f66d": {
+  "name": "Celia Cruz",
+  "year": 1925,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Celia_Cruz",
+  "prefer": true,
+  "note": "Celia Cruz; 'born on 21 October 1925' (the Wikidata item says 1924)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4d712a6f-a19b-474d-b11c-3693852dfd0c": {
+  "name": "임재범",
+  "year": 1962,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Yim_Jae-beom",
+  "prefer": true,
+  "note": "Singer Yim Jae-beom; 'born October 14, 1962' (the Wikidata item says 1963)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "d8153a68-2015-4677-b8ad-7f88e77f6f7f": {
+  "name": "유룡",
+  "year": 1955,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Ryong_Ryoo",
+  "prefer": true,
+  "note": "Chemist Ryong Ryoo; infobox 'Born: 1955' (the Wikidata item says 1957)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "bbba1c2e-6de8-4053-8a41-7294511bb0dc": {
+  "name": "Joe Wicks",
+  "year": 1985,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Joe_Wicks_(coach)",
+  "prefer": true,
+  "note": "Fitness coach Joe Wicks; 'born 21 September 1985'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3823116d-7016-4667-85f8-3b20314d41e0": {
+  "name": "이건용 (미술가)",
+  "year": 1942,
+  "b": "출생",
+  "source": "https://www.pacegallery.com/artists/lee-kun-yong/",
+  "prefer": true,
+  "note": "Artist Lee Kun-Yong; his gallery's page: 'b. 1942, Sariwon, Korea' (1947 is the composer of the same name)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e1b32fab-ea3b-4cbf-a47f-027f335e4708": {
+  "name": "YG 엔터테인먼트",
+  "year": 1996,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/YG_Entertainment",
+  "prefer": true,
+  "note": "YG Entertainment; infobox 'Founded: February 24, 1996'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f7168a69-0423-4857-abcb-7a4df7749bf5": {
+  "name": "Procore",
+  "year": 2002,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Procore",
+  "prefer": true,
+  "note": "Procore; 'Founded in 2002'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "81284ff7-74c4-4fbc-acf1-47acf9cb4692": {
+  "name": "Adobe Illustrator",
+  "year": 1987,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Adobe_Illustrator",
+  "prefer": true,
+  "note": "Adobe Illustrator; infobox 'Release: March 19, 1987'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cf98fbd8-b9cc-4a21-97be-e0758b147e41": {
+  "name": "Flutter",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Flutter_(software)",
+  "prefer": true,
+  "note": "Flutter; 'First described in 2015, Flutter was released in May 2017'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "092adf07-1b97-409f-9e44-fdeffe2c9e47": {
+  "name": "Kick",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Kick_(service)",
+  "prefer": true,
+  "note": "Streaming service Kick; infobox 'Launched: December 2022'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "23065b45-d47c-4813-8270-ac704ca371f8": {
+  "name": "T1",
+  "year": 2004,
+  "b": "창단",
+  "source": "https://en.wikipedia.org/wiki/T1_(esports)",
+  "prefer": true,
+  "note": "T1; infobox 'Founded: 13 April 2004' as SK Telecom T1 (it grew out of Team Orion, 2002)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "57e5944e-f6cb-484d-b2d7-351b23a1bb31": {
+  "name": "연세대",
+  "year": 1885,
+  "b": "설립",
+  "source": "https://ko.wikipedia.org/wiki/%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90",
+  "prefer": true,
+  "note": "연세대학교; the article opens '1885년에 설립된 대한민국의 개신교 계통 사립 대학이다' (1957 is the merger that made the present name)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b58eb181-98d7-4b74-8264-8ea8bf33ae45": {
+  "name": "Instagram Live",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_Instagram",
+  "prefer": true,
+  "note": "Instagram's live video; timeline entry of November 21, 2016: 'Instagram launches live video'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "60846586-6ad9-4ba4-b053-3b7f5d8a1cdf": {
+  "name": "조제, 호랑이 그리고 물고기들",
+  "year": 2003,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Josee,_the_Tiger_and_the_Fish_(2003_film)",
+  "prefer": true,
+  "note": "The Japanese film of 2003 (the list is Japanese films); infobox '13 December 2003 (Japan)' (2020 is the remake and the anime film)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a9b491af-7bf8-428b-bc21-0d3c9937818c": {
+  "name": "Pink Floyd",
+  "year": 1965,
+  "b": "결성",
+  "source": "https://en.wikipedia.org/wiki/Pink_Floyd",
+  "prefer": true,
+  "note": "Pink Floyd; the article opens 'an English rock band formed in London in 1965', years active from 1965",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b294bbc6-f5c1-4ff8-81e3-cddf64f5e4fe": {
+  "name": "안나 카레니나",
+  "year": 1878,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Anna_Karenina",
+  "prefer": true,
+  "note": "Tolstoy's novel; 'first published in book form in 1878' (serialised 1875–77)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "fb3ee194-cfd7-4ee9-8d6a-b197198f992b": {
+  "name": "넷플릭스",
+  "year": 1997,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Netflix,_Inc.",
+  "prefer": true,
+  "note": "Netflix; 'founded on August 29, 1997, by Reed Hastings and Marc Randolph' (2007 is the start of streaming)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "49c73182-8534-47cb-8ac9-dddb3e9e864e": {
+  "name": "Big Bang",
+  "year": 2006,
+  "b": "활동 시작",
+  "source": "https://en.wikipedia.org/wiki/BigBang_(South_Korean_band)",
+  "prefer": true,
+  "note": "K-pop group BigBang (the list is K-Pop); official debut on August 19, 2006, years active from 2006",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c98944f9-d8e7-4fd9-ba96-8af926df107b": {
+  "name": "GA4",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_Analytics",
+  "prefer": true,
+  "note": "Google Analytics 4; 'In October 2020, Google released Google Analytics 4, under the acronym GA4'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "66467010-f6ab-4137-a829-f301f2ffc90c": {
+  "name": "박지현",
+  "year": 1995,
+  "b": "출생",
+  "source": "https://ko.wikipedia.org/wiki/%EB%B0%95%EC%A7%80%ED%98%84_(%EA%B0%80%EC%88%98)",
+  "prefer": true,
+  "note": "Trot singer 박지현 (Mister Trot 2 runner-up; the list is trot); '1995년 12월 12일'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "55b522de-4cc0-4074-8972-84f18bbbf23e": {
+  "name": "박서진",
+  "year": 1995,
+  "b": "출생",
+  "source": "https://ko.wikipedia.org/wiki/%EB%B0%95%EC%84%9C%EC%A7%84_(1995%EB%85%84)",
+  "prefer": true,
+  "note": "Trot singer 박서진; '박서진 (1995년 8월 21일 ~ )은 대한민국의 트로트 가수이다'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "00721885-36dc-44eb-9324-d8fa59ba1078": {
+  "name": "김용빈 (트로트 가수)",
+  "year": 1992,
+  "b": "출생",
+  "source": "https://ko.wikipedia.org/wiki/%EA%B9%80%EC%9A%A9%EB%B9%88_(%EA%B0%80%EC%88%98)",
+  "prefer": true,
+  "note": "Trot singer 김용빈; infobox '1992년 9월 18일'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a9e5fdd6-5b33-4734-8ce4-3fd49353a8fc": {
+  "name": "PMI",
+  "year": 1969,
+  "b": "설립",
+  "source": "https://zh.wikipedia.org/wiki/%E5%9C%8B%E9%9A%9B%E5%B0%88%E6%A1%88%E7%AE%A1%E7%90%86%E5%AD%B8%E6%9C%83",
+  "prefer": true,
+  "note": "Project Management Institute (the list is professional associations); the article's infobox: '成立時間 1969'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e4c2f818-cf64-4560-af99-abb186277399": {
+  "name": "JDC",
+  "year": 2002,
+  "b": "설립",
+  "source": "https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%A3%BC%EA%B5%AD%EC%A0%9C%EC%9E%90%EC%9C%A0%EB%8F%84%EC%8B%9C%EA%B0%9C%EB%B0%9C%EC%84%BC%ED%84%B0",
+  "prefer": true,
+  "note": "제주국제자유도시개발센터 (JDC); '2002년 5월: 제주국제자유도시개발센터 설립'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "08a7282d-fdf8-42db-97be-a24e0c835552": {
+  "name": "DALL-E 3",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/DALL-E",
+  "prefer": true,
+  "note": "DALL-E 3; 'In September 2023, OpenAI announced … DALL-E 3', released in ChatGPT in October 2023",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "35e9abc6-1d0e-4f8f-960a-1f9a447a02e9": {
+  "name": "부에나 비스타 소셜 클럽",
+  "year": 1996,
+  "b": "결성",
+  "source": "https://en.wikipedia.org/wiki/Buena_Vista_Social_Club",
+  "prefer": true,
+  "note": "Buena Vista Social Club; 'a musical ensemble primarily made up of Cuban musicians, formed in 1996'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "70ee1185-efb7-4fa7-aa20-e32f9829f5c4": {
+  "name": "학교 가는 길 (A Long Way to School)",
+  "year": 2021,
+  "b": "개봉",
+  "source": "https://ko.wikipedia.org/wiki/%ED%95%99%EA%B5%90_%EA%B0%80%EB%8A%94_%EA%B8%B8_(2021%EB%85%84_%EC%98%81%ED%99%94)",
+  "prefer": true,
+  "note": "Documentary 학교 가는 길 (A Long Way to School); '김정인 감독의 2021년 다큐멘터리 영화' (2007 was a fiction film of the same title)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0e7b43f8-d844-457e-8009-b94a1261ee61": {
+  "name": "Maus",
+  "year": 1980,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Maus",
+  "prefer": true,
+  "note": "Art Spiegelman's Maus; 'serialized from 1980 to 1991' in Raw (collected as books in 1986 and 1991)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "78c74213-9102-4b77-b93e-8288afd7708d": {
+  "name": "Caritas Internationalis",
+  "year": 1951,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Caritas_Internationalis",
+  "prefer": true,
+  "note": "Caritas Internationalis; infobox 'Formation: 12 December 1951'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e095b473-5763-48bf-8643-e477f1b4051a": {
+  "name": "하이큐!!",
+  "year": 2014,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Haikyu!!_season_1",
+  "prefer": true,
+  "note": "The Haikyu!! anime series (the list is anime series); its first season 'aired from April 6 to September 21, 2014'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "80245314-d731-4134-880a-452887db6131": {
+  "name": "몰몬교",
+  "year": 1830,
+  "b": "설립",
+  "source": "https://ko.wikipedia.org/wiki/%EC%98%88%EC%88%98_%EA%B7%B8%EB%A6%AC%EC%8A%A4%EB%8F%84_%ED%9B%84%EA%B8%B0_%EC%84%B1%EB%8F%84_%EA%B5%90%ED%9A%8C",
+  "prefer": true,
+  "note": "예수 그리스도 후기 성도 교회, '모르몬교 혹은 몰몬교라고도 알려져'; '1830년 뉴욕주에서 … 공식 설립되었다'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2d4544c7-5f30-4539-a249-e931d1e5aa42": {
+  "name": "베르세르크 (애니메이션)",
+  "year": 1997,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Berserk_(1997_TV_series)",
+  "prefer": true,
+  "note": "The Berserk anime series; 'broadcast in Japan on Nippon TV from October 8, 1997, to April 1, 1998'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "01b70d9f-dae1-4cce-995e-759258ee2297": {
+  "name": "김소희",
+  "year": 1917,
+  "b": "출생",
+  "source": "https://ko.wikipedia.org/wiki/%EA%B9%80%EC%86%8C%ED%9D%AC_(%EA%B5%AD%EC%95%85%EC%9D%B8)",
+  "prefer": true,
+  "note": "판소리 명창 김소희 (만정), born 1 December 1917; the list is world and traditional music, where the pansori master is the one meant",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "395e1508-d680-405f-aa3f-be52e5bef04c": {
+  "name": "Spotify",
+  "year": 2008,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Spotify",
+  "prefer": true,
+  "note": "Spotify; the article gives its launch as 7 October 2008 (founded 2006). The same page dates Spotify Free: one thing, one year",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5f75378b-362e-465f-8317-81ca1e60a0d7": {
+  "name": "Avast",
+  "year": 1988,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Avast_Antivirus",
+  "prefer": true,
+  "note": "Avast Antivirus; the article says it launched in 1988 (2013 on the Wikidata item is a later company form)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3d269178-4b1f-4432-93b6-5899934cbf79": {
+  "name": "Capture One",
+  "year": 1998,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Capture_One",
+  "prefer": true,
+  "note": "Capture One; the article's timeline says the software launched in 1998 as 'Lightphase Capture'. Same page and year as 캡처원 프로",
+  "sure": "high",
   "checked": "2026-12-23"
  }
 }
