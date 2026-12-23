@@ -16,7 +16,8 @@ for (const [i, m] of all.entries()) {
   if (pick != null && pick !== i) continue;
   const h = +m[1];
   // the slices are HTML: an attribute may stand without a value there (data-nofo), which an XML reader refuses
-  const body = m[2].replace(/<a\b[^>]*>/g, (t) => t.replace(/ (data-[a-z-]+)(?=[ >])/g, ' $1=""'));
+  // the page's CSS keeps a link's hover and focus mark (class "fo") invisible until it is pointed at; resvg reads no page CSS, so the marks are taken out here
+  const body = m[2].replace(/<a\b[^>]*>/g, (t) => t.replace(/ (data-[a-z-]+)(?=[ >])/g, ' $1=""')).replace(/<path class="fo"[^>]*\/>/g, '');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} 0 ${vw} ${h}"><style>${FACE_CSS}</style><rect x="${x0}" y="0" width="${vw}" height="${h}" fill="${bg}"/>${body}</svg>`;
   pngs.push(new Resvg(svg, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'NoSuchFamily' }, fitTo: { mode: 'width', value: Math.round(winW * +zoom) } }).render().asPng());
 }
