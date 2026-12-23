@@ -47,21 +47,21 @@ const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWe
 const PAD_UA = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const DROID_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S911N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
 const DEVICES = {
-  iphone: { browser: 'webkit', all: true, hands: true, mobile: true, cap: 7000, ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
+  iphone: { browser: 'webkit', all: true, hands: true, mobile: true, reach: true, cap: 7000, ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
   desk1440: { browser: 'chromium', all: true, hands: true, cap: 12000, ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } },
   desk1920: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 } },
   ff1280: { browser: 'firefox', hands: true, cap: 8000, ctx: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } },
   ipad: { browser: 'webkit', mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PAD_UA } },
-  se320: { browser: 'webkit', mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
+  se320: { browser: 'webkit', mobile: true, reach: true, more: ['pith', 'n-app', 'n-bce', 'about', '404'], cap: 8000, cssFull: true, ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
   desk1024: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 } },
-  android: { browser: 'chromium', hands: true, mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: DROID_UA } },
+  android: { browser: 'chromium', hands: true, mobile: true, reach: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: DROID_UA } },
 };
 if (DRY) { console.log(BASE, PAGES.map((p) => p.join(' ')).join('\n')); for (const [, p] of PAGES) { const r = await fetch(BASE + encodeURI(p)); console.log(r.status, r.headers.get('content-type'), p); } server.close(); process.exit(0); }
 
 const { chromium, webkit, firefox } = await import('playwright');
 const ENGINES = { chromium, webkit, firefox };
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-const report = { when: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, run: process.env.GITHUB_RUN_ID || null, names: site.names.length, emptyYears: empty, browsers: {}, pages: {}, checks: {}, tabs: {}, notes: [] };
+const report = { focus: {}, reach: {}, when: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, run: process.env.GITHUB_RUN_ID || null, names: site.names.length, emptyYears: empty, browsers: {}, pages: {}, checks: {}, tabs: {}, notes: [] };
 const save = () => fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 
 // one picture, kept under about 600 KB where it can be: lower the quality before giving up
@@ -105,7 +105,7 @@ const ready = async (page) => { await page.evaluate(() => document.fonts.ready.t
 async function pictures(dev, d, browser) {
   report.pages[dev] = {};
   for (const [name, addr, anchors] of PAGES) {
-    if (!d.all && !FEW.has(name)) continue;
+    if (!d.all && !FEW.has(name) && !(d.more || []).includes(name)) continue;
     const rec = { addr, errors: [], failed: [], shots: {} }; report.pages[dev][name] = rec;
     const ctx = await browser.newContext(d.ctx), page = await ctx.newPage(); watch(page, rec);       // a new context each time: nothing is in the cache
     try {
@@ -123,8 +123,8 @@ async function pictures(dev, d, browser) {
             const found = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return false; e.scrollIntoView({ block: 'start' }); return true; }, a);
             if (found) { await sleep(150); rec.shots[`${name}-${a.slice(1)}.jpg`] = await shoot(page, path.join(OUT, dev, `${name}-${a.slice(1)}.jpg`)); }
           }
-          if (h > rec.inner[1] * 1.3) { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await sleep(150); rec.shots[`${name}-end.jpg`] = await shoot(page, path.join(OUT, dev, `${name}-end.jpg`)); }
         }
+        if (h > rec.inner[1] * 1.3) { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await sleep(150); rec.shots[`${name}-end.jpg`] = await shoot(page, path.join(OUT, dev, `${name}-end.jpg`)); }
       }
     } catch (e) { rec.crash = String(e.message || e).slice(0, 400); console.log(`::warning::${dev} ${name}: ${rec.crash.split('\n')[0]}`); }
     await ctx.close(); save();
@@ -300,12 +300,75 @@ async function tabs(dev, d, browser) {
   }
 }
 
+
+// ---------- what the Tab key shows: the site draws its own focus marks, so each kind of link is brought into focus and photographed
+async function focusLooks(dev, d, browser) {
+  const out = report.focus[dev] = [];
+  const WANT = [
+    ['/', 'input.yi-input', 'home-field'], ['/', '#go', 'home-capsule'], ['/', '#home a[target="_blank"]', 'home-source'], ['/', '#read a[href*="/k/"]', 'home-kind-ring'], ['/', '.foot nav a', 'home-footer'],
+    ['/y/1998/', '#ring a[href$="/y/1999/"]', 'y1998-ring-up'], ['/y/1998/', '#ring a[href="#names"]', 'y1998-names-capsule'], ['/y/1998/', '#names a[href*="/n/"]', 'y1998-name'], ['/y/1998/', '#names a[aria-label^="GenRank"]', 'y1998-rank'], ['/y/1998/', '#names a[href$="card.png"]', 'y1998-card-capsule'],
+    ['/y/1998/', '#rest .nm', 'y1998-rest-name'], ['/y/1998/', '#rest .mt a', 'y1998-rest-rank'], ['/y/1998/', '#ddi a[href*="/y/1986/"]', 'y1998-ddi-ring'], ['/y/1998/', '.foot nav a', 'y1998-footer'], ['/about/', '.doc p a', 'about-link'], ['/about/', '.bar a', 'about-brand'],
+  ];
+  const ctx = await browser.newContext(d.ctx), page = await ctx.newPage(); let at = null;
+  for (const [addr, sel, name] of WANT) {
+    try {
+      if (at !== addr) { await page.goto(BASE + addr, { waitUntil: 'load' }); await ready(page); at = addr; }
+      await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur(); }); await page.keyboard.press('Tab'); await sleep(80);      // a real key first: a focus set by script then counts as keyboard focus
+      const r = await page.evaluate((s) => {
+        const e = document.querySelector(s); if (!e) return null; const t = e.querySelector('text') || e; t.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true });
+        const b = t.getBoundingClientRect(), cs = getComputedStyle(e), fo = e.querySelector('.fo');
+        return { box: [b.left, b.top, b.width, b.height].map(Math.round), focused: document.activeElement === e, visible: e.matches(':focus-visible'), outline: `${cs.outlineStyle} ${cs.outlineWidth}`, mark: fo ? +getComputedStyle(fo).opacity : null, tabindex: e.getAttribute('tabindex'), yi: document.querySelector('#yi')?.getAttribute('class') ?? null };
+      }, sel);
+      if (!r) { out.push({ name, sel, got: 'no such element' }); continue; }
+      await sleep(250);
+      const W = d.ctx.viewport.width, H = d.ctx.viewport.height, cx = r.box[0] + r.box[2] / 2, cy = r.box[1] + r.box[3] / 2, w = Math.min(W, 760), h = Math.min(H, 420), clip = { x: Math.max(0, Math.min(W - w, cx - w / 2)), y: Math.max(0, Math.min(H - h, cy - h / 2)), width: w, height: h };
+      await shoot(page, path.join(OUT, dev, `focus-${name}.jpg`), { clip }); out.push({ name, sel, ...r });
+    } catch (e) { out.push({ name, sel, got: 'error: ' + String(e.message || e).split('\n')[0].slice(0, 200) }); }
+    save();
+  }
+  await ctx.close();
+}
+
+// ---------- how tall the place to press is, measured the way a finger meets it: straight up and down from the middle of each link
+async function reach(dev, d, browser) {
+  const out = report.reach[dev] = {};
+  const KINDS = { '/': { capsule: '#go', 'source (drawn)': '#home a[target="_blank"]', 'kind ring': '#read a[href*="/k/"]', 'footer link': '.foot nav a', 'footer text link': '.foot p a' },
+    '/y/1998/': { 'ring link': '#ring a[href$="/y/1999/"]', 'brand (drawn)': '#ring a[aria-label="동갑내기 첫 화면"]', 'name (drawn)': '#names a[href*="/n/"]', 'rank (drawn)': '#names a[aria-label^="GenRank"]', 'source (drawn)': '#names a[aria-label$="근거 보기"]', 'capsule': '#names a[href$="card.png"]', 'name (list)': '#rest .nm', 'rank (list)': '#rest .mt > a', 'year (list)': '#rest .yr a:first-child', 'source (list)': '#rest .yr a:last-child', 'footer link': '.foot nav a' },
+    '/pith/': { 'brand (bar)': '.bar a', 'name (list)': '.rows .nm', 'rank (list)': '.rows .mt > a', 'source (list)': '.rows .yr a:last-child' } };
+  const ctx = await browser.newContext(d.ctx), page = await ctx.newPage();
+  for (const [addr, kinds] of Object.entries(KINDS)) {
+    try {
+      await page.goto(BASE + addr, { waitUntil: 'load' }); await ready(page);
+      out[addr] = await page.evaluate((kinds) => {
+        const res = {};
+        for (const [k, sel] of Object.entries(kinds)) {
+          const hs = [];
+          for (const e of [...document.querySelectorAll(sel)].slice(0, 14)) {
+            const t = e.querySelector('tspan[x]') || e.querySelector('text[x]'); let x, y;
+            if (t) { const xs = t.getAttribute('x').trim().split(/\s+/).map(Number), ys = t.getAttribute('y').trim().split(/\s+/).map(Number), i = Math.floor(xs.length / 2), fs = +(t.getAttribute('font-size') || 12), svg = e.ownerSVGElement, pt = svg.createSVGPoint(); pt.x = xs[i] + fs * 0.3; pt.y = (ys[i] ?? ys[0]) - fs * 0.3; svg.parentElement.scrollIntoView({ block: 'nearest' }); const q0 = pt.matrixTransform(svg.getScreenCTM()); scrollBy(0, q0.y - innerHeight / 2); const q = pt.matrixTransform(svg.getScreenCTM()); x = q.x; y = q.y; }
+            else { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 40); y = r.top + r.height / 2; }
+            const mine = (yy) => { const a = document.elementFromPoint(x, yy); return !!a && (a === e || e.contains(a)); };
+            if (!mine(y)) { hs.push(0); continue; }
+            let up = 0, down = 0; while (up < 60 && mine(y - up - 1)) up++; while (down < 60 && mine(y + down + 1)) down++;
+            hs.push(up + down + 1);
+          }
+          hs.sort((a, b) => a - b); res[k] = hs.length ? { n: hs.length, least: hs[0], middle: hs[Math.floor(hs.length / 2)], most: hs[hs.length - 1] } : null;
+        }
+        return res;
+      }, kinds);
+    } catch (e) { out[addr] = { error: String(e.message || e).split('\n')[0].slice(0, 200) }; }
+    save();
+  }
+  await ctx.close();
+}
+
 for (const [dev, d] of Object.entries(DEVICES)) {
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;
   console.log(`--- ${dev}: ${report.browsers[dev]}`);
   await pictures(dev, d, browser);
   if (d.hands) await hands(dev, d, browser);
-  if (dev === 'desk1440' || dev === 'ff1280') await tabs(dev, d, browser);
+  if (dev === 'desk1440' || dev === 'ff1280') { await tabs(dev, d, browser); await focusLooks(dev, d, browser); }
+  if (d.reach) await reach(dev, d, browser);
   await browser.close();
 }
 report.notes.push('WebKit here is the Linux build with a phone-sized window and touch: close to iPhone Safari, but there is no on-screen keyboard and no iOS share sheet.',

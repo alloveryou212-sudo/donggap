@@ -53,6 +53,8 @@ def main():
         missing = [c for c in text if ord(c) not in cmap and c != ' ']
         s = subset.Subsetter(opts); s.populate(text=text); s.subset(font)
         rename(font, family, style, weight, origin)
+        if 'STAT' in font:      # it names its axis values by name records that are gone after the renaming, and Firefox reports a table that points nowhere
+            del font['STAT']
         base = f"{family.lower().replace(' ', '-')}-{weight}"
         font.flavor = 'woff2'; font.save(os.path.join(out, base + '.woff2'))
         if ttf:

@@ -82,6 +82,8 @@ node scripts/dev/t_match.mjs      # 해 맞추기 규칙 시험 (가짜 Wikidata
 node scripts/dev/video.mjs        # 시연 영상: 사이트를 그리는 같은 코드로 한 장씩 그려 ffmpeg로 묶음
 ```
 
+실제 브라우저 시험은 GitHub Actions의 `check` 워크플로(손으로만 실행)가 합니다. 지은 사이트를 Chromium, WebKit, Firefox로 열어 휴대폰, 태블릿, PC 크기의 화면을 찍고, 해를 넣는 칸과 나이테 사이의 길, Tab 키로 옮겨 갈 때의 표시, 손가락이 닿는 자리의 높이를 잽니다. 사진과 `report.json`은 `checks` 가지에 남습니다(`scripts/dev/browser-check.mjs`).
+
 `SITE_URL`을 주면 canonical 주소와 `sitemap.xml`이 함께 나옵니다. `--no-images`는 카드와 미리보기 그림을 건너뜁니다.
 
 ## 폴더
@@ -99,4 +101,4 @@ fonts-src/       글꼴 원본과 라이선스
 
 - 조사, 개념, 디자인, 코드, 글을 AI 도구 Claude Duet(Anthropic)으로 만들었습니다. 사람은 방향을 정하고, 안을 고르고, 확정했습니다.
 - 글꼴: Pretendard(길형진), Noto Serif KR(Adobe와 Google), Sofia Sans Extra Condensed(The Sofia Sans Project Authors). 모두 SIL Open Font License 1.1. 사이트에는 쓰인 글자만 남기고 이름을 바꾼 파일(DG Gothic, DG Serif, DG Digits)이 나갑니다. 라이선스 원문은 `fonts-src/`에 있습니다.
-- 자료: 순위는 GenRank.com, 태어난 해는 Wikidata(CC0).
+- 자료: 순위는 GenRank.com. 태어난 해는 Wikidata(CC0), 위키백과(CC BY-SA), 그리고 이름마다 고리로 달아 둔 공개된 쪽에서 읽었습니다.

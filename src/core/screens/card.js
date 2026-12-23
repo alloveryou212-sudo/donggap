@@ -29,7 +29,7 @@ export function createCard(L) {
     }
     if (list.length > 3) t([TX(`외 ${list.length - 3}`, 12, 'Bold')], y - 8, CM);
     t([['동갑이니까, 위아래 없이.', '13.5px PreBlack', -0.4]], 484, CW / 2, { align: 'center' });
-    t([TX('출처: GenRank.com  ·  태어난 해: Wikidata', 9.5, 'SemiBold')], 503, CW / 2, { align: 'center' });
+    t([TX('출처: GenRank.com  ·  태어난 해: Wikidata, 위키백과 등', 9.5, 'SemiBold')], 503, CW / 2, { align: 'center' });
   }
   return { drawCard };
 }

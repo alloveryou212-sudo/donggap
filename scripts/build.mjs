@@ -23,6 +23,9 @@ const SITE = (process.env.SITE_URL || '').replace(/\/?$/, '/').replace(/^\/$/, '
 if (!fs.existsSync(DATA)) { console.error(`no data at ${path.relative(ROOT, DATA)}: run scripts/fetch-genrank.mjs and scripts/match-years.mjs first (see README)`); process.exit(1); }
 const S = JSON.parse(fs.readFileSync(DATA, 'utf8'));
 const Y1 = S.bark || +S.week.start.slice(0, 4);
+// Beside a year stands the name of the site it was read on. Where the data only says "공개 자료" (the site's name was long), the name is taken from the address.
+const siteOf = (url) => { try { const p = new URL(url).hostname.replace(/^(www|m)\./, '').split('.'), n = p.length > 2 && /^(co|or|ne|go|ac|com|net|org)$/.test(p[p.length - 2]) && p[p.length - 1].length === 2 ? 3 : 2; return p.slice(-n).join('.'); } catch { return null; } };
+for (const it of S.names) if (it.srcUrl && (!it.src || it.src === '공개 자료')) it.src = siteOf(it.srcUrl) || it.src;
 // every name gets an address of its own on this site
 const seen = new Set(); const slugify = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-+|-+$/g, '') || 'name';
 for (const it of S.names) { let s = slugify(it.slug || it.n), i = 2; while (seen.has(s)) s = slugify(it.slug || it.n) + '-' + i++; seen.add(s); it.id = s; }
@@ -30,6 +33,7 @@ const model = buildModel({ names: S.names, week: S.week, Y1, sample: !!S.note })
 const L = createKit(model), Yr = createYear(L), Home = createHome(L), Ray = createRay(L), Reading = createReading(L), Kind = createKind(L), Card = createCard(L), mc = measureCtx();
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const WEEK = `${model.week.y}년 ${model.week.w}주`;
+const N = (n) => n.toLocaleString('en-US');      // a count: 3,811 (years never go through this)
 
 // ---------- which characters each font must hold
 const used = {}; const use = (cls, text) => { const set = (used[cls] = used[cls] || new Set()); for (const ch of text) set.add(ch); };
@@ -42,26 +46,94 @@ const FONT_FILES = [['DG Gothic', 900, 'dg-gothic-900'], ['DG Gothic', 700, 'dg-
 const fontCss = (root) => FONT_FILES.map(([fam, w, f]) => `@font-face{font-family:"${fam}";font-weight:${w};font-style:normal;font-display:block;src:url(${root}fonts/${f}.woff2) format("woff2")}`).join('');
 const CSS = `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}
 .screen{overflow:hidden}.screen svg{display:block;width:100%;max-width:560px;margin:0 auto;overflow:visible}
-svg text{font-kerning:none;font-variant-ligatures:none}svg a{cursor:pointer;-webkit-tap-highlight-color:transparent}svg a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.doc,.foot{max-width:520px;margin:0 auto;padding:0 20px;font-family:"DG Gothic",system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.65;font-kerning:none}
-.doc{padding-top:26px;padding-bottom:44px}.doc a,.foot a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.1px}
+svg text{font-kerning:none;font-variant-ligatures:none}svg a{cursor:pointer;-webkit-tap-highlight-color:transparent}svg a:focus-visible{outline:none}svg a[data-nofo]:focus-visible{outline:2px solid currentColor;outline-offset:2px}svg .fo{opacity:0;pointer-events:none}svg a:focus-visible .fo{opacity:1}
+.doc,.foot{max-width:520px;margin:0 auto;padding:0 20px;font-family:"DG Gothic",system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.65;font-kerning:none;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.doc{padding-top:26px;padding-bottom:44px}.doc a,.foot a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.1px;position:relative}
+.doc a:focus-visible,.foot a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.doc a::after,.foot a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
 .bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;border-bottom:1.1px solid;padding-bottom:10px}.bar a{text-decoration:none}.bar b{font-weight:700;font-size:14px}
-.hj{font-family:"DG Serif",serif;font-weight:900}.n{font-family:"DG Digits",sans-serif;font-weight:900;font-size:1.22em;letter-spacing:.01em}
+.hj{font-family:"DG Serif",serif;font-weight:900;line-height:0}.n{font-family:"DG Digits",sans-serif;font-weight:900;font-size:1.22em;letter-spacing:.01em;line-height:0}
 .doc h1{font-weight:900;font-size:34px;line-height:1.18;letter-spacing:-.045em;margin:28px 0 12px}.doc h1 .n{font-size:1.5em;letter-spacing:0}.doc h1 .hj{font-size:1.1em;letter-spacing:0}
 .doc h2{font-weight:900;font-size:19px;letter-spacing:-.03em;margin:34px 0 8px}.doc p{margin:0 0 12px}.doc .lead{font-size:15.5px}.doc .small{font-size:12.5px}
-.rows{list-style:none;margin:18px 0 0;padding:0;border-top:1.1px solid}.rows li{padding:11px 0 12px;border-bottom:1.1px solid}.rows .k{display:block;font-weight:900;font-size:11.5px}.rows .nm{display:block;font-weight:900;font-size:25px;letter-spacing:-.04em;line-height:1.22;text-decoration:none;margin:1px 0 3px}.rows .mt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
-.foot{padding-top:20px;padding-bottom:36px;font-size:12.5px}.foot nav{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1.1px solid;padding-top:14px;margin-bottom:10px;font-weight:700;font-size:13.5px}.foot p{margin:0 0 4px}
+.rows{list-style:none;margin:18px 0 0;padding:0;border-top:1.1px solid}.rows li{padding:11px 0 12px;border-bottom:1.1px solid}.rows .k{display:block;font-weight:900;font-size:11.5px}.rows .nm{display:block;font-weight:900;font-size:25px;letter-spacing:-.04em;line-height:1.22;text-decoration:none;margin:1px 0 3px}.rows .mt{display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;font-size:12px}.rows .mt .yr{margin-left:auto;text-align:right}.rows .nm::after{top:-6px;bottom:-3px}.rows .mt a::after{top:-5px;bottom:-17px}
+.foot{padding-top:20px;padding-bottom:36px;font-size:12.5px}.foot nav{display:flex;flex-wrap:wrap;gap:9px 16px;border-top:1.1px solid;padding-top:14px;margin-bottom:12px;font-weight:700;font-size:13.5px}.foot nav span{display:flex;gap:16px;white-space:nowrap}.foot p{margin:0 0 4px}
 .screen{position:relative}.yi-input{position:absolute;opacity:0;border:0;border-radius:0;padding:0;margin:0;font-size:16px;line-height:1;background:transparent;color:transparent;caret-color:transparent;outline:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-#yi.on rect{animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
+#yi.on rect{stroke:currentColor;stroke-width:1.7;animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
 #yi .n9{transition:opacity .12s}#yi.ghost .n9{opacity:.3}#yi.bad .n9{animation:dg-shake .38s cubic-bezier(.36,.07,.19,.97)}@keyframes dg-shake{20%,60%{transform:translate(-4px,0)}40%,80%{transform:translate(4px,0)}}
 #yq.out{visibility:hidden}#yn{letter-spacing:-.25px}
 @view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
 html[data-dir=down]::view-transition-old(root){animation-name:dg-out-up}html[data-dir=down]::view-transition-new(root){animation-name:dg-in-up}
 html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[data-dir=up]::view-transition-new(root){animation-name:dg-in-down}
 @keyframes dg-out-up{to{transform:translateY(-100vh)}}@keyframes dg-in-up{from{transform:translateY(100vh)}}@keyframes dg-out-down{to{transform:translateY(100vh)}}@keyframes dg-in-down{from{transform:translateY(-100vh)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#yi.on rect,#yi.bad .n9{animation:none}}`;
+// ---------- links drawn on arcs: where a finger lands, and what the Tab key shows
+// A link on a curve has no useful box, since its words run along an arc. When a slice is put together each link gets, from what the
+// drawing already says: (1) a band to press, 44 units tall where its neighbours leave room (a later link wins where two bands meet), and
+// (2) a mark of its own for keyboard focus, in place of the browser's box: a rule under its words in their own colour, or a ring round a capsule.
+const f2 = (v) => +v.toFixed(2), listOf = (s) => s.trim().split(/\s+/).map(Number), attr = (s, k) => new RegExp(`(?:^|\\s)${k}="([^"]*)"`).exec(s)?.[1];
+const TAP = 44, HITP = (d, w, cap = '') => `<path class="hit" d="${d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${f2(w)}"${cap} pointer-events="stroke"/>`;
+function textRuns(inner) {      // every <text> of a link: where its glyphs start, how they turn, the largest size in it, its colour
+  const out = [];
+  for (const m of inner.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+    const pts = []; let fs = 0;
+    const take = (a) => { const x = attr(a, 'x'), y = attr(a, 'y'), f = +(attr(a, 'font-size') || 0); if (x == null || y == null) return; const xs = listOf(x), ys = listOf(y), rs = attr(a, 'rotate') ? listOf(attr(a, 'rotate')) : [0]; xs.forEach((v, i) => pts.push({ x: v, y: ys[Math.min(i, ys.length - 1)], a: rs[Math.min(i, rs.length - 1)] * Math.PI / 180 })); fs = Math.max(fs, f); };
+    take(m[1]); for (const t of m[2].matchAll(/<tspan\b([^>]*)>/g)) take(t[1]);
+    if (pts.length && fs) out.push({ fill: attr(m[1], 'fill') || 'currentColor', fs, pts });
+  }
+  return out;
+}
+// a line that follows a run of glyphs, `off` units below the baseline (above it when negative), to the far edge of the last glyph
+function along(run, off) {
+  const P = run.pts, f1 = (v) => +v.toFixed(1), q = (p, t = 0) => [f1(p.x - Math.sin(p.a) * off + Math.cos(p.a) * t), f1(p.y + Math.cos(p.a) * off + Math.sin(p.a) * t)], last = P[P.length - 1];
+  const adv = P.length > 1 ? Math.min(run.fs * 1.1, Math.max(run.fs * 0.3, Math.hypot(last.x - P[P.length - 2].x, last.y - P[P.length - 2].y))) : run.fs * 0.9;
+  // a point where the line has turned 3 degrees or run 28 units since the last one: enough to look round, and a third of the weight
+  const keep = [P[0]]; for (const p of P.slice(1)) { const k = keep[keep.length - 1]; if (Math.abs(p.a - k.a) >= 0.052 || Math.hypot(p.x - k.x, p.y - k.y) >= 28) keep.push(p); }
+  return [...keep.map((p) => q(p)), q(last, adv)];
+}
+const poly = (lines) => lines.map((pts) => 'M' + pts.map((p) => p.join(' ')).join('L')).join('');
+function arcOf(d) {      // the arcs the kit draws: M x0 y0 A r r 0 large 1 x1 y1, centre below the chord unless the arc is the larger one
+  const m = /^M(\S+) (\S+)A(\S+) \S+ 0 ([01]) 1 (\S+) (\S+)$/.exec(d); if (!m) return null;
+  const [x0, y0, r, , x1, y1] = [+m[1], +m[2], +m[3], 0, +m[5], +m[6]], c = Math.hypot(x1 - x0, y1 - y0) / 2; if (!(c > 0) || r < c) return null;
+  let nx = -(y1 - y0) / (2 * c), ny = (x1 - x0) / (2 * c); if ((ny < 0) !== (m[4] === '1')) { nx = -nx; ny = -ny; }
+  const h = Math.sqrt(r * r - c * c), cx = (x0 + x1) / 2 + nx * h, cy = (y0 + y1) / 2 + ny * h;
+  return { r, at: (r2) => `M${f2(cx + (x0 - cx) * r2 / r)} ${f2(cy + (y0 - cy) * r2 / r)}A${f2(r2)} ${f2(r2)} 0 ${m[4]} 1 ${f2(cx + (x1 - cx) * r2 / r)} ${f2(cy + (y1 - cy) * r2 / r)}` };
+}
+function wire(svg, bg) {
+  const links = [...svg.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => { const hit = /<path class="hit" d="([^"]+)"[^>]*?stroke-width="([\d.]+)"[^>]*\/>/.exec(m[2]), label = attr(m[1], 'aria-label') || ''; return { src: m[0], attrs: m[1], inner: m[2], hit: hit && { tag: hit[0], d: hit[1], w: +hit[2], arc: arcOf(hit[1]) }, meta: /^GenRank에서 |근거 보기$/.test(label) }; });
+  links.forEach((l, i) => {
+    let inner = l.inner, mark = '', lead = '';
+    const cap = /^<path d="([^"]+)" fill="none" stroke="([^"]+)" stroke-width="([\d.]+)" stroke-linecap="round"\/>/.exec(inner), runs = textRuns(inner);
+    // (1) the band to press
+    if (l.hit?.arc && l.hit.w < TAP) {
+      const { arc, w } = l.hit, prev = links[i - 1], next = links[i + 1], twin = (o) => (o?.meta && o.hit?.arc && Math.abs(o.hit.arc.r - arc.r) > 6 && Math.abs(o.hit.arc.r - arc.r) < 40 ? o.hit.arc.r : null);
+      let lo = arc.r - TAP / 2, hi = arc.r + TAP / 2;                                   // a ring's own link: the same band, taller
+      if (l.meta) {                                                                     // the small links under a name: its words stay above, so the band grows downward only
+        hi = arc.r + w / 2; lo = hi - TAP;
+        const below = l.meta && twin(next) != null && twin(next) < arc.r ? twin(next) : null, above = twin(prev) != null && twin(prev) > arc.r ? twin(prev) : null;
+        if (below != null) { hi = arc.r + 16; lo = (arc.r + below) / 2; }               // two lines stacked: they share the room, the upper one borrows a little from the name's descenders
+        else if (above != null) { hi = (arc.r + above) / 2; lo = Math.min(arc.r - 28, hi - 30); }
+      }
+      inner = inner.replace(l.hit.tag, HITP(arc.at((lo + hi) / 2), hi - lo));
+    } else if (!l.hit && cap && +cap[3] < 54) inner += HITP(cap[1], 54);                 // a capsule: taller to the finger, as long as it looks
+    else if (!l.hit && !cap && runs.length) inner += HITP(poly(runs.map((r) => along(r, -0.34 * r.fs))), TAP);
+    // (2) the mark for the Tab key
+    if (cap) lead = `<path class="fo" d="${cap[1]}" fill="none" stroke="${cap[2]}" stroke-width="${f2(+cap[3] + 9)}" stroke-linecap="round"/><path class="fo" d="${cap[1]}" fill="none" stroke="${bg || '#888'}" stroke-width="${f2(+cap[3] + 5)}" stroke-linecap="round"/>`;
+    else if (runs.length) {
+      const big = Math.max(...runs.map((r) => r.fs)), main = runs.filter((r) => r.fs >= big * 0.7), top = Math.max(...main.map((r) => r.fs)), off = 2 + 0.09 * top, lines = [];
+      for (const r of main) { const pts = along(r, off), before = lines[lines.length - 1], gap = before ? Math.hypot(pts[0][0] - before[before.length - 1][0], pts[0][1] - before[before.length - 1][1]) : Infinity; if (gap < 1.3 * top) before.push(...pts); else lines.push(pts); }
+      mark = `<path class="fo" d="${poly(lines)}" fill="none" stroke="${main[0].fill}" stroke-width="${top >= 20 ? 2.4 : 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    const at = inner.indexOf('<path class="hit"'), body = mark ? (at < 0 ? inner + mark : inner.slice(0, at) + mark + inner.slice(at)) : inner;
+    l.out = `<a${l.attrs}${cap || mark ? '' : ' data-nofo'}>${lead}${body}</a>`;
+  });
+  let i = 0; return svg.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, () => links[i++].out);
+}
+// The brand, the source and the neighbouring rings are drawn again at the top of every slice. For the Tab key each is one stop, the first.
+function oneStop(body) { const seen = new Set(); return body.replace(/<a (href="[^"]*" aria-label="[^"]*")/g, (m, k) => (seen.has(k) ? `<a tabindex="-1" ${k}` : (seen.add(k), m))); }
 function page({ root, pathname, title, desc, bg, fg, body, og, head = '' }) {
+  body = oneStop(body);
   const canonical = SITE ? SITE + pathname : null, ogUrl = og ? (SITE ? SITE + og : root + og) : null;
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -87,7 +159,7 @@ ${body}
 </html>
 `;
 }
-const slice = (inner, h, label, id) => { collectSvg(inner); for (const m of inner.matchAll(/ data-late="([^"]*)"/g)) use('pb', m[1]); return `<div class="screen"${id ? ` id="${id}"` : ''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="group" aria-label="${esc(label)}">${inner}</svg></div>\n`; };
+const slice = (inner, h, label, id, bg) => { inner = wire(inner, bg); collectSvg(inner); for (const m of inner.matchAll(/ data-late="([^"]*)"/g)) use('pb', m[1]); return `<div class="screen"${id ? ` id="${id}"` : ''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="group" aria-label="${esc(label)}">${inner}</svg></div>\n`; };
 const SRC = 'https://www.genrank.com/ko-kr';
 const grCat = (key) => `${SRC}/c/${key}`, grName = (it) => (it.slug ? `${SRC}/e/${encodeURIComponent(it.slug)}` : grCat(it.catKey));
 // where a name's year was read: the page it was found on (a Wikipedia article, a maker's own page), else its Wikidata item
@@ -97,22 +169,23 @@ const yearText = (y) => (y < 0 ? `기원전 ${-y}년` : `${y}년`), numY = (y) =
 const ageOf = (y) => Y1 - (y < 0 ? y + 1 : y);
 const urls = (root) => ({ home: root, source: SRC, year: (y) => (y >= model.Y0 && y <= Y1 ? `${root}y/${y}/` : null), kind: (k) => `${root}k/${k.key}/`, name: (it) => `${root}n/${it.id}/`, genrank: grName, genrankCat: (k) => grCat(k.key), basis: basisUrl });
 function footer(root, o = {}) {
-  const html = `<footer class="foot"><nav>${o.newer ? `<a href="${root}y/${o.newer}/">위로 ${o.newer}</a>` : ''}${o.older ? `<a href="${root}y/${o.older}/">아래로 ${o.older}</a>` : ''}<a href="${root}">첫 화면</a><a href="${root}#read">나이테 읽기</a><a href="${root}pith/">고갱이</a><a href="${root}about/">만든 방법</a></nav>
+  const rings = `${o.newer ? `<a href="${root}y/${o.newer}/">위로 ${o.newer}</a>` : ''}${o.older ? `<a href="${root}y/${o.older}/">아래로 ${o.older}</a>` : ''}`;      // the two groups break apart as wholes on a narrow screen
+  const html = `<footer class="foot"><nav>${rings ? `<span>${rings}</span>` : ''}<span><a href="${root}">첫 화면</a><a href="${root}#read">나이테 읽기</a><a href="${root}pith/">고갱이</a><a href="${root}about/">만든 방법</a></span></nav>
 <p>출처: <a href="${SRC}" target="_blank" rel="noopener">GenRank.com</a> · ${WEEK} 측정. AI가 답에서 추천한 이름이며, 품질이나 판매 순위가 아닙니다.</p>
 <p>태어난 해의 근거는 이름마다 달아 둔 고리에 있습니다(Wikidata, 위키백과, 공식 사이트 등). 간지는 양력 해를 따랐습니다.${model.sample ? ' 지금은 견본 자료로 지은 미리보기입니다.' : ''}</p></footer>`;
   collectDoc(html); return html;
 }
 const bar = (root) => `<div class="bar"><a href="${root}"><b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WEEK}</span></div>`;
-const row = (root, it, o = {}) => `<li><span class="k">${esc(o.lead || it.k)}</span><a class="nm" href="${root}n/${it.id}/">${esc(it.n)}</a><span class="mt"><a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a><span><a href="${it.y >= model.Y0 ? `${root}y/${it.y}/` : `${root}pith/`}">${numY(it.y)}${it.y < 0 ? '년' : ''}${it.c ? ' 무렵' : ''} ${esc(it.b)}</a>${basisUrl(it) ? ` · <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 ${esc(basisName(it))} ↗</a>` : ''}</span></span></li>`;
-const doc = (root, inner) => { const html = `<main class="doc">${bar(root)}${inner}</main>`; collectDoc(html); return html; };
+const row = (root, it, o = {}) => `<li><span class="k">${esc(o.lead || it.k)}</span><a class="nm" href="${root}n/${it.id}/">${esc(it.n)}</a><span class="mt"><a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a><span class="yr"><a href="${it.y >= model.Y0 ? `${root}y/${it.y}/` : `${root}pith/`}">${numY(it.y)}${it.y < 0 ? '년' : ''}${it.c ? ' 무렵' : ''} ${esc(it.b)}</a>${basisUrl(it) ? ` · <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 ${esc(basisName(it))} ↗</a>` : ''}</span></span></li>`;
+const doc = (root, inner, o = {}) => { const html = `<main class="doc">${o.bar === false ? '' : bar(root)}${inner}</main>`; collectDoc(html); return html; };
 
 // ---------- pages
 function homePage() {
   const root = './', U = urls(root), g = gz(Y1);
   const a = new SvgCtx(mc); Home.drawHome(a, U);
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
-  const body = `<main>\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home')}${slice(b.toString(), r.h, '나이테 읽기: 분야마다 한가운데 나이테', 'read')}</main>\n${footer(root)}`;
-  write('index.html', page({ root, pathname: '', title: '동갑내기 同甲: AI가 추천한 이름을 태어난 해의 나이테에', desc: `이번 주에 AI가 추천한 이름 ${model.total}개를 태어난 해의 나이테에 세웠습니다. 같은 나이테에 선 이름이 동갑입니다. 몇 년생인지 넣으면 나와 동갑인 이름이 나옵니다. 출처: GenRank.com, ${WEEK}.`, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png' }));
+  const body = `<main>\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 분야마다 한가운데 나이테', 'read', g.pal.bg)}</main>\n${footer(root)}`;
+  write('index.html', page({ root, pathname: '', title: '동갑내기 同甲: AI가 추천한 이름을 태어난 해의 나이테에', desc: `이번 주에 AI가 추천한 이름 ${N(model.total)}개를 태어난 해의 나이테에 세웠습니다. 같은 나이테에 선 이름이 동갑입니다. 몇 년생인지 넣으면 나와 동갑인 이름이 나옵니다. 출처: GenRank.com, ${WEEK}.`, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png' }));
 }
 function yearPage(year) {
   const g = gz(year), k = L.cnt(year), names = model.namesOf[year] || [], root = '../../';
@@ -120,11 +193,11 @@ function yearPage(year) {
   if (dated.length) write(`y/${year}/dongap.ics`, ics(year, dated));
   const U = { ...urls(root), names: k ? '#names' : null, card: 'card.png', ray: '#ddi', ics: dated.length ? 'dongap.ics' : null };
   const a = new SvgCtx(mc); Yr.drawHero(a, year, U);
-  let body = `<main data-year="${year}">\n${slice(a.toString(), H, `${year}년 ${g.ko}년의 나이테`, 'ring')}`;
-  if (k) { const b = new SvgCtx(mc), r = Yr.drawNames(b, year, U); body += slice(b.toString(), r.h, `${year}년에 태어나 아직 불리는 이름 ${k}개`, 'names'); }
+  let body = `<main data-year="${year}">\n${slice(a.toString(), H, `${year}년 ${g.ko}년의 나이테`, 'ring', g.pal.bg)}`;
+  if (k) { const b = new SvgCtx(mc), r = Yr.drawNames(b, year, U); body += slice(b.toString(), r.h, `${year}년에 태어나 아직 불리는 이름 ${k}개`, 'names', g.pal.bg); }
   const rest = names.filter((x) => !model.showOf[year].includes(x));
-  if (rest.length) body += doc(root, `<h2>같은 나이테에 선 나머지 이름 <span class="n">${rest.length}</span>개</h2><ol class="rows">${rest.map((x) => row(root, x)).join('')}</ol>`).replace('<main class="doc">' + bar(root), '<div class="doc" id="rest" style="padding-top:6px">').replace('</main>', '</div>') + '\n';
-  { const c = new SvgCtx(mc), r = Ray.drawRay(c, year, U); body += slice(c.toString(), r.h, `${year}년생의 띠동갑과 환갑`, 'ddi'); }
+  if (rest.length) body += doc(root, `<h2>같은 나이테에 선 나머지 이름 <span class="n">${N(rest.length)}</span>개</h2><ol class="rows">${rest.map((x) => row(root, x)).join('')}</ol>`, { bar: false }).replace('<main class="doc">', '<div class="doc" id="rest" style="padding-top:6px">').replace('</main>', '</div>') + '\n';
+  { const c = new SvgCtx(mc), r = Ray.drawRay(c, year, U); body += slice(c.toString(), r.h, `${year}년생의 띠동갑과 환갑`, 'ddi', g.pal.bg); }
   body += `</main>\n${footer(root, { newer: year < Y1 ? year + 1 : null, older: year > model.Y0 ? year - 1 : null })}`;
   const title = `${year}년생 동갑내기: ${g.ko}년, ${g.el.adj} ${g.animal}의 해`;
   const desc = k ? `${year}년(${g.ko}년)에 태어나 이번 주에도 AI가 추천하는 이름 ${k}개: ${names.slice(0, 4).map((x) => x.n).join(', ')}${k > 4 ? ' 외' : ''}. 같은 나이테에 선 이름이 동갑입니다. 출처: GenRank.com, ${WEEK}.`
@@ -134,9 +207,9 @@ function yearPage(year) {
 function kindPage(kind) {
   const root = '../../', U = urls(root), a = new SvgCtx(mc), r = Kind.drawKind(a, kind, U);
   const list = model.names.filter((x) => x.k === kind.k).sort((p, q) => q.y - p.y || p.n.localeCompare(q.n, 'ko'));
-  const inner = `<h1>${esc(kind.k)}, 어린 이름부터</h1><p class="lead">GenRank ${esc(kind.cat)} 순위에서 태어난 해를 찾은 이름 <span class="n">${list.length}</span>개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.</p><ol class="rows">${list.map((it) => row(root, it, { lead: `${yearText(it.y)} · ${gz(it.y).ko}년` })).join('')}</ol>`;
-  const body = `<main>\n${slice(a.toString(), r.h, `${kind.k}의 나이테 읽기`, 'read')}</main>\n<div style="background:${BONE};color:${INK}">${doc(root, inner).replace('<main class="doc">', '<div class="doc">').replace('</main>', '</div>')}</div>\n${footer(root)}`;
-  write(`k/${kind.key}/index.html`, page({ root, pathname: `k/${kind.key}/`, title: `${kind.k}의 나이: 이름의 절반은 ${kind.median}년 뒤에 태어났습니다 | 동갑내기`, desc: `AI가 이번 주에 추천한 ${kind.k} 이름 ${list.length}개를 태어난 해로 세웠습니다. 한가운데 나이테는 ${kind.median}년, 가장 오래된 이름은 ${kind.oldest.n}(${yearText(kind.oldest.y)}), 가장 어린 이름은 ${kind.youngest.n}(${yearText(kind.youngest.y)}). 출처: GenRank.com, ${WEEK}.`, bg: gz(Y1).pal.bg, fg: gz(Y1).pal.fg, body, og: 'og.png' }));
+  const inner = `<h1>${esc(kind.k)}, 어린 이름부터</h1><p class="lead">GenRank ${esc(kind.cat)} 순위에서 태어난 해를 찾은 이름 <span class="n">${N(list.length)}</span>개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.</p><ol class="rows">${list.map((it) => row(root, it, { lead: `${yearText(it.y)} · ${gz(it.y).ko}년` })).join('')}</ol>`;
+  const body = `<main>\n${slice(a.toString(), r.h, `${kind.k}의 나이테 읽기`, 'read', gz(Y1).pal.bg)}</main>\n<div style="background:${BONE};color:${INK}">${doc(root, inner, { bar: false }).replace('<main class="doc">', '<div class="doc">').replace('</main>', '</div>')}</div>\n${footer(root)}`;
+  write(`k/${kind.key}/index.html`, page({ root, pathname: `k/${kind.key}/`, title: `${kind.k}의 나이: 이름의 절반은 ${kind.median}년 뒤에 태어났습니다 | 동갑내기`, desc: `AI가 이번 주에 추천한 ${kind.k} 이름 ${N(list.length)}개를 태어난 해로 세웠습니다. 한가운데 나이테는 ${kind.median}년, 가장 오래된 이름은 ${kind.oldest.n}(${yearText(kind.oldest.y)}), 가장 어린 이름은 ${kind.youngest.n}(${yearText(kind.youngest.y)}). 출처: GenRank.com, ${WEEK}.`, bg: gz(Y1).pal.bg, fg: gz(Y1).pal.fg, body, og: 'og.png' }));
 }
 function namePage(it) {
   const root = '../../', inTree = it.y >= model.Y0, g = gz(it.y), pal = inTree ? g.pal : PAL[4], mates = (inTree ? model.namesOf[it.y] : model.old).filter((x) => x !== it), age = ageOf(it.y);
@@ -145,16 +218,16 @@ function namePage(it) {
   const inner = `<h1>${esc(it.n)}</h1><p class="lead">${numY(it.y)}년${it.c ? ' 무렵' : ''} ${esc(it.b)}. <span class="hj">${g.stem}${g.branch}</span> ${g.ko}년, ${g.el.adj} ${g.animal}의 해에 태어나 ${age <= 0 ? '올해 태어난 이름' : age < 200 ? `올해 ${numBare(age)}` : `올해 <span class="n">${age.toLocaleString('en-US')}</span>살${it.c ? '쯤' : ''}`}입니다.</p>
 <p>이번 주 AI 추천에서 <a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a>${basisUrl(it) ? ` · 태어난 해의 <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 ${esc(basisName(it))} ↗</a>` : ''}</p>
 <p><a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테로` : '고갱이로'}</a></p>
-<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${mates.length}</span>개` : '같은 나이테에 선 이름은 아직 없습니다'}</h2>${mates.length ? `<ol class="rows">${shown.map((x) => row(root, x)).join('')}</ol>` : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:14px">순위가 앞선 ${countWord(shown.length)} 이름만 가나다순으로 적었습니다. 나머지 <span class="n">${mates.length - shown.length}</span>개는 <a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테` : '고갱이'}</a>에 있습니다.</p>` : ''}`;
+<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${N(mates.length)}</span>개` : '같은 나이테에 선 이름은 아직 없습니다'}</h2>${mates.length ? `<ol class="rows">${shown.map((x) => row(root, x)).join('')}</ol>` : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:14px">순위가 앞선 ${countWord(shown.length)} 이름만 가나다순으로 적었습니다. 나머지 <span class="n">${N(mates.length - shown.length)}</span>개는 <a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테` : '고갱이'}</a>에 있습니다.</p>` : ''}`;
   write(`n/${it.id}/index.html`, page({ root, pathname: `n/${it.id}/`, title: `${it.n}: ${yearText(it.y)}생, ${g.ko}년 ${g.animal}띠 | 동갑내기`, desc: `${it.n}: ${yearText(it.y)}${it.c ? ' 무렵' : ''} ${it.b}. 이번 주 AI 추천에서 GenRank ${it.cat} ${it.r}위. ${mates.length ? `동갑은 ${mates.slice(0, 3).map((x) => x.n).join(', ')}${mates.length > 3 ? ' 외' : ''}.` : ''} 출처: GenRank.com, ${WEEK}.`, bg: pal.bg, fg: pal.fg, body: `${doc(root, inner)}\n${footer(root)}`, og: inTree ? `y/${it.y}/og.png` : 'og.png' }));
 }
 function pithPage() {
-  const root = '../', inner = `<h1>고갱이: <span class="n">${model.Y0 - 1}</span>년과 그 전</h1><p class="lead">나이테는 ${model.Y0}년부터 셉니다. 그보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 <span class="n">${model.old.length}</span>개는 나무 한가운데 고갱이에 서 있습니다.</p><ol class="rows">${model.old.map((x) => row(root, x, { lead: `${yearText(x.y)} · ${gz(x.y).ko}년` })).join('')}</ol>`;
-  write('pith/index.html', page({ root, pathname: 'pith/', title: `고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름 | 동갑내기`, desc: `${model.Y0}년보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 ${model.old.length}개: ${model.old.slice(0, 4).map((x) => x.n).join(', ')}. 출처: GenRank.com, ${WEEK}.`, bg: INK, fg: BONE, body: `${doc(root, inner)}\n${footer(root, { newer: model.Y0 })}`, og: 'og.png' }));
+  const root = '../', inner = `<h1>고갱이: <span class="n">${model.Y0 - 1}</span>년과 그 전</h1><p class="lead">나이테는 ${model.Y0}년부터 셉니다. 그보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 <span class="n">${N(model.old.length)}</span>개는 나무 한가운데 고갱이에 서 있습니다.</p><ol class="rows">${model.old.map((x) => row(root, x, { lead: `${yearText(x.y)} · ${gz(x.y).ko}년` })).join('')}</ol>`;
+  write('pith/index.html', page({ root, pathname: 'pith/', title: `고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름 | 동갑내기`, desc: `${model.Y0}년보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 ${N(model.old.length)}개: ${model.old.slice(0, 4).map((x) => x.n).join(', ')}. 출처: GenRank.com, ${WEEK}.`, bg: INK, fg: BONE, body: `${doc(root, inner)}\n${footer(root, { newer: model.Y0 })}`, og: 'og.png' }));
 }
 function aboutPage() {
   const root = '../', src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ week: WEEK, total: model.total.toLocaleString('en-US'), undatedLine: (S.undated_count ?? model.undated) > 0 ? ` 해를 찾지 못한 이름 <span class="n">${(S.undated_count ?? model.undated).toLocaleString('en-US')}</span>개는 세우지 않았습니다. 대부분 순위가 뒤쪽인 앱과 서비스로, 공개된 자료에서 처음 나온 해를 확인하지 못한 것들입니다.` : '', y0: model.Y0, y1: Y1, kinds: model.kinds.length, byHand: model.names.filter((x) => x.srcUrl && !x.qid).length.toLocaleString('en-US'), byWiki: model.names.filter((x) => x.srcUrl && x.qid).length.toLocaleString('en-US') })[k] ?? '');
-  write('about/index.html', page({ root, pathname: 'about/', title: '만든 방법: 동갑내기는 무엇을 어떻게 세웠나', desc: '동갑내기가 GenRank의 주간 AI 추천 데이터와 Wikidata의 태어난 해를 어떻게 맞추고, 나이테 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.', bg: BONE, fg: INK, body: `${doc(root, src)}\n${footer(root)}`, og: 'og.png' }));
+  write('about/index.html', page({ root, pathname: 'about/', title: '만든 방법: 동갑내기는 무엇을 어떻게 세웠나', desc: '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개된 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.', bg: BONE, fg: INK, body: `${doc(root, src)}\n${footer(root)}`, og: 'og.png' }));
 }
 function notFound() {
   const g = gz(Y1 + 1), inner = `<h1>아직 자라지 않은 나이테입니다</h1><p class="lead">찾으시는 쪽이 없습니다. 나이테는 ${model.Y0}년부터 ${Y1}년까지 있습니다.</p><p><a href="${SITE || '/'}">첫 화면으로</a></p>`;

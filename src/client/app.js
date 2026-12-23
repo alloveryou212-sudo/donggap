@@ -18,7 +18,7 @@ if (yi) {
   Object.assign(input, { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', className: 'yi-input', value: '' });
   input.setAttribute('aria-label', '태어난 해 네 자리');
   input.setAttribute('enterkeyhint', 'go');
-  screen.appendChild(input);
+  screen.insertBefore(input, svg);      // ahead of the drawing in the page, so the Tab key reaches the field before the capsule beside it
   const place = () => { const a = yi.getBoundingClientRect(), b = screen.getBoundingClientRect(); if (!a.width) return; Object.assign(input.style, { left: a.left - b.left - 8 + 'px', top: a.top - b.top - 8 + 'px', width: a.width + 16 + 'px', height: a.height + 16 + 'px' }); };
   const show = (v) => {
     const xs = [], ys = [];
@@ -57,16 +57,23 @@ if (yi) {
 }
 
 // ---------- crossing rings: the new page slides in from the side of the tree it lies on (browsers with view transitions)
+// A slide that cannot run (the next address is a picture or a calendar file, or the browser gives up) rejects its promises: nobody is
+// waiting for them, so they are answered here and nothing lands in the console.
 const yearOf = (url) => { const m = /\/y\/(\d{4})\//.exec(url || ''); return m ? +m[1] : null; };
+const quiet = (vt) => { for (const k of ['ready', 'finished', 'updateCallbackDone']) vt[k]?.catch(() => {}); };
 addEventListener('pagereveal', (e) => {
   if (!e.viewTransition) return;
+  quiet(e.viewTransition);
   const from = yearOf(self.navigation?.activation?.from?.url), to = yearOf(location.href);
   if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
-  e.viewTransition.finished.finally(() => { delete document.documentElement.dataset.dir; });
+  e.viewTransition.finished.catch(() => {}).finally(() => { delete document.documentElement.dataset.dir; });
 });
 addEventListener('pageswap', (e) => {
   if (!e.viewTransition) return;
-  const from = yearOf(location.href), to = yearOf(e.activation?.entry?.url);
+  quiet(e.viewTransition);
+  const next = e.activation?.entry?.url || '';
+  if (!/\/(?:index\.html)?(?:[?#].*)?$/.test(next)) { e.viewTransition.skipTransition(); return; }      // not a page of the site: nothing to slide to
+  const from = yearOf(location.href), to = yearOf(next);
   if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
 });
 
