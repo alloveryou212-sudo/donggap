@@ -136,10 +136,12 @@ function kindPage(kind) {
 }
 function namePage(it) {
   const root = '../../', inTree = it.y >= model.Y0, g = gz(it.y), pal = inTree ? g.pal : PAL[4], mates = (inTree ? model.namesOf[it.y] : model.old).filter((x) => x !== it), age = Y1 - it.y;
+  // a full ring can hold hundreds of names: a name's own page lists the twelve best ranked of them, in the ring's order
+  const best = new Set(mates.slice().sort((p, q) => p.r - q.r).slice(0, 12)), shown = mates.filter((x) => best.has(x)), countWord = (n) => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'][n] || String(n);
   const inner = `<h1>${esc(it.n)}</h1><p class="lead"><span class="n">${it.y}</span>년 ${esc(it.b)}. <span class="hj">${g.stem}${g.branch}</span> ${g.ko}년, ${g.el.adj} ${g.animal}의 해에 태어나 ${age > 0 ? `올해 ${numBare(age)}` : '올해 태어난 이름'}입니다.</p>
 <p>이번 주 AI 추천에서 <a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a>${basisUrl(it) ? ` · 태어난 해의 <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 Wikidata ↗</a>` : ''}</p>
 <p><a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테로` : '고갱이로'}</a></p>
-<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${mates.length}</span>개` : '같은 나이테에 선 이름은 아직 없습니다'}</h2>${mates.length ? `<ol class="rows">${mates.map((x) => row(root, x)).join('')}</ol>` : ''}`;
+<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${mates.length}</span>개` : '같은 나이테에 선 이름은 아직 없습니다'}</h2>${mates.length ? `<ol class="rows">${shown.map((x) => row(root, x)).join('')}</ol>` : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:14px">순위가 앞선 ${countWord(shown.length)} 이름만 가나다순으로 적었습니다. 나머지 <span class="n">${mates.length - shown.length}</span>개는 <a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테` : '고갱이'}</a>에 있습니다.</p>` : ''}`;
   write(`n/${it.id}/index.html`, page({ root, pathname: `n/${it.id}/`, title: `${it.n}: ${it.y}년생, ${g.ko}년 ${g.animal}띠 | 동갑내기`, desc: `${it.n}${it.y >= 1 ? `: ${it.y}년 ${it.b}` : ''}. 이번 주 AI 추천에서 GenRank ${it.cat} ${it.r}위. ${mates.length ? `동갑은 ${mates.slice(0, 3).map((x) => x.n).join(', ')}${mates.length > 3 ? ' 외' : ''}.` : ''} 출처: GenRank.com, ${WEEK}.`, bg: pal.bg, fg: pal.fg, body: `${doc(root, inner)}\n${footer(root)}`, og: inTree ? `y/${it.y}/og.png` : 'og.png' }));
 }
 function pithPage() {
