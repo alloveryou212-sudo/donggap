@@ -42,8 +42,9 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   // 3. the capsule alone, a year before the first ring, a year that has not grown, a half-typed year
   await click(go); ok('capsule opens the remembered year', shown() === '1984'); await PV.open('');
   await type('1850'); await sleep(520); ok('1850 opens the pith', /고갱이/.test(shown()), shown()); await PV.open('');
-  await type('2031'); ok('2031 is refused and says why', yi.classList.contains('bad') && go.classList.contains('off') && /2031년은 아직 자라지 않았어요/.test(d.getElementById('yn')?.textContent || '') && d.getElementById('yq').classList.contains('out'), d.getElementById('yn')?.textContent);
-  await sleep(1000); ok('then the field goes back to the last good year', txt.textContent === '1850' && !go.classList.contains('off') && shown() === 'home');
+  await type('2031'); ok('2031 is refused and says why', yi.classList.contains('bad') && go.classList.contains('off') && /2031년은 아직 자라지 않았(어요|습니다)/.test(d.getElementById('yn')?.textContent || '') && d.getElementById('yq').classList.contains('out'), d.getElementById('yn')?.textContent);
+  ok('the refused year empties the field at once, so the next key starts afresh', input.value === '');
+  await sleep(2500); ok('then the field goes back to the last good year, and the line goes with it', txt.textContent === '1850' && !go.classList.contains('off') && shown() === 'home' && !d.getElementById('yn') && !d.getElementById('yq').classList.contains('out'));
   await type('20'); ok('two digits: capsule is off', txt.textContent === '20' && go.classList.contains('off')); input.dispatchEvent(new w.Event('blur')); ok('leaving the field restores the year', txt.textContent === '1850' && !go.classList.contains('off'));
   await type('１９９８'); await sleep(520); ok('full-width digits count', shown() === '1998', shown()); 
   // 4. back by the address hash
@@ -52,8 +53,17 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   fs.renameSync(path.join(DIR, 'p/y1901.js'), path.join(DIR, 'p/y1901.js.off')); await PV.open('y/1901/'); fs.renameSync(path.join(DIR, 'p/y1901.js.off'), path.join(DIR, 'p/y1901.js'));
   ok('a page that fails to load leaves the old page and says so', shown() === '2021' && /불러오지 못했어요/.test(d.querySelector('.pv-toast')?.textContent || ''));
   await PV.open('y/1901/'); ok('and a second try works', shown() === '1901');
+  // 이름 찾기 inside the preview: the page comes in after the script ran, and its names come from a file beside the page files
+  await PV.open('find/'); { const fi = view.querySelector('#fi'), one = JSON.parse(d.getElementById('pv-data').textContent).names[0];
+    fi.dispatchEvent(new w.Event('focus')); fi.value = '1998'; fi.dispatchEvent(new w.Event('input')); await sleep(500);
+    ok('이름 찾기: a year offers its ring', /y\/1998\/$/.test(view.querySelector('#fr li a')?.getAttribute('href') || ''), view.querySelector('#fs')?.textContent);
+    fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300);
+    const n = view.querySelectorAll('#fr li').length, first = view.querySelector('#fr li a.nm');
+    ok('이름 찾기: a typed name is found', n > 0 && /스타크/.test(first?.textContent || ''), `${n} results, first ${first?.textContent}; ${view.querySelector('#fs')?.textContent}`);
+    fi.value = 'zzzzqqq'; fi.dispatchEvent(new w.Event('input')); await sleep(300); ok('이름 찾기: a name that is not on the tree says so', view.querySelectorAll('#fr li').length === 0 && /없습니다/.test(view.querySelector('#fs')?.textContent || ''));
+    fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300); await click(view.querySelector('#fr li a.nm')); await sleep(80); ok('이름 찾기: a result opens its name page', /^n\//.test(PV.at()) && !!one, PV.at()); }
   // 5. every page, every link
-  const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about'];
+  const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about', 'find'];
   const data = JSON.parse(d.getElementById('pv-data').textContent); data.names.forEach((_, i) => keys.push('n' + i)); data.cards.forEach((y) => keys.push('c' + y));
   let links = 0, inner = 0, ics = 0; const ext = new Map(), bad = [], idsOf = new Map();
   const ids = async (key) => { if (!idsOf.has(key)) { await PV.open(PV.pathOf(key)); idsOf.set(key, new Set([...(home.hidden ? view : home).querySelectorAll('[id]')].map((e) => e.id))); } return idsOf.get(key); };

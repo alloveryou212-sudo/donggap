@@ -16,7 +16,7 @@
     if ((m = /^y\/(\d{4})\/card\.png$/.exec(path))) return D.cards.includes(+m[1]) ? 'c' + m[1] : null;
     if ((m = /^k\/([a-z0-9-]+)\/$/.exec(path))) return D.kinds.includes(m[1]) ? 'k-' + m[1] : null;
     if ((m = /^n\/([^/]+)\/$/.exec(path))) return nameIx.has(m[1]) ? 'n' + nameIx.get(m[1]) : null;
-    return path === 'pith/' || path === 'about/' ? path.slice(0, -1) : null;
+    return path === 'pith/' || path === 'about/' || path === 'find/' ? path.slice(0, -1) : null;
   };
   const pathOf = (key) => {
     let m;
@@ -24,7 +24,7 @@
     if ((m = /^([yc])(\d{4})$/.exec(key))) return m[1] === 'y' ? `y/${m[2]}/` : `y/${m[2]}/card.png`;
     if ((m = /^k-([a-z0-9-]+)$/.exec(key))) return `k/${m[1]}/`;
     if ((m = /^n(\d+)$/.exec(key))) return D.names[+m[1]] != null ? `n/${D.names[+m[1]]}/` : null;
-    return key === 'pith' || key === 'about' ? key + '/' : null;
+    return key === 'pith' || key === 'about' || key === 'find' ? key + '/' : null;
   };
   const resolve = (href) => {
     try { const u = new URL(href, `${ORIGIN}/${cur}`); return u.origin === ORIGIN ? { path: decodeURIComponent(u.pathname.slice(1)), hash: decodeURIComponent(u.hash.slice(1)) } : null; } catch { return null; }
@@ -71,7 +71,7 @@
   const setHash = (key) => { try { if (location.hash.slice(1) !== key) location.hash = key; } catch { /* a frame that keeps its address to itself */ } };
   async function open(path, hash = '', { push = true } = {}) {
     const key = keyOf(path);
-    if (!key) { toast(/\.ics$/.test(path) ? '달력 파일은 실제 사이트에서 받을 수 있어요' : '미리보기에는 없는 쪽이에요'); return; }
+    if (!key) { toast(/\.ics$/.test(path) ? '달력 파일은 실제 사이트에서 받을 수 있어요' : '미리보기에는 없는 페이지예요'); return; }
     if (path === want) { if (path === cur) jump(hash, true); return; }
     const my = ++seq; want = path;
     clearTimeout(busy); busy = setTimeout(() => root.classList.add('pv-busy'), 220);
@@ -83,9 +83,10 @@
     const swap = () => {
       if (key === 'home') { view.hidden = true; view.innerHTML = ''; home.hidden = false; }
       else { view.innerHTML = pg.h; home.hidden = true; view.hidden = false; }
-      root.style.background = pg.bg; root.style.color = pg.fg; if (theme) theme.setAttribute('content', pg.bg); document.title = pg.t;
+      root.style.background = pg.bg; root.style.color = pg.fg; root.style.setProperty('--b', pg.bg); root.style.setProperty('--f', pg.fg); if (theme) theme.setAttribute('content', pg.bg); document.title = pg.t;
       cur = path; jump(hash, false);
       if (key === 'home') dispatchEvent(new Event('resize'));      // the year field measures where its digits are
+      else dispatchEvent(new Event('dg-page'));                        // the site's script looks at the page that has just come in (the field on 이름 찾기)
     };
     let moved = false;
     if (!reduced && document.startViewTransition) {

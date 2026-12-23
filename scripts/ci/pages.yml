@@ -31,12 +31,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: python3 -m pip install fonttools brotli
+      - run: python3 -m pip install fonttools brotli pillow   # pillow: the cards and link pictures are saved in 256 colours, a third of the weight
       - uses: actions/configure-pages@v5
         id: pages
       - name: Build the site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}   # the about page links the code and says where to report a wrong year
         run: node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

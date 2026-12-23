@@ -1,0 +1,82 @@
+// The page's own CSS: the drawn slices, and the HTML parts under them (lists, navigation, footer, text).
+// One length rules both: --cap, the widest the 390-unit column may be. A slice is an SVG that wide; an HTML part is a box that wide (.doc)
+// whose type is set in em on a base of 15/390 of the box (cqw), so its words and edges keep step with the drawing at every window size.
+// Below 364 px the base stops at 14 px: drawn letters may shrink with a small phone, a list has to stay readable.
+// On a wide screen the column follows the window's height (54vh): a slice is 844 units tall and its last thing to press sits near 700, so the whole of a first slice is in view at any height from 780 px up.
+export function siteCss({ PAL, BONE, INK }) {
+  const NE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.3 8.7L8.7 1.3M3.4 1.3H8.7V6.6' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E")`;
+  // a year's colour in the year index: the columns run 0..9, and the last digit of a year gives its stem (0,1 庚辛 · 2,3 壬癸 · 4,5 甲乙 · 6,7 丙丁 · 8,9 戊己)
+  const stem = [PAL[3].bg, PAL[4].bg, PAL[0].bg, PAL[1].bg, PAL[2].bg].map((c, i) => `.yx a:nth-child(10n+${2 * i + 1}),.yx a:nth-child(10n+${2 * i + 2}){--c:${c}}`).join('');
+  const P = {
+    base: `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}
+:root{--cap:560px;--ln:1.1px;--ne:${NE}}
+@media (min-width:900px){:root{--cap:clamp(420px,54vh,760px)}}
+.screen{position:relative;overflow:hidden}.screen svg{display:block;width:100%;max-width:var(--cap);margin:0 auto;overflow:visible;pointer-events:none}.screen svg a{pointer-events:auto}
+svg text{font-kerning:none;font-variant-ligatures:none}svg a{cursor:pointer;-webkit-tap-highlight-color:transparent}svg a:focus-visible{outline:none}svg a[data-nofo]:focus-visible{outline:2px solid currentColor;outline-offset:2px}svg .fo{opacity:0;pointer-events:none;transition:opacity .12s}svg a:focus-visible .fo{opacity:1}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+main,.foot{overflow:hidden}@supports (overflow:clip){main,.foot{overflow:visible;overflow-x:clip}}
+.band{background:var(--b);color:var(--f)}
+.doc{width:100%;max-width:var(--cap);margin:0 auto;container-type:inline-size}
+.w{padding:1.6em 5.128% 2.9em;font:600 15px/1.65 "DG Gothic",system-ui,-apple-system,sans-serif;font-size:clamp(14px,3.846cqw,30px);font-kerning:none;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.w a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:var(--ln);position:relative}
+.w a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.w a::before{content:"";position:absolute;left:0;right:0;top:-13px;bottom:-13px}
+@supports ((mask-image:none) or (-webkit-mask-image:none)){.w a.x::after{content:"";display:inline-block;width:.58em;height:.58em;margin-left:.32em;background:currentColor;-webkit-mask:var(--ne) center/contain no-repeat;mask:var(--ne) center/contain no-repeat}}
+.hj{font-family:"DG Serif",serif;font-weight:900;line-height:0}.n{font-family:"DG Digits","Arial Narrow","Roboto Condensed",sans-serif;font-weight:900;font-size:1.22em;letter-spacing:.01em;line-height:0}
+.w h1{font-weight:900;font-size:1.6em;line-height:1.2;letter-spacing:-.045em;margin:0 0 .5em;text-wrap:balance}
+.w h2{font-weight:900;font-size:1.267em;line-height:1.3;letter-spacing:-.03em;margin:1.9em 0 .45em;text-wrap:balance}.w h2:first-child,.w h1+h2{margin-top:0}
+.w p{margin:0 0 .8em}.w .lead{font-size:1.033em}.w .small{font-size:.833em}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:.8em;font-size:.8em}.bar a{text-decoration:none}.bar b{font-weight:900;font-size:1.17em}.bar .mk{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.17em;margin-right:.4em}
+.cap,.kc>li>a,.kc>li>span{display:inline-block;box-sizing:border-box;min-height:2.3em;padding:.36em 1em .4em;border:var(--ln) solid;border-radius:99em;font-weight:900;font-size:.867em;line-height:1.5;text-decoration:none;white-space:nowrap}
+.cap::before,.kc>li>a::before{top:-5px;bottom:-5px}.kc [aria-current],.cap.on{background:var(--f);color:var(--b);border-color:var(--f)}
+details.fold{margin:1.1em 0 0}details.fold>summary{cursor:pointer;width:fit-content;font-weight:900;font-size:.9em;padding:.45em 0}details.fold>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.foot{border-top:var(--ln) solid}.foot .w{padding-top:1.25em;padding-bottom:2.4em}.foot .bar{margin-bottom:1.15em}
+.rn{display:flex;flex-wrap:wrap;gap:.5em;margin:0 0 .95em}
+.sn{display:flex;flex-wrap:wrap;gap:0 1.15em;margin:0 0 .9em;font-weight:700;font-size:.9em;line-height:2.3}.sn a{text-decoration:none}.sn a::before{top:0;bottom:0}.sn [aria-current]{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.32em}
+.foot details.fold{margin:0 0 .9em}.foot p{margin:0 0 .35em;font-size:.833em}
+@media (hover:hover){svg a:hover .fo{opacity:1}.w a:hover{text-decoration:underline}.kn a:hover b,.rows .nm:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}.cap:hover,.kc>li>a:hover{background:var(--f);color:var(--b);border-color:var(--f);text-decoration:none}.yh a:hover{text-decoration:underline}}
+@view-transition{navigation:auto}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+html[data-dir=down]::view-transition-old(root){animation-name:dg-out-up}html[data-dir=down]::view-transition-new(root){animation-name:dg-in-up}
+html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[data-dir=up]::view-transition-new(root){animation-name:dg-in-down}
+@keyframes dg-out-up{to{transform:translateY(-100vh)}}@keyframes dg-in-up{from{transform:translateY(100vh)}}@keyframes dg-out-down{to{transform:translateY(100vh)}}@keyframes dg-in-down{from{transform:translateY(-100vh)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#yi.on rect,#yi.bad .n9{animation:none}svg .fo{transition:none}}`,
+    home: `.yi-input{position:absolute;opacity:0;border:0;border-radius:0;padding:0;margin:0;font-size:16px;line-height:1;background:transparent;color:transparent;caret-color:transparent;outline:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#yi.on rect{stroke:currentColor;stroke-width:1.7;animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
+#yi .n9{transition:opacity .12s}#yi.ghost .n9{opacity:.3}#yi.bad .n9{animation:dg-shake .38s cubic-bezier(.36,.07,.19,.97)}@keyframes dg-shake{20%,60%{transform:translate(-4px,0)}40%,80%{transform:translate(4px,0)}}
+#yq.out{visibility:hidden}#yn{letter-spacing:-.25px}`,
+    rows: `.rows,.kn{position:relative;list-style:none;margin:1.1em 0 0;padding:0}.rows li,.kn li{position:relative}
+.rows::before,.kn::before,.rows li::after,.kn li::after{content:"";position:absolute;left:-100vmax;right:-100vmax;height:0;border-top:var(--ln) solid;pointer-events:none}.rows::before,.kn::before{top:0}.rows li::after,.kn li::after{bottom:0}
+.rows li{padding:.7em 0 .62em}.rows a{text-decoration:none}
+.rows .k{display:block;width:fit-content;font-weight:900;font-size:.767em;line-height:1.5}
+.rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22;margin:.06em 0 .12em;text-wrap:balance}
+.rows .mt{display:block;font-size:.8em;line-height:2.1}.rows .mt>*{display:block;width:fit-content}
+.rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}`,
+    kinds: `.yg{margin:0}.yg .rows{margin-top:0}.yg .rows::before{display:none}.yg+.yg{margin-top:1.2em}
+.yh{position:relative;position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:.8em;margin:0;padding:.42em 0 .4em;font-size:.867em;font-weight:900;line-height:1.5;color:var(--yf);background:var(--yb);border-bottom:var(--ln) solid var(--f)}
+.yh::before,.yh::after{content:"";position:absolute;top:0;bottom:calc(0px - var(--ln));width:100vmax;background:var(--yb);border-bottom:var(--ln) solid var(--f)}.yh::before{right:100%}.yh::after{left:100%}
+.yh a{text-decoration:none}.yh .n{font-size:1.55em}.yh .hj{font-size:1.2em;margin:0 .12em 0 .3em}.yh .c{font-size:.92em}
+.kn a{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.55em 0 .6em;text-decoration:none}.kn b{flex:none;white-space:nowrap;font-weight:900;font-size:1.467em;letter-spacing:-.04em}.kn a>span{font-size:.867em;text-align:right}.kn a::before{top:0;bottom:0}
+.kc{display:flex;flex-wrap:wrap;gap:.5em .42em;list-style:none;margin:.9em 0 0;padding:0}
+.cats{list-style:none;margin:.5em 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 1.3em;font-size:.867em;line-height:2.3}.cats a{text-decoration:none}.cats a::before{top:0;bottom:0}`,
+    yx: `.yx{display:grid;grid-template-columns:repeat(10,1fr);gap:.7em .16em;margin:.7em 0 .3em}
+.yx a,.yx span{display:block;text-align:center;text-decoration:none;font-family:"DG Digits","Arial Narrow","Roboto Condensed",sans-serif;font-weight:900;font-size:1.2em;line-height:1.25;letter-spacing:.01em}
+.yx a::after,.yx span::after{content:"";display:block;height:.24em;margin:.12em .08em 0;background:var(--c);outline:1px solid currentColor;outline-offset:-1px}
+.yx a::before{top:-4px;bottom:-4px}.yx .z{opacity:.5}.yx [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}${stem}
+.yx+p{font-size:.833em}`,
+    find: `.find h1{font-size:2.27em;margin:.75em 0 .25em}#fq{margin:1.1em 0 .2em}#fq label{display:block;font-weight:900;font-size:.8em;margin-bottom:.2em}
+#fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:900;font-size:1.6em;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
+#fi:focus-visible{border-bottom-width:.2em;margin-bottom:-.08em}#fi::placeholder{color:inherit;opacity:.38}#fi::-webkit-search-cancel-button{-webkit-appearance:none}
+#fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:.833em}#fr:empty{display:none}`,
+  };
+  // a page carries the base and the parts it uses; the order below is the order the rules were written in
+  return (parts = Object.keys(P)) => ['base', 'rows', 'kinds', 'yx', 'find', 'home'].filter((k) => k === 'base' || parts.includes(k)).map((k) => P[k]).join('\n');
+}
+// which face an HTML element's own words are set in: 900 (pk), 700 (pb) or 600 (ps). Follows the rules above; build.mjs uses it to cut each font to the letters it needs.
+export function faceOf(tag, attrs, parent) {
+  const c = ` ${/\bclass="([^"]*)"/.exec(attrs)?.[1] || ''} `;
+  if (/^(h1|h2|h3|b|summary|label)$/.test(tag) || / (k|nm|cap|yh|kc) /.test(c) || /\baria-current=/.test(attrs)) return 'pk';
+  if (/ sn /.test(c)) return 'pb';
+  return parent || 'ps';
+}

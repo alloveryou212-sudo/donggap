@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: python3 -m pip install fonttools brotli
+      - run: python3 -m pip install fonttools brotli pillow   # pillow: the cards and link pictures are saved in 256 colours, a third of the weight
       - name: Build the site
         run: node scripts/build.mjs
       - name: Get the browsers

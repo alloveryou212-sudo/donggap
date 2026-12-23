@@ -5,11 +5,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { siteCss } from '../lib-site/css.mjs';
+import { PAL, INK, BONE } from '../../src/core/ganzhi.js';
 const [dist = 'dist', out = 'preview'] = process.argv.slice(2), HERE = path.dirname(new URL(import.meta.url).pathname);
 const read = (p) => fs.readFileSync(path.join(dist, p), 'utf8');
 const part = (html) => {
   const t = /<title>([^<]*)<\/title>/.exec(html)[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
-  const c = /html\{background:(#[0-9A-Fa-f]{6});color:(#[0-9A-Fa-f]{6})\}<\/style>/.exec(html);
+  const c = /html\{background:(#[0-9A-Fa-f]{6});color:(#[0-9A-Fa-f]{6})[^}]*\}<\/style>/.exec(html);
   const h = /<body>\n(.*)\n<script type="module"[^>]*><\/script>\n<\/body>/s.exec(html)[1];
   return { t, bg: c[1], fg: c[2], h };
 };
@@ -27,15 +29,18 @@ for (const k of kinds) hand(`k-${k}`, part(read(`k/${k}/index.html`)));
 for (let i = 0; i < names.length; i += PER) hand(`n-${i / PER}`, names.slice(i, i + PER).map((id) => part(read(`n/${id}/index.html`))));
 hand('pith', part(read('pith/index.html')));
 hand('about', part(read('about/index.html')));
+// 이름 찾기: its page, and the file of names its field asks for (beside the page files, where a script tag may load it)
+{ const pg = part(read('find/index.html')); pg.h = pg.h.replace(' data-ix="names.js"', ' data-ix="p/find-names.js"'); hand('find', pg); fs.copyFileSync(path.join(dist, 'find/names.js'), path.join(out, 'p/find-names.js')); }
 
-const style = /<style>(.*?)<\/style>/s.exec(homeHtml)[1].replace(/url\(\.\/fonts\//g, 'url(fonts/');
+// the fonts and faces as the home page has them, then every part of the site's CSS: this one document shows every kind of page
+const style = /<style>(.*?)\/\*site\*\//s.exec(homeHtml)[1].replace(/url\(\.\/fonts\//g, 'url(fonts/') + siteCss({ PAL, INK, BONE })() + `html{background:${home.bg};color:${home.fg};--b:${home.bg};--f:${home.fg}}`;
 const PV_CSS = `
 [hidden]{display:none!important}
 .pv-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;box-sizing:border-box;max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;background:#0E0D0B;color:#F2EEE4;font:600 13px/1.4 system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 0 0 1.1px #F2EEE4}
 .pv-card{max-width:520px;margin:0 auto;padding:22px 20px 44px;font:600 13.5px/1.6 system-ui,-apple-system,sans-serif;text-align:center}.pv-card a{color:inherit;text-underline-offset:3px}.pv-card img{display:block;width:min(100%,360px);height:auto;margin:16px auto}.pv-card p{margin:0}
 html.pv-busy::after{content:"";position:fixed;left:0;top:0;z-index:9;width:38%;height:3px;background:currentColor;animation:pv-run 1s ease-in-out infinite alternate}@keyframes pv-run{to{transform:translateX(163%)}}
 `;
-const search = `동갑내기 미리보기. AI가 이번 주에 추천한 이름을 태어난 해의 나이테에 세운 사이트를 한 쪽 안에서 그대로 눌러 볼 수 있다. 첫 화면에서 태어난 해 네 자리를 넣으면 그 해의 나이테가 열리고, 위아래 해, 띠동갑과 환갑, 분야별 읽기, 이름마다의 쪽, 공유 카드로 넘어간다. 색면과 굵은 글자, 나이테 결을 따라 휜 글자로 놓여 있다.`;
+const search = `동갑내기 미리보기. AI가 이번 주에 추천한 이름을 태어난 해의 나이테에 세운 사이트를 한 페이지 안에서 그대로 눌러 볼 수 있다. 첫 화면에서 태어난 해 네 자리를 넣으면 그 해의 나이테가 열리고, 위아래 해, 띠동갑과 환갑, 갈래별 읽기, 이름마다의 페이지, 이름 찾기, 공유 카드로 넘어간다. 색면과 굵은 글자, 나이테 결을 따라 휜 글자로 놓여 있다.`;
 const page = `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -46,6 +51,7 @@ const page = `<!DOCTYPE html>
 <meta name="theme-color" content="${home.bg}">
 <link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dg-serif-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dg-digits-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>${style}${PV_CSS}</style>
 </head>
 <body>

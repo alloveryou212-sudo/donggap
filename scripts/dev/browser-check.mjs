@@ -37,12 +37,12 @@ let old = 1905; while (old < 1930 && !perYear.get(old)) old++;
 const slugOf = (name, fallback) => (site.names.find((n) => n.n === name) || site.names.find(fallback) || site.names[0]).slug;
 const korApp = slugOf('당근', (n) => n.k === '소프트웨어'), bce = slugOf('붓다', (n) => n.y < 0);
 const PAGES = [
-  ['home', '/', ['#read']], ['y1998', '/y/1998/', ['#names', '#rest', '#ddi']], ['y2015', '/y/2015/', ['#names', '#rest', '#ddi']], ['y1984', '/y/1984/', ['#names', '#ddi']],
+  ['home', '/', ['#read', '#kinds']], ['y1998', '/y/1998/', ['#names', '#rest', '#ddi']], ['y2015', '/y/2015/', ['#names', '#rest', '#ddi']], ['y1984', '/y/1984/', ['#names', '#ddi']],
   [`y${old}-old`, `/y/${old}/`, ['#names', '#ddi']], ...(empty.length ? [[`y${empty[0]}-empty`, `/y/${empty[0]}/`, ['#ddi']]] : []), [`y${Y1}-bark`, `/y/${Y1}/`, ['#names']],
-  ['pith', '/pith/', []], ['k-film', '/k/film/', []], ['n-app', `/n/${korApp}/`, []], ['n-bce', `/n/${bce}/`, []], ['about', '/about/', []],
+  ['pith', '/pith/', ['#list']], ['k-film', '/k/film/', ['#about-kind', '#list']], ['find', '/find/', []], ['n-app', `/n/${korApp}/`, []], ['n-bce', `/n/${bce}/`, []], ['about', '/about/', []],
   ['404', `/y/${Y1 + 5}/`, []], ['card1998', '/y/1998/card.png', []],
 ];
-const FEW = new Set(['home', 'y1998', 'k-film']);
+const FEW = new Set(['home', 'y1998', 'k-film', 'find']);
 const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const PAD_UA = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const DROID_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S911N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
@@ -52,7 +52,7 @@ const DEVICES = {
   desk1920: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 } },
   ff1280: { browser: 'firefox', hands: true, cap: 8000, ctx: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } },
   ipad: { browser: 'webkit', mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PAD_UA } },
-  se320: { browser: 'webkit', mobile: true, reach: true, more: ['pith', 'n-app', 'n-bce', 'about', '404'], cap: 8000, cssFull: true, ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
+  se320: { browser: 'webkit', mobile: true, reach: true, more: ['pith', 'n-app', 'n-bce', 'about', '404', 'find'], cap: 8000, cssFull: true, ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
   desk1024: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 } },
   android: { browser: 'chromium', hands: true, mobile: true, reach: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: DROID_UA } },
 };
@@ -79,6 +79,10 @@ const FACTS = () => {
     fonts: [...document.fonts].map((f) => `${f.family.replace(/"/g, '')} ${f.weight} ${f.status}`),
     fontsOk: { gothic: document.fonts.check('900 16px "DG Gothic"'), serif: document.fonts.check('900 16px "DG Serif"'), digits: document.fonts.check('900 16px "DG Digits"') },
     screens: document.querySelectorAll('.screen').length, firstSvg: box('.screen svg'), doc: box('.doc'), foot: box('.foot'),
+    // the drawing and the HTML parts share one column: every .doc should start and end where the drawing does
+    cols: (() => { const sv = document.querySelector('.screen svg')?.getBoundingClientRect(), ds = [...document.querySelectorAll('.doc')].map((e) => e.getBoundingClientRect()).filter((r) => r.width); const off = sv ? ds.map((r) => Math.max(Math.abs(r.left - sv.left), Math.abs(r.right - sv.right))) : []; return { cap: getComputedStyle(de).getPropertyValue('--cap').trim(), svg: sv ? [Math.round(sv.left), Math.round(sv.width)] : null, docs: ds.length, worstEdgeGap: off.length ? +Math.max(...off).toFixed(1) : null, base: (() => { const w = document.querySelector('.doc .w'); return w ? getComputedStyle(w).fontSize : null; })() }; })(),
+    heads: { h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length, ld: document.querySelectorAll('script[type="application/ld+json"]').length, listsInMain: document.querySelectorAll('.rows').length === document.querySelectorAll('main .rows').length },
+    aboveFold: (() => { const bot = (sel) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().bottom) : null; }; return { go: bot('#go'), toNames: bot('a[href="#names"]'), fold: innerHeight }; })(),
     fold: { yi: box('#yi'), go: box('#go'), toNames: box('a[href="#names"]'), h1: box('h1') },
     links: links.length, smallLinks: small.length, smallSample: small.slice(0, 6),
     load: nav ? Math.round(nav.loadEventEnd) : null, dcl: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
@@ -180,7 +184,7 @@ async function hands(dev, d, browser) {
     const s = await state(); await shoot(page, path.join(OUT, dev, 'field-4-late-2031.jpg'));
     await sleep(900); const s2 = await state(), t2 = await digits(); await shoot(page, path.join(OUT, dev, 'field-5-late-2031-after.jpg'));
     await sleep(2400); const s3 = await state();
-    return { pass: here() === '/' && /2031/.test(s.note || '') && /아직 자라지 않았어요/.test(s.note || '') && s3.note === null, got: { at: here(), note: s.note, classAtOnce: s.yi, digitsAfterReset: t2, noteAfter1s: s2.note, noteAfter4s: s3.note, askAfter4s: s3.ask } };
+    return { pass: here() === '/' && /2031/.test(s.note || '') && /아직 자라지 않았(어요|습니다)/.test(s.note || '') && s3.note === null && s3.ask !== 'out', got: { at: here(), note: s.note, classAtOnce: s.yi, digitsAfterReset: t2, noteAfter1s: s2.note, noteAfter4s: s3.note, askAfter4s: s3.ask } };
   });
   await step('1850, before the first ring: opens the pith', async () => { await focusField(); await type('1850'); return arrive(/\/pith\/$/); });
   await step('back, type 19 and leave the field: the digits come back', async () => {
@@ -274,13 +278,53 @@ async function hands(dev, d, browser) {
     return { pass: here().endsWith('/card.png') || can.canShare === 'function', got: { at: here(), ...can, link: `${c.w}x${c.h}`, hits: c.at } };
   });
   await step('1998, the birthday calendar file', async () => {
-    const r = await ctx.request.get(BASE + '/y/1998/dongap.ics'), body = await r.text();
-    return { pass: r.status() === 200 && body.startsWith('BEGIN:VCALENDAR'), got: { status: r.status(), type: r.headers()['content-type'], events: (body.match(/BEGIN:VEVENT/g) || []).length, bytes: body.length } };
+    const r = await ctx.request.get(BASE + '/y/1998/donggap-1998.ics'), buf = await r.body(), body = buf.toString('utf8');
+    const longest = Math.max(...body.split('\r\n').map((l) => Buffer.byteLength(l)));      // the format allows 75 octets a line
+    return { pass: r.status() === 200 && body.startsWith('BEGIN:VCALENDAR') && longest <= 75 && body.replace(/\r\n /g, '').includes('출처: GenRank.com'), got: { status: r.status(), type: r.headers()['content-type'], events: (body.match(/BEGIN:VEVENT/g) || []).length, bytes: buf.length, longestLine: longest } };
   });
   await step('foot of a page: the link to the about page', async () => {
     await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page);
     const c = await centre('.foot a[href$="about/"]'); if (!c) return { pass: false, got: 'no link' }; await sleep(120); const c2 = await centre('.foot a[href$="about/"]'); await press(c2.x, c2.y);
     const r = await arrive(/\/about\/$/); return { pass: r.pass, got: `${r.got}; link ${c.w}x${c.h}` };
+  });
+  await step('first screen, the list of ten kinds under the reading slice: a kind opens its page', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'load' }); await ready(page);
+    const n = await page.evaluate(() => document.querySelectorAll('#kinds .kn a[href*="k/"]').length); if (n !== 10) return { pass: false, got: `${n} kinds listed` };
+    const r = await follow('#kinds .kn li:nth-child(3) a', /\/k\/[a-z]+\/$/); return { pass: r.pass, got: `ten kinds listed; ${r.got}` };
+  });
+  await step('a kind page: its GenRank categories, its sibling kinds, and a year heading that stays while its names scroll', async () => {
+    await page.goto(BASE + '/k/film/', { waitUntil: 'load' }); await ready(page);
+    const r = await page.evaluate(async () => {
+      const g = [...document.querySelectorAll('.yg')].find((x) => x.querySelectorAll('li').length >= 6), h = g?.querySelector('.yh'); if (!h) return null;
+      g.scrollIntoView({ block: 'start' }); scrollBy(0, Math.round(g.getBoundingClientRect().height / 2)); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+      const b = h.getBoundingClientRect(), cs = getComputedStyle(h);
+      return { cats: document.querySelectorAll('.cats a').length, siblings: document.querySelectorAll('.kc a').length, here: document.querySelectorAll('.kc [aria-current]').length, groups: document.querySelectorAll('.yg').length, headingTop: Math.round(b.top), position: cs.position, band: cs.backgroundColor, selfLinks: document.querySelectorAll('.rows a[href$="/k/film/"]').length };
+    });
+    await shoot(page, path.join(OUT, dev, 'kind-heading-stuck.jpg'));
+    return { pass: !!r && r.cats > 0 && r.siblings === 9 && r.here === 1 && r.selfLinks === 0 && Math.abs(r.headingTop) <= 1, got: r };
+  });
+  await step('이름 찾기: a typed name is found and opens its page', async () => {
+    await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);
+    const c = await centre('#fi'); await press(c.x, c.y); await sleep(200); await type('스타크', 90);
+    await page.waitForSelector('#fr li a.nm', { timeout: 5000 }); await sleep(200);
+    const got = await page.evaluate(() => ({ results: document.querySelectorAll('#fr li').length, first: document.querySelector('#fr li a.nm')?.textContent, says: document.querySelector('#fs')?.textContent, index: performance.getEntriesByType('resource').filter((e) => /names\.js/.test(e.name)).map((e) => Math.round(e.transferSize / 1024) + ' KB')[0] ?? null }));
+    await shoot(page, path.join(OUT, dev, 'find-typed.jpg'));
+    const r = await follow('#fr li a.nm', /\/n\/[^/]+\/$/);
+    return { pass: got.results > 0 && r.pass, got: { ...got, opened: r.got } };
+  });
+  await step('이름 찾기: a year offers its ring', async () => {
+    await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);
+    const c = await centre('#fi'); await press(c.x, c.y); await sleep(200); await type('1998', 90); await page.waitForSelector('#fr li a', { timeout: 5000 }); await sleep(150);
+    const first = await page.evaluate(() => document.querySelector('#fr li a')?.getAttribute('href') ?? null);
+    return { pass: /y\/1998\/$/.test(first || ''), got: { first } };
+  });
+  await step('foot of a page: the year index opens and leads to a ring', async () => {
+    await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page);
+    const c = await centre('.foot details.fold summary'); if (!c) return { pass: false, got: 'no year index' }; await sleep(120); const c2 = await centre('.foot details.fold summary'); await press(c2.x, c2.y); await sleep(300);
+    const open = await page.evaluate(() => ({ open: document.querySelector('.foot details.fold').open, years: document.querySelectorAll('.foot .yx a').length, current: document.querySelector('.foot .yx [aria-current]')?.textContent ?? null, selfLinks: document.querySelectorAll('.foot a[href$="/y/1998/"]').length }));
+    await shoot(page, path.join(OUT, dev, 'foot-year-index.jpg'));
+    const r = await follow('.foot .yx a[href$="/y/1964/"]', /\/y\/1964\/$/);
+    return { pass: open.open && open.current === '1998' && open.selfLinks === 0 && r.pass, got: { ...open, opened: r.got } };
   });
   await step('a missing address answers with the 404 page, and its link leads home', async () => {
     const resp = await page.goto(BASE + `/y/${Y1 + 5}/`, { waitUntil: 'load' }); await ready(page);
@@ -318,9 +362,10 @@ async function tabs(dev, d, browser) {
 async function focusLooks(dev, d, browser) {
   const out = report.focus[dev] = [];
   const WANT = [
-    ['/', 'input.yi-input', 'home-field'], ['/', '#go', 'home-capsule'], ['/', '#home a[target="_blank"]', 'home-source'], ['/', '#read a[href*="/k/"]', 'home-kind-ring'], ['/', '.foot nav a', 'home-footer'],
+    ['/', 'input.yi-input', 'home-field'], ['/', '#go', 'home-capsule'], ['/', '#home a[target="_blank"]', 'home-source'], ['/', '#read a[href*="/k/"]', 'home-kind-ring'], ['/', '#kinds .kn a', 'home-kinds-list'], ['/', '.foot .sn a', 'home-footer'],
     ['/y/1998/', '#ring a[href$="/y/1999/"]', 'y1998-ring-up'], ['/y/1998/', '#ring a[href="#names"]', 'y1998-names-capsule'], ['/y/1998/', '#names a[href*="/n/"]', 'y1998-name'], ['/y/1998/', '#names a[aria-label^="GenRank"]', 'y1998-rank'], ['/y/1998/', '#names a[href$="card.png"]', 'y1998-card-capsule'],
-    ['/y/1998/', '#rest .nm', 'y1998-rest-name'], ['/y/1998/', '#rest .mt a', 'y1998-rest-rank'], ['/y/1998/', '#ddi a[href*="/y/1986/"]', 'y1998-ddi-ring'], ['/y/1998/', '.foot nav a', 'y1998-footer'], ['/about/', '.doc p a', 'about-link'], ['/about/', '.bar a', 'about-brand'],
+    ['/y/1998/', '#rest .nm', 'y1998-rest-name'], ['/y/1998/', '#rest .mt a', 'y1998-rest-rank'], ['/y/1998/', '#ddi a[href*="/y/1986/"]', 'y1998-ddi-ring'], ['/y/1998/', '#rest .k', 'y1998-rest-kind'], ['/y/1998/', '.foot .rn a', 'y1998-footer-ring'], ['/y/1998/', '.foot .sn a', 'y1998-footer'], ['/y/1998/', '.foot summary', 'y1998-year-index'], ['/about/', '#text p a', 'about-link'], ['/about/', '.bar a', 'about-brand'],
+    ['/k/film/', '.cats a', 'kind-category'], ['/k/film/', '.kc a', 'kind-chip'], ['/k/film/', '.yh a', 'kind-year-heading'], ['/k/film/', '#list .nm', 'kind-name'], ['/find/', '#fi', 'find-field'], ['/find/', '.yx a', 'find-year'],
   ];
   const ctx = await browser.newContext(d.ctx), page = await ctx.newPage(); let at = null;
   for (const [addr, sel, name] of WANT) {
@@ -345,9 +390,11 @@ async function focusLooks(dev, d, browser) {
 // ---------- how tall the place to press is, measured the way a finger meets it: straight up and down from the middle of each link
 async function reach(dev, d, browser) {
   const out = report.reach[dev] = {};
-  const KINDS = { '/': { capsule: '#go', 'source (drawn)': '#home a[target="_blank"]', 'kind ring': '#read a[href*="/k/"]', 'footer link': '.foot nav a', 'footer text link': '.foot p a' },
-    '/y/1998/': { 'ring link': '#ring a[href$="/y/1999/"]', 'brand (drawn)': '#ring a[aria-label="동갑내기 첫 화면"]', 'name (drawn)': '#names a[href*="/n/"]', 'rank (drawn)': '#names a[aria-label^="GenRank"]', 'source (drawn)': '#names a[aria-label$="근거 보기"]', 'capsule': '#names a[href$="card.png"]', 'name (list)': '#rest .nm', 'rank (list)': '#rest .mt > a', 'year (list)': '#rest .yr a:first-child', 'source (list)': '#rest .yr a:last-child', 'footer link': '.foot nav a' },
-    '/pith/': { 'brand (bar)': '.bar a', 'name (list)': '.rows .nm', 'rank (list)': '.rows .mt > a', 'source (list)': '.rows .yr a:last-child' } };
+  const KINDS = { '/': { capsule: '#go', 'source (drawn)': '#home a[target="_blank"]', 'kind ring': '#read a[href*="/k/"]', 'kinds list': '#kinds .kn a', 'footer link': '.foot .sn a', 'footer text link': '.foot p a' },
+    '/y/1998/': { 'ring link': '#ring a[href$="/y/1999/"]', 'brand (drawn)': '#ring a[aria-label="동갑내기 첫 화면"]', 'name (drawn)': '#names a[href*="/n/"]', 'rank (drawn)': '#names a[aria-label^="GenRank"]', 'source (drawn)': '#names a[aria-label$="근거 보기"]', 'capsule': '#names a[href$="card.png"]', 'kind (list)': '#rest .k', 'name (list)': '#rest .nm', 'rank (list)': '#rest .mt > a', 'source (list)': '#rest .mt span a', 'ring capsule (footer)': '.foot .rn a', 'footer link': '.foot .sn a' },
+    '/pith/': { 'brand (bar)': '.bar a', 'kind (list)': '.rows .k', 'name (list)': '.rows .nm', 'rank (list)': '.rows .mt > a', 'source (list)': '.rows .mt span a' },
+    '/k/film/': { 'category': '.cats a', 'chip': '.kc a', 'year heading': '.yh a', 'name (list)': '#list .nm', 'rank (list)': '#list .mt > a' },
+    '/find/': { 'year (index)': '.yx a', 'chip': '.kc a', 'footer link': '.foot .sn a' } };
   const ctx = await browser.newContext(d.ctx), page = await ctx.newPage();
   for (const [addr, kinds] of Object.entries(KINDS)) {
     try {

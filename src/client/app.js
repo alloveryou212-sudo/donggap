@@ -1,5 +1,5 @@
 // The pages work without this file. It adds three things: typing your year on the first screen,
-// the direction of the slide when you cross from one ring to the next, and sharing the card as a picture.
+// sharing the card as a picture, and finding a name on the 이름 찾기 page.
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 const go2 = (href) => { if (self.DG_GO) self.DG_GO(href); else location.href = href; };      // DG_GO: a host page that shows the site inside one document
 const warm = (href) => { if (self.DG_WARM) return self.DG_WARM(href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); };
@@ -14,9 +14,10 @@ if (yi) {
   const Y0 = +yi.dataset.y0, Y1 = +yi.dataset.y1, base = (go.getAttribute('href') || 'y/1998/').replace(/\d{4}\/$/, '');
   const hrefOf = (y) => (y >= Y0 ? `${base}${y}/` : base.replace(/y\/$/, 'pith/'));       // before the first ring: the pith
   let last = txt.textContent, timer = 0, said = null, saidTimer = 0;
+  const LATE_MS = 2200;      // how long a year that has not grown stays on show, with the line that says so
   const input = document.createElement('input');
   Object.assign(input, { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', className: 'yi-input', value: '' });
-  input.setAttribute('aria-label', '태어난 해 네 자리');
+  input.setAttribute('aria-label', '태어난 해 네 자리. 네 자리를 넣으면 바로 열립니다');
   input.setAttribute('enterkeyhint', 'go');
   screen.insertBefore(input, svg);      // ahead of the drawing in the page, so the Tab key reaches the field before the capsule beside it
   const place = () => { const a = yi.getBoundingClientRect(), b = screen.getBoundingClientRect(); if (!a.width) return; Object.assign(input.style, { left: a.left - b.left - 8 + 'px', top: a.top - b.top - 8 + 'px', width: a.width + 16 + 'px', height: a.height + 16 + 'px' }); };
@@ -37,7 +38,7 @@ if (yi) {
     tp.setAttribute('href', '#yn-arc'); tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#yn-arc');
     num.setAttribute('class', 'n9'); num.setAttribute('font-size', '15'); num.textContent = v;
     tp.append(num, tail); said.appendChild(tp); svg.appendChild(said); ask?.classList.add('out');
-    saidTimer = setTimeout(unsay, 3200);
+    saidTimer = setTimeout(unsay, LATE_MS + 200);      // goes when the refused digits go (the timer below takes it down a moment sooner)
   };
   const reset = () => { input.value = ''; yi.classList.remove('bad'); show(last); setGo(last); };
   input.addEventListener('focus', () => { clearTimeout(timer); input.value = ''; yi.classList.add('on', 'ghost'); });
@@ -48,7 +49,7 @@ if (yi) {
     unsay(); yi.classList.remove('ghost'); show(v);
     if (v.length < 4) { go.classList.add('off'); return; }
     if (setGo(v)) { last = v; store.set('dg-year', v); const href = go.getAttribute('href'); warm(href); timer = setTimeout(() => { input.blur(); go2(href); }, 320); }   // long enough to see the fourth digit land
-    else { yi.classList.add('bad'); say(v); timer = setTimeout(() => { reset(); if (document.activeElement === input) yi.classList.add('ghost'); }, 900); }
+    else { yi.classList.add('bad'); say(v); input.value = ''; timer = setTimeout(() => { unsay(); reset(); if (document.activeElement === input) yi.classList.add('ghost'); }, LATE_MS); }      // the field is emptied at once, so the next key starts a new year; the refused digits and their line leave together
   });
   input.addEventListener('blur', () => { clearTimeout(timer); yi.classList.remove('on', 'ghost'); reset(); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.value.length === 4 && !go.classList.contains('off')) { e.preventDefault(); clearTimeout(timer); const href = go.getAttribute('href'); input.blur(); go2(href); } });
@@ -56,18 +57,64 @@ if (yi) {
   const saved = store.get('dg-year'); if (/^\d{4}$/.test(saved || '') && +saved <= Y1) { last = saved; show(saved); setGo(saved); }
 }
 
-// ---------- the card: where the device can share a picture, share it; elsewhere the link simply opens the picture
-// The picture is fetched ahead, because a phone only lets a page open the share sheet straight from the tap.
+// ---------- the card: where the device can share a picture, share it with the page's address; elsewhere the press saves the picture
+// The picture is fetched ahead, because a phone only lets a page open the share sheet straight from the tap: when the card's slice comes into view.
 const cardLink = document.querySelector('a[href$="card.png"]');
-if (cardLink && navigator.canShare) {
-  let file = null;
-  const get = async () => { const blob = await (await fetch(cardLink.getAttribute('href'))).blob(), f = new File([blob], 'donggap.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) file = f; };
-  const idle = self.requestIdleCallback || ((fn) => setTimeout(fn, 600));
-  const start = () => idle(() => { get().catch(() => {}); });
-  if (document.readyState === 'complete') start(); else addEventListener('load', start);
-  cardLink.addEventListener('click', (e) => {
-    if (e.defaultPrevented || !file) return;
-    e.preventDefault();
-    navigator.share({ files: [file], title: document.title }).catch((err) => { if (err?.name !== 'AbortError') location.href = cardLink.getAttribute('href'); });
-  });
+if (cardLink) {
+  const year = document.querySelector('main')?.dataset.year || '', fname = `동갑내기-${year || '카드'}.png`, inFrame = !!self.DG_GO;      // inFrame: a host page shows the site inside one document and answers the link itself
+  const save = () => { if (!inFrame) cardLink.setAttribute('download', fname); };
+  if (!navigator.canShare) save();
+  else {
+    let file = null, asked = false;
+    const get = async () => { const blob = await (await fetch(cardLink.getAttribute('href'))).blob(), f = new File([blob], fname, { type: 'image/png' }); if (navigator.canShare({ files: [f] })) file = f; else save(); };
+    const start = () => { if (asked) return; asked = true; get().catch(() => {}); };
+    const near = cardLink.closest('.screen');
+    if (near && 'IntersectionObserver' in self) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' }); io.observe(near); }
+    else if (document.readyState === 'complete') start(); else addEventListener('load', start);
+    cardLink.addEventListener('pointerdown', start, { passive: true });
+    cardLink.addEventListener('click', (e) => {
+      if (e.defaultPrevented || !file) return;
+      e.preventDefault();
+      const here = inFrame ? {} : { url: location.href.split('#')[0] };
+      navigator.share({ files: [file], title: document.title, text: document.title, ...here }).catch((err) => { if (err?.name !== 'AbortError') location.href = cardLink.getAttribute('href'); });
+    });
+  }
 }
+
+// ---------- 이름 찾기: one field over every name on the tree
+// The names come as one file (name, address, year, kind), asked for when the field is first touched. A year typed in the field offers its ring.
+// A host page that shows the site inside one document puts this page in after the script has run: it says so with a 'dg-page' event.
+const find = () => {
+  const fq = document.getElementById('fq'); if (!fq || fq.dataset.on) return; fq.dataset.on = '1';
+  const input = document.getElementById('fi'), out = document.getElementById('fs'), list = document.getElementById('fr');
+  const kinds = fq.dataset.kinds.split('|'), say = JSON.parse(fq.dataset.say), Y0 = +fq.dataset.y0, Y1 = +fq.dataset.y1, MAX = 30;
+  const norm = (s) => s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  const slug = (n) => n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');      // a name's address, where the file leaves it out (scripts/build.mjs writes it only when it differs)
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  let ix = null, loading = null, timer = 0;
+  const load = () => loading || (loading = new Promise((res, rej) => {
+    self.DG_IX = (text) => { ix = text.split('\n').map((l) => { const [n, id, y, k] = l.split('\t'); return { n, id: id || slug(n), y: +y, k: kinds[+k] || '', key: norm(n) }; }); res(ix); };
+    const s = document.createElement('script'); s.async = true; s.src = fq.dataset.ix; s.onerror = () => { loading = null; s.remove(); rej(new Error('load')); }; document.head.appendChild(s);
+  }));
+  const yearOf = (y) => (y < 0 ? `${say.bce}${-y}${say.born}` : `${y}${say.born}`);
+  const item = (href, name, meta) => { const li = el('li'), a = el('a', 'nm', name); a.setAttribute('href', href); li.append(a); if (meta) { const m = el('span', 'mt'); m.append(el('span', '', meta)); li.append(m); } return li; };
+  const render = () => {
+    const raw = input.value.trim(), q = norm(raw); list.textContent = '';
+    if (!q) { out.textContent = ''; return; }
+    if (!ix) { out.textContent = say.wait; return; }
+    const rowsOut = [];
+    if (/^\d{4}$/.test(raw)) { const y = +raw; if (y >= Y0 && y <= Y1) rowsOut.push(item(`../y/${y}/`, `${y}${say.ring}`, '')); else if (y < Y0) rowsOut.push(item('../pith/', say.pith, '')); }
+    const exact = [], head = [], rest = [];
+    for (const x of ix) { const at = x.key.indexOf(q); if (at < 0) continue; (x.key === q ? exact : at === 0 ? head : rest).push(x); }
+    const hits = [...exact, ...head, ...rest];
+    for (const x of hits.slice(0, MAX)) rowsOut.push(item(`../n/${x.id}/`, x.n, `${yearOf(x.y)} · ${x.k}`));
+    list.append(...rowsOut);
+    out.textContent = hits.length ? `${hits.length.toLocaleString('en-US')}${hits.length > MAX ? say.more : say.some}` : rowsOut.length ? '' : say.none;
+  };
+  const ask = () => { clearTimeout(timer); timer = setTimeout(render, 70); if (!ix) load().then(render, () => { out.textContent = say.fail; }); };
+  input.addEventListener('focus', () => { load().catch(() => {}); });
+  input.addEventListener('input', ask);
+  fq.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); render(); const first = list.querySelector('a'); if (first) go2(first.getAttribute('href')); });
+  const q0 = new URLSearchParams(location.search).get('q'); if (q0) { input.value = q0; ask(); }
+};
+find(); addEventListener('dg-page', find);
