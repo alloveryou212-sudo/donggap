@@ -338,7 +338,7 @@ function ics(year, list) {
 function png(w, h, scale, draw) { const cv = createCanvas(w, h), ctx = cv.getContext('2d'); ctx.scale(scale, scale); draw(ctx); return cv.toBuffer('image/png'); }
 // A link picture is 1200 by 630: a window onto a slice, the column in the middle and the rings running off both sides, as a wide screen shows it.
 // The window starts just above the brand row and is as tall as `want` units, moved and resized a little so that its edges cut through no line of words.
-function windowOn(svg, want, lead = 20, until = null) {
+function windowOn(svg, want, lead = 20, until = null, plain = false) {
   const spans = [];      // every line of words: where it starts and ends, top to bottom (and every small mark set by a transform: an arrow beside a line)
   for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
     let lo = Infinity, hi = -Infinity, fs = 0; const words = m[2].replace(/<[^>]+>/g, '');
@@ -347,8 +347,8 @@ function windowOn(svg, want, lead = 20, until = null) {
     if (hi > lo) spans.push({ lo, hi, fs, words, brand: /同甲/.test(words) });
   }
   for (const m of svg.matchAll(/<path d="([ML\d\s.-]+)"[^>]*? transform="matrix\(([^)]+)\)"[^>]*\/>/g)) {
-    const [, b, , d, , f] = m[2].split(/[\s,]+/).map(Number), ys = [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((q) => b * +q[1] + d * +q[2] + f);
-    if (ys.length) spans.push({ lo: Math.min(...ys) - 1.5, hi: Math.max(...ys) + 1.5, fs: 0, words: '' });
+    const [a, b, c, d, e, f] = m[2].split(/[\s,]+/).map(Number), pts = [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)], ys = pts.map((q) => b * +q[1] + d * +q[2] + f), xs = pts.map((q) => a * +q[1] + c * +q[2] + e);
+    if (ys.length) spans.push({ lo: Math.min(...ys) - 2, hi: Math.max(...ys) + 2, x0: Math.min(...xs) - 2, x1: Math.max(...xs) + 2, fs: 0, words: '', down: (m[1].match(/M/g) || []).length === 2 });      // down: an arrow with a stem (two strokes), the page's "read on below"
   }
   // an edge may not run through a line of words: it keeps clear of the words inside the picture (pin) and of the words left outside (pout), less where lines stand close
   const b = spans.find((s) => s.brand), ok = (y, top, pin, pout) => spans.every((s) => (s.hi <= y ? y - s.hi >= (top ? pout : pin) : s.lo >= y ? s.lo - y >= (top ? pin : pout) : false));
@@ -356,12 +356,39 @@ function windowOn(svg, want, lead = 20, until = null) {
   const top = edge(Math.max(0, (b ? b.lo : 60) - lead), 14, 14, true);
   // until: the picture ends under the line that says this (a year's picture ends under "AI가 아직 추천하는 이름 41개"), with air below it
   const last = until ? spans.filter((s) => s.fs >= 15 && s.lo > top && until.test(s.words)).sort((p, q) => q.hi - p.hi)[0] : null;
+  // a picture has nothing below it, so the arrow that says "read on below" beside or under that line is left out of it (plain: unless it could not be taken out cleanly)
+  const drop = last && !plain ? spans.filter((s) => s.down && s.lo >= last.lo - 2 && s.lo < last.hi + 24) : [];
+  for (const s of drop) spans.splice(spans.indexOf(s), 1);
   // where curved lines stand so close that no level edge passes between them (thirteen rings near 1980), the picture takes in the next group of lines as well
   const bottom = last ? edge(last.hi + 20, 12, 16, false, [[12, 2], [12, 1], [9, 2], [9, 1], [6, 1], [3, 1], [1.5, 0.5]]) : edge(top + want, 44, 110, false);
-  return { top, h: bottom - top };
+  return { top, h: bottom - top, drop };
 }
 let cutLines = 0;      // link pictures whose edge had to run through a line after all
-const linkPicture = (svg, want, bg, draw, lead, until) => { const win = windowOn(svg, want, lead, until), z = 630 / win.h; return png(1200, 630, 1, (ctx) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630); ctx.translate((1200 - W * z) / 2, -win.top * z); ctx.scale(z, z); draw(ctx); }); };
+let keptArrows = 0;      // link pictures that kept their arrow: the ground round it was not one flat colour
+function linkPicture(svg, want, bg, draw, lead, until) {
+  const paint = (win) => {
+    const z = 630 / win.h, dx = (1200 - W * z) / 2; let clean = true;
+    const buf = png(1200, 630, 1, (ctx) => {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630); ctx.save(); ctx.translate(dx, -win.top * z); ctx.scale(z, z); draw(ctx); ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const d of win.drop) {      // the arrow is painted over with the colour it stands on, if a rim of three pixels round its box is that one colour and nothing else
+        const X0 = Math.max(0, Math.floor(d.x0 * z + dx)), Y0 = Math.max(0, Math.floor((d.lo - win.top) * z)), X1 = Math.min(1200, Math.ceil(d.x1 * z + dx)), Yb = Math.min(630, Math.ceil((d.hi - win.top) * z));
+        if (X1 <= X0 || Yb <= Y0) continue;      // it fell outside the picture anyway
+        const RX0 = Math.max(0, X0 - 3), RY0 = Math.max(0, Y0 - 3), RX1 = Math.min(1200, X1 + 3), RY1 = Math.min(630, Yb + 3), w = RX1 - RX0, px = ctx.getImageData(RX0, RY0, w, RY1 - RY0).data;
+        let c = null, flat = true;
+        for (let y = RY0; y < RY1 && flat; y++) for (let x = RX0; x < RX1; x++) {
+          if (x >= X0 && x < X1 && y >= Y0 && y < Yb) continue;
+          const i = ((y - RY0) * w + (x - RX0)) * 4; if (!c) c = [px[i], px[i + 1], px[i + 2]];
+          else if (Math.abs(px[i] - c[0]) > 2 || Math.abs(px[i + 1] - c[1]) > 2 || Math.abs(px[i + 2] - c[2]) > 2) { flat = false; break; }
+        }
+        if (!flat || !c) { clean = false; break; }
+        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fillRect(X0, Y0, X1 - X0, Yb - Y0);
+      }
+    });
+    return clean ? buf : null;
+  };
+  const made = paint(windowOn(svg, want, lead, until)); if (made) return made;
+  keptArrows++; return paint(windowOn(svg, want, lead, until, true));
+}
 function images() {
   { const a = new SvgCtx(mc); Home.drawHome(a, {}); write('og.png', linkPicture(a.toString(), 440, gz(Y1).pal.bg, (ctx) => Home.drawHome(ctx, {}), 16)); }
   for (const kind of model.kinds) { const a = new SvgCtx(mc); Kind.drawKind(a, kind, {}); write(`k/${kind.key}/og.png`, linkPicture(a.toString(), 400, gz(Y1).pal.bg, (ctx) => Kind.drawKind(ctx, kind, {}), 16)); }
@@ -373,6 +400,7 @@ function images() {
   // the mark for a phone's home screen: the five rings on bone
   write('apple-touch-icon.png', png(180, 180, 1, (ctx) => { ctx.fillStyle = BONE; ctx.fillRect(0, 0, 180, 180); for (const [r, c] of [[72, PAL[1].bg], [58, PAL[0].bg], [45, PAL[2].bg], [31, PAL[3].bg], [16, PAL[4].bg]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(90, 90, r, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = PAL[4].bg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(90, 90, 31, 0, Math.PI * 2); ctx.stroke(); }));
   if (cutLines) console.log(`link pictures with an edge through a line of words: ${cutLines}`);
+  if (keptArrows) console.log(`link pictures that kept their arrow: ${keptArrows}`);
   // flat colours keep well in a 256-colour picture: the cards and link pictures come out a third as heavy. Left as they are where Pillow is not installed.
   try {
     const out = execFileSync('python3', ['-c', `
