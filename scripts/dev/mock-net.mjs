@@ -1,5 +1,5 @@
 // Dev: canned answers in the documented shapes, so both data scripts can be run end to end without the network.
-const J = (o, headers = {}) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json', 'x-quota-remaining': '900', ...headers } });
+const J = (o, headers = {}) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json', 'x-quota-remaining': '900', 'x-ratelimit-limit': '600', ...headers } });
 const t = (time, precision = 11) => ({ mainsnak: { datavalue: { value: { time, precision } } }, rank: 'normal' }), q = (id) => ({ mainsnak: { datavalue: { value: { id } } }, rank: 'normal' });
 const WD = {
   Q6664894: { claims: { P31: [q('Q5398426')], P580: [t('+1998-03-02T00:00:00Z')] }, sitelinks: { kowiki: {}, enwiki: {}, jawiki: {} } },

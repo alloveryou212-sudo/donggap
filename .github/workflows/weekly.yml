@@ -1,4 +1,4 @@
-# Reads the new GenRank week, dates the names with Wikidata, and keeps both in the repository. Then it builds the site to check it.
+# Reads the new GenRank week, dates the names with Wikidata, builds the site to check it, and only then keeps the data in the repository.
 # It publishes nothing: putting the site on GitHub Pages is a separate workflow (scripts/ci/pages.yml), added when the site goes public.
 # GenRank measures on Sunday (Korean time). This runs every night at 03:30 KST: on most nights it finds nothing new and only
 # works off what is left (names not dated yet); the night after a new week appears it reads the whole week.
@@ -28,6 +28,10 @@ on:
         description: 'read the website of at most this many names from GenRank (they tell namesakes apart)'
         type: string
         default: '900'
+      dump:
+        description: 'also keep every candidate the matcher saw on the branch cands (for tuning the rules offline)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -36,7 +40,7 @@ concurrency:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - name: Is the API key there?
         id: key
@@ -65,10 +69,33 @@ jobs:
         if: steps.key.outputs.set == 'yes' && inputs.skip_fetch != true
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }} --details ${{ inputs.details || '900' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+          DETAILS: ${{ inputs.details || '900' }}
+        run: node scripts/fetch-genrank.mjs $FORCE --details "$DETAILS"   # stops the run (and keeps the last whole week) if the new week comes back far too small
       - name: Date the names with Wikidata and Wikipedia
         if: steps.key.outputs.set == 'yes'
-        run: node scripts/match-years.mjs --minutes ${{ inputs.minutes || '40' }} --only ${{ inputs.only || '0' }}
+        env:
+          MINUTES: ${{ inputs.minutes || '40' }}
+          ONLY: ${{ inputs.only || '0' }}
+          DUMP: ${{ inputs.dump && '--dump-cands' || '' }}
+        run: |
+          # with "dump": the candidates kept by an earlier run (branch cands) are carried on, so that several runs add up to one whole file
+          if [ -n "$DUMP" ]; then mkdir -p out; if git fetch -q origin cands 2>/dev/null; then git show FETCH_HEAD:cands.json > out/cands.json || rm -f out/cands.json; fi; fi
+          node scripts/match-years.mjs --minutes "$MINUTES" --only "$ONLY" $DUMP
+      - name: Keep the matcher's candidates on the branch `cands` (only when asked)
+        if: steps.key.outputs.set == 'yes' && inputs.dump == true   # before the build check: the candidates are wanted even when the build fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tmp="$(mktemp -d)"; cp out/cands.json "$tmp/cands.json"; cd "$tmp"
+          git init -q -b cands
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cands.json; git commit -q -m "candidates of the year matcher (a working file, overwritten on every run; safe to delete)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cands
+          echo "::notice::$(wc -c < cands.json) bytes of candidates kept on the branch cands"
+      - name: Build the site, to check that it builds
+        if: steps.key.outputs.set == 'yes'
+        run: node scripts/build.mjs   # with the card pictures, as the public build will make them; if this fails, nothing below is kept
       - name: Keep what was read (cache and site data) in the repository
         if: steps.key.outputs.set == 'yes'
         run: |
@@ -78,6 +105,3 @@ jobs:
           git diff --cached --quiet || git commit -m "data: week $(node -p "require('./data/cache/latest.json').week_start")"
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"   # the branch may have moved while this job ran; where both changed a data file, this run's reading is kept
           git push
-      - name: Build the site, to check that it builds
-        if: steps.key.outputs.set == 'yes'
-        run: node scripts/build.mjs   # with the card pictures, as the public build will make them
