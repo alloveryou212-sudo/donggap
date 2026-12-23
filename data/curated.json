@@ -6856,5 +6856,77 @@
   "note": "YouTube channel of Tzuyang; Korea Herald says she started on AfreecaTV in October 2018 and moved to YouTube in November 2018",
   "sure": "high",
   "checked": "2026-12-23"
+ },
+ "87368213-7470-4b95-8826-c51c37c5511f": {
+  "name": "SketchUp Free",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://www.cgchannel.com/2017/11/trimble-cans-sketchup-make-launches-sketchup-free",
+  "note": "Free browser-based edition of SketchUp; CG Channel article dated 16 Nov 2017 says Trimble has launched SketchUp Free, replacing SketchUp Make",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4cf13cc0-e908-4cc9-9fb7-78c61e594e03": {
+  "name": "Plasticity",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://www.cgchannel.com/2023/04/check-out-promising-new-nurbs-modeller-plasticity",
+  "note": "NURBS 3D modeller by Nick Kallen; CG Channel story first posted 16 Feb 2022 for the initial beta, 1.0 commercial release in April 2023 'after over a year in public beta'; first public use taken as the 2022 beta",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "9dfeb374-7598-4ddd-8621-f86a59d288b0": {
+  "name": "Writesonic",
+  "year": 2020,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Writesonic",
+  "note": "AI writing tool and company of the same name; Wikipedia says Writesonic was founded by Samanyou Garg in October 2020 (no separate product launch year given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bce6aa19-dcfe-453f-bc4d-18ae8e8b91e3": {
+  "name": "Consensus",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://www.geekwire.com/2022/startup-partners-with-ai2-to-help-people-access-information-in-research-studies/",
+  "note": "AI search engine for research papers; GeekWire (5 Nov 2022) says Consensus launched an early (beta) version of its tool in September 2022",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b197a773-72e3-4042-be95-3067f3795f19": {
+  "name": "Google Veo 3.1",
+  "year": 2025,
+  "b": "출시",
+  "source": "https://blog.google/technology/ai/veo-updates-flow/",
+  "note": "Version 3.1 of Google's Veo video generation model; Google blog post 'Introducing Veo 3.1 and advanced capabilities in Flow' dated 15 Oct 2025",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "72262341-4a3c-4f50-bafc-e91b29a4c94d": {
+  "name": "Colossyan",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Colossyan",
+  "note": "AI avatar video generation platform; Wikipedia says the company was established in 2020 and launched its video generation platform in early 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "ffd37083-77ce-47f6-af97-06165a8affde": {
+  "name": "삼프로TV",
+  "year": 2019,
+  "b": "시작",
+  "source": "https://www.tech42.co.kr/?p=48596",
+  "note": "Korean economy/investing YouTube channel 3ProTV; article says the YouTube channel was opened in January 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "51d88736-96db-4f6f-b66a-8dd216ab1041": {
+  "name": "Streamlabs Mobile",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://gamesbeat.com/streamlabs-brings-its-livestreaming-app-to-android/",
+  "note": "Streamlabs mobile live-streaming app; article dated 26 July 2017 reports its first mobile app released on Google Play for Android, iOS to follow in the coming months",
+  "sure": "high",
+  "checked": "2026-12-23"
  }
 }
