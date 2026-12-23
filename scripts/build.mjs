@@ -50,13 +50,13 @@ svg text{font-kerning:none;font-variant-ligatures:none}svg a{cursor:pointer;-web
 .doc,.foot{max-width:520px;margin:0 auto;padding:0 20px;font-family:"DG Gothic",system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.65;font-kerning:none;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .doc{padding-top:26px;padding-bottom:44px}.doc a,.foot a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.1px;position:relative}
 .doc a:focus-visible,.foot a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
-.doc a::after,.foot a::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.doc a::after,.foot a::after{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
 .bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;border-bottom:1.1px solid;padding-bottom:10px}.bar a{text-decoration:none}.bar b{font-weight:700;font-size:14px}
 .hj{font-family:"DG Serif",serif;font-weight:900;line-height:0}.n{font-family:"DG Digits",sans-serif;font-weight:900;font-size:1.22em;letter-spacing:.01em;line-height:0}
 .doc h1{font-weight:900;font-size:34px;line-height:1.18;letter-spacing:-.045em;margin:28px 0 12px;text-wrap:balance}.doc h1 .n{font-size:1.5em;letter-spacing:0}.doc h1 .hj{font-size:1.1em;letter-spacing:0}
 .doc h2{font-weight:900;font-size:19px;letter-spacing:-.03em;margin:34px 0 8px}.doc p{margin:0 0 12px}.doc .lead{font-size:15.5px}.doc .small{font-size:12.5px}
-.rows{list-style:none;margin:18px 0 0;padding:0;border-top:1.1px solid}.rows li{padding:11px 0 12px;border-bottom:1.1px solid}.rows .k{display:block;font-weight:900;font-size:11.5px}.rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:25px;letter-spacing:-.04em;line-height:1.22;text-decoration:none;margin:1px 0 3px}.rows .mt{display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;font-size:12px}.rows .mt .yr{margin-left:auto;text-align:right}.rows .nm::after{top:-6px;bottom:-3px}.rows .mt a::after{top:-5px;bottom:-17px}
-.foot{padding-top:20px;padding-bottom:36px;font-size:12.5px}.foot nav{display:flex;flex-wrap:wrap;gap:9px 16px;border-top:1.1px solid;padding-top:14px;margin-bottom:12px;font-weight:700;font-size:13.5px}.foot nav span{display:flex;gap:16px;white-space:nowrap}.foot p{margin:0 0 4px}
+.rows{list-style:none;margin:18px 0 0;padding:0;border-top:1.1px solid}.rows li{padding:11px 0 12px;border-bottom:1.1px solid}.rows .k{display:block;font-weight:900;font-size:11.5px}.rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:25px;letter-spacing:-.04em;line-height:1.22;text-decoration:none;margin:1px 0 3px}.rows .mt{display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;font-size:12px}.rows .mt .yr{margin-left:auto;text-align:right}.rows .nm::after{top:-16px;bottom:-3px}.rows .mt a::after{top:-5px;bottom:-20px}.rows .yr a::after{top:-8px;bottom:-22px}
+.foot{padding-top:20px;padding-bottom:36px;font-size:12.5px}.foot nav{display:flex;flex-wrap:wrap;gap:22px 16px;border-top:1.1px solid;padding-top:18px;margin-bottom:20px;font-weight:700;font-size:13.5px}.foot nav span{display:flex;gap:16px;white-space:nowrap}.foot nav a::after{top:-11px;bottom:-11px}.foot p{margin:0 0 4px}
 .screen{position:relative}.yi-input{position:absolute;opacity:0;border:0;border-radius:0;padding:0;margin:0;font-size:16px;line-height:1;background:transparent;color:transparent;caret-color:transparent;outline:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 #yi.on rect{stroke:currentColor;stroke-width:1.7;animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
 #yi .n9{transition:opacity .12s}#yi.ghost .n9{opacity:.3}#yi.bad .n9{animation:dg-shake .38s cubic-bezier(.36,.07,.19,.97)}@keyframes dg-shake{20%,60%{transform:translate(-4px,0)}40%,80%{transform:translate(4px,0)}}
@@ -73,7 +73,7 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 // drawing already says: (1) a band to press, 44 units tall where its neighbours leave room (a later link wins where two bands meet), and
 // (2) a mark of its own for keyboard focus, in place of the browser's box: a rule under its words in their own colour, or a ring round a capsule.
 const f2 = (v) => +v.toFixed(2), listOf = (s) => s.trim().split(/\s+/).map(Number), attr = (s, k) => new RegExp(`(?:^|\\s)${k}="([^"]*)"`).exec(s)?.[1];
-const TAP = 44, HITP = (d, w, cap = '') => `<path class="hit" d="${d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${f2(w)}"${cap} pointer-events="stroke"/>`;
+const TAP = 48, HITP = (d, w, cap = '') => `<path class="hit" d="${d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${f2(w)}"${cap} pointer-events="stroke"/>`;
 function textRuns(inner) {      // every <text> of a link: where its glyphs start, how they turn, the largest size in it, its colour
   const out = [];
   for (const m of inner.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
@@ -117,7 +117,7 @@ function wire(svg, bg) {
       }
       inner = inner.replace(l.hit.tag, HITP(arc.at((lo + hi) / 2), hi - lo));
     } else if (!l.hit && cap && +cap[3] < 54) inner += HITP(cap[1], 54);                 // a capsule: taller to the finger, as long as it looks
-    else if (!l.hit && !cap && runs.length) inner += HITP(poly(runs.map((r) => along(r, -0.34 * r.fs))), TAP);
+    else if (!l.hit && !cap && runs.length) inner += HITP(poly(runs.map((r) => along(r, r.fs >= 26 ? -0.53 * r.fs : -0.1 * r.fs))), TAP);      // a large name: the band sits high, clear of the small links under it; small words: on their own line
     // (2) the mark for the Tab key
     if (cap) lead = `<path class="fo" d="${cap[1]}" fill="none" stroke="${cap[2]}" stroke-width="${f2(+cap[3] + 9)}" stroke-linecap="round"/><path class="fo" d="${cap[1]}" fill="none" stroke="${bg || '#888'}" stroke-width="${f2(+cap[3] + 5)}" stroke-linecap="round"/>`;
     else if (runs.length) {

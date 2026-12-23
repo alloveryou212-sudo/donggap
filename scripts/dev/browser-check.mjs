@@ -136,7 +136,11 @@ async function hands(dev, d, browser) {
   const out = []; report.checks[dev] = out;
   const log = { errors: [], failed: [] };
   const ctx = await browser.newContext(d.ctx);
-  await ctx.addInitScript(() => { addEventListener('pageshow', (e) => { window.__persisted = e.persisted; }); addEventListener('pagereveal', (e) => { window.__vt = !!e.viewTransition; }); });
+  await ctx.addInitScript(() => {
+    addEventListener('pageshow', (e) => { window.__persisted = e.persisted; });
+    addEventListener('pagereveal', (e) => { window.__vt = !!e.viewTransition; if (e.viewTransition) { const t0 = performance.now(); e.viewTransition.finished.then(() => { window.__slide = Math.round(performance.now() - t0); }, () => { window.__slide = -Math.round(performance.now() - t0); }); } });
+    window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) addEventListener(t, (e) => { if (window.__ev.length < 24) window.__ev.push(`${t} on ${(e.target && e.target.tagName) || 'document'} at ${Math.round(performance.now())}`); }, true);      // what reaches the page, and when
+  });
   const page = await ctx.newPage(); watch(page, log); page.setDefaultTimeout(8000);
   const here = () => decodeURI(new URL(page.url()).pathname + new URL(page.url()).hash);
   const press = async (x, y) => { if (d.mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
@@ -232,8 +236,10 @@ async function hands(dev, d, browser) {
     const c1 = await centre('a[href$="/y/1991/"]'); await sleep(100); await press(c1.x, c1.y);
     await page.waitForURL(/\/y\/1991\/$/, { timeout: 3000, waitUntil: 'load' }); await sleep(150);
     const at = await page.evaluate(([x, y]) => { const a = document.elementFromPoint(x, y); return a ? a.tagName.toLowerCase() : 'nothing'; }, [p2.x, p2.y]);
-    await press(p2.x, p2.y); const r = await arrive(/\/y\/1992\/$/, 1500), left = await ready(page);
-    return { pass: r.pass, got: `${r.got}; at the press, the point where the link answers held: ${at}${r.pass ? '' : `; the slide was over about ${left + 1650} ms after the page loaded`}` };
+    const before = await page.evaluate(() => Math.round(performance.now())); await press(p2.x, p2.y); await sleep(60);
+    const seen = await page.evaluate(() => ({ events: window.__ev, slide: window.__slide ?? 'still running', now: Math.round(performance.now()) })).catch(() => null);      // null: the page was already on its way
+    const r = await arrive(/\/y\/1992\/$/, 1500); await ready(page);
+    return { pass: r.pass, got: `${r.got}; at the press (${before} ms into the page), the point where the link answers held: ${at}; what the page received: ${seen ? `${seen.events.join(', ') || 'nothing'}; slide ${seen.slide === 'still running' ? seen.slide : `over after ${seen.slide} ms`}` : 'it had already left'}` };
   });
   await step('1997, back button: 1998 again', async () => { await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); const c = await centre('a[href$="/y/1997/"]'); await press(c.x, c.y); await arrive(/\/y\/1997\/$/); await ready(page); await page.goBack({ waitUntil: 'load' }); await ready(page); return { pass: here() === '/y/1998/', got: here() }; });
   await step('1998, "names" capsule: the page moves to the names', async () => {
@@ -275,7 +281,8 @@ async function hands(dev, d, browser) {
     const c = await centre('main a[href="/"]'); if (!c) return { pass: false, got: `status ${resp.status()}, no link home` }; await sleep(120); await press(c.x, c.y); const r = await arrive(/127\.0\.0\.1:\d+\/$/);
     return { pass: resp.status() === 404 && r.pass, got: `status ${resp.status()}; ${r.got}` };
   });
-  out.push({ name: 'console errors and failed requests while trying', pass: !log.errors.length && !log.failed.filter((f) => !/ 404$/.test(f)).length, got: log });
+  // the one address that is missing on purpose leaves one line in the console: that line is expected
+  out.push({ name: 'console errors and failed requests while trying', pass: !log.errors.filter((e) => !/status of 404/.test(e)).length && !log.failed.filter((f) => !/ 404$/.test(f)).length, got: log });
   await ctx.close(); save();
 }
 

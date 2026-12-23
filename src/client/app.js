@@ -67,13 +67,26 @@ addEventListener('pagereveal', (e) => {
   const from = yearOf(self.navigation?.activation?.from?.url), to = yearOf(location.href);
   if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
   // While the slide runs, Chromium and WebKit let nothing on the new page be pressed: a press lands on the page itself and would be lost.
-  // People hop from ring to ring quickly, so that press is kept and handed to the link under it the moment the slide is over.
-  let held = null; const hold = (ev) => { if (ev.target === document.documentElement || ev.target === document.body) held = [ev.clientX, ev.clientY]; };
-  addEventListener('click', hold, true);
-  e.viewTransition.finished.catch(() => {}).finally(() => {
-    removeEventListener('click', hold, true); delete document.documentElement.dataset.dir;
-    const a = held && document.elementFromPoint(held[0], held[1])?.closest('a[href]');
+  // People hop from ring to ring quickly. So the first touch ends the slide, and a press that fell on the page itself goes to the link under it.
+  const vt = e.viewTransition, root = (t) => t === document.documentElement || t === document.body || t === document, pt = (ev) => (ev.changedTouches ? ev.changedTouches[0] : ev);
+  let down = null, held = null, over = false, given = false;
+  const give = (n = 0) => {
+    const el = document.elementFromPoint(held[0], held[1]);
+    if (root(el) && n < 12) { requestAnimationFrame(() => give(n + 1)); return; }      // the page under the slide answers a frame or two after the slide ends
+    const a = el?.closest?.('a[href]');
     if (a && !a.getAttribute('target')) go2(new URL(a.getAttribute('href'), location.href).href);      // links that open another site wait for a press of their own
+  };
+  const onDown = (ev) => { const p = pt(ev); if (!p || !root(ev.target)) return; down = [p.clientX, p.clientY, ev.timeStamp]; if (!over) vt.skipTransition(); };
+  const onUp = (ev) => {
+    const p = pt(ev); if (given || !p || !root(ev.target)) return;
+    if (down ? Math.hypot(p.clientX - down[0], p.clientY - down[1]) > 12 || ev.timeStamp - down[2] > 700 : ev.type !== 'click') return;      // a drag or a long hold is not a press
+    given = true; held = [p.clientX, p.clientY]; if (over) give();
+  };
+  const DOWN = ['pointerdown', 'touchstart'], UP = ['pointerup', 'touchend', 'click'];      // engines differ in which of these still reaches the page under a slide
+  for (const t of DOWN) addEventListener(t, onDown, { capture: true, passive: true }); for (const t of UP) addEventListener(t, onUp, true);
+  vt.finished.catch(() => {}).finally(() => {
+    over = true; delete document.documentElement.dataset.dir; if (held) give();
+    setTimeout(() => { for (const t of DOWN) removeEventListener(t, onDown, true); for (const t of UP) removeEventListener(t, onUp, true); }, 900);      // a press begun under the slide may end after it
   });
 });
 addEventListener('pageswap', (e) => {
