@@ -11,12 +11,15 @@ const week = { week_start: '2026-12-20', complete: true, fetched: {}, categories
   'content-music': { key: 'content-music', name: '음악 아티스트', rankings: rk(['임영웅']) },
   'content-gaming': { key: 'content-gaming', name: '게임', rankings: rk(['Stardew Valley']) },
   'content-tv': { key: 'content-tv', name: 'TV 및 스트리밍', rankings: rk(['핑계고']) },
-  'software-design': { key: 'software-design', name: '디자인 도구', rankings: rk(['캔바 (Canva)', '플렉스 (flex)']) },
+  'software-design': { key: 'software-design', name: '디자인 도구', rankings: rk(['캔바 (Canva)', '플렉스 (flex)', '스팀']) },
+  'content-music-latin': { key: 'content-music-latin', name: '라틴 음악', rankings: rk(['시엘로 (Ximena Sarinana)']) },
+  'people-business': { key: 'people-business', name: '기업인', rankings: rk(['이승건']) },
+  'content-tv-anime': { key: 'content-tv-anime', name: '애니메이션', rankings: rk(['하이큐!!']) },
   'people-historical': { key: 'people-historical', name: '역사 인물', rankings: rk(['칭기즈칸', '〈없는 사람〉']) } } };
 fs.writeFileSync(path.join(T, 'data/cache/weeks/2026-12-20.json'), JSON.stringify(week)); fs.writeFileSync(path.join(T, 'data/cache/latest.json'), JSON.stringify({ week_start: '2026-12-20', complete: true }));
-console.log(execFileSync('node', ['--import', './scripts/dev/mock-wdqs.mjs', 'scripts/match-years.mjs'], { cwd: T, encoding: 'utf8' }));
+console.log(execFileSync('node', ['--import', './scripts/dev/mock-wdqs.mjs', 'scripts/match-years.mjs', ...process.argv.slice(2)], { cwd: T, encoding: 'utf8' }));
 const site = JSON.parse(fs.readFileSync(path.join(T, 'data/site.json'), 'utf8'));
-const want = { '기생충': 2019, '러브레터': 1995, '로마': 2018, '오만과 편견': 1813, '임영웅': 1991, 'Stardew Valley': 2016, '캔바': 2013, '칭기즈칸': 1162 };
+const want = { '기생충': 2019, '러브레터': 1995, '로마': 2018, '오만과 편견': 1813, '임영웅': 1991, 'Stardew Valley': 2016, '캔바': 2013, '하이큐!!': 2012 };
 let bad = 0;
 for (const x of site.names) { const ok = want[x.n] === x.y; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', x.n, x.y, x.b, x.qid, x.d || '', x.full ? `(full: ${x.full})` : ''); }
 for (const n of Object.keys(want)) if (!site.names.some((x) => x.n === n)) { bad++; console.log('FAIL missing', n); }

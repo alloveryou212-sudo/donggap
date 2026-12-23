@@ -13,7 +13,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 2;      // answers of the first matcher (no v) that found nothing are asked again
+const V = 3;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -25,7 +25,7 @@ const ruleOf = (key) => cfg.rules.find((r) => new RegExp(r.match).test(key));
 const ents = new Map();
 for (const c of Object.values(week.categories)) {
   const rule = ruleOf(c.key); if (!rule) continue;
-  for (const r of c.rankings) { const e = ents.get(r.id) || { id: r.id, slug: r.slug, name: r.name, cats: [] }; e.cats.push({ key: c.key, name: c.name, rank: r.rank, k: rule.k, wd: rule.wd }); ents.set(r.id, e); }
+  for (const r of c.rankings) { const e = ents.get(r.id) || { id: r.id, slug: r.slug, name: r.name, cats: [] }; e.cats.push({ key: c.key, name: c.name, rank: r.rank, k: rule.k, wd: rule.wd, min: rule.min ?? null }); ents.set(r.id, e); }
 }
 for (const e of ents.values()) e.cats.sort((a, b) => a.rank - b.rank || a.key.length - b.key.length);
 const list = [...ents.values()].sort((a, b) => a.cats[0].rank - b.cats[0].rank);
@@ -34,6 +34,7 @@ console.log(`${list.length} names in week ${week.week_start}`);
 // A GenRank name may end in a bracket that tells namesakes apart: "러브레터 (1995년 영화)", "캔바 (Canva)", "로마 (Roma, 2018)",
 // and may come wrapped in title marks: "〈패왕별희〉", "《그릿 (GRIT)》".
 // shown: the name without them.  hintYear: a year inside the bracket.  also: another spelling inside it.
+const hangul = (x) => /[가-힣]/.test(x);
 const KIND_WORD = /\d{4}|년|영화|소설|드라마|웹툰|웹소설|만화|애니메이션|채널|게임|평전|가수|배우|기업|회사|앱|책|음반|노래|밴드|그룹|프로그램|시리즈|에이전트|서비스|플랫폼|작가|감독|선수|정치인/;
 function readName(name) {
   const full = name.trim();
@@ -42,10 +43,11 @@ function readName(name) {
   const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(t) || (/^(.*[가-힣])\(([^()]*[A-Za-z]{3}[^()]*)\)$/.exec(t));
   if (!m) return { shown: t, full, also: [], hintYear: null };
   const inside = m[2], y = /(?:^|[^\d])(1[5-9]\d\d|20\d\d)(?:[^\d]|$)/.exec(inside);
-  const also = inside.split(/[,，]/).map((x) => x.trim()).filter((x) => x && !KIND_WORD.test(x) && /[A-Za-z가-힣]/.test(x));
+  // Korean in the bracket says what kind of thing it is or who made it ("유튜브 채널", "윤태호"); Latin letters are another spelling ("Radical Candor").
+  // Short ones are left out: "flex", "BBC" and "Roma" name too many other things.
+  const also = inside.split(/[,，]/).map((x) => x.trim()).filter((x) => x && !hangul(x) && !KIND_WORD.test(x) && /[A-Za-z]/.test(x) && (x.replace(/[^A-Za-z]/g, '').length >= 6 || /\S\s+\S/.test(x)));
   return { shown: m[1], full, also, hintYear: y ? +y[1] : null };
 }
-const hangul = (x) => /[가-힣]/.test(x);
 const norm = (x) => String(x).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
 
 // ---------- the Wikidata query service
@@ -75,7 +77,7 @@ async function askBatch(values, make, label, size) {
 }
 const lit = (s, lang) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\n\r\t]/g, ' ')}"@${lang}`;
 const qidOf = (b) => b.value.slice(b.value.lastIndexOf('/') + 1);
-const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.roots))];
+const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => [...p.roots, ...(p.not || [])]))].sort();
 
 const qTitles = (ts) => `SELECT ?t ?item ?links WHERE { VALUES ?t { ${ts.map((t) => lit(t, 'ko')).join(' ')} } ?a schema:name ?t ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:about ?item . ?item wikibase:sitelinks ?links . }`;
 const qLabels = (ls) => `SELECT ?l ?p ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } VALUES ?p { rdfs:label skos:altLabel } ?item ?p ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
@@ -83,13 +85,15 @@ const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q)
 const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' + q).join(' ')} } VALUES ?r { ${ROOTS.map((q) => 'wd:' + q).join(' ')} } ?c wdt:P279* ?r . }`;
 
 const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ year, md }] } }
+if (classes['#roots'] !== ROOTS.join(' ')) { for (const k of Object.keys(classes)) delete classes[k]; classes['#roots'] = ROOTS.join(' '); }      // other roots: every lineage is asked again
 const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {} }).get(q);
 function birth(f, prof) {
   const per = prof.props.map((p) => ({ p, d: (f.dates[p] || []).find((d) => prof.min == null || d.year >= prof.min) })).filter((x) => x.d); if (!per.length) return null;      // min: no software before computers
   const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
   return { year: best.d.year, md: best.d.md, prop: best.p };
 }
-const fits = (types, roots) => [...types].some((t) => roots.some((r) => t === r || classes[`${t}>${r}`]));
+const under = (types, roots) => [...types].some((t) => roots.some((r) => t === r || classes[`${t}>${r}`]));
+const fits = (types, prof) => under(types, prof.roots) && !(prof.not && under(types, prof.not));      // not: a band is an organisation too, and so is a country
 
 // How sure the name match is.  3: the Korean Wikipedia title is the whole name, bracket and all.  2: the item's label is the name, in the name's own script.
 // 1.6: an alias is.  1: only the other spelling in the bracket matched, or a label in the other script. A weak match counts only for the kind's first profile.
@@ -116,16 +120,21 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
   for (const t of types) classes[`${t}>?`] = 1;
 }
+const HUMAN = 'Q5';
 function choose(e, extra = {}) {
   const thisYear = new Date().getUTCFullYear(), kinds = [...new Set(e.cats.map((c) => c.wd))];
+  const floor = e.cats.every((c) => c.min != null) ? Math.min(...e.cats.map((c) => c.min)) : null;      // a founder listed under business was not born in 619
+  const pin = overrides[e.id] || overrides[e.slug];
+  if (pin?.skip) { years[e.id] = { name: e.name, none: 'set aside by hand', v: V, at: new Date().toISOString().slice(0, 10) }; return; }
   let best = null, sawFit = false; const seen = [];
   for (const [qid, strength] of e.cand) {
-    const f = fact(qid); if (!f.types.size || !f.links) continue;
+    const f = fact(qid); if (!f.types.size || (!f.links && !pin?.qid)) continue;
     seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
-    const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).filter((_, i) => strength >= STRONG || i === 0));
+    const weak = strength < STRONG; if (weak && f.types.has(HUMAN)) continue;      // the bracket of a song names its singer, not another spelling of the song
+    const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).filter((_, i) => !weak || i === 0));
     for (const prof of profiles) {
-      if (!fits(f.types, prof.roots)) continue;
-      sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear) break;
+      if (!fits(f.types, prof)) continue;
+      sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear || (floor != null && b.year < floor)) break;
       const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
       const score = f.links + strength * 10000 + hint + (prof === profiles[0] ? 4000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4) };
@@ -151,6 +160,7 @@ async function matchChunk(chunk) {
     for (const e of byLabel.get(key) || []) better(e, q, e.labels.get(key) ? (isLabel ? 2 : 1.6) : 1);
   }
   // a common word can be the label of hundreds of items: keep the surest and most linked few for each name
+  for (const e of chunk) { const pin = overrides[e.id] || overrides[e.slug]; if (pin?.qid) e.cand = new Map([[pin.qid, 3]]); }      // data/overrides.json can say which item a name is
   for (const e of chunk) if (e.cand.size > 8) e.cand = new Map([...e.cand].sort((a, b) => b[1] - a[1] || fact(b[0]).links - fact(a[0]).links).slice(0, 8));
   await learn(chunk);
   for (const e of chunk) choose(e);
@@ -183,7 +193,7 @@ async function searchChunk(chunk) {
 }
 
 // ---------- match what is new, within the budget of this run
-const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && (!c.none || (c.v === V && !retryNone))); }).slice(0, ONLY || MAX);
+const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && c.v === V && !(c.none && retryNone)); }).slice(0, ONLY || MAX);
 const save = () => { fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes)); };
 let done = 0; const t0 = Date.now();
 for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
@@ -195,7 +205,7 @@ for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
 }
 save();
 // then the slower second way in, best ranked names first
-const left = list.filter((e) => { const c = years[e.id]; return c && c.v === V && c.none === 'no item with this name' && !c.searched; }).slice(0, ONLY || MAX);
+const left = !process.argv.includes('--search') ? [] : list.filter((e) => { const c = years[e.id]; return c && c.v === V && c.none === 'no item with this name' && !c.searched; }).slice(0, ONLY || MAX);      // it found a year for 8 names of 225 in half an hour: off unless asked for
 let searched = 0, found = 0;
 for (let i = 0; i < left.length && Date.now() < DEADLINE; i += 40) {
   const chunk = left.slice(i, i + 40);
