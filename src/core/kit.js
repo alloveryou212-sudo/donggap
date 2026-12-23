@@ -3,7 +3,7 @@
 // A ring may be "opened" to be read (it then holds text). Controls are capsules lying on the grain, never rings.
 // Everything is drawn through a Canvas 2D context, so the same code paints the live canvas in the browser
 // and, through SvgCtx, writes the static SVG of the first HTML.
-import { gz, INK, BONE } from './ganzhi.js';
+import { gz, INK, BONE, ELEMENTS, PAL, STEMS } from './ganzhi.js';
 
 export const W = 390, H = 844, M = 20, TAU = Math.PI * 2;
 export const SIDE = 4000;      // a field of colour runs this far past the phone frame on both sides, so on a wide window it bleeds as the rings do
@@ -143,6 +143,26 @@ export function chev(ctx, x, y, s, up, color, w = 1.5) { ctx.save(); ctx.strokeS
 export function link(ctx, href, attrs, fn) { if (!href) return fn(); ctx.beginLink?.(href, attrs || {}); const v = fn(); ctx.endLink?.(); return v; }
 // an invisible arc-shaped target, so a thin label is still easy to tap
 export function hitArc(ctx, G, r, a0, a1, h) { if (!ctx.hit) return; ctx.hit(G.cx, G.cy, r, a0, a1, h); }
+// a rounded box, outlined, in the current transform
+export function rbox(ctx, x, y, w, h, r, color, lw) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw;
+  if (ctx.rrect) ctx.rrect(x, y, w, h, r);
+  else { const q = Math.PI / 2; ctx.beginPath(); ctx.arc(x + w - r, y + r, r, -q, 0); ctx.arc(x + w - r, y + h - r, r, 0, q); ctx.arc(x + r, y + h - r, r, q, 2 * q); ctx.arc(x + r, y + r, r, 2 * q, 3 * q); ctx.closePath(); ctx.stroke(); }
+  ctx.restore();
+}
+// The key to the five colours: a ring takes the colour of its year's 천간. Five chips on the grain, each in its own colour with its two stems,
+// and under each the element and the colour's name. yApex is the middle of the chips; the words stand 25 under it.
+export function colourKey(ctx, G, yApex, fg, o = {}) {
+  const r = G.rApex(yApex); if (!(r > 1)) return yApex;
+  const a0 = Math.max(-CL, Math.asin(Math.max(-1, ((o.x0 ?? M) - G.cx) / r))), a1 = Math.min(CL, Math.asin(Math.min(1, ((o.x1 ?? (G.W || W) - M) - G.cx) / r))), gap = 7 / r, w = (a1 - a0 + gap) / 5;
+  ELEMENTS.forEach((el, e) => {
+    const p0 = a0 + e * w, p1 = p0 + w - gap, pal = PAL[e], cap = capsulePhi(ctx, G, r, p0, p1, 19, pal.bg, fg);
+    capLabel(ctx, G, cap, [HJ(STEMS[2 * e] + ' ' + STEMS[2 * e + 1], 12)], pal.fg, 4.4);
+    const segs = [HJ(el.han, 12), TX(' ' + el.color, 11.5, 'SemiBold', -0.15)], wd = runWidth(ctx, segs), r2 = r - 25;
+    arcRun(ctx, segs, G.cx, G.cy, r2, 0, fg, { phi: (p0 + p1) / 2 - wd / (2 * r2) });
+  });
+  return yApex + 25;
+}
 
 // The ink of the ten stems and twelve branches in the serif face: each glyph's convex outline in em, as x,y pairs from the text origin (x right, y down).
 // Traced once from the font (out of the build: the face is fixed); it is what says where a leaning glyph's ink ends.

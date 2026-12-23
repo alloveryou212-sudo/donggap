@@ -104,7 +104,7 @@ export function createKind(L) {
     grainLine(ctx, G, yT + 188, fg, 1.1);
     let yy = yT + 212;
     for (const rw of rows) link(ctx, rw.href, { label: rw.label }, () => rw.lines.forEach((segs, i) => { const b = t(segs, yy, M); if (rw.href) hitArc(ctx, G, b.r + 4, b.phi0 + (i ? 0 : rw.skip / b.r), b.phi1, 20); yy += 17; }));
-    for (const y of ys) {
+    for (const y of [...ys].reverse()) {      // from the bark inward, the order the eye and the Tab key take
       const ms = marks[y], n = gz(y), [r0, r1] = G.edge[y], c = n.pal.fg, p = plans[y], it = (ms.find((m) => m.it) || {}).it;
       link(ctx, U.year?.(y), { label: `${y}년 ${n.ko}년 나이테: ${ms.map((m) => m.tag).join(', ')}${it ? ' ' + it.n : ''}` }, () => {
         for (const [segs, r] of p.lines) { if (p.mode === 'left') put(ctx, G, segs, r, M, c); else if (p.mode === 'flat') flat(ctx, segs, G.cx, G.cy - r, c); else { const w = runWidth(ctx, segs); arcRun(ctx, segs, G.cx, G.cy, r, 0, c, { phi: -w / (2 * r) }); } }

@@ -89,12 +89,15 @@ export class SvgCtx {
   // ----- structure
   beginGroup(cls, attrs = '') { this.out.push(`<g${cls ? ` class="${cls}"` : ''}${attrs}>`); }
   endGroup() { this.out.push('</g>'); }
-  beginLink(href, a = {}) { this.out.push(`<a href="${escAttr(href)}"${a.label ? ` aria-label="${escAttr(a.label)}"` : ''}${a.ext ? ' target="_blank" rel="noopener"' : ''}${a.id ? ` id="${escAttr(a.id)}"` : ''}${a.cls ? ` class="${escAttr(a.cls)}"` : ''}${a.download ? ` download="${escAttr(a.download)}"` : ''}>`); }
+  // quiet: a link for the pointer only (one of very many, like the rings of the whole tree): the Tab key and screen readers pass it by; title: what the pointer is told
+  beginLink(href, a = {}) { this.out.push(`<a href="${escAttr(href)}"${a.label ? ` aria-label="${escAttr(a.label)}"` : ''}${a.ext ? ' target="_blank" rel="noopener"' : ''}${a.id ? ` id="${escAttr(a.id)}"` : ''}${a.cls ? ` class="${escAttr(a.cls)}"` : ''}${a.download ? ` download="${escAttr(a.download)}"` : ''}${a.quiet ? ' tabindex="-1" aria-hidden="true"' : ''}>${a.title ? `<title>${esc(a.title)}</title>` : ''}`); }
   endLink() { this.out.push('</a>'); }
   hit(cx, cy, r, a0, a1, h) {   // a0, a1: angles from the vertical, as everywhere in the kit
     const p = (a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)], [x0, y0] = p(a0), [x1, y1] = p(a1);
     this.out.push(`<path class="hit" d="M${f2(x0)} ${f2(y0)}A${f2(r)} ${f2(r)} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${f2(x1)} ${f2(y1)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="${f2(h)}" pointer-events="stroke"${this.tf}/>`);
   }
+  // a rounded box, outlined: a slot of a field. Written as a <rect>, so the page's style can find it.
+  rrect(x, y, w, h, r) { this.out.push(`<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" rx="${f2(r)}"${this._strokeAttrs()}${this.tf}/>`); }
   raw(s) { this.out.push(s); }
   toString() { return this.out.join(''); }
 }

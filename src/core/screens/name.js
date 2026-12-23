@@ -2,7 +2,7 @@
 // the page about how it was made on this year's ring; the page for an address that is not there on a ring that has not grown.
 // Each is one short slice, drawn with the same kit as the rings, so it bleeds across a wide window the way they do.
 import { gz, INK, BONE, numBare } from '../ganzhi.js';
-import { W, M, SIDE, CL, TAU, TX, NUM, HJ, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd } from '../kit.js';
+import { W, M, SIDE, CL, TAU, TX, NUM, HJ, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd, colourKey } from '../kit.js';
 import { YT, avail } from './year.js';
 
 const BELOW = 84;      // older rings showing under the opened one
@@ -153,10 +153,12 @@ export function createName(L, Yr) {
       p.head((v) => big('만든 방법', v), [58, 50, 44], 182);
       p.rule(206);
       const tx = (v) => TX(v, 12.5, 'SemiBold', -0.25), row = (k, segs, y) => { p.small([TX(k, 11.5, 'Black', -0.2)], y); p.small(segs, y, W - M, { align: 'right' }); };
-      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13), tx(`, ${g.el.color}`)], 258); row('테의 두께', [tx('그 해에 태어나 아직 불리는 이름 수')], 282); row('같은 테', [tx('동갑')], 306);
-      p.rule(326);
-      p.head((v) => [...big('이름 ', v), [N(model.total), `${v * 1.3}px N9`, 0], ...big('개를 세웠습니다', v)], [24, 21, 19], 364);
-      return p.caps([{ href: U.text, label: '어떻게 세웠는지 읽기', solid: true }, { href: U.home, label: '첫 화면' }], 412, bg);
+      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13), tx(`, ${g.el.color}`)], 258);
+      colourKey(ctx, G, 282, fg);      // the five colours, each with its two stems
+      row('테의 두께', [tx('그 해에 태어나 AI가 아직 추천하는 이름 수')], 334); row('같은 테', [tx('동갑')], 358);
+      p.rule(378);
+      p.head((v) => [...big('이름 ', v), [N(model.total), `${v * 1.3}px N9`, 0], ...big('개를 세웠습니다', v)], [24, 21, 19], 416);
+      return p.caps([{ href: U.text, label: '어떻게 세웠는지 읽기', solid: true }, { href: U.home, label: '첫 화면' }], 464, bg);
     }, U);
   }
 

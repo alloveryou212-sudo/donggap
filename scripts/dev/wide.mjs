@@ -15,7 +15,9 @@ const all = [...src.matchAll(/<svg [^>]*viewBox="0 0 390 ([\d.]+)"[^>]*>(.*?)<\/
 for (const [i, m] of all.entries()) {
   if (pick != null && pick !== i) continue;
   const h = +m[1];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} 0 ${vw} ${h}"><style>${FACE_CSS}</style><rect x="${x0}" y="0" width="${vw}" height="${h}" fill="${bg}"/>${m[2]}</svg>`;
+  // the slices are HTML: an attribute may stand without a value there (data-nofo), which an XML reader refuses
+  const body = m[2].replace(/<a\b[^>]*>/g, (t) => t.replace(/ (data-[a-z-]+)(?=[ >])/g, ' $1=""'));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} 0 ${vw} ${h}"><style>${FACE_CSS}</style><rect x="${x0}" y="0" width="${vw}" height="${h}" fill="${bg}"/>${body}</svg>`;
   pngs.push(new Resvg(svg, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'NoSuchFamily' }, fitTo: { mode: 'width', value: Math.round(winW * +zoom) } }).render().asPng());
 }
 const imgs = await Promise.all(pngs.map((p) => loadImage(p))), H = imgs.reduce((a, im) => a + im.height, 0), cv = createCanvas(Math.round(winW * +zoom), H), ctx = cv.getContext('2d');
