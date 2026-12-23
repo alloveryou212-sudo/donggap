@@ -16,7 +16,7 @@ import { createKind } from '../src/core/screens/kind.js';
 import { createCard, CW, CH } from '../src/core/screens/card.js';
 import { createName } from '../src/core/screens/name.js';
 import { buildModel, byGanada } from '../src/core/model.js';
-import { gz, PAL, INK, BONE } from '../src/core/ganzhi.js';
+import { gz, PAL, INK, BONE, numCount } from '../src/core/ganzhi.js';
 import { siteCss, faceOf } from './lib-site/css.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -190,7 +190,8 @@ function row(root, it, o = {}) {
 const rows = (root, list, o) => `<ol class="rows">${list.map((it) => row(root, it, o)).join('')}</ol>`;
 // every ring, ten to a line: a year's last digit gives its colour, so each column is one stem
 const yearIndex = (root, cur) => `<nav class="yx" aria-label="해 고르기">${'<i></i>'.repeat(model.Y0 % 10)}${Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => { const y = model.Y0 + i, z = L.cnt(y) ? '' : ' class="z"'; return y === cur ? `<span aria-current="page"${z}>${y}</span>` : `<a href="${root}y/${y}/"${z}>${y}</a>`; }).join('')}</nav><p><a href="${root}pith/">고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름</a></p>`;
-const kindsNav = (root, cur) => `<nav aria-label="열 갈래"><ul class="kc">${model.kinds.map((k) => (k === cur ? `<li><span aria-current="page">${esc(k.k)}</span></li>` : `<li><a href="${root}k/${k.key}/">${esc(k.k)}</a></li>`)).join('')}</ul></nav>`;
+const KINDS_N = `${numCount(model.kinds.length)} 갈래`;      // 열 갈래
+const kindsNav = (root, cur) => `<nav aria-label="${KINDS_N}"><ul class="kc">${model.kinds.map((k) => (k === cur ? `<li><span aria-current="page">${esc(k.k)}</span></li>` : `<li><a href="${root}k/${k.key}/">${esc(k.k)}</a></li>`)).join('')}</ul></nav>`;
 const SITE_NAV = [['home', '첫 화면', ''], ['read', '나이테 읽기', '#read'], ['kinds', '갈래', '#kinds'], ['pith', `고갱이(${model.Y0}년 전)`, 'pith/'], ['find', '이름 찾기', 'find/'], ['about', '만든 방법', 'about/']];
 // o.rings: [[words, year or null, address]] for the rings next to this page · o.cur: which entry of the site's own list this page is · o.index: carry the year index (o.year marks the ring the page is)
 function footer(root, o = {}) {
@@ -218,7 +219,8 @@ function homePage() {
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
   const title = '동갑내기 同甲: AI가 추천한 영화·책·사람·앱을 태어난 해의 나이테에', desc = `이번 주에 AI가 추천한 이름 가운데 태어난 해를 찾은 ${N(model.total)}개를 나이테에 세웠습니다. 같은 나이테에 선 이름이 동갑입니다. 몇 년생인지 넣으면 나와 동갑인 영화, 책, 사람, 앱이 나옵니다. ${DESC_TAIL}`;
   const young = [...model.kinds].sort((p, q) => q.median - p.median || q.count - p.count);
-  const kinds = doc(`<h2>열 갈래의 중간 나이테</h2><p class="small">갈래마다 이름의 절반은 이 해까지, 절반은 이 해부터 태어났습니다. 어린 갈래부터 적었습니다.</p><ol class="kn">${young.map((k) => `<li><a href="${root}k/${k.key}/"><b>${esc(k.k)}</b><span>중간 해 <span class="n">${k.median}</span>년 · 이름 <span class="n">${N(k.count)}</span>개</span></a></li>`).join('')}</ol>`, { id: 'kinds' });
+  const kinds = doc(`<h2>${KINDS_N}의 중간 나이테</h2><p class="small">갈래마다 이름의 절반은 이 해까지, 절반은 이 해부터 태어났습니다. 어린 갈래부터 적었습니다.</p><ol class="kn">${young.map((k) => `<li><a href="${root}k/${k.key}/"><b>${esc(k.k)}</b><span>중간 해 <span class="n">${k.median}</span>년 · 이름 <span class="n">${N(k.count)}</span>개</span></a></li>`).join('')}</ol>
+<h2>이름으로 찾기</h2><p class="small">나무에 선 이름 <span class="n">${N(model.total)}</span>개 가운데 찾는 이름이 어느 나이테에 섰는지 볼 수 있습니다.</p><p><a class="cap" href="${root}find/">이름 찾기</a></p>`, { id: 'kinds' });
   const body = `<main>\n${h1('AI가 이번 주에 추천한 영화, 책, 사람, 앱을 태어난 해의 나이테에 세웠습니다')}${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
   const ld = ldOf({ ...SITE_LD, description: desc }, { '@type': 'Dataset', name: `동갑내기: AI가 추천한 이름의 태어난 해 (${WEEK})`, description: `GenRank.com이 ${WEEK}에 집계한 AI 추천 이름 ${N(model.total + UNDATED)}개 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 ${N(model.total)}개를 해마다 묶은 자료입니다.`, ...(SITE ? { url: SITE } : {}), inLanguage: 'ko', dateModified: model.week.start, isBasedOn: SRC, keywords: ['AI 추천', 'GenRank', '동갑', '나이테', '간지'] });
   write('index.html', page({ root, pathname: '', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx'], ld }));
@@ -289,7 +291,7 @@ function aboutPage() {
   const vals = {
     week: WEEK, total: N(model.total), read: N(model.total + UNDATED), cats: N(S.categories_read ?? 0), kinds: model.kinds.length, undated: N(UNDATED), y0: model.Y0, y1: Y1, pith: N(model.old.length),
     nWd: N(wd), nBox: N(box), nPage: N(opened.length), nPageWiki: N(wiki), circa: N(model.names.filter((x) => x.c).length),
-    issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주세요. 근거를 확인해 고치겠습니다.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주십시오.',
+    issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주십시오. 근거를 확인해 고치겠습니다.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주십시오.',
     repo: REPO ? `<p>코드와 자료는 <a class="x" href="${esc(REPO)}" target="_blank" rel="noopener">GitHub 저장소</a>에 있습니다.</p>` : '',
   };
   const src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => vals[k] ?? '');

@@ -57,7 +57,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   w.location.hash = '#y2021'; await sleep(120); ok('hash change opens that page', shown() === '2021');
   // a page file that is missing: the preview says so and stays where it was
   fs.renameSync(path.join(DIR, 'p/y1901.js'), path.join(DIR, 'p/y1901.js.off')); await PV.open('y/1901/'); fs.renameSync(path.join(DIR, 'p/y1901.js.off'), path.join(DIR, 'p/y1901.js'));
-  ok('a page that fails to load leaves the old page and says so', shown() === '2021' && /불러오지 못했어요/.test(d.querySelector('.pv-toast')?.textContent || ''));
+  ok('a page that fails to load leaves the old page and says so', shown() === '2021' && /불러오지 못했습니다/.test(d.querySelector('.pv-toast')?.textContent || ''));
   await PV.open('y/1901/'); ok('and a second try works', shown() === '1901');
   // 이름 찾기 inside the preview: the page comes in after the script ran, and its names come from a file beside the page files
   await PV.open('find/'); { const fi = view.querySelector('#fi'), one = JSON.parse(d.getElementById('pv-data').textContent).names[0];

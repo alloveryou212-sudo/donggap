@@ -6,7 +6,7 @@
 export function siteCss({ PAL, BONE, INK }) {
   const NE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.3 8.7L8.7 1.3M3.4 1.3H8.7V6.6' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E")`;
   // a year's colour in the year index: the columns run 0..9, and the last digit of a year gives its stem (0,1 庚辛 · 2,3 壬癸 · 4,5 甲乙 · 6,7 丙丁 · 8,9 戊己)
-  const stem = [PAL[3].bg, PAL[4].bg, PAL[0].bg, PAL[1].bg, PAL[2].bg].map((c, i) => `.yx a:nth-child(10n+${2 * i + 1}),.yx a:nth-child(10n+${2 * i + 2}){--c:${c}}`).join('');
+  const stem = [PAL[3].bg, PAL[4].bg, PAL[0].bg, PAL[1].bg, PAL[2].bg].map((c, i) => `.yx>:nth-child(10n+${2 * i + 1}),.yx>:nth-child(10n+${2 * i + 2}){--c:${c}}`).join('');
   const P = {
     base: `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}
 :root{--cap:560px;--ln:1.1px;--ne:${NE}}

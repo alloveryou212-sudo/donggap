@@ -45,7 +45,7 @@
     }).catch((e) => { files.delete(name); throw e; }));
     return files.get(name);
   };
-  const cardHtml = (y) => `<div class="pv-card"><p><a href="./">${y}년 나이테로 돌아가기</a></p><img src="c/${y}.png" width="360" height="640" alt="${y}년생 동갑내기 공유 카드"><p>실제 사이트에서는 이 카드가 휴대폰의 공유 창으로 넘어가요. 미리보기에서는 모양만 보여 드려요.</p></div>`;
+  const cardHtml = (y) => `<div class="pv-card"><p><a href="./">${y}년 나이테로 돌아가기</a></p><img src="c/${y}.png" width="360" height="640" alt="${y}년생 동갑내기 공유 카드"><p>실제 사이트에서는 이 카드가 휴대폰의 공유 창으로 넘어갑니다. 미리보기에서는 모양만 보여 드립니다.</p></div>`;
   const pageFor = async (key) => {
     if (key === 'home') return D.home;
     if (key[0] === 'c') { const y = key.slice(1), pg = await file('y' + y); return { t: `${y}년생 공유 카드`, bg: pg.bg, fg: pg.fg, h: cardHtml(y) }; }
@@ -71,12 +71,12 @@
   const setHash = (key) => { try { if (location.hash.slice(1) !== key) location.hash = key; } catch { /* a frame that keeps its address to itself */ } };
   async function open(path, hash = '', { push = true } = {}) {
     const key = keyOf(path);
-    if (!key) { toast(/\.ics$/.test(path) ? '달력 파일은 실제 사이트에서 받을 수 있어요' : '미리보기에는 없는 페이지예요'); return; }
+    if (!key) { toast(/\.ics$/.test(path) ? '달력 파일은 실제 사이트에서 받을 수 있습니다' : '미리보기에는 없는 페이지입니다'); return; }
     if (path === want) { if (path === cur) jump(hash, true); return; }
     const my = ++seq; want = path;
     clearTimeout(busy); busy = setTimeout(() => root.classList.add('pv-busy'), 220);
     let pg;
-    try { pg = await pageFor(key); } catch { if (my === seq) { idle(); want = cur; toast('불러오지 못했어요. 한 번 더 눌러 주세요'); } return; }
+    try { pg = await pageFor(key); } catch { if (my === seq) { idle(); want = cur; toast('불러오지 못했습니다. 한 번 더 눌러 주십시오'); } return; }
     if (my !== seq) return;
     idle();
     const from = /^y\/(\d{4})\/$/.exec(cur), to = /^y\/(\d{4})\/$/.exec(path);
