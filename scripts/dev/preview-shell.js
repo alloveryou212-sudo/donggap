@@ -106,7 +106,7 @@
     const href = a.getAttribute('href') != null ? a.getAttribute('href') : a.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (href == null) return;
     const to = resolve(href); if (!to) return;
     e.preventDefault(); open(to.path, to.hash);
-  }, true);
+  });      // on the way up: a press that the site's own script has answered (the capsule beside an example year) is left alone
   addEventListener('hashchange', () => { const p = pathOf(location.hash.slice(1)); if (p == null || p === want) return; open(p, '', { push: false }); });
 
   // the site's own script asks these when someone types a year

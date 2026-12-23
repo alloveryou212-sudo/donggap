@@ -170,6 +170,14 @@ async function hands(dev, d, browser) {
     const r = await page.evaluate(() => { const a = document.querySelector('#yi').getBoundingClientRect(), b = document.querySelector('input.yi-input').getBoundingClientRect(); return { digits: [a.left, a.top, a.width, a.height].map(Math.round), field: [b.left, b.top, b.width, b.height].map(Math.round), covers: b.left <= a.left + 1 && b.top <= a.top + 1 && b.right >= a.right - 1 && b.bottom >= a.bottom - 1 }; });
     return { pass: r.covers, got: r };
   });
+  await step('first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example', async () => {
+    const before = await page.evaluate(() => ({ hint: document.querySelector('#yh')?.getAttribute('visibility') ?? 'no hint drawn', boxes: document.querySelectorAll('#yi rect').length }));
+    await shoot(page, path.join(OUT, dev, 'field-0-first-visit.jpg'));
+    const c = await centre('#go'); await sleep(100); await press(c.x, c.y); await sleep(350);
+    const s = await state(), cur = await page.evaluate(() => [...document.querySelectorAll('#yi rect')].findIndex((r) => r.classList.contains('cur')));
+    await page.evaluate(() => document.activeElement?.blur()); await sleep(150);
+    return { pass: here() === '/' && String(s.active).includes('yi-input') && before.hint === 'visible' && (before.boxes ? cur === 0 : true), got: { at: here(), ...before, boxInTurn: cur, ...s } };
+  });
   await step('pressing the digits puts the caret in the field', async () => { const c = await focusField(), s = await state(); await shoot(page, path.join(OUT, dev, 'field-1-pressed.jpg')); return { pass: String(s.active).includes('yi-input'), got: { hitAtCentre: c.at, ...s } }; });
   await step('two keys, 1 and 9: the digits follow', async () => { await type('19'); const t = await digits(), s = await state(); await shoot(page, path.join(OUT, dev, 'field-2-half-19.jpg')); return { pass: t === '19', got: { digits: t, ...s } }; });
   await step('1984: the fourth key opens the ring of 1984', async () => { await type('84'); return arrive(/\/y\/1984\/$/); });

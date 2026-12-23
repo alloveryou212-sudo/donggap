@@ -27,6 +27,11 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   const click = async (a) => { a.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(80); };
 
   ok('field starts empty, no maxlength', input.value === '' && !input.hasAttribute('maxlength'));
+  // 0. a first visit: the digits are an example. The line beside the question says so, and the capsule asks for a year instead of opening 1998
+  { const hint = d.getElementById('yh'), boxes = [...yi.querySelectorAll('rect')]; let focused = 0; input.addEventListener('focus', () => { focused++; });
+    ok('first visit: the hint beside the question shows', !hint || hint.getAttribute('visibility') === 'visible', hint ? hint.getAttribute('visibility') : 'no hint drawn');
+    await click(go); ok('first visit: the capsule puts the cursor in the field and stays on the first screen', shown() === 'home' && focused === 1 && (!boxes.length || boxes[0].classList.contains('cur')), `shown=${shown()} focused=${focused}`);
+    input.dispatchEvent(new w.Event('blur')); ok('leaving the field takes the mark off the boxes', !boxes.some((b) => b.classList.contains('cur'))); }
   // 1. the reported case: 1984 on the first screen
   await type('1984'); ok('fourth digit shows 1984', txt.textContent === '1984' && !go.classList.contains('off'));
   await sleep(520);
@@ -39,6 +44,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   await click(view.querySelector('.pv-card a')); ok('and leads back to its ring', shown() === '1998');
   await click(view.querySelector('a[href="../../"]')); ok('첫 화면 goes home', shown() === 'home' && w.location.hash === '#home' && view.innerHTML === '');
   ok('home remembers 1984 in the field', txt.textContent === '1984' && /y\/1984\/$/.test(go.getAttribute('href')));
+  ok('and the hint has gone: the year is the visitor\'s own now', d.getElementById('yh')?.getAttribute('visibility') !== 'visible');
   // 3. the capsule alone, a year before the first ring, a year that has not grown, a half-typed year
   await click(go); ok('capsule opens the remembered year', shown() === '1984'); await PV.open('');
   await type('1850'); await sleep(520); ok('1850 opens the pith', /고갱이/.test(shown()), shown()); await PV.open('');

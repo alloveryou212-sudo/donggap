@@ -21,7 +21,7 @@ import { siteCss, faceOf } from './lib-site/css.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes('--' + k);
-const DATA = path.resolve(ROOT, arg('data', fs.existsSync(path.join(ROOT, 'data/site.json')) ? 'data/site.json' : 'data/sample/names.json')), OUT = path.resolve(ROOT, arg('out', 'dist'));
+const DATA = path.resolve(ROOT, arg('data', 'data/site.json')), OUT = path.resolve(ROOT, arg('out', 'dist'));
 const SITE = (process.env.SITE_URL || '').replace(/\/?$/, '/').replace(/^\/$/, '');
 if (!fs.existsSync(DATA)) { console.error(`no data at ${path.relative(ROOT, DATA)}: run scripts/fetch-genrank.mjs and scripts/match-years.mjs first (see README)`); process.exit(1); }
 const S = JSON.parse(fs.readFileSync(DATA, 'utf8'));
@@ -126,8 +126,8 @@ function wire(svg, bg) {
   });
   let i = 0; return svg.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, () => links[i++].out);
 }
-// The brand, the source and the neighbouring rings are drawn again at the top of every slice. For the Tab key each is one stop, the first.
-function oneStop(body) { const seen = new Set(); return body.replace(/<a (href="[^"]*" aria-label="[^"]*")/g, (m, k) => (seen.has(k) ? `<a tabindex="-1" ${k}` : (seen.add(k), m))); }
+// The brand, the source and the neighbouring rings are drawn again at the top of every slice. For the Tab key and for a screen reader each is one stop, the first.
+function oneStop(body) { const seen = new Set(); return body.replace(/<a (href="[^"]*" aria-label="[^"]*")/g, (m, k) => (seen.has(k) ? `<a tabindex="-1" aria-hidden="true" ${k}` : (seen.add(k), m))); }
 const abs = (p) => (SITE ? SITE + encodeURI(p) : null);      // a page's full address, once the site has one
 function page({ root, pathname, title, desc, bg, fg, body, og, css = [], ld = null, noindex = false }) {
   body = oneStop(body);
@@ -336,29 +336,36 @@ function ics(year, list) {
 function png(w, h, scale, draw) { const cv = createCanvas(w, h), ctx = cv.getContext('2d'); ctx.scale(scale, scale); draw(ctx); return cv.toBuffer('image/png'); }
 // A link picture is 1200 by 630: a window onto a slice, the column in the middle and the rings running off both sides, as a wide screen shows it.
 // The window starts just above the brand row and is as tall as `want` units, moved and resized a little so that its edges cut through no line of words.
-function windowOn(svg, want, lead = 20) {
-  const spans = [];      // every line of words: where it starts and ends, top to bottom
+function windowOn(svg, want, lead = 20, until = null) {
+  const spans = [];      // every line of words: where it starts and ends, top to bottom (and every small mark set by a transform: an arrow beside a line)
   for (const m of svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
-    let lo = Infinity, hi = -Infinity, brand = /同甲/.test(m[2]);
-    const take = (a) => { const y = attr(a, 'y'), f = +(attr(a, 'font-size') || 0); if (y == null || !f) return; for (const v of listOf(y)) { lo = Math.min(lo, v - f * 0.95); hi = Math.max(hi, v + f * 0.28); } };
+    let lo = Infinity, hi = -Infinity, fs = 0; const words = m[2].replace(/<[^>]+>/g, '');
+    const take = (a) => { const y = attr(a, 'y'), f = +(attr(a, 'font-size') || 0); if (y == null || !f) return; fs = Math.max(fs, f); for (const v of listOf(y)) { lo = Math.min(lo, v - f * 0.95); hi = Math.max(hi, v + f * 0.28); } };
     take(m[1]); for (const t of m[2].matchAll(/<tspan\b([^>]*)>/g)) take(t[1]);
-    if (hi > lo) spans.push({ lo, hi, brand });
+    if (hi > lo) spans.push({ lo, hi, fs, words, brand: /同甲/.test(words) });
   }
-  // an edge may not run through a line of words: it keeps five units clear of the words inside the picture and one of the words left outside (less where lines stand close)
+  for (const m of svg.matchAll(/<path d="([ML\d\s.-]+)"[^>]*? transform="matrix\(([^)]+)\)"[^>]*\/>/g)) {
+    const [, b, , d, , f] = m[2].split(/[\s,]+/).map(Number), ys = [...m[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((q) => b * +q[1] + d * +q[2] + f);
+    if (ys.length) spans.push({ lo: Math.min(...ys) - 1.5, hi: Math.max(...ys) + 1.5, fs: 0, words: '' });
+  }
+  // an edge may not run through a line of words: it keeps clear of the words inside the picture (pin) and of the words left outside (pout), less where lines stand close
   const b = spans.find((s) => s.brand), ok = (y, top, pin, pout) => spans.every((s) => (s.hi <= y ? y - s.hi >= (top ? pout : pin) : s.lo >= y ? s.lo - y >= (top ? pin : pout) : false));
-  const edge = (target, up, down, top) => { for (const [pin, pout] of [[5, 1], [3, 1], [1.5, 0.5]]) for (let d = 0; d <= Math.max(up, down); d += 0.5) for (const y of [target + d, target - d]) if (y >= 0 && y - target <= down && target - y <= up && ok(y, top, pin, pout)) return y; cutLines++; return target; };
+  const edge = (target, up, down, top, steps = [[5, 1], [3, 1], [1.5, 0.5]]) => { for (const [pin, pout] of steps) for (let d = 0; d <= Math.max(up, down); d += 0.5) for (const y of [target + d, target - d]) if (y >= 0 && y - target <= down && target - y <= up && ok(y, top, pin, pout)) return y; cutLines++; return target; };
+  const top = edge(Math.max(0, (b ? b.lo : 60) - lead), 14, 14, true);
+  // until: the picture ends under the line that says this (a year's picture ends under "AI가 아직 추천하는 이름 41개"), with air below it
+  const last = until ? spans.filter((s) => s.fs >= 15 && s.lo > top && until.test(s.words)).sort((p, q) => q.hi - p.hi)[0] : null;
   // where curved lines stand so close that no level edge passes between them (thirteen rings near 1980), the picture takes in the next group of lines as well
-  const top = edge(Math.max(0, (b ? b.lo : 60) - lead), 14, 14, true), bottom = edge(top + want, 44, 110, false);
+  const bottom = last ? edge(last.hi + 20, 12, 16, false, [[12, 2], [12, 1], [9, 2], [9, 1], [6, 1], [3, 1], [1.5, 0.5]]) : edge(top + want, 44, 110, false);
   return { top, h: bottom - top };
 }
 let cutLines = 0;      // link pictures whose edge had to run through a line after all
-const linkPicture = (svg, want, bg, draw, lead) => { const win = windowOn(svg, want, lead), z = 630 / win.h; return png(1200, 630, 1, (ctx) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630); ctx.translate((1200 - W * z) / 2, -win.top * z); ctx.scale(z, z); draw(ctx); }); };
+const linkPicture = (svg, want, bg, draw, lead, until) => { const win = windowOn(svg, want, lead, until), z = 630 / win.h; return png(1200, 630, 1, (ctx) => { ctx.fillStyle = bg; ctx.fillRect(0, 0, 1200, 630); ctx.translate((1200 - W * z) / 2, -win.top * z); ctx.scale(z, z); draw(ctx); }); };
 function images() {
   { const a = new SvgCtx(mc); Home.drawHome(a, {}); write('og.png', linkPicture(a.toString(), 440, gz(Y1).pal.bg, (ctx) => Home.drawHome(ctx, {}), 16)); }
   for (const kind of model.kinds) { const a = new SvgCtx(mc); Kind.drawKind(a, kind, {}); write(`k/${kind.key}/og.png`, linkPicture(a.toString(), 400, gz(Y1).pal.bg, (ctx) => Kind.drawKind(ctx, kind, {}), 16)); }
   for (let y = model.Y0; y <= Y1; y++) {
     const a = new SvgCtx(mc); Yr.drawHero(a, y, {});
-    write(`y/${y}/og.png`, linkPicture(a.toString(), 440, gz(y).pal.bg, (ctx) => Yr.drawHero(ctx, y, {}), 14));      // from under the neighbour's label to the rule under the year and its age
+    write(`y/${y}/og.png`, linkPicture(a.toString(), 440, gz(y).pal.bg, (ctx) => Yr.drawHero(ctx, y, {}), 14, /추천하는 이름|이름이 없습니다/));      // from under the neighbour's label to under the line that says how many names AI still recommends
     write(`y/${y}/card.png`, png(CW * 3, CH * 3, 3, (ctx) => Card.drawCard(ctx, y, { site: SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') + `/y/${y}` : null })));
   }
   // the mark for a phone's home screen: the five rings on bone

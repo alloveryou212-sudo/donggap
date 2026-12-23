@@ -41,16 +41,16 @@ details.fold{margin:1.1em 0 0}details.fold>summary{cursor:pointer;width:fit-cont
 html[data-dir=down]::view-transition-old(root){animation-name:dg-out-up}html[data-dir=down]::view-transition-new(root){animation-name:dg-in-up}
 html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[data-dir=up]::view-transition-new(root){animation-name:dg-in-down}
 @keyframes dg-out-up{to{transform:translateY(-100vh)}}@keyframes dg-in-up{from{transform:translateY(100vh)}}@keyframes dg-out-down{to{transform:translateY(100vh)}}@keyframes dg-in-down{from{transform:translateY(-100vh)}}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#yi.on rect,#yi.bad .n9{animation:none}svg .fo{transition:none}}`,
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}#yi.on rect.cur,#yi.bad .n9{animation:none}svg .fo{transition:none}}`,
     home: `.yi-input{position:absolute;opacity:0;border:0;border-radius:0;padding:0;margin:0;font-size:16px;line-height:1;background:transparent;color:transparent;caret-color:transparent;outline:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-#yi.on rect{stroke:currentColor;stroke-width:1.7;animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
+#yi.on rect{stroke-width:1.7}#yi.on rect.cur{stroke-width:2.6;animation:dg-blink 1.1s steps(2,jump-none) infinite}@keyframes dg-blink{50%{opacity:.25}}#go{transition:opacity .15s}#go.off{opacity:.4;pointer-events:none}
 #yi .n9{transition:opacity .12s}#yi.ghost .n9{opacity:.3}#yi.bad .n9{animation:dg-shake .38s cubic-bezier(.36,.07,.19,.97)}@keyframes dg-shake{20%,60%{transform:translate(-4px,0)}40%,80%{transform:translate(4px,0)}}
 #yq.out{visibility:hidden}#yn{letter-spacing:-.25px}`,
     rows: `.rows,.kn{position:relative;list-style:none;margin:1.1em 0 0;padding:0}.rows li,.kn li{position:relative}
 .rows::before,.kn::before,.rows li::after,.kn li::after{content:"";position:absolute;left:-100vmax;right:-100vmax;height:0;border-top:var(--ln) solid;pointer-events:none}.rows::before,.kn::before{top:0}.rows li::after,.kn li::after{bottom:0}
 .rows li{padding:.7em 0 .62em}.rows a{text-decoration:none}
 .rows .k{display:block;width:fit-content;font-weight:900;font-size:.767em;line-height:1.5}
-.rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22;margin:.06em 0 .12em;text-wrap:balance}
+.rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22;margin:.06em 0 .12em;text-wrap:balance}.rows .nm i{font-style:normal;display:inline-block}
 .rows .mt{display:block;font-size:.8em;line-height:2.1}.rows .mt>*{display:block;width:fit-content}
 .rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}`,
     kinds: `.yg{margin:0}.yg .rows{margin-top:0}.yg .rows::before{display:none}.yg+.yg{margin-top:1.2em}
