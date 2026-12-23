@@ -5,7 +5,8 @@ export const CW = 360, CH = 640, CM = 24;
 export function createCard(L) {
   const { model } = L;
   const two = (name) => { const i = name.indexOf(': '); if (i > 0) return [name.slice(0, i + 1), name.slice(i + 2)]; const ws = name.split(' '); let best = null; for (let k = 1; k < ws.length; k++) { const a = ws.slice(0, k).join(' '), b = ws.slice(k).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d, v: [a, b] }; } return best ? best.v : [name]; };
-  // o.site: the site's address as it is said ("example.org/donggap"), printed with the year's page when the build knows where the site lives
+  // o.site: where the card came from, when the build knows where the site lives. Either the site's address as it is said ("example.org/donggap"),
+  // to which the year's page is added, or that page's address whole ("example.org/donggap/y/1998"). No scheme, so it reads as a place, not a link.
   function drawCard(ctx, year, o = {}) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, YT = 70, HB = 457;
     ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
@@ -47,7 +48,8 @@ export function createCard(L) {
     if (list.length > n) setL([TX('외 ', 12.5, 'Bold'), NUM(list.length - n, 15), TX('개', 12.5, 'Bold')], y - 8);
     setC([['동갑이니까, 위아래 없이.', '13.5px PreBlack', -0.4]], 484);
     setC([TX('출처: GenRank.com  ·  태어난 해: Wikidata, 위키백과 등')], 503);
-    if (o.site) setC([TX(`${o.site}/y/${year}`, 11.5, 'Black', 0)], 520);      // where the card came from, so whoever receives it can find the ring
+    const at = o.site ? String(o.site).replace(/^https?:\/\//, '').replace(/\/$/, '') : '', where = !at ? null : new RegExp(`/y/${year}$`).test(at) ? at : `${at}/y/${year}`;
+    if (where && runWidth(ctx, [TX(where, 11.5, 'Black', 0)]) <= CW - 2 * CM) setC([TX(where, 11.5, 'Black', 0)], 520);      // so whoever receives the card can find the ring; an address too long for the line is left out rather than cut
   }
   return { drawCard };
 }
