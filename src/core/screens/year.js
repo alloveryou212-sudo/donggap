@@ -1,6 +1,6 @@
 // A year's ring, opened. Two parts: the face of the ring (hero) and the names standing on it.
 import { gz, eun, numAdj, numCount, yearKo } from '../ganzhi.js';
-import { W, H, M, SIDE, CL, T, TX, NUM, HJ, AIR, put, arcRun, block, onArc, atPhiUpright, grainLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc, startPhi, endTop } from '../kit.js';
+import { W, H, M, SIDE, CL, PITH, T, TX, NUM, HJ, AIR, put, arcRun, block, flat, onArc, atPhiUpright, grainLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc, startPhi, endTop } from '../kit.js';
 
 export const YT = 56, HB = 612, BELOW = H - YT - HB;   // the opened ring starts 56pt down and is 612pt tall on a phone; 176pt of older rings show below it
 
@@ -26,22 +26,45 @@ export function createYear(L) {
       put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  ' + n.ko)], rm, M, INK); put(ctx, G, [TX('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     } else L.ringLabel(ctx, G, year + 1, { chev: 'up', href: U.year?.(year + 1) });
     if (year - 1 >= L.Y0) L.ringLabel(ctx, G, year - 1, { chev: 'down', href: U.year?.(year - 1) });
+    else pithLabel(ctx, G, g.pal.fg, U.pith);
     return { G, g, bg: g.pal.bg, fg: g.pal.fg };
+  }
+  // Inside the first ring the next stop is the pith: everything born before the tree's first year. A ring label names the ring it leads to;
+  // the pith is a dot too small to carry one, so its label stands straight just above it, with the same chevron, and leads to its page.
+  function pithLabel(ctx, G, fg, href) {
+    const old = model.old || []; if (!old.length) return;
+    const n = old.length, first = old.slice().sort((p, q) => p.r - q.r).find((x) => Array.from(x.n).length <= 12);
+    const segs = [TX('고갱이', 13.5, 'Black', -0.3), TX('   '), NUM(L.Y0 - 1), TX('년과 그 전   ·   '), ...(first && n > 1 ? [TX(first.n + ' 외 '), NUM(n - 1)] : first ? [TX(first.n)] : [TX('이름 '), NUM(n), TX('개')])];
+    const w = runWidth(ctx, segs), y = G.cy - PITH - 14, xc = G.cx + 7.5;
+    link(ctx, href, { label: `고갱이: ${L.Y0 - 1}년과 그 전에 태어난 이름 ${n}개` }, () => {
+      chev(ctx, xc - w / 2 - 9.5, y - 4.2, 3.6, false, fg);
+      flat(ctx, segs, xc, y, fg);
+      // one target for the label and the dot under it: a band from over the label to under the dot (an arc of so large a radius that it is straight)
+      if (href && ctx.hit) { const R = 6000, half = (w + 15 + 24) / 2; ctx.hit(G.cx, G.cy - 13 + R, R, -half / R, half / R, 62); }
+    });
   }
 
   // names stand around the heart, on the innermost arc of my ring
   function nameStrip(ctx, G, fg, year, yApex) {
     const names = shown(year), all = L.cnt(year), r = G.rApex(yApex); if (!names.length || !(r > 1)) return;
-    const f = '16px PreBlack', lim = Math.min(2 * (25 * Math.PI / 180) * r, W - 2 * M - 24);
-    let k = Math.min(3, names.length), segs;
-    for (; k >= 1; k--) {
-      segs = []; names.slice(0, k).forEach((n, i) => { if (i) segs.push(['   ·   ', '16px PreBlack', 0]); segs.push([n.n, f, -0.5]); });
-      if (all > k) segs.push([`   외 ${all - k}`, '13.5px PreBold', -0.3]);
-      if (runWidth(ctx, segs) <= lim) break;
+    const f = '16px PreBlack', span = (deg, rr) => Math.min(2 * (deg * Math.PI / 180) * rr, W - 2 * M - 24), lim = span(25, r);
+    const more = (k) => (all > k ? [[`   외 ${all - k}`, '13.5px PreBold', -0.3]] : []), centre = (segs, rr) => arcRun(ctx, segs, G.cx, G.cy, rr, 0, fg, { phi: -runWidth(ctx, segs) / (2 * rr) });
+    for (let k = Math.min(3, names.length); k >= 1; k--) {
+      const segs = []; names.slice(0, k).forEach((n, i) => { if (i) segs.push(['   ·   ', '16px PreBlack', 0]); segs.push([n.n, f, -0.5]); });
+      segs.push(...more(k));
+      if (runWidth(ctx, segs) <= lim) return centre(segs, r);
     }
-    if (k < 1) { const nm = Array.from(names[0].n); segs = [[nm.length > 16 ? nm.slice(0, 15).join('') + '…' : names[0].n, f, -0.5]]; if (all > 1) segs.push([`   외 ${all - 1}`, '13.5px PreBold', -0.3]); }
-    const w = runWidth(ctx, segs);
-    arcRun(ctx, segs, G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) });
+    // Even the first name alone is too long for this arc (deep in the tree it is short). A name is not cut while there is another way:
+    // smaller on one line, then on two lines (each within 30 degrees of the apex), and only then shortened.
+    const nm = names[0].n, sm = (s) => [[s, '13.5px PreBlack', -0.4]], one = [...sm(nm), ...more(1)];
+    if (runWidth(ctx, one) <= span(30, r)) return centre(one, r);
+    const r1 = r + 9, r2 = r - 9, wd = (s) => runWidth(ctx, sm(s));
+    // of the splits that fit, one whose outer line is the longer (the grain narrows toward the heart, and so should the name), then the most even
+    const even = (p) => Math.abs(wd(p[0]) - wd(p[1])), funnel = (p) => (wd(p[0]) >= wd(p[1]) ? 0 : 1);
+    const pair = splits(nm).filter(([a, b]) => wd(a) <= span(30, r1) && runWidth(ctx, [...sm(b), ...more(1)]) <= span(30, r2)).sort((p, q) => funnel(p) - funnel(q) || even(p) - even(q))[0];
+    if (pair) { centre(sm(pair[0]), r1); return centre([...sm(pair[1]), ...more(1)], r2); }
+    let c = Array.from(nm); while (c.length > 4 && runWidth(ctx, [...sm(c.join('') + '…'), ...more(1)]) > span(30, r)) c.pop();
+    return centre([...sm(c.join('') + '…'), ...more(1)], r);
   }
   function nearest(year) { let up = null, dn = null; for (let y = year + 1; y <= Y1 && !up; y++) if (L.cnt(y)) up = y; for (let y = year - 1; y >= L.Y0 && !dn; y--) if (L.cnt(y)) dn = y; return { up, dn }; }
 
@@ -87,21 +110,28 @@ export function createYear(L) {
       t([TX('이 해에 태어나 AI가 아직 추천하는', 12.5, 'SemiBold', -0.25)], 526, tight ? W / 2 : M, tight ? { align: 'center' } : {});
       t(none, 562, tight ? W / 2 : M, tight ? { align: 'center' } : {});
       const { up, dn } = nearest(year), r = G.rApex(624);
-      const mk = (y) => { const b = L.best(y), more = model.namesOf[y].length - 1, nm = Array.from(b.n); return [NUM(y, 13.5), TX('  ' + (nm.length > 13 ? nm.slice(0, 12).join('') + '…' : b.n) + (more ? ` 외 ${more}` : ''), 11.5, 'Bold', -0.2)]; };
-      const items = []; if (up) items.push([mk(up), true, up]); if (dn) items.push([mk(dn), false, dn]);
-      if (items.length) {
-        const ws = items.map(([s]) => runWidth(ctx, s) + 38), tot = ws.reduce((a, b) => a + b, 0) + (items.length - 1) * 8;
+      // the nearest rings that hold names, as capsules of the page's one size (36 tall, 13.5 type). Each says as much as the arc lets it:
+      // the year with its first name, the year with a count, or the year alone, so the row never wraps further than 30 degrees to each side.
+      const cs = (s) => [[s, '13.5px PreBlack', -0.4]], said = [
+        (y) => { const b = L.best(y), more = L.cnt(y) - 1, nm = Array.from(b.n); return [NUM(y, 15), ...cs('  ' + (nm.length > 13 ? nm.slice(0, 12).join('') + '…' : b.n) + (more ? ` 외 ${more}` : ''))]; },
+        (y) => [NUM(y, 15), ...cs(`  이름 ${L.cnt(y)}개`)],
+        (y) => [NUM(y, 15)]];
+      const near = []; if (up) near.push([true, up]); if (dn) near.push([false, dn]);
+      if (near.length) {
+        const room = Math.min(2 * (30 * Math.PI / 180) * r, W - 2 * M);
+        let items, ws, tot;
+        for (const say of said) { items = near.map(([dirUp, y]) => [say(y), dirUp, y]); ws = items.map(([s]) => runWidth(ctx, s) + 42); tot = ws.reduce((a, b) => a + b, 0) + (items.length - 1) * 8; if (tot <= room) break; }
         let ph = -tot / (2 * r);
         items.forEach(([s, dirUp, y], i) => {
           const a0 = ph, a1 = ph + ws[i] / r;
-          link(ctx, U.year?.(y), { label: `${y}년 나이테로` }, () => {
-            capsulePhi(ctx, G, r, a0, a1, 30, bg, fg);
-            arcRun(ctx, s, G.cx, G.cy, r - 4.6, 0, fg, { phi: a0 + 24 / r });
-            atPhiUpright(ctx, G, r, a0 + 13 / r, () => chev(ctx, 0, 0, 3.8, dirUp, fg, 1.6));      // upright: turned with the capsule it reads as a slanted tick
+          link(ctx, U.year?.(y), { label: `${y}년 나이테로: ${L.cnt(y) ? `이름 ${L.cnt(y)}개` : '이름 없음'}` }, () => {
+            capsulePhi(ctx, G, r, a0, a1, 36, bg, fg);
+            arcRun(ctx, s, G.cx, G.cy, r - 4.8, 0, fg, { phi: a0 + 27 / r });
+            atPhiUpright(ctx, G, r, a0 + 15.5 / r, () => chev(ctx, 0, 0, 3.8, dirUp, fg, 1.6));      // upright: turned with the capsule it reads as a slanted tick
           });
           ph = a1 + 8 / r;
         });
-        t([TX('가까운 나이테')], 596, W / 2, { align: 'center' });
+        t([TX('가까운 나이테')], 593, W / 2, { align: 'center' });
       }
     }
     return G;
@@ -136,7 +166,7 @@ export function createYear(L) {
     return { lines: [[chars.slice(0, cut).join('') + '…', 17, r1]], top: 60 + 21 };
   }
   const metaL = (it) => [TX('AI 추천 ' + it.cat + ' '), NUM(it.r), TX('위')];      // the rank is how often AI recommends the name in that GenRank category: said so, every time
-  const metaR = (it) => [NUM(it.y), TX(' ' + it.b + (it.src ? ' · 근거 ' + it.src : it.qid ? ' · 근거 Wikidata' : ''))];
+  const metaR = (it) => [NUM(it.y), TX((it.c ? ' 무렵' : '') + (it.b ? ' ' + it.b : '') + (it.src ? ' · 근거 ' + it.src : it.qid ? ' · 근거 Wikidata' : ''))];
   // header of the names part: 간지, the line about 가나다순, and, where the ring holds more names than are drawn, a line that says which ones were
   const headOf = (year) => (L.cnt(year) > shown(year).length ? 284 : 264);
   const CTRL_ALL = [['card', '카드 저장', true], ['ics', '생일 달력', true], ['ray', '띠동갑 · 환갑', false]];
@@ -216,7 +246,7 @@ export function createYear(L) {
         return a;
       });
       const href = U.basis?.(it);
-      link(ctx, href, { label: `${it.n}: ${yearKo(it.y)} ${it.b}, 근거 보기`, ext: true }, () => {
+      link(ctx, href, { label: `${it.n}: ${yearKo(it.y)}${it.c ? ' 무렵' : ''}${it.b ? ' ' + it.b : ''}, 근거 보기`, ext: true }, () => {
         if (stacked) { const b = put(ctx, G, metaR(it), rR, M, fg); if (href) { onArc(ctx, G, b.r, xEnd(G, b) + 4.5, () => arrowNE(ctx, 0, -0.5, 8, fg, 1.3)); hitArc(ctx, G, rR + 4, b.phi0, b.phi1 + 16 / rR, 22); } }
         else { const xr = rayX(G, rR, 1), b = put(ctx, G, metaR(it), rR, xr - (href ? 13 : 0), fg, { align: 'right', free: true }); if (href) { onArc(ctx, G, rR, xr - 9, () => arrowNE(ctx, 0, -0.5, 8, fg, 1.3)); hitArc(ctx, G, rR + 4, b.phi0 - 4 / rR, b.phi1 + 14 / rR, 26); } }
       });

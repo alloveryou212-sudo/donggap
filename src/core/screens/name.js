@@ -112,7 +112,7 @@ export function createName(L, Yr) {
       let y = p.name(it.n, 170);
       p.rule(y += 22);
       // the year, as large as the year's own page sets it small: digits first, then what happened that year
-      const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], AIR(s * 0.16), [`년${it.c ? ' 무렵' : ''} ${it.b}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
+      const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], AIR(s * 0.16), [`년${it.c ? ' 무렵' : ''}${it.b ? ' ' + it.b : ''}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
       const YR = [64, 56, 48, 40], yi = YR.findIndex((v, i) => i >= (memo.yr ?? 0) && runWidth(ctx, yr(v)) <= p.room(y + 62, yr(v))), s = YR[p.keep('yr', yi < 0 ? YR.length - 1 : yi)], w = runWidth(ctx, yr(s));
       y += s * 0.72 + 16;
       if (!memo.yrMid && w <= p.room(y, yr(s))) block(ctx, G, yr(s), y, M, fg); else { memo.yrMid = true; block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' }); }
@@ -122,7 +122,7 @@ export function createName(L, Yr) {
       p.rule(y += 20);
       p.out(U.genrank?.(it), `GenRank에서 ${it.n} 보기: AI 추천 ${it.cat} ${it.r}위`, [TX('AI 추천 ' + it.cat + ' '), NUM(it.r), TX('위')], y += 25);
       const basis = U.basis?.(it);
-      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${yearKo(it.y)}${it.c ? ' 무렵' : ''} ${it.b}, 근거 보기`, [TX('태어난 해의 근거: ' + (it.src || 'Wikidata'))], y += 21);
+      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${yearKo(it.y)}${it.c ? ' 무렵' : ''}${it.b ? ' ' + it.b : ''}, 근거 보기`, [TX('태어난 해의 근거: ' + (it.src || 'Wikidata'))], y += 21);
       return p.caps([{ href: inTree ? U.year?.(it.y) : U.pith, label: inTree ? `${it.y}년 나이테로` : '고갱이로', solid: true }, { href: mates > 0 ? U.mates : null, label: `${inTree ? '동갑' : '이름'} ${N(mates)}개`, aria: `같은 ${inTree ? '나이테' : '고갱이'}에 선 이름 ${mates}개 보기` }], y += 52, bg);
     }, U);
   }
