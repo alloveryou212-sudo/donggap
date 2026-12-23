@@ -66,7 +66,7 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 .yx a::before{top:-4px;bottom:-4px}.yx .z{opacity:.5}.yx [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}${stem}
 .yx+p{font-size:.833em}`,
     find: `.find h1{font-size:2.27em;margin:.75em 0 .25em}#fq{margin:1.1em 0 .2em}#fq label{display:block;font-weight:900;font-size:.8em;margin-bottom:.2em}
-#fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:900;font-size:1.6em;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
+#fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.6em/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
 #fi:focus-visible{border-bottom-width:.2em;margin-bottom:-.08em}#fi::placeholder{color:inherit;opacity:.38}#fi::-webkit-search-cancel-button{-webkit-appearance:none}
 #fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:.833em}#fr:empty{display:none}`,
   };
