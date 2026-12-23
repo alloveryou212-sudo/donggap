@@ -60,8 +60,8 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 .kn a{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.55em 0 .6em;text-decoration:none}.kn b{flex:none;white-space:nowrap;font-weight:900;font-size:1.467em;letter-spacing:-.04em}.kn a>span{font-size:.867em;text-align:right}.kn a::before{top:0;bottom:0}
 .kc{display:flex;flex-wrap:wrap;gap:.5em .42em;list-style:none;margin:.9em 0 0;padding:0}
 .cats{list-style:none;margin:.5em 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 1.3em;font-size:.867em;line-height:2.3}.cats a{text-decoration:none}.cats a::before{top:0;bottom:0}`,
-    yx: `.yx{display:grid;grid-template-columns:repeat(10,1fr);gap:.7em .16em;margin:.7em 0 .3em}
-.yx a,.yx span{display:block;text-align:center;text-decoration:none;font-family:"DG Digits","Arial Narrow","Roboto Condensed",sans-serif;font-weight:900;font-size:1.2em;line-height:1.25;letter-spacing:.01em}
+    yx: `.yx{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.7em .16em;margin:.7em 0 .3em}
+.yx a,.yx span{display:block;text-align:center;text-decoration:none;white-space:nowrap;font-family:"DG Digits","Arial Narrow","Roboto Condensed",sans-serif;font-weight:900;font-size:min(1.2em,4.6cqw);line-height:1.25;letter-spacing:.01em}
 .yx a::after,.yx span::after{content:"";display:block;height:.24em;margin:.12em .08em 0;background:var(--c);outline:1px solid currentColor;outline-offset:-1px}
 .yx a::before{top:-4px;bottom:-4px}.yx .z{opacity:.5}.yx [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}${stem}
 .yx+p{font-size:.833em}`,
