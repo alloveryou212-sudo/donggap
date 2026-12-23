@@ -21,7 +21,7 @@ data/overrides.json (어느 항목인지 못 박거나, 세우지 않기로 한 
 ```
 
 - **매주 새로 받기.** `.github/workflows/weekly.yml`이 매일 03:30(KST)에 돕니다. 새 주의 측정이 나왔으면 순위를 받고, 해를 맞추고, 사이트가 지어지는지 확인한 다음에야 데이터를 적습니다. GenRank가 준 응답은 이 저장소의 Actions 캐시에, 사이트가 읽는 한 벌(`data/site.json`)과 Wikidata에서 찾은 답은 저장소에 적습니다. 새 주가 지난 주보다 턱없이 적게 오면(분야나 이름이 70% 아래) 멈추고 지난 주를 그대로 둡니다.
-- **내보내기는 따로.** `scripts/ci/pages.yml`은 GitHub Pages로 내보내는 워크플로입니다. 저장소를 공개하고 Pages를 켠 뒤 `.github/workflows/`로 옮겨야 돕니다. 그 전에는 아무것도 내보내지 않습니다.
+- **내보내기는 따로.** `.github/workflows/pages.yml`이 사이트를 지어 GitHub Pages에 올립니다. 코드가 바뀌었을 때, 매주 받기가 끝났을 때, 손으로 돌렸을 때 돕니다.
 - **API 키는 저장소 비밀값** `GENRANK_API_KEY`로만 들어갑니다. 코드, 로그, 사이트 어디에도 적혀 있지 않고, 브라우저는 API를 부르지 않습니다. 키가 없는 포크에서는 받기와 맞추기를 건너뜁니다.
 - **첫 HTML에 모든 글자가 있습니다.** 화면은 SVG이고, 글자 한 자마다 자리와 기울기를 빌드 때 계산해 넣습니다(`src/core/svgctx.js`). 쪽마다 제목 한 줄(`h1`), 설명, 미리보기 그림, JSON-LD가 따로 있습니다.
 - **글꼴은 쓰인 글자만.** `scripts/fonts.py`가 사이트에 실제로 쓰인 글자만 남겨 글꼴을 줄입니다.
@@ -98,7 +98,7 @@ node scripts/dev/video.mjs        # 시연 영상: 사이트를 그리는 같은
 
 1. 저장소 Settings의 Secrets에 `GENRANK_API_KEY`를 넣습니다.
 2. Actions에서 `weekly`를 한 번 돌려 데이터를 받습니다.
-3. Settings의 Pages에서 Source를 GitHub Actions로 고르고, `scripts/ci/pages.yml`을 `.github/workflows/pages.yml`로 옮깁니다.
+3. Settings의 Pages에서 Source를 GitHub Actions로 고릅니다. 그다음 Actions에서 `pages`를 한 번 돌리면 사이트가 올라갑니다.
 
 ## 폴더
 
@@ -110,8 +110,7 @@ scripts/            받기(fetch-genrank), 해 맞추기(match-years), 짓기(bu
 scripts/lib/        받기와 맞추기가 함께 쓰는 것
 scripts/lib-site/   짓기가 쓰는 CSS
 scripts/dev/        시험, 미리보기 묶음, 시연 영상
-scripts/ci/         GitHub Pages로 내보내는 워크플로 (공개한 뒤 .github/workflows/로 옮김)
-.github/workflows/  weekly(매일 새벽 받기와 맞추기), check(실제 브라우저 시험)
+.github/workflows/  weekly(매일 새벽 받기와 맞추기), pages(사이트를 지어 GitHub Pages에 올리기), check(실제 브라우저 시험)
 data/kinds.json     읽을 분야와 갈래별 규칙
 data/curated.json   AI가 공개 자료를 열어 읽은 해와 그 주소
 data/overrides.json 어느 항목인지 못 박은 이름과, 가릴 수 없어 세우지 않기로 한 이름

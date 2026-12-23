@@ -1,5 +1,5 @@
-# Not active here. When the site goes public, this file moves to .github/workflows/pages.yml:
-# after each weekly run (or by hand) it builds the site and puts it on GitHub Pages.
+# Builds the site and puts it on GitHub Pages: after a change to the code, after each weekly run, or by hand.
+# (Settings > Pages > Source must be "GitHub Actions".)
 name: pages
 on:
   push:

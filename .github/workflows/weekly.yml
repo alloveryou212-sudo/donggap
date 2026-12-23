@@ -1,6 +1,6 @@
 # Reads the new GenRank week, dates the names with Wikidata, builds the site to check it, and only then keeps the data:
 # GenRank's answers in this repository's Actions cache, the site's data and the Wikidata answers in the repository.
-# It publishes nothing: putting the site on GitHub Pages is a separate workflow (scripts/ci/pages.yml), added when the site goes public.
+# It publishes nothing itself: putting the site on GitHub Pages is a separate workflow (pages.yml), which runs when this one has finished.
 # GenRank measures on Sunday (Korean time). This runs every night at 03:30 KST: on most nights it finds nothing new and only
 # works off what is left (names not dated yet); the night after a new week appears it reads the whole week.
 name: weekly
