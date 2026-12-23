@@ -22,12 +22,14 @@ const FACES = {
   N9: ['900', 'digits'], N8: ['800', 'digits'],
 };
 const advCache = new Map(), inkCache = new Map();
-let FAMILIES = { gothic: '"DG Gothic"', serif: '"DG Serif"', digits: '"DG Digits"' };
+// perWeight: each weight is its own family ("Pretendard 900"). The build's canvas picks a face by family name only,
+// so one family with four weights would measure and draw every weight with the same file.
+let FAMILIES = { gothic: 'DG Gothic', serif: 'DG Serif', digits: 'DG Digits', perWeight: false };
 const cssCache = new Map();
 export function setFamilies(map) { FAMILIES = { ...FAMILIES, ...map }; cssCache.clear(); advCache.clear(); inkCache.clear(); }
 export function css(f) {
   let c = cssCache.get(f);
-  if (!c) { const m = /^([\d.]+)px (\w+)$/.exec(f); if (!m || !FACES[m[2]]) throw new Error('font ' + f); c = `${FACES[m[2]][0]} ${m[1]}px ${FAMILIES[FACES[m[2]][1]]}`; cssCache.set(f, c); }
+  if (!c) { const m = /^([\d.]+)px (\w+)$/.exec(f); if (!m || !FACES[m[2]]) throw new Error('font ' + f); const [w, fam] = FACES[m[2]]; c = `${w} ${m[1]}px "${FAMILIES[fam]}${FAMILIES.perWeight ? ' ' + w : ''}"`; cssCache.set(f, c); }
   return c;
 }
 const fsz = (f) => parseFloat(f);

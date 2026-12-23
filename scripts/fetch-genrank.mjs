@@ -15,16 +15,18 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const CACHE = path.join(ROOT_DIR, 'data/cache'); fs.mkdirSync(path.join(CACHE, 'weeks'), { recursive: true });
 const readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 
-let calls = 0, dayLeft = Infinity, lastCall = 0;
+let calls = 0, dayLeft = Infinity, lastCall = 0, gap = 6500, perMinute = null, told = false;      // 6.5 s apart until the API says how many calls a minute this key may make
 async function api(pathname, params = {}) {
-  const wait = 2100 - (Date.now() - lastCall); if (wait > 0) await sleep(wait);      // the contest key allows 30 calls a minute
-  if (dayLeft < 20) throw Object.assign(new Error('daily quota nearly used up; the rest waits for the next run'), { quota: true });
+  const wait = gap - (Date.now() - lastCall); if (wait > 0) await sleep(wait);
+  if (dayLeft <= 2) throw Object.assign(new Error('daily quota nearly used up; the rest waits for the next run'), { quota: true });
   const url = `${API}${pathname}?${new URLSearchParams(params)}`;
   let res;
   try { res = await getJson(url, { headers: { Authorization: `Bearer ${KEY}` }, label: pathname }); }
-  catch (e) { if (e.status === 429 && /QUOTA/.test(e.body || '')) e.quota = true; throw e; }
+  catch (e) { lastCall = Date.now(); if (e.status === 429) { e.quota = true; console.warn(`the API says wait (429): ${String(e.body || '').slice(0, 160)}`); } throw e; }
   lastCall = Date.now(); calls++;
   const q = res.headers.get('x-quota-remaining'); if (q != null) dayLeft = +q;
+  const lim = +res.headers.get('x-ratelimit-limit'); if (lim > 0) { perMinute = lim; gap = Math.ceil(60000 / lim) + 200; }
+  if (!told) { told = true; console.log('limits the API reports:', [...res.headers].filter(([k]) => /^x-(ratelimit|quota)/i.test(k)).map(([k, v]) => `${k}=${v}`).join(', ') || 'none in the headers'); }
   if (res.headers.get('x-genrank-stale')) console.warn(`stale answer for ${pathname} (measured ${res.headers.get('x-genrank-stale')})`);
   return res.json;
 }
@@ -55,7 +57,7 @@ try {
     if (calls % 20 === 0) fs.writeFileSync(weekFile, JSON.stringify(week));
   }
   // 4. details (aliases, website, description) only for names the matcher asked for, within a budget
-  const want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(path.join(CACHE, 'entities.json'), {}), budget = +arg('details', 200); let n = 0;
+  const want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(path.join(CACHE, 'entities.json'), {}), budget = Math.min(+arg('details', 200), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 5) : 200); let n = 0;
   for (const id of want) {
     if (ents[id] || n >= budget) continue;
     try { const r = await api(`/entities/${encodeURIComponent(id)}`, { language: LANG }), e = r.entity || r; ents[id] = { name: e.name, type: e.type, aliases: e.aliases || [], website: e.website || e.site?.host || null, description: e.description || null, at: new Date().toISOString() }; n++; }
@@ -68,4 +70,4 @@ fs.writeFileSync(weekFile, JSON.stringify(week));
 // the cache holds one week: once the new week is whole, earlier weeks go
 if (week.complete) for (const f of fs.readdirSync(path.join(CACHE, 'weeks'))) if (f !== path.basename(weekFile)) fs.rmSync(path.join(CACHE, 'weeks', f));
 fs.writeFileSync(path.join(CACHE, 'latest.json'), JSON.stringify({ week_start: done.week_start, complete: week.complete, categories: Object.keys(week.categories).length, at: new Date().toISOString() }, null, 1));
-console.log(`${calls} API calls; ${Object.keys(week.categories).length} of ${wanted.length} categories in the cache; daily quota left: ${dayLeft}`);
+console.log(`${calls} API calls; ${Object.keys(week.categories).length} of ${wanted.length} categories in the cache (${wanted.filter((c) => !week.fetched[c.key]).length} still to read); calls a minute allowed: ${perMinute ?? 'not said'}; daily quota left: ${dayLeft}`);

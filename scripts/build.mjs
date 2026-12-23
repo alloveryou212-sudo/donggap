@@ -168,7 +168,8 @@ function images() {
   const k = 1200 / W;
   write('og.png', png(1200, 630, k, (ctx) => { ctx.translate(0, -62); Home.drawHome(ctx, {}); }));
   for (let y = model.Y0; y <= Y1; y++) {
-    write(`y/${y}/og.png`, png(1200, 630, 1, (ctx) => { const z = 630 / 256; ctx.fillStyle = gz(y).pal.bg; ctx.fillRect(0, 0, 1200, 630); ctx.translate((1200 - W * z) / 2, -62 * z); ctx.scale(z, z); Yr.drawHero(ctx, y, {}); }));
+    // the link picture: the top of the ring's screen down to the year block, so the two characters and the year both read
+    write(`y/${y}/og.png`, png(1200, 630, 1, (ctx) => { const z = 630 / 440; ctx.fillStyle = gz(y).pal.bg; ctx.fillRect(0, 0, 1200, 630); ctx.translate((1200 - W * z) / 2, -50 * z); ctx.scale(z, z); Yr.drawHero(ctx, y, {}); }));
     write(`y/${y}/card.png`, png(CW * 3, CH * 3, 3, (ctx) => Card.drawCard(ctx, y)));
   }
 }

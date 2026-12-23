@@ -1,6 +1,6 @@
-import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
-import fs from 'node:fs';
-for (const f of fs.readdirSync('fonts-src').filter((x) => x.endsWith('.woff2'))) GlobalFonts.registerFromPath('fonts-src/' + f);
-console.log(GlobalFonts.families.filter((f) => /Pretendard|Noto Serif|Sofia/.test(f.family)).map((f) => f.family + ':' + f.styles.map((s) => s.weight).join(',')));
-const ctx = createCanvas(10, 10).getContext('2d');
-for (const font of ['900 34px Pretendard', '700 34px Pretendard', '600 34px Pretendard', '500 34px Pretendard', '900 34px "Noto Serif KR"', '900 34px "Sofia Sans Extra Condensed"', '800 34px "Sofia Sans Extra Condensed"']) { ctx.font = font; console.log(font, ctx.measureText('戊寅 순풍 1998').width.toFixed(2)); }
+// Dev: the build's canvas picks a face by family name alone, so each weight is registered under a name of its own (see scripts/lib/env.mjs).
+// This prints the width of one line in every face; if two weights of a family print the same width, they are being drawn with one file.
+import { measureCtx } from '../lib/env.mjs';
+import { css } from '../../src/core/kit.js';
+const ctx = measureCtx();
+for (const f of ['34px PreBlack', '34px PreBold', '34px PreSemiBold', '34px PreMedium', '34px SerifBlack', '34px N9', '34px N8']) { ctx.font = css(f); console.log(f.padEnd(18), css(f).padEnd(48), ctx.measureText('戊寅 순풍 1998').width.toFixed(2)); }

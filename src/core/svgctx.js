@@ -10,7 +10,7 @@ const FACE_CLASS = { 'p|900': 'pk', 'p|700': 'pb', 'p|600': 'ps', 'p|500': 'pm',
 export const FACE_CSS = `.pk{font-family:"DG Gothic",sans-serif;font-weight:900}.pb{font-family:"DG Gothic",sans-serif;font-weight:700}.ps{font-family:"DG Gothic",sans-serif;font-weight:600}.pm{font-family:"DG Gothic",sans-serif;font-weight:500}.sb{font-family:"DG Serif",serif;font-weight:900}.n9{font-family:"DG Digits",sans-serif;font-weight:900}.n8{font-family:"DG Digits",sans-serif;font-weight:800}`;
 function parseFont(font) {
   const m = /^(\d+)\s+([\d.]+)px\s+(.+)$/.exec(font); if (!m) throw new Error('font shorthand ' + font);
-  const fam = m[3].replace(/"/g, ''), cls = FACE_CLASS[FACE_OF[fam] + '|' + m[1]]; if (!cls) throw new Error('unknown face ' + font);
+  const fam = m[3].replace(/"/g, '').replace(/ \d{3}$/, ''), cls = FACE_CLASS[FACE_OF[fam] + '|' + m[1]]; if (!cls) throw new Error('unknown face ' + font);
   return { cls, size: parseFloat(m[2]) };
 }
 
