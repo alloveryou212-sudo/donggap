@@ -42,8 +42,11 @@ export function createRay(L) {
     arcLine(ctx, G, yT + 154, 0, W, fg, 1.1);
     const mine = [[String(year), '40px N9', 0.4], [' ', '8px PreBlack'], [g.stem + g.branch, '27px SerifBlack', 0.2]], tag = [['  ', '10px PreBlack'], ['내 나이테', '15px PreBlack', -0.5]];
     const hg = [TX(year + 60 <= Y1 ? '환갑은 지난 ' : '환갑은 ', 12.5, 'Bold', -0.25), NUM(year + 60, 19, 9), TX('년', 12.5, 'Bold', -0.25)], room = 2 * CL * G.rApex(yT + 190);
-    block(ctx, G, runWidth(ctx, mine) + runWidth(ctx, tag) + runWidth(ctx, hg) + 16 <= room ? [...mine, ...tag] : mine, yT + 190, M - 1, fg);
-    t(hg, yT + 189, W - M, { align: 'right' });
+    // deep in the tree the ring is narrow: the 환갑 note shortens, and where even that would touch the year it is left to the row above that already names it
+    const hgShort = [TX('환갑 ', 12.5, 'Bold', -0.25), NUM(year + 60, 19, 9)], wMine = runWidth(ctx, mine), beside = (segs) => wMine + runWidth(ctx, segs) + 16 <= room;
+    const note = beside(hg) ? hg : beside(hgShort) ? hgShort : null;
+    block(ctx, G, note && wMine + runWidth(ctx, tag) + runWidth(ctx, note) + 16 <= room ? [...mine, ...tag] : mine, yT + 190, M - 1, fg);
+    if (note) t(note, yT + 189, W - M, { align: 'right' });
     // opened rings inside mine
     for (const k of inner) {
       const y = year - 12 * k, n = gz(y), [r0] = G.edge[y], c = n.pal.fg, small = r0 < 100, rA = r0 + (small ? 30 : 31), rB = r0 + (small ? 11 : 12);

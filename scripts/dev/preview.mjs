@@ -7,7 +7,6 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const [dist = 'dist', out = 'preview'] = process.argv.slice(2), HERE = path.dirname(new URL(import.meta.url).pathname);
 const read = (p) => fs.readFileSync(path.join(dist, p), 'utf8');
-const PER = 24;      // name pages to a file
 const part = (html) => {
   const t = /<title>([^<]*)<\/title>/.exec(html)[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
   const c = /html\{background:(#[0-9A-Fa-f]{6});color:(#[0-9A-Fa-f]{6})\}<\/style>/.exec(html);
@@ -19,6 +18,7 @@ for (const d of ['p', 'c', 'fonts']) fs.mkdirSync(path.join(out, d), { recursive
 const put = (rel, body) => fs.writeFileSync(path.join(out, rel), body);
 
 const years = fs.readdirSync(path.join(dist, 'y')).map(Number).sort((a, b) => a - b), y0 = years[0], y1 = years[years.length - 1], names = fs.readdirSync(path.join(dist, 'n')).sort(), kinds = fs.readdirSync(path.join(dist, 'k'));
+const PER = Math.max(24, Math.ceil(names.length / 48));      // name pages to a file: at most 48 files, so the whole preview stays small enough to send
 const homeHtml = read('index.html'), home = part(homeHtml);
 const hand = (name, data) => put(`p/${name}.js`, `DG_P(${JSON.stringify(name)},${JSON.stringify(data).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')});\n`);
 const cards = [];      // only a ring with names offers a card
