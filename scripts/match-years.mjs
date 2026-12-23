@@ -444,7 +444,7 @@ const names = [], undated = [], why = {}, bySource = {}, differ = [];
 for (const e of list) {
   const top = e.cats[0], o = overrides[e.id] || overrides[e.slug], y = years[e.id], c = curated[e.id], n = readName(e.name);
   const base = { n: n.shown, ...(n.shown !== e.name ? { full: e.name } : {}), r: top.rank, k: top.k, cat: top.name, catKey: top.key, slug: e.slug };
-  const auto = y && !y.none && y.year != null, hand = c && Number.isInteger(c.year) && /^https:\/\//.test(c.source || '');
+  const auto = y && !y.none && y.year != null, hand = c && Number.isInteger(c.year) && /^https?:\/\//.test(c.source || '');
   const handWins = hand && (c.prefer || !auto || !!y.wiki);      // a date on the Wikidata item first, then a year looked up on a page, then what an infobox gave
   if (auto && hand && Math.abs(c.year - y.year) > 1) differ.push(`${e.name}: ${y.year} ${y.b} (${y.wiki ? '위키백과' : 'Wikidata'} ${y.qid}) / ${c.year} ${c.b} (${srcName(c.source)}) [${handWins ? 'the latter' : 'the former'} is used]`);
   const count = (s) => { bySource[s] = (bySource[s] || 0) + 1; };
