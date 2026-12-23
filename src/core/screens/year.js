@@ -72,6 +72,12 @@ export function createYear(L) {
   function heroContent(ctx, G, year, U = {}, o = {}) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, t = T(ctx, G, fg), k = L.cnt(year);
     const fits = (segs, yApex, x) => { const r = G.rApex(yApex), a = startPhi(ctx, G, segs, r, x); return a + runWidth(ctx, segs) / r <= CL + 0.02; };      // set from x (or from the left ray), does the run end before the right ray
+    // One left edge for the whole face of the ring. Where the grain is wide enough that a line starting at the page margin turns no more than
+    // 30 degrees (rings from about 1990 outward), every line starts at the margin, like the lines above it, and the arrow stands at the right margin.
+    // Deeper in, the upper lines keep to the wedge and the last block is centred. (Before, the last lines stepped in along the ray: 20, 20, 37, 51.)
+    const atMargin = Math.asin(Math.min(1, (W / 2 - M) / G.rApex(562))) <= 30 * Math.PI / 180, wide = atMargin ? { free: true } : {};
+    // the year and the age line under it start at the margin together while the margin is at (or within 4 degrees of) the left ray there; further in, both keep to the ray
+    const upper = atMargin || Math.asin(Math.max(-1, (M - G.cx) / G.rApex(477))) >= -(CL + 0.07);
     if (!o.noBrand) L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
     L.bigPair(ctx, G, g, fg, 268, 172, 91);
     grainLine(ctx, G, 300, fg, 1.1);
@@ -79,20 +85,20 @@ export function createYear(L) {
     t([[`${g.el.adj} ${g.animal}의 해`, '15px PreBold', -0.35]], 343, W - M, { align: 'right', free: true });
     t([HJ(g.stem, 12.5), TX(`${eun(g.ko[0])} ${g.el.why},  `, 11.5, 'SemiBold', -0.2), HJ(g.branch, 12.5), TX(`${eun(g.ko[1])} ${g.animal}`, 11.5, 'SemiBold', -0.2)], 322, W - M, { align: 'right', free: true });
     grainLine(ctx, G, 366, fg, 1.1);
-    block(ctx, G, [[String(year), '104px N9', -0.5], AIR(14), ['년생', '23px PreBlack', -0.8]], 452, M, fg);
+    block(ctx, G, [[String(year), '104px N9', -0.5], AIR(14), ['년생', '23px PreBlack', -0.8]], 452, M, fg, upper ? { free: true } : {});
     const n = Y1 - year;      // this year's ring is the first under the bark, so a ring n years in is the (n + 1)th
     // deep in the tree the wedge is narrow, and the page margin lies outside it: there the line starts at the left ray, under the year
     const age = n > 0 ? [TX('올해 ', 12.5, 'SemiBold', -0.25), TX(numCount(n) + ' 살', 12.5, 'Black', -0.25), TX('  ·  껍질에서 ', 12.5, 'SemiBold', -0.25), TX(numAdj(n + 1) + ' 번째', 12.5, 'Black', -0.25), TX(' 나이테', 12.5, 'SemiBold', -0.25)] : [TX('껍질 바로 안쪽, ', 12.5, 'SemiBold', -0.25), TX('올해의 나이테', 12.5, 'Black', -0.25)];
-    t(age, 477, M, { free: Math.asin(Math.max(-1, (M - G.cx) / G.rApex(477))) >= -(CL + 0.07) });      // from the page margin while that is at the left ray; further in, from the ray, or centred if it cannot fit
+    t(age, 477, M, { free: upper });      // further in: from the ray, or centred if it cannot fit
     grainLine(ctx, G, 496, fg, 1.1);
     if (k) {
       link(ctx, U.names, { label: `${year}년에 태어나 AI가 아직 추천하는 이름 ${k}개 보기` }, () => {
         const r2 = G.rApex(562), head = (s) => [[['아직 추천하는 이름 ', `${s}px PreBlack`, -1.1 * s / 27]], [[String(k), `${Math.round(s * 37 / 27 * 2) / 2}px N9`, 0]], [['개', `${s}px PreBlack`, -1.1 * s / 27]]];
-        const wHead = (s) => head(s).reduce((a, seg) => a + runWidth(ctx, seg), 0) + 2, xArrow = rayX(G, G.rApex(552), 1) - 10;
+        const wHead = (s) => head(s).reduce((a, seg) => a + runWidth(ctx, seg), 0) + 2, xArrow = W - M - 10;
         const set = (s, phi) => { for (const [i, seg] of head(s).entries()) phi = arcRun(ctx, seg, G.cx, G.cy, r2, 0, fg, { phi }).phi1 + (i === 1 ? 2 / r2 : 0); };
-        const a0 = startPhi(ctx, G, head(27)[0], r2, M);
-        if (G.cx + r2 * Math.sin(a0 + wHead(27) / r2) + 14 <= xArrow - 8.64) {      // the heading and its arrow share the line while a clear third of an em stays between them (the last glyph leans toward the arrow)
-          t([TX('같은 나이테에 서서, AI가', 12.5, 'SemiBold', -0.25)], 526, M);
+        const a0 = startPhi(ctx, G, head(27)[0], r2, M, false, Math.PI / 2);
+        if (atMargin && G.cx + r2 * Math.sin(a0 + wHead(27) / r2) + 14 <= xArrow - 8.64) {      // the heading and its arrow share the line while a clear third of an em stays between them (the last glyph leans toward the arrow)
+          t([TX('같은 나이테에 서서, AI가', 12.5, 'SemiBold', -0.25)], 526, M, wide);
           set(27, a0);
           onArc(ctx, G, G.rApex(552), xArrow, () => arrowDown(ctx, 0, 0, 12, fg, 2.4), true);
         } else {      // a tight ring: both lines are centred on the apex, the heading as large as 27 degrees to each side allow, and the arrow goes under it
@@ -102,13 +108,13 @@ export function createYear(L) {
           onArc(ctx, G, G.rApex(599), W / 2, () => arrowDown(ctx, 0, 0, 10, fg, 2.2), true);
         }
         nameStrip(ctx, G, fg, year, 636);
-        if (U.names) hitArc(ctx, G, G.rApex(590), -CL, CL, 130);
+        if (U.names) { const half = atMargin ? Math.asin(Math.min(1, (W / 2 - M) / G.rApex(590))) : CL; hitArc(ctx, G, G.rApex(590), -half, half, 130); }
       });
     } else {
       // an empty ring is not a dead end
-      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]], tight = !fits(none, 562, M);
-      t([TX('이 해에 태어나 AI가 아직 추천하는', 12.5, 'SemiBold', -0.25)], 526, tight ? W / 2 : M, tight ? { align: 'center' } : {});
-      t(none, 562, tight ? W / 2 : M, tight ? { align: 'center' } : {});
+      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]];
+      t([TX('이 해에 태어나 AI가 아직 추천하는', 12.5, 'SemiBold', -0.25)], 526, atMargin ? M : W / 2, atMargin ? wide : { align: 'center' });
+      t(none, 562, atMargin ? M : W / 2, atMargin ? wide : { align: 'center' });
       const { up, dn } = nearest(year), r = G.rApex(624);
       // the nearest rings that hold names, as capsules of the page's one size (36 tall, 13.5 type). Each says as much as the arc lets it:
       // the year with its first name, the year with a count, or the year alone, so the row never wraps further than 30 degrees to each side.
