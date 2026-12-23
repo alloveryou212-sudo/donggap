@@ -92,7 +92,7 @@ export function createKind(L) {
     // the two lines of the sentence are one size: the largest at which the longer of them keeps inside the margins
     const l1 = (s) => [[kind.k + ' 이름의 절반은', `${s}px PreBlack`, -1.2 * s / 28]], l2 = (s) => [[String(kind.median), `${Math.round(s * 37 / 28 * 2) / 2}px N9`, 0.4], [' ', '5px PreBlack'], ['년 이후에 태어났습니다.', `${s}px PreBlack`, -1.2 * s / 28]];
     let s = 28; while (s > 22 && (runWidth(ctx, l1(s)) > avail(G, G.rApex(yT + 104)) || runWidth(ctx, l2(s)) > avail(G, G.rApex(yT + 140)))) s -= 0.5;
-    t(l1(s), yT + 104, M - 1); t(l2(s), yT + 140, M - 1);
+    t(l1(s), yT + 104, M); t(l2(s), yT + 140, M);
     // a kind gathers names from one GenRank category (분야) or from many: the line says how many, and leads to that category or to GenRank itself
     const many = kind.cats > 1, grHref = many ? U.source : U.genrankCat?.(kind);
     link(ctx, grHref, { label: many ? `GenRank ${kind.k} 분야 ${kind.cats}곳에서 고른 이름: GenRank.com 열기` : `GenRank ${kind.cat} 분야 보기`, ext: true }, () => {

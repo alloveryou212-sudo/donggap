@@ -15,7 +15,7 @@ export function createCard(L) {
     t([...L.weekSegs(), TX('에 AI가 부른 이름', 10.5)], 102, CW - CM, { align: 'right', free: true });
     L.bigPair(ctx, G, g, fg, 224, 122, 65, { margin: 14 });      // the same pair as on the year's page: equal side margins from its true ink
     arcLine(ctx, G, 243, 0, CW, fg, 1.1);
-    block(ctx, G, [[String(year), '58px N9', 0.3], [' ', '8px PreBlack'], ['년생과 동갑', '19px PreBlack', -0.8]], 299, CM - 2, fg);
+    block(ctx, G, [[String(year), '58px N9', 0.3], [' ', '8px PreBlack'], ['년생과 동갑', '19px PreBlack', -0.8]], 299, CM, fg);
     t([[`${g.el.adj} ${g.animal}`, '13.5px PreBold', -0.3]], 297, CW - CM, { align: 'right' });
     arcLine(ctx, G, 315, 0, CW, fg, 1.1);
     t([TX(list.length ? '같은 나이테에 서서 이번 주에도 불린 이름' : '이 나이테에는 아직 불리는 이름이 없습니다', 11, 'Bold', -0.2)], 336, CM);

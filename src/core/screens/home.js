@@ -45,8 +45,8 @@ export function createHome(L) {
     put(ctx, G, [sm('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     // three lines of one size: 28, or as much smaller as the longest of them needs to keep inside the margins
     const LINES = ['AI가 이번 주에 추천한', '영화, 책, 사람, 앱을', '태어난 해의 나이테에 세웠습니다.'], hd = (x, v) => [[x, `${v}px PreBlack`, -1.2 * v / 28]];
-    let hs = 28; while (hs > 23 && LINES.some((x) => runWidth(ctx, hd(x, hs)) > W - M - (M - 1))) hs -= 0.5;
-    LINES.forEach((x, i) => t(hd(x, hs), 136 + 34 * i, M - 1 - (i ? 0 : 0.06 * hs)));      // a line that opens on A is drawn a little to the left: the letter's foot starts inside its box
+    let hs = 28; while (hs > 23 && LINES.some((x) => runWidth(ctx, hd(x, hs)) > W - 2 * M)) hs -= 0.5;
+    LINES.forEach((x, i) => t(hd(x, hs), 136 + 34 * i, M - (i ? 0 : 0.06 * hs)));      // a line that opens on A is drawn a little to the left: the letter's foot starts inside its box
     t([md('영화는 개봉한 해, 사람은 태어난 해, 앱은 나온 해.')], 226, M);
     t([md(`${numCount(model.kinds.length)} 갈래 `), NUM(model.total.toLocaleString('en-US'), 15), md('개. 같은 나이테면 '), md('동갑', 'Black'), md('입니다.')], 243, M);
     grainLine(ctx, G, 255, fg, 1.1);

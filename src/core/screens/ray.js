@@ -47,8 +47,8 @@ export function createRay(L) {
     const yT = G.cy - G.edge[year][1], narrow = W / 2 - G.rApex(yT + 190) * Math.sin(CL) > M + 20;
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });
     const line = (segs, y, x) => (narrow ? t(segs, y, W / 2, { align: 'center' }) : t(segs, y, x));
-    line([[`열두 해마다 같은 ${g.animal}띠,`, '27px PreBlack', -1.15]], yT + 80, M - 1);
-    line([['예순 해면 색도 돌아옵니다.', '27px PreBlack', -1.15]], yT + 113, M - 1);
+    line([[`열두 해마다 같은 ${g.animal}띠,`, '27px PreBlack', -1.15]], yT + 80, M);
+    line([['예순 해면 색도 돌아옵니다.', '27px PreBlack', -1.15]], yT + 113, M);
     line([sm('열두 해씩 다섯 번 건너면 다섯 색을 다 돌아 처음 색입니다. 그게 '), sm('환갑', 'Black'), HJ(' 還甲', 12.5), sm('.')], yT + 138, M);
     grainLine(ctx, G, yT + 154, fg, 1.1);
     const mine = [[String(year), '40px N9', 0.4], [' ', '8px PreBlack'], [g.stem + g.branch, '27px SerifBlack', 0.2]], mark = [['  ', '10px PreBlack'], ['이 나이테', '15px PreBlack', -0.5]];
@@ -59,7 +59,7 @@ export function createRay(L) {
     if (narrow) { const segs = wMine + wMark <= room ? [...mine, ...mark] : mine; block(ctx, G, segs, yT + 190, W / 2, fg, { align: 'center' }); }
     else {
       const note = [hg, hgShort].find((x) => wMine + wMark + runWidth(ctx, x) + 16 <= room) || [hg, hgShort].find((x) => wMine + runWidth(ctx, x) + 16 <= room) || null;
-      block(ctx, G, !note || wMine + wMark + runWidth(ctx, note) + 16 <= room ? [...mine, ...mark] : mine, yT + 190, M - 1, fg);
+      block(ctx, G, !note || wMine + wMark + runWidth(ctx, note) + 16 <= room ? [...mine, ...mark] : mine, yT + 190, M, fg);
       if (note) t(note, yT + 189, W - M, { align: 'right' });
     }
     // opened rings inside mine: the year and its two characters, then how long ago and who stands there. A line never turns further than

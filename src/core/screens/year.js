@@ -1,13 +1,14 @@
 // A year's ring, opened. Two parts: the face of the ring (hero) and the names standing on it.
 import { gz, eun, numBare, numAdj } from '../ganzhi.js';
-import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, block, onArc, atPhiUpright, grainLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc } from '../kit.js';
+import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, block, onArc, atPhiUpright, grainLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc, startPhi, endTop } from '../kit.js';
 
 export const YT = 56, HB = 612, BELOW = H - YT - HB;   // the opened ring starts 56pt down and is 612pt tall on a phone; 176pt of older rings show below it
 
 // how much of an arc at radius r is ours: inside the wedge and inside the page margins
-export function avail(G, r) {
+// top: how high the type stands (see endTop in the kit): its upper corners are what must keep inside the margins
+export function avail(G, r, top = 0) {
   if (!(r > 1)) return 0;
-  const a0 = Math.max(-CL, Math.asin(Math.max(-1, (M - G.cx) / r))), a1 = Math.min(CL, Math.asin(Math.min(1, (W - M - G.cx) / r)));
+  const a0 = Math.max(-CL, Math.asin(Math.max(-1, (M - G.cx) / (r + top)))), a1 = Math.min(CL, Math.asin(Math.min(1, (W - M - G.cx) / (r + top))));
   return (a1 - a0) * r;
 }
 
@@ -47,15 +48,15 @@ export function createYear(L) {
   function drawHero(ctx, year, U = {}) { const st = stage(ctx, year, U); heroContent(ctx, st.G, year, U); return st.G; }
   function heroContent(ctx, G, year, U = {}, o = {}) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, t = T(ctx, G, fg), k = L.cnt(year);
-    const fits = (segs, yApex, x) => { const r = G.rApex(yApex), a = Math.max(-CL, Math.asin(Math.max(-1, (x - G.cx) / r))); return a + runWidth(ctx, segs) / r <= CL + 0.02; };      // set from x (or from the left ray), does the run end before the right ray
+    const fits = (segs, yApex, x) => { const r = G.rApex(yApex), a = startPhi(ctx, G, segs, r, x); return a + runWidth(ctx, segs) / r <= CL + 0.02; };      // set from x (or from the left ray), does the run end before the right ray
     if (!o.noBrand) L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
     L.bigPair(ctx, G, g, fg, 268, 172, 91);
     grainLine(ctx, G, 300, fg, 1.1);
-    t([[g.ko + '년', '31px PreBlack', -1.3]], 343, M - 1);
+    t([[g.ko + '년', '31px PreBlack', -1.3]], 343, M);
     t([[`${g.el.adj} ${g.animal}의 해`, '15px PreBold', -0.35]], 343, W - M, { align: 'right', free: true });
     t([HJ(g.stem, 12.5), TX(`${eun(g.ko[0])} ${g.el.why},  `, 11.5, 'SemiBold', -0.2), HJ(g.branch, 12.5), TX(`${eun(g.ko[1])} ${g.animal}`, 11.5, 'SemiBold', -0.2)], 322, W - M, { align: 'right', free: true });
     grainLine(ctx, G, 366, fg, 1.1);
-    block(ctx, G, [[String(year), '104px N9', -0.5], [' ', '14px PreBlack'], ['년생', '23px PreBlack', -0.8]], 452, M - 3, fg);
+    block(ctx, G, [[String(year), '104px N9', -0.5], [' ', '14px PreBlack'], ['년생', '23px PreBlack', -0.8]], 452, M, fg);
     const n = Y1 - year;
     // deep in the tree the wedge is narrow, and the page margin lies outside it: there the line starts at the left ray, under the year
     const age = n > 0 ? [TX('올해 ', 12.5, 'SemiBold', -0.25), TX(numBare(n), 12.5, 'Black', -0.25), TX('  ·  껍질에서 ', 12.5, 'SemiBold', -0.25), TX(numAdj(n) + ' 번째', 12.5, 'Black', -0.25), TX(' 나이테', 12.5, 'SemiBold', -0.25)] : [TX('껍질 바로 안쪽, ', 12.5, 'SemiBold', -0.25), TX('올해의 나이테', 12.5, 'Black', -0.25)];
@@ -66,7 +67,7 @@ export function createYear(L) {
         const r2 = G.rApex(562), head = (s) => [[['아직 불리는 이름 ', `${s}px PreBlack`, -1.1 * s / 27]], [[String(k), `${Math.round(s * 37 / 27 * 2) / 2}px N9`, 0]], [['개', `${s}px PreBlack`, -1.1 * s / 27]]];
         const wHead = (s) => head(s).reduce((a, seg) => a + runWidth(ctx, seg), 0) + 2, xArrow = rayX(G, G.rApex(552), 1) - 10;
         const set = (s, phi) => { for (const [i, seg] of head(s).entries()) phi = arcRun(ctx, seg, G.cx, G.cy, r2, 0, fg, { phi }).phi1 + (i === 1 ? 2 / r2 : 0); };
-        const a0 = Math.max(-CL, Math.asin(Math.max(-1, (M - 1 - G.cx) / r2)));
+        const a0 = startPhi(ctx, G, head(27)[0], r2, M);
         if (G.cx + r2 * Math.sin(a0 + wHead(27) / r2) + 14 <= xArrow - 8.64) {      // the heading and its arrow share the line while a clear third of an em stays between them (the last glyph leans toward the arrow)
           t([TX('같은 나이테에 서서', 12.5, 'SemiBold', -0.25)], 526, M);
           set(27, a0);
@@ -82,9 +83,9 @@ export function createYear(L) {
       });
     } else {
       // an empty ring is not a dead end
-      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]], tight = !fits(none, 562, M - 1);
+      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]], tight = !fits(none, 562, M);
       t([TX('이 해에 태어나 아직 불리는', 12.5, 'SemiBold', -0.25)], 526, tight ? W / 2 : M, tight ? { align: 'center' } : {});
-      t(none, 562, tight ? W / 2 : M - 1, tight ? { align: 'center' } : {});
+      t(none, 562, tight ? W / 2 : M, tight ? { align: 'center' } : {});
       const { up, dn } = nearest(year), r = G.rApex(624);
       const mk = (y) => { const b = L.best(y), more = model.namesOf[y].length - 1, nm = Array.from(b.n); return [NUM(y, 13.5), TX('  ' + (nm.length > 13 ? nm.slice(0, 12).join('') + '…' : b.n) + (more ? ` 외 ${more}` : ''), 11.5, 'Bold', -0.2)]; };
       const items = []; if (up) items.push([mk(up), true, up]); if (dn) items.push([mk(dn), false, dn]);
@@ -190,20 +191,20 @@ export function createYear(L) {
   function namesContent(ctx, G, year, U = {}, lay) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, t = T(ctx, G, fg);
     const R = (r) => G.cy - r;      // radius -> y on the centre line
-    const c1 = t([[g.stem + g.branch, '36px SerifBlack', -1.2]], 146, M - 1);
+    const c1 = t([[g.stem + g.branch, '36px SerifBlack', -1.2]], 146, M);
     const c2 = arcRun(ctx, [[String(year), '27px N9', 0]], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c1.phi1 + 10 / G.rApex(146) });
     arcRun(ctx, [TX(`${g.ko}년 · ${g.el.adj} ${g.animal}`, 12.5, 'Bold', -0.25)], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c2.phi1 + 9 / G.rApex(146) });
     t([TX('이름 ', 11.5, 'Bold', -0.2), NUM(L.cnt(year)), TX('개', 11.5, 'Bold', -0.2)], 146, W - M, { align: 'right' });
     grainLine(ctx, G, 166, fg, 1.1);
-    t([['동갑이니까,', '29px PreBlack', -1.2]], 207, M - 1);
-    t([['위아래 없이 가나다순.', '29px PreBlack', -1.2]], 242, M - 1);
+    t([['동갑이니까,', '29px PreBlack', -1.2]], 207, M);
+    t([['위아래 없이 가나다순.', '29px PreBlack', -1.2]], 242, M);
     const top = lay.rows.length ? lay.rows[0].rTop : G.rApex(HEAD);
     grainLine(ctx, G, R(top), fg, 1.1);
     lay.rows.forEach((row, i) => {
       const { it, rMeta, stacked, fit, rKind, rBottom } = row;
       ctx.beginGroup?.('name');
       put(ctx, G, [TX(it.k, 11.5, 'Black', -0.2)], rKind, M, fg);
-      link(ctx, U.name?.(it), { label: it.n }, () => { for (const [s, size, rr] of fit.lines) put(ctx, G, nameSegs(s, size), rr, M - 1.5, fg); });
+      link(ctx, U.name?.(it), { label: it.n }, () => { for (const [s, size, rr] of fit.lines) put(ctx, G, nameSegs(s, size), rr, M, fg); });
       const rL = stacked ? rMeta : rMeta, rR = stacked ? rMeta - 16 : rMeta;
       const a = link(ctx, U.genrank?.(it), { label: `GenRank에서 ${it.n} 보기: ${it.cat} ${it.r}위`, ext: true }, () => {
         const a = put(ctx, G, metaL(it), rL, M, fg);

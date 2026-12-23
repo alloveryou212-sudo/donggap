@@ -2,7 +2,7 @@
 // the page about how it was made on this year's ring; the page for an address that is not there on a ring that has not grown.
 // Each is one short slice, drawn with the same kit as the rings, so it bleeds across a wide window the way they do.
 import { gz, INK, BONE, numBare } from '../ganzhi.js';
-import { W, M, SIDE, CL, TAU, TX, NUM, HJ, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd, colourKey } from '../kit.js';
+import { W, M, SIDE, CL, TAU, TX, NUM, HJ, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd, colourKey, endTop } from '../kit.js';
 import { YT, avail } from './year.js';
 
 const BELOW = 84;      // older rings showing under the opened one
@@ -41,12 +41,13 @@ export function createName(L, Yr) {
   // fell back once (a smaller size, two lines, capsules one under the other) keeps that fall-back in later passes: otherwise two passes can
   // each undo the other's choice for ever (side by side at one height, stacked at the next).
   function pen(ctx, G, fg, memo = {}) {
-    const room = (y) => avail(G, G.rApex(y)) - 2;
+    // how long a line may be at y: between the margins (or the rays), measured where the type's upper corners are, since those reach the margin first
+    const room = (y, segs) => avail(G, G.rApex(y), segs ? Math.max(endTop(ctx, segs), endTop(ctx, segs, true)) : 0) - 2;
     let nth = 0; const keep = (k, v) => (memo[k] = Math.max(memo[k] ?? 0, v));      // an index into a list of sizes: it only moves on
     // a line of large type: the first size that fits from the left margin (or the left ray); if none fits, the smallest, centred on the apex
     const head = (mk, sizes, y, centre = false) => {
       const key = 'head' + nth++, from = memo[key] ?? 0;
-      for (let i = from; i < sizes.length; i++) { const s = sizes[i]; if (runWidth(ctx, mk(s)) <= room(y)) { keep(key, i); if (centre) { const w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); } else put(ctx, G, mk(s), G.rApex(y), M - 1, fg); return s; } }
+      for (let i = from; i < sizes.length; i++) { const s = sizes[i]; if (runWidth(ctx, mk(s)) <= room(y, mk(s))) { keep(key, i); if (centre) { const w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); } else put(ctx, G, mk(s), G.rApex(y), M, fg); return s; } }
       keep(key, sizes.length);
       const s = sizes[sizes.length - 1], w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); return s;
     };
@@ -56,19 +57,19 @@ export function createName(L, Yr) {
     // a name in large type: one line if it fits at 34 or more, else the most even two lines, else one line made smaller
     const ONE = [64, 58, 52, 46, 42, 38, 34], TWO = [38, 34, 30, 27, 24, 21];
     const name = (s, y) => {
-      if (!memo.two && !memo.cut) for (let i = memo.one ?? 0; i < ONE.length; i++) { const size = ONE[i], yb = y + Math.max(0, size - 46) * 0.7; if (runWidth(ctx, big(s, size)) <= room(yb)) { keep('one', i); put(ctx, G, big(s, size), G.rApex(yb), M - 2, fg); return yb; } }
+      if (!memo.two && !memo.cut) for (let i = memo.one ?? 0; i < ONE.length; i++) { const size = ONE[i], yb = y + Math.max(0, size - 46) * 0.7; if (runWidth(ctx, big(s, size)) <= room(yb, big(s, size))) { keep('one', i); put(ctx, G, big(s, size), G.rApex(yb), M, fg); return yb; } }
       if (!memo.cut) {
         let best = null;
         for (const [a, b] of memo.two ? [[memo.two.a, memo.two.b]] : splits(s)) for (let i = memo.two ? memo.two.i : 0; i < TWO.length; i++) {
           const size = TWO[i], ya = y - 6, yb = ya + size * 1.14;
-          if (runWidth(ctx, big(a, size)) <= room(ya) && runWidth(ctx, big(b, size)) <= room(yb)) { const score = size * 100 - Math.abs(runWidth(ctx, big(a, size)) - runWidth(ctx, big(b, size))) * 0.5; if (!best || score > best.score) best = { score, a, b, size, i, ya, yb }; break; }
+          if (runWidth(ctx, big(a, size)) <= room(ya, big(a, size)) && runWidth(ctx, big(b, size)) <= room(yb, big(b, size))) { const score = size * 100 - Math.abs(runWidth(ctx, big(a, size)) - runWidth(ctx, big(b, size))) * 0.5; if (!best || score > best.score) best = { score, a, b, size, i, ya, yb }; break; }
         }
-        if (best) { memo.two = { a: best.a, b: best.b, i: best.i }; put(ctx, G, big(best.a, best.size), G.rApex(best.ya), M - 1.5, fg); put(ctx, G, big(best.b, best.size), G.rApex(best.yb), M - 1.5, fg); return best.yb; }
+        if (best) { memo.two = { a: best.a, b: best.b, i: best.i }; put(ctx, G, big(best.a, best.size), G.rApex(best.ya), M, fg); put(ctx, G, big(best.b, best.size), G.rApex(best.yb), M, fg); return best.yb; }
       }
-      let size = memo.cut ?? 32; while (size > 17 && runWidth(ctx, big(s, size)) > room(y)) size -= 1;
+      let size = memo.cut ?? 32; while (size > 17 && runWidth(ctx, big(s, size)) > room(y, big(s, size))) size -= 1;
       memo.cut = size;
-      let text = s; if (runWidth(ctx, big(s, size)) > room(y)) { const ch = Array.from(s); let cut = ch.length; while (cut > 4 && runWidth(ctx, big(ch.slice(0, cut).join('') + '…', size)) > room(y)) cut--; text = ch.slice(0, cut).join('') + '…'; }
-      put(ctx, G, big(text, size), G.rApex(y), M - 1.5, fg); return y;
+      let text = s; if (runWidth(ctx, big(s, size)) > room(y, big(s, size))) { const ch = Array.from(s); let cut = ch.length; while (cut > 4 && runWidth(ctx, big(ch.slice(0, cut).join('') + '…', size)) > room(y, big(s, size))) cut--; text = ch.slice(0, cut).join('') + '…'; }
+      put(ctx, G, big(text, size), G.rApex(y), M, fg); return y;
     };
     // an outbound link in small type, with its arrow
     const out = (href, label, segs, y) => link(ctx, href, { label, ext: true }, () => { const a = small(segs, y); if (href) { onArc(ctx, G, a.r, xEnd(G, a) + 4.5, () => arrowNE(ctx, 0, -0.5, 8, fg, 1.3)); hitArc(ctx, G, a.r + 4, a.phi0, a.phi1 + 16 / a.r, 26); } return a; });
@@ -112,9 +113,9 @@ export function createName(L, Yr) {
       p.rule(y += 22);
       // the year, as large as the year's own page sets it small: digits first, then what happened that year
       const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], [' ', `${s * 0.16}px PreBlack`], [`년${it.c ? ' 무렵' : ''} ${it.b}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
-      const YR = [64, 56, 48, 40], yi = YR.findIndex((v, i) => i >= (memo.yr ?? 0) && runWidth(ctx, yr(v)) <= p.room(y + 62)), s = YR[p.keep('yr', yi < 0 ? YR.length - 1 : yi)], w = runWidth(ctx, yr(s));
+      const YR = [64, 56, 48, 40], yi = YR.findIndex((v, i) => i >= (memo.yr ?? 0) && runWidth(ctx, yr(v)) <= p.room(y + 62, yr(v))), s = YR[p.keep('yr', yi < 0 ? YR.length - 1 : yi)], w = runWidth(ctx, yr(s));
       y += s * 0.72 + 16;
-      if (!memo.yrMid && w <= p.room(y)) block(ctx, G, yr(s), y, M - 2, fg); else { memo.yrMid = true; block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' }); }
+      if (!memo.yrMid && w <= p.room(y, yr(s))) block(ctx, G, yr(s), y, M, fg); else { memo.yrMid = true; block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' }); }
       p.small([HJ(g.stem + g.branch, 13.5), TX(`  ${g.ko}년 · ${g.el.adj} ${g.animal}의 해`, 12.5, 'Bold', -0.25)], y += 25);
       const old = age >= 200 ? (v) => [...big('올해 ', v), [N(age), `${v * 1.3}px N9`, 0], ...big(`살${it.c ? '쯤' : ''}`, v)] : (v) => big(age <= 0 ? '올해 태어난 이름' : `올해 ${numBare(age)}`, v);
       p.head(old, [27, 24, 21], y += 38);

@@ -53,8 +53,29 @@ export const clearMeasureCache = () => advCache.clear();
 export const runWidth = (ctx, segs) => segs.reduce((a, [s, f, tr = 0]) => a + advs(ctx, s, f, tr).total, 0);
 function ink(ctx, ch, font) {
   const key = font + '|' + ch; let v = inkCache.get(key);
-  if (!v) { ctx.save(); ctx.font = css(font); const m = ctx.measureText(ch); ctx.restore(); v = { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight }; inkCache.set(key, v); }
+  if (!v) { ctx.save(); ctx.font = css(font); const m = ctx.measureText(ch); ctx.restore(); v = { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, t: m.actualBoundingBoxAscent }; inkCache.set(key, v); }
   return v;
+}
+// How high the glyph at one end of a run stands (the first glyph, or the last when the run is set from the right).
+// A glyph on the grain leans, so its upper corner is the part that reaches the page margin first: lines are set so that this corner meets the margin.
+export function endTop(ctx, segs, right = false) { return endInk(ctx, segs, right).top; }
+// The same end glyph, with how far its ink stands in from where the glyph starts (or, from the right, from where it ends): large digits and round letters
+// carry a few points of air at their sides, and a line is set by its ink.
+export function endInk(ctx, segs, right = false) {
+  const list = right ? [...segs].reverse() : segs;
+  for (const [str, f, tr = 0] of list) {
+    const chars = Array.from(str), ch = (right ? chars.reverse() : chars).find((c) => c.trim()); if (!ch) continue;
+    const k = ink(ctx, ch, f), w = advs(ctx, ch, f, 0).total;
+    return { top: Math.max(0, k.t), air: right ? w - k.r : -k.l, adv: w + tr };
+  }
+  return { top: 0, air: 0, adv: 0 };
+}
+// the angle at which a run set from x on radius r starts (or, set from the right, ends): its end glyph's upper ink corner stands on x, unless the ray comes first
+export function startPhi(ctx, G, segs, r, x, right = false, lim = CL) {
+  // the end glyph stands at its own angle pc, turned by pc; its upper ink corner lies at cx + (r + top) sin pc -/+ (adv / 2 - air) cos pc
+  const e = endInk(ctx, segs, right), A = r + e.top, B = e.adv / 2 - e.air, R = Math.hypot(A, B), d = Math.atan2(B, A), q = (x - G.cx) / R;
+  const pc = Math.abs(q) <= 1 ? Math.asin(q) + (right ? -d : d) : (q < 0 ? -Math.PI / 2 : Math.PI / 2), a = right ? pc + e.adv / (2 * r) : pc - e.adv / (2 * r);
+  return right ? Math.min(a, lim) : Math.max(a, -lim);
 }
 
 // ---------- type on the grain
@@ -76,12 +97,9 @@ export function put(ctx, G, segs, r, x, color, opt = {}) {
   const big = Math.max(...segs.map((s) => fsz(s[1]))) >= 17, total = runWidth(ctx, segs);
   if (!(r > 1)) return { total, phi0: 0, phi1: 0, r, skipped: true };
   if (opt.align === 'center' || opt.phi != null) return arcRun(ctx, segs, G.cx, G.cy, r, x, color, opt);
-  const lim = opt.free ? Math.PI / 2 : CL, q = (x - G.cx) / r;
-  let a = Math.abs(q) <= 1 ? Math.asin(q) : (q < 0 ? -Math.PI / 2 : Math.PI / 2);
+  const lim = opt.free ? Math.PI / 2 : CL, right = opt.align === 'right', a = startPhi(ctx, G, segs, r, x, right, lim);      // the upper ink corner of the end glyph meets x; deep in the tree the ray takes over
   if (!big && !opt.free && total > 2 * CL * r) return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: -total / (2 * r) });
-  if (opt.align === 'right') { a = Math.min(a, lim); return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: a, align: 'right' }); }
-  a = Math.max(a, -lim);
-  return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, { phi: a });
+  return arcRun(ctx, segs, G.cx, G.cy, r, 0, color, right ? { phi: a, align: 'right' } : { phi: a });
 }
 export const rayX = (G, r, side) => { const q = r * Math.sin(CL), w = G.W || W, m = G.M || M; return side < 0 ? Math.max(m, G.cx - q) : Math.min(w - m, G.cx + q); };
 export const T = (ctx, G, fg) => (segs, yApex, x, opt = {}) => put(ctx, G, segs, G.rApex(yApex), x, opt.color || fg, opt);
@@ -90,7 +108,11 @@ export const xEnd = (G, res) => G.cx + res.r * Math.sin(res.phi1);
 export function block(ctx, G, segs, yApex, x, color, opt = {}) {
   const r = G.rApex(yApex), w = runWidth(ctx, segs); if (!(r > 1)) return { w, xr: x };
   if (!opt.free && opt.align !== 'center') x = opt.align === 'right' ? Math.min(x, rayX(G, r, 1)) : Math.max(x, rayX(G, r, -1));
-  const xc = opt.align === 'right' ? x - w / 2 : opt.align === 'center' ? x : x + w / 2, q = Math.max(-1, Math.min(1, (xc - G.cx) / r)), phi = Math.asin(q);
+  // A block set from a side stands with its upper corner on x: the whole block leans, so that corner (not the foot of its first glyph) is what reaches the margin.
+  // The corner of a block of half-width B and height top, centred at angle phi on radius r, lies at cx + (r + top) sin phi -/+ B cos phi.
+  let phi;
+  if (opt.align === 'center') phi = Math.asin(Math.max(-1, Math.min(1, (x - G.cx) / r)));
+  else { const right = opt.align === 'right', e = endInk(ctx, segs, right), A = r + e.top, B = w / 2 - e.air, R = Math.hypot(A, B), d = Math.atan2(B, A), q = Math.max(-1, Math.min(1, (x - G.cx) / R)); phi = right ? Math.asin(q) - d : Math.asin(q) + d; }
   ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); ctx.rotate(phi);
   ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   let cxx = -w / 2;
