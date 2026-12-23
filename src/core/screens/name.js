@@ -37,26 +37,36 @@ export function createName(L, Yr) {
   };
 
   // ---------- setting lines on the grain, top down. Every line reports how far down it reached.
-  function pen(ctx, G, fg) {
+  // memo: what earlier passes of the same slice decided. A slice is set several times while its height settles (see slice()), and a line that
+  // fell back once (a smaller size, two lines, capsules one under the other) keeps that fall-back in later passes: otherwise two passes can
+  // each undo the other's choice for ever (side by side at one height, stacked at the next).
+  function pen(ctx, G, fg, memo = {}) {
     const room = (y) => avail(G, G.rApex(y)) - 2;
+    let nth = 0; const keep = (k, v) => (memo[k] = Math.max(memo[k] ?? 0, v));      // an index into a list of sizes: it only moves on
     // a line of large type: the first size that fits from the left margin (or the left ray); if none fits, the smallest, centred on the apex
     const head = (mk, sizes, y, centre = false) => {
-      for (const s of sizes) if (runWidth(ctx, mk(s)) <= room(y)) { if (centre) { const w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); } else put(ctx, G, mk(s), G.rApex(y), M - 1, fg); return s; }
+      const key = 'head' + nth++, from = memo[key] ?? 0;
+      for (let i = from; i < sizes.length; i++) { const s = sizes[i]; if (runWidth(ctx, mk(s)) <= room(y)) { keep(key, i); if (centre) { const w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); } else put(ctx, G, mk(s), G.rApex(y), M - 1, fg); return s; } }
+      keep(key, sizes.length);
       const s = sizes[sizes.length - 1], w = runWidth(ctx, mk(s)), r = G.rApex(y); arcRun(ctx, mk(s), G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); return s;
     };
     const small = (segs, y, x = M, opt = {}) => put(ctx, G, segs, G.rApex(y), x, fg, opt);
     const mid = (segs, y) => { const w = runWidth(ctx, segs), r = G.rApex(y); return arcRun(ctx, segs, G.cx, G.cy, r, 0, fg, { phi: -w / (2 * r) }); };      // small type keeps to the wedge by itself
     const rule = (y) => grainLine(ctx, G, y, fg, 1.1);
     // a name in large type: one line if it fits at 34 or more, else the most even two lines, else one line made smaller
+    const ONE = [64, 58, 52, 46, 42, 38, 34], TWO = [38, 34, 30, 27, 24, 21];
     const name = (s, y) => {
-      for (const size of [64, 58, 52, 46, 42, 38, 34]) { const yb = y + Math.max(0, size - 46) * 0.7; if (runWidth(ctx, big(s, size)) <= room(yb)) { put(ctx, G, big(s, size), G.rApex(yb), M - 2, fg); return yb; } }
-      let best = null;
-      for (const [a, b] of splits(s)) for (const size of [38, 34, 30, 27, 24, 21]) {
-        const ya = y - 6, yb = ya + size * 1.14;
-        if (runWidth(ctx, big(a, size)) <= room(ya) && runWidth(ctx, big(b, size)) <= room(yb)) { const score = size * 100 - Math.abs(runWidth(ctx, big(a, size)) - runWidth(ctx, big(b, size))) * 0.5; if (!best || score > best.score) best = { score, a, b, size, ya, yb }; break; }
+      if (!memo.two && !memo.cut) for (let i = memo.one ?? 0; i < ONE.length; i++) { const size = ONE[i], yb = y + Math.max(0, size - 46) * 0.7; if (runWidth(ctx, big(s, size)) <= room(yb)) { keep('one', i); put(ctx, G, big(s, size), G.rApex(yb), M - 2, fg); return yb; } }
+      if (!memo.cut) {
+        let best = null;
+        for (const [a, b] of memo.two ? [[memo.two.a, memo.two.b]] : splits(s)) for (let i = memo.two ? memo.two.i : 0; i < TWO.length; i++) {
+          const size = TWO[i], ya = y - 6, yb = ya + size * 1.14;
+          if (runWidth(ctx, big(a, size)) <= room(ya) && runWidth(ctx, big(b, size)) <= room(yb)) { const score = size * 100 - Math.abs(runWidth(ctx, big(a, size)) - runWidth(ctx, big(b, size))) * 0.5; if (!best || score > best.score) best = { score, a, b, size, i, ya, yb }; break; }
+        }
+        if (best) { memo.two = { a: best.a, b: best.b, i: best.i }; put(ctx, G, big(best.a, best.size), G.rApex(best.ya), M - 1.5, fg); put(ctx, G, big(best.b, best.size), G.rApex(best.yb), M - 1.5, fg); return best.yb; }
       }
-      if (best) { put(ctx, G, big(best.a, best.size), G.rApex(best.ya), M - 1.5, fg); put(ctx, G, big(best.b, best.size), G.rApex(best.yb), M - 1.5, fg); return best.yb; }
-      let size = 32; while (size > 17 && runWidth(ctx, big(s, size)) > room(y)) size -= 1;
+      let size = memo.cut ?? 32; while (size > 17 && runWidth(ctx, big(s, size)) > room(y)) size -= 1;
+      memo.cut = size;
       let text = s; if (runWidth(ctx, big(s, size)) > room(y)) { const ch = Array.from(s); let cut = ch.length; while (cut > 4 && runWidth(ctx, big(ch.slice(0, cut).join('') + '…', size)) > room(y)) cut--; text = ch.slice(0, cut).join('') + '…'; }
       put(ctx, G, big(text, size), G.rApex(y), M - 1.5, fg); return y;
     };
@@ -66,41 +76,45 @@ export function createName(L, Yr) {
     const caps = (items, y, bg) => {
       items = items.filter((c) => c.href); if (!items.length) return y - 44;
       const ws = items.map((c) => runWidth(ctx, ctrlSegs(c.label)) + 30), rows = [], r0 = G.rApex(y);
-      if (ws.reduce((a, b) => a + b, 0) + (items.length - 1) * 8 <= 2 * r0 * Math.sin(CL) + 12) rows.push(items.map((c, i) => ({ ...c, w: ws[i] }))); else items.forEach((c, i) => rows.push([{ ...c, w: ws[i] }]));
+      if (!memo.stacked && ws.reduce((a, b) => a + b, 0) + (items.length - 1) * 8 <= 2 * r0 * Math.sin(CL) + 12) rows.push(items.map((c, i) => ({ ...c, w: ws[i] }))); else { memo.stacked = items.length > 1; items.forEach((c, i) => rows.push([{ ...c, w: ws[i] }])); }
       rows.forEach((row, k) => {
         const r = G.rApex(y + k * 44), tot = row.reduce((a, c) => a + c.w, 0) + (row.length - 1) * 8; let ph = -tot / (2 * r);
         for (const c of row) { const a0 = ph, a1 = ph + c.w / r; link(ctx, c.href, { label: c.aria || c.label }, () => { const b = c.solid ? capsulePhi(ctx, G, r, a0, a1, 36, fg) : capsulePhi(ctx, G, r, a0, a1, 36, bg, fg); capLabel(ctx, G, b, ctrlSegs(c.label), c.solid ? bg : fg, 4.8); }); ph = a1 + 8 / r; }
       });
       return y + (rows.length - 1) * 44;
     };
-    return { head, small, mid, rule, name, out, caps, room };
+    return { head, small, mid, rule, name, out, caps, room, keep };
   }
-  // A slice is as tall as its lines need: it is set once to learn that, and once more at that height (a taller ring has a wider grain,
-  // so the lines may fall differently the second time; a third pass settles it). Deep in the tree the last line keeps 170pt of radius under it.
+  // A slice is as tall as its lines need. It is set at a first height to learn that, and again at the height it asked for: a taller ring has a
+  // wider grain, so the lines may fall differently the second time. The first two passes are free; from the third on, what a pass decided
+  // stays decided (memo), so the height can only settle. The slice that is returned is always one that was drawn at the height it reports.
+  // Deep in the tree the last line keeps 170pt of radius under it.
   function slice(mk, stage, content, U = {}) {
-    let hb = 400, ctx, st, end;
-    for (let i = 0; i < 4; i++) {
-      ctx = mk(); st = stage(ctx, hb, U); end = content(ctx, st, U);
-      const need = Math.max(end + 34 - YT, 170 + end - YT - st.G.rIn);
-      if (Math.abs(need - hb) < 0.5) break; hb = need;
+    let hb = 400, ctx, st, end, memo = {}, settled = false, passes = 0;
+    const need = () => Math.max(end + 34 - YT, 170 + end - YT - st.G.rIn);
+    for (let i = 0; i < 12 && !settled; i++) {
+      if (i < 2) memo = {};
+      ctx = mk(); st = stage(ctx, hb, U); end = content(ctx, st, U, memo); passes++;
+      if (Math.abs(need() - hb) < 0.5) settled = true; else hb = need();
     }
-    return { ctx, G: st.G, h: Math.round(YT + hb + (st.below ?? BELOW)) };
+    if (!settled) { hb = Math.max(hb, need()); ctx = mk(); st = stage(ctx, hb, U); end = content(ctx, st, U, memo); hb = Math.max(hb, need()); passes++; }      // never seen; kept so that a drawing and its height cannot part
+    return { ctx, G: st.G, h: Math.round(YT + hb + (st.below ?? BELOW)), hb, end, passes, settled };
   }
 
   // ---------- a name on its ring
   function drawName(mk, it, U = {}) {
     const inTree = it.y >= Y0, g = gz(it.y), mates = (inTree ? model.namesOf[it.y] : model.old).length - 1, age = Y1 - (it.y < 0 ? it.y + 1 : it.y);
-    return slice(mk, inTree ? ringStage(it.y) : pithStage, (ctx, { G, bg, fg }) => {
-      const p = pen(ctx, G, fg);
+    return slice(mk, inTree ? ringStage(it.y) : pithStage, (ctx, { G, bg, fg }, _U, memo) => {
+      const p = pen(ctx, G, fg, memo);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
       p.small([TX(it.k, 11.5, 'Black', -0.2)], 126);
       let y = p.name(it.n, 170);
       p.rule(y += 22);
       // the year, as large as the year's own page sets it small: digits first, then what happened that year
       const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], [' ', `${s * 0.16}px PreBlack`], [`년${it.c ? ' 무렵' : ''} ${it.b}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
-      const s = [64, 56, 48, 40].find((v) => runWidth(ctx, yr(v)) <= p.room(y + 62)) || 40, w = runWidth(ctx, yr(s));
+      const YR = [64, 56, 48, 40], yi = YR.findIndex((v, i) => i >= (memo.yr ?? 0) && runWidth(ctx, yr(v)) <= p.room(y + 62)), s = YR[p.keep('yr', yi < 0 ? YR.length - 1 : yi)], w = runWidth(ctx, yr(s));
       y += s * 0.72 + 16;
-      if (w <= p.room(y)) block(ctx, G, yr(s), y, M - 2, fg); else block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' });
+      if (!memo.yrMid && w <= p.room(y)) block(ctx, G, yr(s), y, M - 2, fg); else { memo.yrMid = true; block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' }); }
       p.small([HJ(g.stem + g.branch, 13.5), TX(`  ${g.ko}년 · ${g.el.adj} ${g.animal}의 해`, 12.5, 'Bold', -0.25)], y += 25);
       const old = age >= 200 ? (v) => [...big('올해 ', v), [N(age), `${v * 1.3}px N9`, 0], ...big(`살${it.c ? '쯤' : ''}`, v)] : (v) => big(age <= 0 ? '올해 태어난 이름' : `올해 ${numBare(age)}`, v);
       p.head(old, [27, 24, 21], y += 38);
@@ -115,8 +129,8 @@ export function createName(L, Yr) {
   // ---------- the pith
   function drawPith(mk, U = {}) {
     const n = model.old.length, first = model.old.slice().sort((a, b) => a.y - b.y).filter((x) => Array.from(x.n).length <= 8).slice(0, 3).map((x) => x.n);
-    return slice(mk, pithStage, (ctx, { G, bg, fg }) => {
-      const p = pen(ctx, G, fg);
+    return slice(mk, pithStage, (ctx, { G, bg, fg }, _U, memo) => {
+      const p = pen(ctx, G, fg, memo);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
       p.mid([TX('나무 한가운데', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('고갱이', v), [64, 56, 48], 186, true);
@@ -132,8 +146,8 @@ export function createName(L, Yr) {
 
   // ---------- how it was made: this year's ring, with the three things a ring says
   function drawAbout(mk, U = {}) {
-    return slice(mk, ringStage(Y1), (ctx, { G, bg, fg }) => {
-      const p = pen(ctx, G, fg), g = gz(Y1);
+    return slice(mk, ringStage(Y1), (ctx, { G, bg, fg }, _U, memo) => {
+      const p = pen(ctx, G, fg, memo), g = gz(Y1);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
       p.small([TX('무엇을 어떻게 세웠나', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('만든 방법', v), [58, 50, 44], 182);
@@ -148,8 +162,8 @@ export function createName(L, Yr) {
 
   // ---------- an address that is not there: a ring that has not grown yet
   function drawLost(mk, U = {}) {
-    return slice(mk, skyStage, (ctx, { G, bg, fg }) => {
-      const p = pen(ctx, G, fg), n = gz(Y1 + 1);
+    return slice(mk, skyStage, (ctx, { G, bg, fg }, _U, memo) => {
+      const p = pen(ctx, G, fg, memo), n = gz(Y1 + 1);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
       p.small([NUM(Y1 + 1, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('아직 자라지 않은', v), [38, 34, 30], 176);
