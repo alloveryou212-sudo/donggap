@@ -52,6 +52,8 @@ const DEVICES = {
   desk1920: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 } },
   ff1280: { browser: 'firefox', hands: true, cap: 8000, ctx: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } },
   ipad: { browser: 'webkit', mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PAD_UA } },
+  se320: { browser: 'webkit', mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: PHONE_UA } },
+  desk1024: { browser: 'chromium', cap: 8000, ctx: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 } },
   android: { browser: 'chromium', hands: true, mobile: true, cap: 8000, cssFull: true, ctx: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: DROID_UA } },
 };
 if (DRY) { console.log(BASE, PAGES.map((p) => p.join(' ')).join('\n')); for (const [, p] of PAGES) { const r = await fetch(BASE + encodeURI(p)); console.log(r.status, r.headers.get('content-type'), p); } server.close(); process.exit(0); }
@@ -84,11 +86,20 @@ const FACTS = () => {
 };
 const watch = (page, log) => {
   page.on('console', (m) => { if (m.type() === 'error') log.errors.push(m.text().slice(0, 300)); });
-  page.on('pageerror', (e) => log.errors.push('pageerror: ' + String(e.message || e).slice(0, 300)));
+  page.on('pageerror', (e) => log.errors.push(`pageerror at ${decodeURI(page.url().replace(BASE, ''))}: ` + String(e.message || e).slice(0, 300)));
   page.on('requestfailed', (r) => log.failed.push(`${r.url().replace(BASE, '')} ${r.failure()?.errorText || ''}`));
   page.on('response', (r) => { if (r.status() >= 400) log.failed.push(`${r.url().replace(BASE, '')} ${r.status()}`); });
 };
-const ready = async (page) => { await page.evaluate(() => document.fonts.ready.then(() => true)).catch(() => {}); await sleep(200); };
+// The slide between two pages (a view transition) covers the page for a moment, and a press during it goes nowhere. Wait until it is over.
+const settle = async (page) => {
+  const t0 = Date.now(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))).catch(() => {});
+  for (;;) {
+    const busy = await page.evaluate(() => { try { return document.documentElement.matches(':active-view-transition'); } catch { return null; } }).catch(() => null);
+    if (busy === false) break; if (busy === null) { await sleep(650); break; } if (Date.now() - t0 > 3000) break; await sleep(40);
+  }
+  return Date.now() - t0;
+};
+const ready = async (page) => { await page.evaluate(() => document.fonts.ready.then(() => true)).catch(() => {}); const ms = await settle(page); await sleep(120); return ms; };
 
 // ---------- pictures of the pages
 async function pictures(dev, d, browser) {
@@ -155,7 +166,7 @@ async function hands(dev, d, browser) {
   await step('two keys, 1 and 9: the digits follow', async () => { await type('19'); const t = await digits(), s = await state(); await shoot(page, path.join(OUT, dev, 'field-2-half-19.jpg')); return { pass: t === '19', got: { digits: t, ...s } }; });
   await step('1984: the fourth key opens the ring of 1984', async () => { await type('84'); return arrive(/\/y\/1984\/$/); });
   await step('back to the first screen: it remembers 1984', async () => {
-    await page.goBack({ waitUntil: 'load' }); await ready(page); await sleep(300);
+    await page.goBack({ waitUntil: 'load' }); await ready(page);
     const t = await digits(), s = await state(), how = await page.evaluate(() => ({ fromBfcache: window.__persisted ?? null, stored: (() => { try { return localStorage.getItem('dg-year'); } catch { return 'no storage'; } })() }));
     await shoot(page, path.join(OUT, dev, 'field-3-back-home.jpg'));
     return { pass: here() === '/' && t === '1984' && /1984\/$/.test(s.go || ''), got: { at: here(), digits: t, ...s, ...how } };
@@ -169,7 +180,7 @@ async function hands(dev, d, browser) {
   });
   await step('1850, before the first ring: opens the pith', async () => { await focusField(); await type('1850'); return arrive(/\/pith\/$/); });
   await step('back, type 19 and leave the field: the digits come back', async () => {
-    await page.goBack({ waitUntil: 'load' }); await ready(page); await sleep(300);
+    await page.goBack({ waitUntil: 'load' }); await ready(page);
     const before = await digits(); await focusField(); await type('19'); const mid = await digits();
     if (d.mobile) await page.evaluate(() => document.activeElement?.blur()); else await page.keyboard.press('Tab');
     await sleep(250); const after = await digits(), s = await state();
@@ -182,11 +193,20 @@ async function hands(dev, d, browser) {
     return { pass: r.pass, got: `${r.got}; capsule ${c.w}x${c.h}, centre hits ${c.at}` };
   });
   // between rings
-  const follow = async (sel, re) => { const c = await centre(sel); if (!c) return { pass: false, got: `no link ${sel}` }; await sleep(120); const c2 = await centre(sel); await press(c2.x, c2.y); const r = await arrive(re, 3000); await ready(page); const vt = await page.evaluate(() => window.__vt ?? null); return { pass: r.pass, got: `${r.got}; link ${c.w}x${c.h}, centre hits ${c.at}${c.hits ? '' : ' (not the link)'}; view transition ${vt}` }; };
+  const follow = async (sel, re) => { const c = await centre(sel); if (!c) return { pass: false, got: `no link ${sel}` }; await sleep(120); const c2 = await centre(sel); await press(c2.x, c2.y); const r = await arrive(re, 3000), slide = await ready(page); const vt = await page.evaluate(() => window.__vt ?? null); return { pass: r.pass, got: `${r.got}; link box ${c.w}x${c.h}, its centre hits ${c.at}; slide between pages: ${vt ? `yes, over ${slide} ms after the page loaded` : 'no'}` }; };
   await step('1998, link to the next ring: 1999', async () => { await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); return follow('a[href$="/y/1999/"]', /\/y\/1999\/$/); });
   await step('1999, link to the ring before: 1998', async () => follow('a[href$="/y/1998/"]', /\/y\/1998\/$/));
   await step('1998, link to the ring before: 1997', async () => follow('a[href$="/y/1997/"]', /\/y\/1997\/$/));
-  await step('1997, back button: 1998 again', async () => { await page.goBack({ waitUntil: 'load' }); await ready(page); return { pass: here() === '/y/1998/', got: here() }; });
+  await step('two rings in a row, the second press 150 ms after the new page loaded', async () => {
+    await page.goto(BASE + '/y/1991/', { waitUntil: 'load' }); await ready(page); const p2 = await centre('a[href$="/y/1992/"]');   // where the link answers, found on the page at rest
+    await page.goto(BASE + '/y/1990/', { waitUntil: 'load' }); await ready(page);
+    const c1 = await centre('a[href$="/y/1991/"]'); await sleep(100); await press(c1.x, c1.y);
+    await page.waitForURL(/\/y\/1991\/$/, { timeout: 3000, waitUntil: 'load' }); await sleep(150);
+    const at = await page.evaluate(([x, y]) => { const a = document.elementFromPoint(x, y); return a ? a.tagName.toLowerCase() : 'nothing'; }, [p2.x, p2.y]);
+    await press(p2.x, p2.y); const r = await arrive(/\/y\/1992\/$/, 1500), left = await ready(page);
+    return { pass: r.pass, got: `${r.got}; at the press, the point where the link answers held: ${at}${r.pass ? '' : `; the slide was over about ${left + 1650} ms after the page loaded`}` };
+  });
+  await step('1997, back button: 1998 again', async () => { await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); const c = await centre('a[href$="/y/1997/"]'); await press(c.x, c.y); await arrive(/\/y\/1997\/$/); await ready(page); await page.goBack({ waitUntil: 'load' }); await ready(page); return { pass: here() === '/y/1998/', got: here() }; });
   await step('1998, "names" capsule: the page moves to the names', async () => {
     await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); const c = await centre('a[href="#names"]'); await sleep(120); const c2 = await centre('a[href="#names"]'); await press(c2.x, c2.y); await sleep(900);
     const r = await page.evaluate(() => ({ hash: location.hash, y: Math.round(scrollY), top: Math.round(document.querySelector('#names').getBoundingClientRect().top) }));
@@ -202,7 +222,7 @@ async function hands(dev, d, browser) {
   await step('1998, a name opens its own page and Back returns', async () => {
     const href = await page.evaluate(() => document.querySelector('#names a[href*="/n/"]')?.getAttribute('href') ?? null); if (!href) return { pass: false, got: 'no name link' };
     const sel = `#names a[href="${href}"]`, c = await centre(sel); await sleep(120); const c2 = await centre(sel); await press(c2.x, c2.y); const r = await arrive(/\/n\/[^/]+\/$/); await ready(page);
-    await shoot(page, path.join(OUT, dev, 'go-name.jpg')); await page.goBack({ waitUntil: 'load' });
+    await shoot(page, path.join(OUT, dev, 'go-name.jpg')); await page.goBack({ waitUntil: 'load' }); await ready(page);
     return { pass: r.pass && here().startsWith('/y/1998/'), got: `${r.got}; back at ${here()}; link ${c.w}x${c.h}, centre hits ${c.at}` };
   });
   await step('1998, the card link', async () => {
@@ -223,7 +243,7 @@ async function hands(dev, d, browser) {
   });
   await step('a missing address answers with the 404 page, and its link leads home', async () => {
     const resp = await page.goto(BASE + `/y/${Y1 + 5}/`, { waitUntil: 'load' }); await ready(page);
-    const c = await centre('main a[href="/"]'); if (!c) return { pass: false, got: `status ${resp.status()}, no link home` }; await press(c.x, c.y); const r = await arrive(/127\.0\.0\.1:\d+\/$/);
+    const c = await centre('main a[href="/"]'); if (!c) return { pass: false, got: `status ${resp.status()}, no link home` }; await sleep(120); await press(c.x, c.y); const r = await arrive(/127\.0\.0\.1:\d+\/$/);
     return { pass: resp.status() === 404 && r.pass, got: `status ${resp.status()}; ${r.got}` };
   });
   out.push({ name: 'console errors and failed requests while trying', pass: !log.errors.length && !log.failed.filter((f) => !/ 404$/.test(f)).length, got: log });
