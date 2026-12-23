@@ -1,9 +1,4 @@
 {
- "aa9d597d-e7c6-4ca1-a963-18770311500b": {
-  "name": "고몽",
-  "skip": true,
-  "why": "유튜브 채널 고몽과 프랑스 영화사 고몽(Gaumont)은 이름만 같다"
- },
  "6dd38429-560a-4c33-a3e6-92f347645607": {
   "name": "Morat",
   "skip": true,
@@ -29,26 +24,6 @@
   "qid": "Q28865",
   "why": "프로그래밍 언어 Python"
  },
- "01d3cf7d-9f73-461b-98e0-ec6079068ee3": {
-  "name": "InVision",
-  "skip": true,
-  "why": "디자인 도구 InVision과 독일 회사 InVision AG는 이름만 같다"
- },
- "fbc105bc-99eb-41ab-9e66-c611bd0c1119": {
-  "name": "SM",
-  "skip": true,
-  "why": "엔터테인먼트 회사 SM을 뜻하는데, 같은 글자의 다른 항목(나라, 오토바이)이 잡힌다. 해는 data/curated.json에 따로 적었다"
- },
- "f85b08c3-fc3e-4748-8dc5-4bea46ef993d": {
-  "name": "Publisher (Affinity)",
-  "skip": true,
-  "why": "Affinity Publisher인데 Microsoft Publisher가 잡힌다"
- },
- "0ac725d2-9744-4639-a029-f6b1a18337fe": {
-  "name": "위스퍼 (Wispr Notetaker)",
-  "skip": true,
-  "why": "Wispr의 회의 기록 도구인데 OpenAI의 Whisper가 잡힌다"
- },
  "38e5e93f-f690-4f67-8aa4-db01efff5938": {
   "name": "Sage 300 (건설 관리 소프트웨어)",
   "skip": true,
@@ -69,35 +44,10 @@
   "qid": "Q2364173",
   "why": "이름이 같은 다른 것이 있지만 이 항목이 맞다(손으로 확인)"
  },
- "05ac1256-371f-49fd-8192-950e8b699868": {
-  "name": "소니",
-  "skip": true,
-  "why": "2001년은 전자 자회사의 설립 해, 소니 그룹(1946)이 아니다"
- },
- "b340873a-9627-46bf-8edb-246fc89ba391": {
-  "name": "아이패드",
-  "skip": true,
-  "why": "2012년은 뒤에 나온 기종의 해, 첫 아이패드는 2010년으로 알려져 있다 (확인 전)"
- },
- "31b3c015-6c03-41c2-86d5-991d0b49caa3": {
-  "name": "Medium",
-  "skip": true,
-  "why": "2005년은 같은 이름의 TV 드라마의 해, 글쓰기 플랫폼 Medium(2012)이 아니다"
- },
- "b01ee413-a1c4-461a-bd2d-c407a3706c33": {
-  "name": "루시",
-  "skip": true,
-  "why": "2002년생 인물이 아니라 밴드 LUCY(2019)일 가능성이 크다 (확인 전)"
- },
  "39bb1746-4f8d-4a41-b712-2ae41262f9e9": {
   "name": "이날치",
   "skip": true,
   "why": "판소리 명창 이날치(1820)인지 밴드 이날치(2019)인지 알 수 없다"
- },
- "e069cf0d-2d33-4529-af99-d8326e9720d9": {
-  "name": "Chanel",
-  "skip": true,
-  "why": "1899년은 근거가 약하다, 샤넬은 1910년 개점으로 알려져 있다 (페이지 확인 전)"
  },
  "bcb6e757-8373-4179-bc24-b76fc3614237": {
   "name": "김동욱",
@@ -119,140 +69,25 @@
   "skip": true,
   "why": "2007년 NBC 드라마 Life가 아니라 BBC 다큐멘터리 Life(2009)일 가능성이 크다"
  },
- "17844753-595b-4bca-ba11-c0b3361dd06f": {
-  "name": "The Staircase",
-  "skip": true,
-  "why": "2022년 드라마가 아니라 다큐멘터리 The Staircase(2004)이다 (확인 전)"
- },
- "dce0c167-d35f-4676-81c1-e981e05295a4": {
-  "name": "서바이버",
-  "skip": true,
-  "why": "2008년은 다른 판, 서바이버는 2000년으로 알려져 있다 (확인 전)"
- },
- "6d9acf7b-df0b-466c-a9c6-3c971ec3eb54": {
-  "name": "Secret Garden (다큐멘터리)",
-  "skip": true,
-  "why": "2010년 드라마 시크릿 가든은 다큐멘터리가 아니다"
- },
  "85df1c19-6959-4449-bc64-caf80ac293f1": {
   "name": "Extra",
   "skip": true,
   "why": "1994년 미국 뉴스 쇼 Extra가 아니라 Extr@(2002)일 가능성이 크다"
- },
- "e2ed8636-5f5d-422e-ae1e-82daa82e8d64": {
-  "name": "슈퍼맨",
-  "skip": true,
-  "why": "1939년은 만화책 Superman의 해, 슈퍼맨의 첫 등장은 1938년으로 알려져 있다 (확인 전)"
- },
- "7687370a-2e0f-456b-b90c-2314481da62b": {
-  "name": "혼진 살인사건",
-  "skip": true,
-  "why": "1973년은 다른 판, 소설 혼진 살인사건은 1946년으로 알려져 있다 (확인 전)"
- },
- "3121327c-b61f-435c-b80b-aa56320453d8": {
-  "name": "이누가미 일족 (소설)",
-  "skip": true,
-  "why": "1972년은 다른 판, 소설 이누가미 일족은 1950년으로 알려져 있다 (확인 전)"
- },
- "e28d3272-04d4-44e1-bd83-6cc197c888c3": {
-  "name": "Start with Why",
-  "skip": true,
-  "why": "2011년은 다른 판, Start with Why는 2009년으로 알려져 있다 (확인 전)"
- },
- "f5576a37-7c98-4d06-a273-eccf0ee59cb7": {
-  "name": "세월의 돌",
-  "skip": true,
-  "why": "2004년은 다른 판, 세월의 돌은 1999년으로 알려져 있다 (확인 전)"
- },
- "604670a3-5410-4d7c-a7e0-597f244ad363": {
-  "name": "서울시립대학교",
-  "skip": true,
-  "why": "1997년은 지금 이름이 된 해, 서울시립대학교의 뿌리는 1918년이다 (확인 전)"
- },
- "3bde6362-15a0-47d2-af50-02e152653993": {
-  "name": "국민건강보험공단",
-  "skip": true,
-  "why": "1963년은 첫 의료보험법의 해, 공단은 2000년에 생겼다고 알려져 있다 (확인 전)"
  },
  "4afd1707-0cf0-4041-aa04-ddf282ed3f0b": {
   "name": "파라마운트",
   "skip": true,
   "why": "2019년은 Paramount Global의 해, 파라마운트 픽처스(1912)와 어느 쪽인지 정하지 못했다"
  },
- "3ecd463f-5878-4959-8657-0f7f6bfa953c": {
-  "name": "스카이댄스",
-  "skip": true,
-  "why": "2025년은 파라마운트 합병의 해, 스카이댄스는 2006년으로 알려져 있다 (확인 전)"
- },
- "86f66ee2-9326-4999-b07e-4cd5a8bc86aa": {
-  "name": "카카오페이",
-  "skip": true,
-  "why": "2017년은 분사한 해, 카카오페이 서비스는 2014년으로 알려져 있다 (확인 전)"
- },
- "3dbd631e-8a6b-4f1d-82f8-e71cb94de044": {
-  "name": "JetBrains",
-  "skip": true,
-  "why": "2002년은 근거가 약하다, JetBrains는 2000년으로 알려져 있다 (확인 전)"
- },
- "f754fbd5-f5cf-4ec7-97d1-64922dc51f71": {
-  "name": "Box",
-  "skip": true,
-  "why": "2009년은 근거가 약하다, Box는 2005년으로 알려져 있다 (확인 전)"
- },
- "64ffcd87-0b8b-4aee-917d-276b9ef0ec4b": {
-  "name": "YouTube TV",
-  "skip": true,
-  "why": "2015년은 다른 것의 해, YouTube TV(2017)는 확인 전"
- },
- "e7baf5f7-6d8d-4ac8-8392-0745748a9c23": {
-  "name": "Amazon Aurora",
-  "skip": true,
-  "why": "2017년은 근거가 약하다, Amazon Aurora는 2014년 발표·2015년 출시로 알려져 있다 (확인 전)"
- },
- "f429484c-6f83-46ad-a6db-65e8d9ee3260": {
-  "name": "Ghost",
-  "skip": true,
-  "why": "1995년 Ghost는 디스크 복제 프로그램, 발행 플랫폼 Ghost(2013)가 아니다"
- },
- "4b970fd1-6b31-4b0c-ac97-ada218c44d06": {
-  "name": "Anaconda",
-  "skip": true,
-  "why": "1999년 Anaconda는 리눅스 설치 프로그램, 파이썬 배포판 Anaconda(2012)가 아니다"
- },
- "a3ddd854-3952-4f40-899e-a85007202712": {
-  "name": "Scite",
-  "skip": true,
-  "why": "1999년 SciTE는 문서 편집기, AI 도구 Scite(2018)가 아니다"
- },
- "bbe8d716-2fd7-45ff-9969-df896f944199": {
-  "name": "Orion",
-  "skip": true,
-  "why": "2006년 Orion은 브라우저가 아니다 (Kagi의 브라우저 Orion은 확인 전)"
- },
- "a602118c-ccd5-4d65-b7fd-f00707f84580": {
-  "name": "JPEGView",
-  "skip": true,
-  "why": "1991년은 옛 맥 프로그램의 해, 윈도우 뷰어 JPEGView가 아니다"
- },
  "1004eb15-a7ef-43e5-85c5-413b6c551e01": {
   "name": "램블러",
   "skip": true,
   "why": "1996년 Rambler는 러시아 포털, 아웃도어 앱 램블러가 아니다"
  },
- "e21973a4-105e-4114-bc2a-0516b10f7169": {
-  "name": "갤럭시",
-  "skip": true,
-  "why": "2004년은 다른 Galaxy의 해, 삼성 갤럭시가 아니다"
- },
  "a3eb468a-ea07-4de3-804b-9ae7f5e42fb1": {
   "name": "Samsung Phone",
   "skip": true,
   "why": "1998년은 근거가 약하다 (링크가 하나뿐인 항목)"
- },
- "8c46e5d6-0c66-4a24-98e8-a30890662572": {
-  "name": "Alter Ego",
-  "skip": true,
-  "why": "2010년 게임 Alter Ego가 아니라 e스포츠 팀이다"
  },
  "b8ad5e30-cdb1-4605-8e32-e7161a417e4d": {
   "name": "Power Punch",
@@ -274,24 +109,29 @@
   "skip": true,
   "why": "뱅크시의 태어난 해는 공개되지 않았다"
  },
- "ea1d2bb9-74ab-4d22-b86b-4cad47bf31a6": {
-  "name": "나만이 없는 거리",
-  "skip": true,
-  "why": "애니메이션 목록인데 실사 영화(2016) 항목에 맞춰졌다"
- },
- "32915826-1c28-462b-8e5e-e13a2dd4867f": {
-  "name": "Adobe Acrobat Reader",
-  "skip": true,
-  "why": "2015년은 Acrobat Reader DC 판의 해, Acrobat Reader 자체의 해가 아니다"
- },
  "e66c9574-753f-426d-b624-1e40234656c6": {
   "name": "폭설 (미스터리 영화)",
   "skip": true,
   "why": "한국 영화 폭설(2024)과 중국 영화 폭설(2018) 가운데 어느 것인지 알 수 없다"
  },
- "3361f761-49c3-435e-90ab-abce3f6c0f49": {
-  "name": "코레일",
-  "skip": true,
-  "why": "1963년은 철도청의 해, 한국철도공사는 2005년 출범으로 알려져 있다 (확인 전)"
+ "fbc105bc-99eb-41ab-9e66-c611bd0c1119": {
+  "name": "SM",
+  "qid": "Q483938",
+  "why": "SM 엔터테인먼트와 같은 것이다"
+ },
+ "8931e2a1-3c76-47c5-b041-ed576a863da8": {
+  "name": "아마존 (쇼핑몰 플랫폼)",
+  "qid": "Q3884",
+  "why": "기업 아마존과 같은 것이다"
+ },
+ "841c586c-7a56-405c-b1fe-4461b558f64c": {
+  "name": "Zoom Meetings",
+  "qid": "Q94979732",
+  "why": "Zoom과 같은 것이다"
+ },
+ "7bde9cdc-9dff-4e3a-ae6d-e0395148cd45": {
+  "name": "애플 비밀번호 (Passwords)",
+  "qid": "Q126487117",
+  "why": "Apple Passwords와 같은 것이다"
  }
 }
