@@ -1,20 +1,24 @@
 // Step 2 of the weekly job: give every name of this week a birth year from Wikidata, and write data/site.json for the build.
 // Rules (from a test on 71 names): only items whose type fits the name's GenRank category count; among those the most-linked wins;
-// the label or an alias must equal the name; which date is "birth" depends on the kind (see data/kinds.json).
+// the Wikipedia title, the label or an alias must equal the name; which date is "birth" depends on the kind (see data/kinds.json).
+// Names are asked many at a time through the Wikidata query service: four kinds of question, each for a batch of names.
+//   1. which items have a Korean Wikipedia article with exactly this title      2. which items carry exactly this label or alias
+//   3. what those items are (type, dates, how many wikis link them)              4. which of those types are a kind of film, person, company…
 // Everything found is cached in data/cache/years.json with the Wikidata item it came from. data/overrides.json can set a year by hand, with its source.
-// usage: node scripts/match-years.mjs [--max 2500] [--minutes 45] [--retry-none]
+// usage: node scripts/match-years.mjs [--max 20000] [--minutes 40] [--retry-none] [--only 200]
 import fs from 'node:fs';
 import path from 'node:path';
-import { getJson, sleep } from './lib/http.mjs';
+import { UA, sleep } from './lib/http.mjs';
 import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const MAX = +arg('max', 2500), DEADLINE = Date.now() + +arg('minutes', 45) * 60000, retryNone = process.argv.includes('--retry-none');
+const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
+const V = 2;      // answers of the first matcher (no v) that found nothing are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
 const week = readJson(path.join(CACHE, 'weeks', `${latest.week_start}.json`)), years = readJson(path.join(CACHE, 'years.json'), {}), classes = readJson(path.join(CACHE, 'wd-classes.json'), {});
-const details = readJson(path.join(CACHE, 'entities.json'), {}), overrides = readJson(path.join(ROOT_DIR, 'data/overrides.json'), {});
+const overrides = readJson(path.join(ROOT_DIR, 'data/overrides.json'), {});
 const ruleOf = (key) => cfg.rules.find((r) => new RegExp(r.match).test(key));
 
 // ---------- this week's names: one record per entity, with every category it ranks in
@@ -27,81 +31,140 @@ for (const e of ents.values()) e.cats.sort((a, b) => a.rank - b.rank || a.key.le
 const list = [...ents.values()].sort((a, b) => a.cats[0].rank - b.cats[0].rank);
 console.log(`${list.length} names in week ${week.week_start}`);
 
-// ---------- Wikidata
-const WD = 'https://www.wikidata.org/w/api.php', SPARQL = 'https://query.wikidata.org/sparql';
-const norm = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-let wdCalls = 0;
-const wd = async (params) => { wdCalls++; const r = await getJson(`${WD}?${new URLSearchParams({ format: 'json', maxlag: '5', ...params })}`, { label: 'wikidata ' + params.action }); await sleep(120); return r.json; };
-async function search(text, language) { const j = await wd({ action: 'wbsearchentities', search: text, language, uselang: language, type: 'item', limit: '8' }); return (j.search || []).map((s) => ({ id: s.id, hit: s.match?.text ?? s.label })); }
-async function entities(ids) { const out = {}; for (let i = 0; i < ids.length; i += 45) { const j = await wd({ action: 'wbgetentities', ids: ids.slice(i, i + 45).join('|'), props: 'claims|sitelinks' }); Object.assign(out, j.entities || {}); } return out; }
-// is type T the root R or a subclass of it? asked once per pair, then remembered
-async function fitsRoots(types, roots) {
-  const ask = []; for (const t of types) for (const r of roots) { if (t === r) return true; if (classes[`${t}>${r}`] === undefined) ask.push([t, r]); }
-  for (const [t, r] of ask) { wdCalls++; try { const j = (await getJson(`${SPARQL}?${new URLSearchParams({ format: 'json', query: `ASK{wd:${t} wdt:P279* wd:${r}}` })}`, { label: 'wikidata subclass' })).json; classes[`${t}>${r}`] = !!j.boolean; } catch { classes[`${t}>${r}`] = false; } await sleep(250); }
-  return types.some((t) => roots.some((r) => classes[`${t}>${r}`]));
+// A GenRank name may end in a bracket that tells namesakes apart: "러브레터 (1995년 영화)", "캔바 (Canva)", "로마 (Roma, 2018)".
+// shown: the name without it.  hintYear: a year inside it.  also: another spelling inside it.
+function readName(name) {
+  const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(name.trim());
+  if (!m) return { shown: name.trim(), full: name.trim(), also: [], hintYear: null };
+  const inside = m[2], y = /(?:^|[^\d])(1[5-9]\d\d|20\d\d)(?:[^\d]|$)/.exec(inside);
+  const also = inside.split(/[,，]/).map((s) => s.trim()).filter((s) => s && !/\d{4}|년|영화|소설|드라마|웹툰|웹소설|만화|애니메이션|채널|게임|평전|가수|배우|기업|회사|앱|책|음반|노래|밴드|그룹|프로그램|시리즈/.test(s) && /[A-Za-z가-힣]/.test(s));
+  return { shown: m[1], full: name.trim(), also, hintYear: y ? +y[1] : null };
 }
-const ids = (ent, p) => (ent.claims?.[p] || []).map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
-function dates(ent, p) {      // [{ year, md }] for values known to the year or better
+
+// ---------- the Wikidata query service
+const SPARQL = 'https://query.wikidata.org/sparql';
+let wdCalls = 0, wdWait = 0;
+async function ask(query, label) {
+  for (let i = 0; ; i++) {
+    wdCalls++;
+    let res;
+    try { res = await fetch(SPARQL, { method: 'POST', headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ query }), signal: AbortSignal.timeout(75000) }); }
+    catch (e) { if (i >= 3) throw new Error(`${label}: ${e.message}`); await sleep(4000 * (i + 1)); continue; }
+    if (res.ok) { const j = await res.json(); await sleep(250); return j.results.bindings; }
+    const body = (await res.text().catch(() => '')).slice(0, 300).replace(/\s+/g, ' ');
+    if ((res.status === 429 || res.status >= 500) && i < 3) { const s = Math.min(90, Math.max(+res.headers.get('retry-after') || 0, 5 * (i + 1))); wdWait += s; await sleep(s * 1000); continue; }
+    throw Object.assign(new Error(`${label}: HTTP ${res.status} ${body}`), { status: res.status });
+  }
+}
+// a question for many values: if the service will not answer the whole batch, ask the halves
+async function askBatch(values, make, label, size) {
   const out = [];
-  for (const c of ent.claims?.[p] || []) { if (c.rank === 'deprecated') continue; const v = c.mainsnak?.datavalue?.value; if (!v?.time || v.precision < 9) continue; const m = /^([+-])(\d+)-(\d\d)-(\d\d)/.exec(v.time); if (!m) continue; out.push({ year: (m[1] === '-' ? -1 : 1) * +m[2], md: v.precision >= 11 ? `${m[3]}-${m[4]}` : null }); }
-  return out.sort((a, b) => a.year - b.year || String(a.md).localeCompare(String(b.md)));
+  const run = async (part) => {
+    try { out.push(...await ask(make(part), label)); }
+    catch (e) { if (part.length <= 4) { console.warn(`gave up on ${part.length} values: ${e.message.slice(0, 160)}`); return; } const h = part.length >> 1; await run(part.slice(0, h)); await run(part.slice(h)); }
+  };
+  for (let i = 0; i < values.length; i += size) await run(values.slice(i, i + size));
+  return out;
 }
-function birth(ent, prof) {
-  const per = prof.props.map((p) => ({ p, d: dates(ent, p)[0] })).filter((x) => x.d); if (!per.length) return null;
+const lit = (s, lang) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\n\r\t]/g, ' ')}"@${lang}`;
+const qidOf = (b) => b.value.slice(b.value.lastIndexOf('/') + 1);
+const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.roots))];
+
+const qTitles = (ts) => `SELECT ?t ?item ?links WHERE { VALUES ?t { ${ts.map((t) => lit(t, 'ko')).join(' ')} } ?a schema:name ?t ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:about ?item . ?item wikibase:sitelinks ?links . }`;
+const qLabels = (ls) => `SELECT ?l ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } ?item rdfs:label|skos:altLabel ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
+const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
+const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' + q).join(' ')} } VALUES ?r { ${ROOTS.map((q) => 'wd:' + q).join(' ')} } ?c wdt:P279* ?r . }`;
+
+const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ year, md }] } }
+const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {} }).get(q);
+function birth(f, prof) {
+  const per = prof.props.map((p) => ({ p, d: (f.dates[p] || [])[0] })).filter((x) => x.d); if (!per.length) return null;
   const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
   return { year: best.d.year, md: best.d.md, prop: best.p };
 }
-async function match(e) {
-  const d = details[e.id], names = [...new Set([e.name, ...(d?.aliases || [])])].slice(0, 5), wanted = new Set(names.map(norm));
-  const cand = new Map();
-  for (const n of names) for (const lang of /[가-힣]/.test(n) ? ['ko', 'en'] : ['en', 'ko']) for (const s of await search(n, lang)) if (wanted.has(norm(s.hit)) && !cand.has(s.id)) cand.set(s.id, s);
-  if (!cand.size) return { none: 'no item with this name' };
-  const ent = await entities([...cand.keys()]), thisYear = new Date().getUTCFullYear();
-  const profiles = [...new Set(e.cats.map((c) => c.wd))].flatMap((w) => cfg.profiles[w] || []);
-  let best = null, sawFit = false;
-  for (const [qid, x] of Object.entries(ent)) {
-    if (x.missing !== undefined) continue;
-    const types = ids(x, 'P31'), links = Object.keys(x.sitelinks || {}).length; if (!types.length || !links) continue;
-    for (const prof of profiles) {
-      if (!(await fitsRoots(types, prof.roots))) continue;
-      sawFit = true; const b = birth(x, prof); if (!b || b.year > thisYear) break;
-      const site = (x.claims?.P856 || []).map((c) => c.mainsnak?.datavalue?.value).filter(Boolean).some((u) => d?.website && String(u).includes(String(d.website).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')));
-      const score = links + (site ? 1000 : 0);
-      if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links };
-      break;
-    }
+const fits = (types, roots) => [...types].some((t) => roots.some((r) => t === r || classes[`${t}>${r}`]));
+
+async function matchChunk(chunk) {
+  // what to ask for each name
+  for (const e of chunk) {
+    const n = readName(e.name); e.n = n; e.cand = new Map();      // qid -> strength of the name match (2: the Wikipedia title is the full name)
+    e.titles = [...new Set([n.full, n.shown])];
+    const spell = [...new Set([n.shown, ...n.also])]; e.labels = new Set();
+    for (const s of spell) { e.labels.add(lit(s, 'ko')); e.labels.add(lit(s, 'en')); if (!/[가-힣]/.test(s)) e.labels.add(lit(s, 'mul')); }
   }
-  if (best) { const { score, ...keep } = best; return keep; }
-  return { none: sawFit ? 'item found, no date on it' : 'no item of a fitting kind' };
+  const byTitle = new Map(), byLabel = new Map(), add = (m, k, e) => (m.get(k) || m.set(k, []).get(k)).push(e);
+  for (const e of chunk) { for (const t of e.titles) add(byTitle, t, e); for (const l of e.labels) add(byLabel, l, e); }
+  // 1. Korean Wikipedia titles
+  for (const b of await askBatch([...byTitle.keys()], qTitles, 'titles', 60)) {
+    const q = qidOf(b.item); fact(q).links = +b.links.value;
+    for (const e of byTitle.get(b.t.value) || []) e.cand.set(q, Math.max(e.cand.get(q) || 0, b.t.value === e.n.full && e.n.full !== e.n.shown ? 2 : 1));
+  }
+  // 2. labels and aliases, in Korean, English and the language-free label
+  for (const b of await askBatch([...byLabel.keys()], qLabels, 'labels', 50)) {
+    const q = qidOf(b.item), key = lit(b.l.value, b.l['xml:lang']); fact(q).links = +b.links.value;
+    for (const e of byLabel.get(key) || []) if (!e.cand.has(q)) e.cand.set(q, 1);
+  }
+  // a common word can be the label of hundreds of items: keep the most linked few for each name
+  for (const e of chunk) if (e.cand.size > 8) e.cand = new Map([...e.cand].sort((a, b) => b[1] - a[1] || fact(b[0]).links - fact(a[0]).links).slice(0, 8));
+  // 3. what the candidates are
+  const want = [...new Set(chunk.flatMap((e) => [...e.cand.keys()]))].filter((q) => !fact(q).asked);
+  for (const b of await askBatch(want, qFacts, 'facts', 120)) {
+    const f = fact(qidOf(b.item)), k = b.k.value, v = b.v.value;
+    if (k === 'C') { f.types.add(v.slice(v.lastIndexOf('/') + 1)); continue; }
+    const m = /^(-?)(\d+)-(\d\d)-(\d\d)T[^/]*\/(\d+)$/.exec(v); if (!m || +m[5] < 9) continue;      // known to the year or better
+    (f.dates[k] = f.dates[k] || []).push({ year: (m[1] ? -1 : 1) * +m[2], md: +m[5] >= 11 ? `${m[3]}-${m[4]}` : null });
+  }
+  for (const q of want) { const f = fact(q); f.asked = true; for (const p of Object.keys(f.dates)) f.dates[p].sort((a, b) => a.year - b.year || String(a.md).localeCompare(String(b.md))); }
+  // 4. which types are a kind of film, person, company… (asked once per type, then remembered)
+  const types = [...new Set(want.flatMap((q) => [...fact(q).types]))].filter((t) => classes[`${t}>?`] === undefined);
+  for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
+  for (const t of types) classes[`${t}>?`] = 1;
+  // choose
+  const thisYear = new Date().getUTCFullYear();
+  for (const e of chunk) {
+    const profiles = [...new Set(e.cats.map((c) => c.wd))].flatMap((w) => cfg.profiles[w] || []);
+    let best = null, sawFit = false;
+    for (const [qid, strength] of e.cand) {
+      const f = fact(qid); if (!f.types.size || !f.links) continue;
+      for (const prof of profiles) {
+        if (!fits(f.types, prof.roots)) continue;
+        sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear) break;
+        const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 5000 : -5000;      // the name itself says which year's namesake it is
+        const score = f.links + (strength === 2 ? 10000 : 0) + hint;
+        if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links };
+        break;
+      }
+    }
+    const { score, ...keep } = best || {};
+    years[e.id] = { name: e.name, ...(best ? keep : { none: !e.cand.size ? 'no item with this name' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind' }), v: V, at: new Date().toISOString().slice(0, 10) };
+  }
 }
 
 // ---------- match what is new, within the budget of this run
-let done = 0, need = [];
-for (const e of list) {
-  const c = years[e.id], stale = c && c.none && (retryNone || (details[e.id] && !c.withDetails));
-  if (c && c.name === e.name && !stale) continue;
-  if (done >= MAX || Date.now() > DEADLINE) break;
-  try { years[e.id] = { name: e.name, ...(await match(e)), withDetails: !!details[e.id] || undefined, at: new Date().toISOString().slice(0, 10) }; }
-  catch (err) { console.warn(`could not match ${e.name}: ${err.message}`); await sleep(5000); continue; }
-  if (years[e.id].none && !details[e.id]) need.push(e.id);
-  if (++done % 50 === 0) { fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes)); console.log(`matched ${done} (${wdCalls} Wikidata calls)`); }
+const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && (!c.none || (c.v === V && !retryNone))); }).slice(0, ONLY || MAX);
+const save = () => { fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes)); };
+let done = 0; const t0 = Date.now();
+for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
+  const chunk = todo.slice(i, i + 300);
+  try { await matchChunk(chunk); done += chunk.length; save(); }
+  catch (err) { console.warn(`a batch of ${chunk.length} names could not be matched: ${err.message.slice(0, 200)}`); await sleep(15000); }
+  const got = chunk.filter((e) => years[e.id] && !years[e.id].none).length;
+  console.log(`asked ${done} of ${todo.length}: ${got} of the last ${chunk.length} got a year (${wdCalls} questions to Wikidata, ${Math.round((Date.now() - t0) / 1000)} s, waited ${wdWait} s when told to)`);
 }
-fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes));
-// names without an item get their aliases and website from GenRank on the next run (best ranked first), then one more try
-const prev = readJson(path.join(CACHE, 'need-details.json'), []);
-fs.writeFileSync(path.join(CACHE, 'need-details.json'), JSON.stringify([...new Set([...list.filter((e) => years[e.id]?.none && !details[e.id]).map((e) => e.id)])].slice(0, 2000)));
+save();
 
 // ---------- data/site.json: what the build reads
 const start = week.week_start, jan1 = new Date(Date.UTC(+start.slice(0, 4), 0, 1)), doy = Math.round((Date.parse(start + 'T00:00:00Z') - jan1) / 86400000);
 const label = /^(\d{4})-W?(\d{1,2})$/.exec(String(week.meta?.week || week.meta?.week_label || ''));   // GenRank counts weeks from Sunday; if the API names the week, that name is used
 const wk = label ? { y: +label[1], w: +label[2], start } : { y: +start.slice(0, 4), w: Math.floor((doy + jan1.getUTCDay()) / 7) + 1, start };
-const names = [], undated = [];
+const names = [], undated = [], why = {};
 for (const e of list) {
-  const top = e.cats[0], o = overrides[e.id] || overrides[e.slug], y = years[e.id];
-  if (o?.year != null) names.push({ n: e.name, y: o.year, r: top.rank, k: top.k, cat: top.name, catKey: top.key, b: o.b || '태어난 해', slug: e.slug, srcUrl: o.source || null, src: o.source ? '직접 확인' : undefined });
-  else if (y && !y.none && y.year != null) names.push({ n: e.name, y: y.year, r: top.rank, k: top.k, cat: top.name, catKey: top.key, b: y.b, slug: e.slug, qid: y.qid, ...(y.md ? { d: y.md } : {}) });
-  else undated.push({ n: e.name, cat: top.name, r: top.rank, why: y?.none || 'not tried yet' });
+  const top = e.cats[0], o = overrides[e.id] || overrides[e.slug], y = years[e.id], n = readName(e.name);
+  const base = { n: n.shown, ...(n.shown !== e.name ? { full: e.name } : {}), r: top.rank, k: top.k, cat: top.name, catKey: top.key, slug: e.slug };
+  if (o?.year != null) names.push({ ...base, y: o.year, b: o.b || '태어난 해', srcUrl: o.source || null, src: o.source ? '직접 확인' : undefined });
+  else if (y && !y.none && y.year != null) names.push({ ...base, y: y.year, b: y.b, qid: y.qid, ...(y.md ? { d: y.md } : {}) });
+  else { const w = y?.none || 'not tried yet'; why[w] = (why[w] || 0) + 1; undated.push({ n: e.name, cat: top.name, r: top.rank, why: w }); }
 }
 const pending = list.filter((e) => !years[e.id]).length;
-fs.writeFileSync(path.join(ROOT_DIR, 'data/site.json'), JSON.stringify({ generated_at: new Date().toISOString(), week: wk, bark: new Date(Date.now() + 9 * 3600000).getUTCFullYear(), categories_read: Object.keys(week.categories).length, undated_count: undated.length, pending, names, undated: undated.slice(0, 300) }));
-console.log(`site.json: ${names.length} names with a year, ${undated.length} without (${pending} not tried yet); ${done} matched in this run with ${wdCalls} Wikidata calls`);
+fs.writeFileSync(path.join(ROOT_DIR, 'data/site.json'), JSON.stringify({ generated_at: new Date().toISOString(), week: wk, bark: new Date(Date.now() + 9 * 3600000).getUTCFullYear(), categories_read: Object.keys(week.categories).length, categories_complete: !!week.complete, undated_count: undated.length, pending, names, undated: undated.slice(0, 300) }));
+console.log(`site.json: ${names.length} names with a year, ${undated.length} without (${Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'none'}); ${done} asked in this run with ${wdCalls} questions to Wikidata`);

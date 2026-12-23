@@ -12,6 +12,14 @@ on:
         description: 'read the week again even if it is in the cache'
         type: boolean
         default: false
+      skip_fetch:
+        description: 'make no call to the GenRank API in this run (work from the cache)'
+        type: boolean
+        default: false
+      only:
+        description: 'date at most this many names in this run (0: all that are left)'
+        type: string
+        default: '0'
 permissions:
   contents: write
 concurrency:
@@ -44,13 +52,13 @@ jobs:
       - if: steps.key.outputs.set == 'yes'
         run: python3 -m pip install fonttools brotli
       - name: Read this week from the GenRank API
-        if: steps.key.outputs.set == 'yes'
+        if: steps.key.outputs.set == 'yes' && inputs.skip_fetch != true
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }}
       - name: Date the names with Wikidata
         if: steps.key.outputs.set == 'yes'
-        run: node scripts/match-years.mjs --max 2500 --minutes 45
+        run: node scripts/match-years.mjs --minutes 40 --only ${{ inputs.only || '0' }}
       - name: Keep what was read (cache and site data) in the repository
         if: steps.key.outputs.set == 'yes'
         run: |

@@ -1,0 +1,23 @@
+// Dev: run the year matcher on a small made-up week against canned Wikidata answers (mock-wdqs.mjs) and print what it chose.
+// It copies the scripts to a scratch folder, so the real data/cache is not touched.
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-match-'));
+for (const d of ['scripts/lib', 'scripts/dev', 'data/cache/weeks']) fs.mkdirSync(path.join(T, d), { recursive: true });
+for (const f of ['scripts/match-years.mjs', 'scripts/lib/http.mjs', 'scripts/lib/paths.mjs', 'scripts/dev/mock-wdqs.mjs', 'data/kinds.json']) fs.copyFileSync(path.join(ROOT, f), path.join(T, f));
+const rk = (names) => names.map((name, i) => ({ id: 'e-' + name, slug: name.replace(/\s+/g, '-'), name, rank: i + 1 }));
+const week = { week_start: '2026-12-20', complete: true, fetched: {}, categories: {
+  'content-film': { key: 'content-film', name: '영화 및 시네마', rankings: rk(['기생충', '러브레터 (1995년 영화)', '로마 (Roma, 2018)', '없는 영화']) },
+  'content-books': { key: 'content-books', name: '도서 및 문학', rankings: rk(['오만과 편견 (제인 오스틴 소설)']) },
+  'content-music': { key: 'content-music', name: '음악 아티스트', rankings: rk(['임영웅']) },
+  'content-gaming': { key: 'content-gaming', name: '게임', rankings: rk(['Stardew Valley']) },
+  'content-tv': { key: 'content-tv', name: 'TV 및 스트리밍', rankings: rk(['핑계고']) },
+  'software-design': { key: 'software-design', name: '디자인 도구', rankings: rk(['캔바 (Canva)']) } } };
+fs.writeFileSync(path.join(T, 'data/cache/weeks/2026-12-20.json'), JSON.stringify(week)); fs.writeFileSync(path.join(T, 'data/cache/latest.json'), JSON.stringify({ week_start: '2026-12-20', complete: true }));
+console.log(execFileSync('node', ['--import', './scripts/dev/mock-wdqs.mjs', 'scripts/match-years.mjs'], { cwd: T, encoding: 'utf8' }));
+const site = JSON.parse(fs.readFileSync(path.join(T, 'data/site.json'), 'utf8'));
+const want = { '기생충': 2019, '러브레터': 1995, '로마': 2018, '오만과 편견': 1813, '임영웅': 1991, 'Stardew Valley': 2016, '캔바': 2013 };
+let bad = 0;
+for (const x of site.names) { const ok = want[x.n] === x.y; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', x.n, x.y, x.b, x.qid, x.d || '', x.full ? `(full: ${x.full})` : ''); }
+for (const n of Object.keys(want)) if (!site.names.some((x) => x.n === n)) { bad++; console.log('FAIL missing', n); }
+console.log('without a year:', site.undated.map((u) => `${u.n} [${u.why}]`).join(' | '));
+fs.rmSync(T, { recursive: true, force: true }); process.exit(bad ? 1 : 0);

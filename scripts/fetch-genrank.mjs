@@ -2,7 +2,7 @@
 // Kept: for each category this site reads, the names and their ranks for the newest week. Nothing else of the index is stored.
 // The key comes from the environment (GENRANK_API_KEY, a repository secret). It is never written anywhere.
 // API paths used:  GET /runs  ·  GET /categories  ·  GET /categories/{key}/rankings  ·  GET /entities/{id} (only for names that could not be dated)
-// usage: node scripts/fetch-genrank.mjs [--force] [--details 200]
+// usage: node scripts/fetch-genrank.mjs [--force] [--details 50]
 import fs from 'node:fs';
 import path from 'node:path';
 import { getJson, sleep } from './lib/http.mjs';
@@ -32,14 +32,19 @@ async function api(pathname, params = {}) {
 }
 
 // 1. which week is the newest finished one
-const runs = await api('/runs', { language: LANG });
+let runs;
+try { runs = await api('/runs', { language: LANG }); }
+catch (e) { if (e.quota && fs.existsSync(path.join(CACHE, 'latest.json'))) { console.log('the API allowance is used up for now: nothing new was read, the cache stays as it is'); process.exit(0); } throw e; }
 const done = (runs.runs || []).filter((r) => r.status === 'completed').sort((a, b) => (a.week_start < b.week_start ? 1 : -1))[0];
 if (!done) { console.log('no completed run yet'); process.exit(0); }
 const weekFile = path.join(CACHE, 'weeks', `${done.week_start}.json`), week = readJson(weekFile, { week_start: done.week_start, run_id: done.id, fetched: {}, categories: {} });
 console.log(`newest completed week: ${done.week_start}`);
+if (week.complete && !force) { console.log('that week is already whole in the cache: one call made, nothing to read'); process.exit(0); }
 
 // 2. the categories this site reads
-const cats = await api('/categories', { language: LANG, limit: 1000 });
+let cats;
+try { cats = await api('/categories', { language: LANG, limit: 1000 }); }
+catch (e) { if (e.quota) { console.log('the API allowance is used up for now: the rest of this week waits for the next run'); process.exit(0); } throw e; }
 const all = cats.categories || cats.items || cats.data || [];
 const wanted = all.filter((c) => (cfg.include || ['.']).some((re) => new RegExp(re).test(c.key)) && cfg.rules.some((r) => new RegExp(r.match).test(c.key)));
 console.log(`${all.length} categories, ${wanted.length} read by this site`);
@@ -57,7 +62,7 @@ try {
     if (calls % 20 === 0) fs.writeFileSync(weekFile, JSON.stringify(week));
   }
   // 4. details (aliases, website, description) only for names the matcher asked for, within a budget
-  const want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(path.join(CACHE, 'entities.json'), {}), budget = Math.min(+arg('details', 200), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 5) : 200); let n = 0;
+  const want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(path.join(CACHE, 'entities.json'), {}), budget = Math.min(+arg('details', 0), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 5) : 0); let n = 0;      // off unless asked for: a month's allowance is about five weeks of rankings
   for (const id of want) {
     if (ents[id] || n >= budget) continue;
     try { const r = await api(`/entities/${encodeURIComponent(id)}`, { language: LANG }), e = r.entity || r; ents[id] = { name: e.name, type: e.type, aliases: e.aliases || [], website: e.website || e.site?.host || null, description: e.description || null, at: new Date().toISOString() }; n++; }
@@ -69,5 +74,7 @@ week.complete = wanted.every((c) => week.fetched[c.key]);
 fs.writeFileSync(weekFile, JSON.stringify(week));
 // the cache holds one week: once the new week is whole, earlier weeks go
 if (week.complete) for (const f of fs.readdirSync(path.join(CACHE, 'weeks'))) if (f !== path.basename(weekFile)) fs.rmSync(path.join(CACHE, 'weeks', f));
-fs.writeFileSync(path.join(CACHE, 'latest.json'), JSON.stringify({ week_start: done.week_start, complete: week.complete, categories: Object.keys(week.categories).length, at: new Date().toISOString() }, null, 1));
+// the site is built from the newest whole week; a week still being read (it takes more than one night) takes over only when it is whole, or when there is no whole week yet
+const before = readJson(path.join(CACHE, 'latest.json'), null);
+if (week.complete || !before || !before.complete || before.week_start === done.week_start) fs.writeFileSync(path.join(CACHE, 'latest.json'), JSON.stringify({ week_start: done.week_start, complete: week.complete, categories: Object.keys(week.categories).length, at: new Date().toISOString() }, null, 1));
 console.log(`${calls} API calls; ${Object.keys(week.categories).length} of ${wanted.length} categories in the cache (${wanted.filter((c) => !week.fetched[c.key]).length} still to read); calls a minute allowed: ${perMinute ?? 'not said'}; daily quota left: ${dayLeft}`);
