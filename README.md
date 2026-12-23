@@ -12,7 +12,7 @@ AI가 이번 주에 추천한 영화, 책, 사람, 앱을 태어난 해의 나�
 ## 어떻게 돌아가나
 
 ```
-GenRank API ──► scripts/fetch-genrank.mjs ──► data/cache/weeks/{주}.json      이번 주 순위 (분야마다 한 번 호출)
+GenRank API ──► scripts/fetch-genrank.mjs ──► data/cache/weeks/{주}.json      이번 주 순위 (분야마다 한 번 호출, 저장소에는 올리지 않음)
 Wikidata, 위키백과 ─► scripts/match-years.mjs ─► data/cache/years.json        이름마다 태어난 해와 근거
 data/curated.json (AI가 공개 자료를 열어 읽은 해) ─┤
 data/overrides.json (어느 항목인지 못 박거나, 세우지 않기로 한 이름) ─┘
@@ -20,7 +20,7 @@ data/overrides.json (어느 항목인지 못 박거나, 세우지 않기로 한 
                     scripts/build.mjs     ──► dist/                          정적 사이트 (HTML, 글꼴, 카드 그림, 이름 찾기 색인)
 ```
 
-- **매주 새로 받기.** `.github/workflows/weekly.yml`이 매일 03:30(KST)에 돕니다. 새 주의 측정이 나왔으면 순위를 받고, 해를 맞추고, 사이트가 지어지는지 확인한 다음에야 데이터를 저장소에 적습니다. 새 주가 지난 주보다 턱없이 적게 오면(분야나 이름이 70% 아래) 멈추고 지난 주를 그대로 둡니다.
+- **매주 새로 받기.** `.github/workflows/weekly.yml`이 매일 03:30(KST)에 돕니다. 새 주의 측정이 나왔으면 순위를 받고, 해를 맞추고, 사이트가 지어지는지 확인한 다음에야 데이터를 적습니다. GenRank가 준 응답은 이 저장소의 Actions 캐시에, 사이트가 읽는 한 벌(`data/site.json`)과 Wikidata에서 찾은 답은 저장소에 적습니다. 새 주가 지난 주보다 턱없이 적게 오면(분야나 이름이 70% 아래) 멈추고 지난 주를 그대로 둡니다.
 - **내보내기는 따로.** `scripts/ci/pages.yml`은 GitHub Pages로 내보내는 워크플로입니다. 저장소를 공개하고 Pages를 켠 뒤 `.github/workflows/`로 옮겨야 돕니다. 그 전에는 아무것도 내보내지 않습니다.
 - **API 키는 저장소 비밀값** `GENRANK_API_KEY`로만 들어갑니다. 코드, 로그, 사이트 어디에도 적혀 있지 않고, 브라우저는 API를 부르지 않습니다. 키가 없는 포크에서는 받기와 맞추기를 건너뜁니다.
 - **첫 HTML에 모든 글자가 있습니다.** 화면은 SVG이고, 글자 한 자마다 자리와 기울기를 빌드 때 계산해 넣습니다(`src/core/svgctx.js`). 쪽마다 제목 한 줄(`h1`), 설명, 미리보기 그림, JSON-LD가 따로 있습니다.
@@ -35,7 +35,9 @@ data/overrides.json (어느 항목인지 못 박거나, 세우지 않기로 한 
 | `/categories/{key}/rankings?language=ko&week=…&limit=50` | 분야별 이번 주 순위, 50위까지. 이름과 순위만 적어 둠 |
 | `/entities/{id}?language=ko` | 이름이 같은 다른 것을 가리려고 공식 사이트의 호스트와 종류만 읽음. 하루 예산 안에서, 한 번 읽은 이름은 다시 읽지 않음 |
 
-호출 간격은 응답 헤더가 알려 주는 분당 한도에 맞추고, 하루 한도가 얼마 남지 않으면 멈췄다가 다음 날 잇습니다. 받은 응답은 `data/cache/`에 적어 두고 씁니다.
+호출 간격은 응답 헤더가 알려 주는 분당 한도에 맞추고, 하루 한도가 얼마 남지 않으면 멈췄다가 다음 날 잇습니다. 받은 응답은 적어 두고 씁니다.
+
+**응답 원본은 저장소에 올리지 않습니다.** 분야별 순위(`data/cache/weeks/`)와 이름 정보(`data/cache/entities.json`)는 GitHub Actions 캐시에만 두고 다음 실행이 이어서 씁니다. GenRank의 지수를 다시 나눠 주지 않기 위해서입니다. 저장소에는 사이트가 보여 주는 결과인 `data/site.json`(태어난 해를 찾은 이름과 그 이름의 가장 앞선 순위)만 있습니다.
 
 ## 태어난 해를 찾는 법
 
@@ -77,7 +79,7 @@ python3 -m pip install fonttools brotli pillow   # pillow는 그림을 가볍게
 export GENRANK_API_KEY=...        # https://www.genrank.com/api-key 에서 발급 (저장소에는 비밀값으로만)
 node scripts/fetch-genrank.mjs    # 이번 주 순위 받기
 node scripts/match-years.mjs      # 태어난 해 맞추기 (--offline: 적어 둔 답으로 data/site.json만 다시 쓰기)
-node scripts/build.mjs            # dist/ 에 사이트 짓기
+node scripts/build.mjs            # dist/ 에 사이트 짓기 (키 없이도 됩니다: 저장소의 data/site.json으로 짓습니다)
 npx serve dist                    # 또는 아무 정적 서버
 
 npm run preview                   # 사이트 전체를 한 묶음으로 만든 미리보기 (preview/)
@@ -113,7 +115,7 @@ scripts/ci/         GitHub Pages로 내보내는 워크플로 (공개한 뒤 .gi
 data/kinds.json     읽을 분야와 갈래별 규칙
 data/curated.json   AI가 공개 자료를 열어 읽은 해와 그 주소
 data/overrides.json 어느 항목인지 못 박은 이름과, 가릴 수 없어 세우지 않기로 한 이름
-data/cache/         받은 순위와 맞춘 답 (다음 실행이 이어서 씀)
+data/cache/         Wikidata와 위키백과에서 찾은 답. 받은 순위도 여기 적히지만 저장소에는 올리지 않음
 data/site.json      사이트가 읽는 한 벌
 static/             사이트 맨 위에 그대로 복사되는 파일
 fonts-src/          줄이기 전의 글꼴과 라이선스. Noto Serif KR은 쓰는 한자만 남긴 것

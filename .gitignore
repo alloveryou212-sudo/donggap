@@ -3,3 +3,10 @@ dist/
 out/
 preview/
 .DS_Store
+
+# What GenRank answered (the week's rankings, entity details): written here by scripts/fetch-genrank.mjs and kept between runs
+# in the Actions cache, not in the repository. The repository carries what the site shows (data/site.json).
+data/cache/weeks/
+data/cache/latest.json
+data/cache/entities.json
+data/cache/need-details.json
