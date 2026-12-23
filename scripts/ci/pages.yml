@@ -2,8 +2,10 @@
 # after each weekly run (or by hand) it builds the site and puts it on GitHub Pages.
 name: pages
 on:
+  push:
+    branches: [main]          # a change to the code or the pages
   workflow_run:
-    workflows: [weekly]
+    workflows: [weekly]       # new data: the weekly job's own commit does not start a push run, so this does
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -16,8 +18,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22

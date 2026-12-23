@@ -20,7 +20,8 @@ export function createHome(L) {
       });
     }
   }
-  const kindsLine = () => { const ks = model.kinds.map((x) => x.k); return ks.length <= 3 ? ks.join(', ') + '에서 ' : `${ks.slice(0, 2).join(', ')} 등 ${ks.length}개 분야 `; };
+  const PREF = ['영화', '음악', '책', '게임', '방송', '만화', '사람'];      // the line names two kinds: the ones a visitor thinks of first, where the week has them
+  const kindsLine = () => { const ks = model.kinds.map((x) => x.k); if (ks.length <= 3) return ks.join(', ') + '에서 '; const two = [...PREF.filter((k) => ks.includes(k)), ...ks.filter((k) => !PREF.includes(k))].slice(0, 2); return `${two.join(', ')} 등 ${ks.length}개 분야 `; };
   // digits: the year shown in the input. It is an example until the visitor types their own.
   function drawHome(ctx, U = {}, digits = '1998') {
     const year = Y1, g = gz(year), bg = g.pal.bg, fg = g.pal.fg;

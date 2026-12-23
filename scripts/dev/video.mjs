@@ -105,7 +105,8 @@ const END = (() => {
   t([['태어난 해의 나이테에 세웠습니다.', '21px PreBlack', -0.8]], 340, M - 1);
   arcLine(x, G, 362, 0, W, fg, 1.1);
   t([TX('출처: GenRank.com  ·  ', 12.5, 'Bold'), ...L.weekSegs(), TX('  ·  태어난 해: Wikidata', 12.5, 'Bold')], 388, M, { free: true });
-  if (URL_TEXT) t([[URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, ''), '15px PreBlack', -0.2]], 418, M, { free: true });
+  t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 짓습니다', 12.5, 'Bold')], 410, M, { free: true });
+  if (URL_TEXT) t([[URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, ''), '15px PreBlack', -0.2]], 440, M, { free: true });
   return c;
 })();
 
@@ -117,7 +118,8 @@ const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names
 const CAPTIONS = [
   [0.2, T_.toYear, '몇 년생인지 넣으면'],
   [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열립니다'],
-  [T_.scroll + 0.9, T_.tapRay, '같은 나이테에 선 이름이 동갑'],
+  [T_.scroll + 0.9, T_.scroll + 3.6, '같은 나이테에 선 이름이 동갑'],
+  [T_.scroll + 3.9, T_.tapRay, '이름과 순위는 GenRank.com API의 이번 주 응답'],
   [T_.ray, T_.rayEnd, '열두 해 건너 띠동갑, 예순 해 건너 환갑'],
   [T_.back + 0.3, T_.toRead, '아래 나이테를 누르면 한 해씩 안쪽으로'],
   [T_.read, T_.readEnd, 'AI의 추천에도 나이가 있습니다'],

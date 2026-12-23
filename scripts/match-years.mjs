@@ -13,7 +13,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 4;      // answers made under older rules (a lower v, or none) are asked again
+const V = 5;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -88,7 +88,17 @@ const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ y
 if (classes['#roots'] !== ROOTS.join(' ')) { for (const k of Object.keys(classes)) delete classes[k]; classes['#roots'] = ROOTS.join(' '); }      // other roots: every lineage is asked again
 const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {}, sites: new Set() }).get(q);
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
-const sameSite = (a, b) => a === b || a.endsWith('.' + b) || b.endsWith('.' + a);
+// Two hosts: the same site (true), another site (false), or no telling (null).
+// zendesk.kr is zendesk.com's Korean door, so a country ending settles it; linear.app and linear.com are two companies, so two world endings do not.
+const CC = /\.(?:(?:co|or|ne|go|ac|com|net|org)\.)?(?:kr|jp|cn|tw|hk|uk|de|fr|es|it|nl|se|no|fi|dk|ru|br|in|au|ca|us|eu|sg|id|vn|th|mx)$/;
+const brandOf = (h) => { const p = h.replace(CC, '').split('.'); return p.length > 1 && !CC.test(h) ? p[p.length - 2] : p[p.length - 1]; };
+function siteMatch(a, b) {
+  if (a === b || a.endsWith('.' + b) || b.endsWith('.' + a)) return true;
+  const ba = brandOf(a), bb = brandOf(b);
+  if (ba === bb && ba.length >= 3) return CC.test(a) || CC.test(b) ? true : null;
+  if (a.split('.').includes(bb) || b.split('.').includes(ba)) return null;      // jtbc.co.kr and jtbc.joins.com
+  return false;
+}
 function birth(f, prof) {
   const per = prof.props.map((p) => ({ p, d: (f.dates[p] || []).find((d) => prof.min == null || d.year >= prof.min) })).filter((x) => x.d); if (!per.length) return null;      // min: no software before computers
   const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
@@ -108,6 +118,8 @@ function plan(e) {
   e.labels = new Map();      // literal -> is this the name itself (true) or the bracket's other spelling (false)
   for (const x of spell) for (const lang of hangul(x) ? ['ko'] : ['en', 'mul', 'ko']) e.labels.set(lit(x, lang), true);
   for (const x of n.also) for (const lang of hangul(x) ? ['ko'] : ['en', 'mul', 'ko']) if (!e.labels.has(lit(x, lang))) e.labels.set(lit(x, lang), false);
+  // is the name also an everyday word? Wikidata labels common nouns in lower case ("linear", "bubble", "front"): one more literal asks
+  e.probe = /^[A-Z][a-z]+$/.test(n.shown) ? lit(n.shown.toLowerCase(), 'en') : null; e.common = false;
 }
 async function learn(chunk) {      // questions 3 and 4 for every candidate of these names
   const want = [...new Set(chunk.flatMap((e) => [...e.cand.keys()]))].filter((q) => !fact(q).asked);
@@ -125,28 +137,29 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
 }
 const HUMAN = 'Q5';
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
-// Where GenRank gives the name's website and Wikidata gives the item's official website, the two settle it:
-//   the same site: this is the one.   different sites: it is a namesake, unless the item is very widely linked (a site can move).
-//   one of them missing: a plain word dated only as "some company of this name" is left out; everything else stands as before.
-const PLAIN = /^[A-Za-z]+$/;
+//   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
+//      another site settles it against the item, unless the item is very widely linked (sites move) or the name is Korean (a Korean name rarely has a namesake of the same kind).
+//   2. An app dated only through "a company of this name" is the weakest match there is. Without a site match it stands only if the name
+//      is not an everyday word and the item is known on five wikis or more, or if the name is a coined one (BambooHR, ThoughtSpot) with a single item to its name.
+const LATIN = /^[\x20-\x7E]+$/, COINED = /[a-z][A-Z]|\d/;
 function choose(e, extra = {}) {
   const thisYear = new Date().getUTCFullYear(), kinds = [...new Set(e.cats.map((c) => c.wd))];
   const floor = e.cats.every((c) => c.min != null) ? Math.min(...e.cats.map((c) => c.min)) : null;      // a founder listed under business was not born in 619
   const pin = overrides[e.id] || overrides[e.slug];
   if (pin?.skip) { years[e.id] = { name: e.name, none: 'set aside by hand', v: V, at: new Date().toISOString().slice(0, 10) }; return; }
-  const known = sites[e.id] && !sites[e.id].missing ? sites[e.id] : null, host = known?.host || null;
+  const known = sites[e.id] && !sites[e.id].missing ? sites[e.id] : null, host = known?.host || null, latin = LATIN.test(e.n.shown);
   let best = null, sawFit = false, namesake = 0; const seen = [];
   for (const [qid, strength] of e.cand) {
     const f = fact(qid); if (!f.types.size || (!f.links && !pin?.qid)) continue;
     seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
     const weak = strength < STRONG; if (weak && (f.types.has(HUMAN) || kinds.includes('software'))) continue;      // the bracket of a song names its singer; the bracket of an app names its platform
-    const same = host && f.sites.size ? [...f.sites].some((h) => sameSite(h, host)) : null;
-    if (same === false && f.links < 15 && !pin?.qid) { namesake++; continue; }
+    let same = null; if (host && f.sites.size) { const ms = [...f.sites].map((h) => siteMatch(h, host)); same = ms.includes(true) ? true : ms.includes(null) ? null : false; }
+    if (same === false && f.links < 15 && (latin || kinds.includes('software')) && !pin?.qid) { namesake++; continue; }
     const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).map((p, i) => ({ p, first: i === 0, w })).filter((x) => !weak || x.first));
     for (const { p: prof, first, w } of profiles) {
       if (!fits(f.types, prof)) continue;
       sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear || (floor != null && b.year < floor)) break;
-      if (known && same !== true && !first && w === 'software' && PLAIN.test(e.n.shown) && !pin?.qid) { namesake++; break; }
+      if (w === 'software' && prof.b === '설립' && same !== true && latin && !pin?.qid && !(e.common ? false : f.links >= 5 || (COINED.test(e.n.shown) && e.cand.size === 1))) { namesake++; break; }
       const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
       const score = f.links + strength * 10000 + hint + (first ? 4000 : 0) + (same ? 100000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };
@@ -154,21 +167,23 @@ function choose(e, extra = {}) {
     }
   }
   const { score, ...keep } = best || {};
-  const none = !e.cand.size ? 'no item with this name' : best ? null : namesake ? 'only namesakes with another website' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
+  const none = !e.cand.size ? 'no item with this name' : best ? null : namesake ? 'a namesake, or no way to tell' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
   years[e.id] = { name: e.name, ...(best ? keep : { none, ...(known ? { w: 0 } : {}), ...(seen.length ? { seen: seen.sort((a, b) => b.links - a.links).slice(0, 3) } : {}) }), ...extra, v: V, at: new Date().toISOString().slice(0, 10) };
 }
 async function matchChunk(chunk) {
   for (const e of chunk) plan(e);
   const byTitle = new Map(), byLabel = new Map(), add = (m, k, e) => (m.get(k) || m.set(k, []).get(k)).push(e);
-  for (const e of chunk) { for (const t of e.titles.keys()) add(byTitle, t, e); for (const l of e.labels.keys()) add(byLabel, l, e); }
+  const byProbe = new Map();
+  for (const e of chunk) { for (const t of e.titles.keys()) add(byTitle, t, e); for (const l of e.labels.keys()) add(byLabel, l, e); if (e.probe) add(byProbe, e.probe, e); }
   // 1. Korean Wikipedia titles
   for (const b of await askBatch([...byTitle.keys()], qTitles, 'titles', 60)) {
     const q = qidOf(b.item); fact(q).links = +b.links.value;
     for (const e of byTitle.get(b.t.value) || []) better(e, q, e.titles.get(b.t.value));
   }
   // 2. labels and aliases
-  for (const b of await askBatch([...byLabel.keys()], qLabels, 'labels', 50)) {
+  for (const b of await askBatch([...new Set([...byLabel.keys(), ...byProbe.keys()])], qLabels, 'labels', 50)) {
     const q = qidOf(b.item), key = lit(b.l.value, b.l['xml:lang']), isLabel = b.p.value.endsWith('#label'); fact(q).links = +b.links.value;
+    if (isLabel && +b.links.value >= 10) for (const e of byProbe.get(key) || []) e.common = true;
     for (const e of byLabel.get(key) || []) better(e, q, e.labels.get(key) ? (isLabel ? 2 : 1.6) : 1);
   }
   // a common word can be the label of hundreds of items: keep the surest and most linked few for each name
@@ -226,6 +241,15 @@ for (let i = 0; i < left.length && Date.now() < DEADLINE; i += 40) {
 }
 if (left.length) console.log(`searched ${searched} of ${left.length} names that had no item: ${found} got a year (${wdCalls} questions to Wikidata in all, ${Math.round((Date.now() - t0) / 1000)} s)`);
 save();
+
+// ---------- for whoever tunes data/kinds.json: what the roots are called, and which kinds of item were turned away most
+if (done) try {
+  const turned = {}; for (const e of list) { const c = years[e.id]; if (c?.none === 'no item of a fitting kind' && c.seen) for (const t of c.seen[0].types.slice(0, 3)) { const k = `${e.cats[0].wd} ${t}`; turned[k] = (turned[k] || 0) + 1; } }
+  const top = Object.entries(turned).sort((a, b) => b[1] - a[1]).slice(0, 60), ids = [...new Set([...ROOTS, ...top.map(([k]) => k.split(' ')[1])])], name = {};
+  for (const b of await askBatch(ids, (qs) => `SELECT ?i ?l WHERE { VALUES ?i { ${qs.map((q) => 'wd:' + q).join(' ')} } ?i rdfs:label ?l . FILTER(LANG(?l) = "en") }`, 'names of kinds', 200)) name[qidOf(b.i)] = b.l.value;
+  console.log('roots: ' + ROOTS.map((q) => `${q} ${name[q] || '?'}`).join(' | '));
+  console.log('turned away most: ' + top.map(([k, n]) => { const [w, q] = k.split(' '); return `${w}: ${q} ${name[q] || '?'} x${n}`; }).join(' | '));
+} catch (err) { console.warn('the names of the kinds could not be read: ' + err.message.slice(0, 120)); }
 
 // ---------- which names the fetch step should read the website of: things that have websites and share their names, the dated and best ranked first
 {
