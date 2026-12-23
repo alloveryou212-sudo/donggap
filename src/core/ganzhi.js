@@ -36,3 +36,5 @@ export const numBare = (n) => (n <= 0 ? '' : n >= 100 ? '백' + numBare(n - 100)
 const adj99 = (n) => (n === 20 ? '스무' : KOR_TEN[Math.floor(n / 10)] + KOR_NUM[n % 10]);
 export const numAdj = (n) => (n <= 0 ? '' : n === 1 ? '첫' : n >= 100 ? '백' + (n > 100 ? adj99(n - 100) : '') : adj99(n));
 export const numCount = (n) => (n === 1 ? '한' : numAdj(n));      // before 살 or 해: 한 살, 스무 살, 스물한 살 (첫 is only for 번째)
+// a year as it is said: 1998년, 33년, 기원전 563년 (never a minus sign)
+export const yearKo = (y) => (y < 0 ? `기원전 ${-y}년` : `${y}년`);
