@@ -154,7 +154,7 @@ export function createName(L, Yr) {
       p.head((v) => big('만든 방법', v), [58, 50, 44], 182);
       p.rule(206);
       const tx = (v) => TX(v, 12.5, 'SemiBold', -0.25), row = (k, segs, y) => { p.small([TX(k, 11.5, 'Black', -0.2)], y); p.small(segs, y, W - M, { align: 'right' }); };
-      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13.5), tx(`, ${g.el.color}`)], 258);
+      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13.5), tx(` ${g.ko[0]}, ${g.el.color}`)], 258);
       colourKey(ctx, G, 282, fg);      // the five colours, each with its two stems
       row('테의 두께', [tx('그 해에 태어나 AI가 아직 추천하는 이름 수')], 334); row('같은 테', [tx('동갑')], 358);
       p.rule(378);
@@ -168,7 +168,7 @@ export function createName(L, Yr) {
     return slice(mk, skyStage, (ctx, { G, bg, fg }, _U, memo) => {
       const p = pen(ctx, G, fg, memo), n = gz(Y1 + 1);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
-      p.small([NUM(Y1 + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
+      p.small([NUM(Y1 + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  ' + n.ko), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('아직 자라지 않은', v), [38, 34, 30], 176);
       p.head((v) => big('나이테입니다.', v), [38, 34, 30], 218);
       p.rule(242);

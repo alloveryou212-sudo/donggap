@@ -60,10 +60,12 @@ export function createRay(L) {
     const hg = [TX(when, 12.5, 'Bold', -0.25), NUM(year + 60, 19, 9), TX('년', 12.5, 'Bold', -0.25)], room = 2 * CL * G.rApex(yT + 190);
     // where the ring is too narrow for the 환갑 note beside the year, the note shortens; where even that would touch the year it is left to the row that already names it
     const hgShort = [TX('환갑 ', 12.5, 'Bold', -0.25), NUM(year + 60, 19, 9)], wMine = runWidth(ctx, mine), wMark = runWidth(ctx, mark);
-    if (narrow) { const segs = wMine + wMark <= room ? [...mine, ...mark] : mine; block(ctx, G, segs, yT + 190, W / 2, fg, { align: 'center' }); }
+    const read = [['  ', '8px PreBlack'], TX(g.ko, 13.5, 'Bold', -0.3)], wRead = runWidth(ctx, read);      // how the two characters are read, where the row has room for it
+    if (narrow) { const segs = wMine + wRead + wMark <= room ? [...mine, ...read, ...mark] : wMine + wMark <= room ? [...mine, ...mark] : mine; block(ctx, G, segs, yT + 190, W / 2, fg, { align: 'center' }); }
     else {
-      const note = [hg, hgShort].find((x) => wMine + wMark + runWidth(ctx, x) + 16 <= room) || [hg, hgShort].find((x) => wMine + runWidth(ctx, x) + 16 <= room) || null;
-      block(ctx, G, !note || wMine + wMark + runWidth(ctx, note) + 16 <= room ? [...mine, ...mark] : mine, yT + 190, M, fg);
+      const note = [hg, hgShort].find((x) => wMine + wMark + runWidth(ctx, x) + 16 <= room) || [hg, hgShort].find((x) => wMine + runWidth(ctx, x) + 16 <= room) || null, wNote = note ? runWidth(ctx, note) + 16 : 0;
+      const withMark = !note || wMine + wMark + wNote <= room, withRead = withMark && wMine + wRead + wMark + wNote <= room;
+      block(ctx, G, withRead ? [...mine, ...read, ...mark] : withMark ? [...mine, ...mark] : mine, yT + 190, M, fg);
       if (note) t(note, yT + 189, W - M, { align: 'right' });
     }
     // opened rings inside mine: the year and its two characters, then how long ago and who stands there. A line never turns further than
