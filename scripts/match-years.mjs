@@ -31,15 +31,22 @@ for (const e of ents.values()) e.cats.sort((a, b) => a.rank - b.rank || a.key.le
 const list = [...ents.values()].sort((a, b) => a.cats[0].rank - b.cats[0].rank);
 console.log(`${list.length} names in week ${week.week_start}`);
 
-// A GenRank name may end in a bracket that tells namesakes apart: "러브레터 (1995년 영화)", "캔바 (Canva)", "로마 (Roma, 2018)".
-// shown: the name without it.  hintYear: a year inside it.  also: another spelling inside it.
+// A GenRank name may end in a bracket that tells namesakes apart: "러브레터 (1995년 영화)", "캔바 (Canva)", "로마 (Roma, 2018)",
+// and may come wrapped in title marks: "〈패왕별희〉", "《그릿 (GRIT)》".
+// shown: the name without them.  hintYear: a year inside the bracket.  also: another spelling inside it.
+const KIND_WORD = /\d{4}|년|영화|소설|드라마|웹툰|웹소설|만화|애니메이션|채널|게임|평전|가수|배우|기업|회사|앱|책|음반|노래|밴드|그룹|프로그램|시리즈|에이전트|서비스|플랫폼|작가|감독|선수|정치인/;
 function readName(name) {
-  const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(name.trim());
-  if (!m) return { shown: name.trim(), full: name.trim(), also: [], hintYear: null };
+  const full = name.trim();
+  let t = full.replace(/^[〈《「『“"]\s*(.*?)\s*[〉》」』”"]$/, '$1');
+  // a bracket at the end: after a space, or straight after Korean when it holds a spelling in Latin letters ("팀 오브 라이벌스(Team of Rivals)")
+  const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(t) || (/^(.*[가-힣])\(([^()]*[A-Za-z]{3}[^()]*)\)$/.exec(t));
+  if (!m) return { shown: t, full, also: [], hintYear: null };
   const inside = m[2], y = /(?:^|[^\d])(1[5-9]\d\d|20\d\d)(?:[^\d]|$)/.exec(inside);
-  const also = inside.split(/[,，]/).map((s) => s.trim()).filter((s) => s && !/\d{4}|년|영화|소설|드라마|웹툰|웹소설|만화|애니메이션|채널|게임|평전|가수|배우|기업|회사|앱|책|음반|노래|밴드|그룹|프로그램|시리즈/.test(s) && /[A-Za-z가-힣]/.test(s));
-  return { shown: m[1], full: name.trim(), also, hintYear: y ? +y[1] : null };
+  const also = inside.split(/[,，]/).map((x) => x.trim()).filter((x) => x && !KIND_WORD.test(x) && /[A-Za-z가-힣]/.test(x));
+  return { shown: m[1], full, also, hintYear: y ? +y[1] : null };
 }
+const hangul = (x) => /[가-힣]/.test(x);
+const norm = (x) => String(x).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
 
 // ---------- the Wikidata query service
 const SPARQL = 'https://query.wikidata.org/sparql';
@@ -71,42 +78,32 @@ const qidOf = (b) => b.value.slice(b.value.lastIndexOf('/') + 1);
 const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.roots))];
 
 const qTitles = (ts) => `SELECT ?t ?item ?links WHERE { VALUES ?t { ${ts.map((t) => lit(t, 'ko')).join(' ')} } ?a schema:name ?t ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:about ?item . ?item wikibase:sitelinks ?links . }`;
-const qLabels = (ls) => `SELECT ?l ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } ?item rdfs:label|skos:altLabel ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
+const qLabels = (ls) => `SELECT ?l ?p ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } VALUES ?p { rdfs:label skos:altLabel } ?item ?p ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
 const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
 const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' + q).join(' ')} } VALUES ?r { ${ROOTS.map((q) => 'wd:' + q).join(' ')} } ?c wdt:P279* ?r . }`;
 
 const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ year, md }] } }
 const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {} }).get(q);
 function birth(f, prof) {
-  const per = prof.props.map((p) => ({ p, d: (f.dates[p] || [])[0] })).filter((x) => x.d); if (!per.length) return null;
+  const per = prof.props.map((p) => ({ p, d: (f.dates[p] || []).find((d) => prof.min == null || d.year >= prof.min) })).filter((x) => x.d); if (!per.length) return null;      // min: no software before computers
   const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
   return { year: best.d.year, md: best.d.md, prop: best.p };
 }
 const fits = (types, roots) => [...types].some((t) => roots.some((r) => t === r || classes[`${t}>${r}`]));
 
-async function matchChunk(chunk) {
-  // what to ask for each name
-  for (const e of chunk) {
-    const n = readName(e.name); e.n = n; e.cand = new Map();      // qid -> strength of the name match (2: the Wikipedia title is the full name)
-    e.titles = [...new Set([n.full, n.shown])];
-    const spell = [...new Set([n.shown, ...n.also])]; e.labels = new Set();
-    for (const s of spell) { e.labels.add(lit(s, 'ko')); e.labels.add(lit(s, 'en')); if (!/[가-힣]/.test(s)) e.labels.add(lit(s, 'mul')); }
-  }
-  const byTitle = new Map(), byLabel = new Map(), add = (m, k, e) => (m.get(k) || m.set(k, []).get(k)).push(e);
-  for (const e of chunk) { for (const t of e.titles) add(byTitle, t, e); for (const l of e.labels) add(byLabel, l, e); }
-  // 1. Korean Wikipedia titles
-  for (const b of await askBatch([...byTitle.keys()], qTitles, 'titles', 60)) {
-    const q = qidOf(b.item); fact(q).links = +b.links.value;
-    for (const e of byTitle.get(b.t.value) || []) e.cand.set(q, Math.max(e.cand.get(q) || 0, b.t.value === e.n.full && e.n.full !== e.n.shown ? 2 : 1));
-  }
-  // 2. labels and aliases, in Korean, English and the language-free label
-  for (const b of await askBatch([...byLabel.keys()], qLabels, 'labels', 50)) {
-    const q = qidOf(b.item), key = lit(b.l.value, b.l['xml:lang']); fact(q).links = +b.links.value;
-    for (const e of byLabel.get(key) || []) if (!e.cand.has(q)) e.cand.set(q, 1);
-  }
-  // a common word can be the label of hundreds of items: keep the most linked few for each name
-  for (const e of chunk) if (e.cand.size > 8) e.cand = new Map([...e.cand].sort((a, b) => b[1] - a[1] || fact(b[0]).links - fact(a[0]).links).slice(0, 8));
-  // 3. what the candidates are
+// How sure the name match is.  3: the Korean Wikipedia title is the whole name, bracket and all.  2: the item's label is the name, in the name's own script.
+// 1.6: an alias is.  1: only the other spelling in the bracket matched, or a label in the other script. A weak match counts only for the kind's first profile.
+const STRONG = 1.5;
+const better = (e, q, s) => { if ((e.cand.get(q) || 0) < s) e.cand.set(q, s); };
+function plan(e) {
+  const n = readName(e.name); e.n = n; e.cand = new Map();
+  const spell = [n.shown, ...(n.shown.includes(':') ? [n.shown.replace(/\s*:\s*/g, ' ')] : [])];      // "강철의 연금술사: BROTHERHOOD" is also filed without the colon
+  e.titles = new Map(); e.titles.set(n.full, n.full !== n.shown ? 3 : 2); for (const x of spell) if (!e.titles.has(x)) e.titles.set(x, 2);
+  e.labels = new Map();      // literal -> is this the name itself (true) or the bracket's other spelling (false)
+  for (const x of spell) for (const lang of hangul(x) ? ['ko'] : ['en', 'mul', 'ko']) e.labels.set(lit(x, lang), true);
+  for (const x of n.also) for (const lang of hangul(x) ? ['ko'] : ['en', 'mul', 'ko']) if (!e.labels.has(lit(x, lang))) e.labels.set(lit(x, lang), false);
+}
+async function learn(chunk) {      // questions 3 and 4 for every candidate of these names
   const want = [...new Set(chunk.flatMap((e) => [...e.cand.keys()]))].filter((q) => !fact(q).asked);
   for (const b of await askBatch(want, qFacts, 'facts', 120)) {
     const f = fact(qidOf(b.item)), k = b.k.value, v = b.v.value;
@@ -115,29 +112,74 @@ async function matchChunk(chunk) {
     (f.dates[k] = f.dates[k] || []).push({ year: (m[1] ? -1 : 1) * +m[2], md: +m[5] >= 11 ? `${m[3]}-${m[4]}` : null });
   }
   for (const q of want) { const f = fact(q); f.asked = true; for (const p of Object.keys(f.dates)) f.dates[p].sort((a, b) => a.year - b.year || String(a.md).localeCompare(String(b.md))); }
-  // 4. which types are a kind of film, person, company… (asked once per type, then remembered)
   const types = [...new Set(want.flatMap((q) => [...fact(q).types]))].filter((t) => classes[`${t}>?`] === undefined);
   for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
   for (const t of types) classes[`${t}>?`] = 1;
-  // choose
-  const thisYear = new Date().getUTCFullYear();
-  for (const e of chunk) {
-    const profiles = [...new Set(e.cats.map((c) => c.wd))].flatMap((w) => cfg.profiles[w] || []);
-    let best = null, sawFit = false;
-    for (const [qid, strength] of e.cand) {
-      const f = fact(qid); if (!f.types.size || !f.links) continue;
-      for (const prof of profiles) {
-        if (!fits(f.types, prof.roots)) continue;
-        sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear) break;
-        const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 5000 : -5000;      // the name itself says which year's namesake it is
-        const score = f.links + (strength === 2 ? 10000 : 0) + hint;
-        if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links };
-        break;
-      }
+}
+function choose(e, extra = {}) {
+  const thisYear = new Date().getUTCFullYear(), kinds = [...new Set(e.cats.map((c) => c.wd))];
+  let best = null, sawFit = false; const seen = [];
+  for (const [qid, strength] of e.cand) {
+    const f = fact(qid); if (!f.types.size || !f.links) continue;
+    seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
+    const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).filter((_, i) => strength >= STRONG || i === 0));
+    for (const prof of profiles) {
+      if (!fits(f.types, prof.roots)) continue;
+      sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear) break;
+      const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
+      const score = f.links + strength * 10000 + hint + (prof === profiles[0] ? 4000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
+      if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4) };
+      break;
     }
-    const { score, ...keep } = best || {};
-    years[e.id] = { name: e.name, ...(best ? keep : { none: !e.cand.size ? 'no item with this name' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind' }), v: V, at: new Date().toISOString().slice(0, 10) };
   }
+  const { score, ...keep } = best || {};
+  const none = !e.cand.size ? 'no item with this name' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
+  years[e.id] = { name: e.name, ...(best ? keep : { none, ...(seen.length ? { seen: seen.sort((a, b) => b.links - a.links).slice(0, 3) } : {}) }), ...extra, v: V, at: new Date().toISOString().slice(0, 10) };
+}
+async function matchChunk(chunk) {
+  for (const e of chunk) plan(e);
+  const byTitle = new Map(), byLabel = new Map(), add = (m, k, e) => (m.get(k) || m.set(k, []).get(k)).push(e);
+  for (const e of chunk) { for (const t of e.titles.keys()) add(byTitle, t, e); for (const l of e.labels.keys()) add(byLabel, l, e); }
+  // 1. Korean Wikipedia titles
+  for (const b of await askBatch([...byTitle.keys()], qTitles, 'titles', 60)) {
+    const q = qidOf(b.item); fact(q).links = +b.links.value;
+    for (const e of byTitle.get(b.t.value) || []) better(e, q, e.titles.get(b.t.value));
+  }
+  // 2. labels and aliases
+  for (const b of await askBatch([...byLabel.keys()], qLabels, 'labels', 50)) {
+    const q = qidOf(b.item), key = lit(b.l.value, b.l['xml:lang']), isLabel = b.p.value.endsWith('#label'); fact(q).links = +b.links.value;
+    for (const e of byLabel.get(key) || []) better(e, q, e.labels.get(key) ? (isLabel ? 2 : 1.6) : 1);
+  }
+  // a common word can be the label of hundreds of items: keep the surest and most linked few for each name
+  for (const e of chunk) if (e.cand.size > 8) e.cand = new Map([...e.cand].sort((a, b) => b[1] - a[1] || fact(b[0]).links - fact(a[0]).links).slice(0, 8));
+  await learn(chunk);
+  for (const e of chunk) choose(e);
+}
+
+// ---------- a second way in, for names nothing was filed under: Wikidata's own search, which forgives spacing and marks
+// ("칭기즈칸" finds "칭기즈 칸"). One name at a time, so it runs last and only as long as the run's time allows.
+const WD = 'https://www.wikidata.org/w/api.php';
+async function search(text, language) {
+  wdCalls++;
+  const res = await fetch(`${WD}?${new URLSearchParams({ action: 'wbsearchentities', search: text, language, uselang: language, type: 'item', limit: '7', format: 'json' })}`, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+  if (res.status === 429 || res.status >= 500) { const w = Math.min(60, +res.headers.get('retry-after') || 10); wdWait += w; await sleep(w * 1000); throw new Error('search: HTTP ' + res.status); }
+  const j = await res.json(); if (j.error) throw new Error('search: ' + (j.error.code || 'error'));
+  await sleep(120);
+  return (j.search || []).map((x) => ({ id: x.id, hit: x.match?.text ?? x.label, alias: x.match?.type === 'alias' }));
+}
+async function searchChunk(chunk) {
+  for (const e of chunk) {
+    plan(e); const texts = [e.n.shown, ...e.n.also], wanted = new Set(texts.map(norm));
+    try { for (const t of texts.slice(0, 2)) for (const lang of hangul(t) ? ['ko'] : ['en', 'ko']) for (const h of await search(t, lang)) if (wanted.has(norm(h.hit))) better(e, h.id, norm(h.hit) === norm(e.n.shown) ? (h.alias ? 1.6 : 2) : 1); }
+    catch (err) { e.failed = true; }
+  }
+  const ok = chunk.filter((e) => !e.failed);
+  // the search does not say how many wikis link an item: ask with the facts
+  const ids = [...new Set(ok.flatMap((e) => [...e.cand.keys()]))].filter((q) => !fact(q).links);
+  for (const b of await askBatch(ids, (qs) => `SELECT ?item ?links WHERE { VALUES ?item { ${qs.map((q) => 'wd:' + q).join(' ')} } ?item wikibase:sitelinks ?links . }`, 'links', 150)) fact(qidOf(b.item)).links = +b.links.value;
+  await learn(ok);
+  for (const e of ok) choose(e, { searched: 1 });
+  return ok.length;
 }
 
 // ---------- match what is new, within the budget of this run
@@ -151,6 +193,16 @@ for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
   const got = chunk.filter((e) => years[e.id] && !years[e.id].none).length;
   console.log(`asked ${done} of ${todo.length}: ${got} of the last ${chunk.length} got a year (${wdCalls} questions to Wikidata, ${Math.round((Date.now() - t0) / 1000)} s, waited ${wdWait} s when told to)`);
 }
+save();
+// then the slower second way in, best ranked names first
+const left = list.filter((e) => { const c = years[e.id]; return c && c.v === V && c.none === 'no item with this name' && !c.searched; }).slice(0, ONLY || MAX);
+let searched = 0, found = 0;
+for (let i = 0; i < left.length && Date.now() < DEADLINE; i += 40) {
+  const chunk = left.slice(i, i + 40);
+  try { searched += await searchChunk(chunk); found += chunk.filter((e) => years[e.id] && !years[e.id].none).length; save(); }
+  catch (err) { console.warn(`a search batch could not be finished: ${err.message.slice(0, 200)}`); await sleep(15000); }
+}
+if (left.length) console.log(`searched ${searched} of ${left.length} names that had no item: ${found} got a year (${wdCalls} questions to Wikidata in all, ${Math.round((Date.now() - t0) / 1000)} s)`);
 save();
 
 // ---------- data/site.json: what the build reads
