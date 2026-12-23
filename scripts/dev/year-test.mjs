@@ -5,8 +5,8 @@ import { SvgCtx, FACE_CSS } from '../../src/core/svgctx.js';
 import { createKit, W, H } from '../../src/core/kit.js';
 import { createYear } from '../../src/core/screens/year.js';
 import { buildModel } from '../../src/core/model.js';
-const S = JSON.parse(fs.readFileSync(fs.existsSync(ROOT + '/data/site.json') ? ROOT + '/data/site.json' : ROOT + '/data/sample/names.json', 'utf8'));      // the fixture is local only
-const model = buildModel({ names: S.names, week: S.week, Y1: 2026, sample: true });
+const S = JSON.parse(fs.readFileSync(ROOT + '/data/site.json', 'utf8'));
+const model = buildModel({ names: S.names, week: S.week, Y1: S.bark || +S.week.start.slice(0, 4), undated: S.undated_count });
 const L = createKit(model), Y = createYear(L), mc = measureCtx();
 const out = process.argv[3] || ROOT + '/out'; fs.mkdirSync(out, { recursive: true });
 const used = {};

@@ -9,8 +9,8 @@ import { createRay } from '../../src/core/screens/ray.js';
 import { createReading } from '../../src/core/screens/reading.js';
 import { createCard, CW, CH } from '../../src/core/screens/card.js';
 import { buildModel } from '../../src/core/model.js';
-const S = JSON.parse(fs.readFileSync(fs.existsSync(ROOT + '/data/site.json') ? ROOT + '/data/site.json' : ROOT + '/data/sample/names.json', 'utf8'));      // the fixture is local only
-const model = buildModel({ names: S.names, week: S.week, Y1: 2026, sample: true });
+const S = JSON.parse(fs.readFileSync(ROOT + '/data/site.json', 'utf8'));
+const model = buildModel({ names: S.names, week: S.week, Y1: S.bark || +S.week.start.slice(0, 4), undated: S.undated_count });
 const L = createKit(model), mc = measureCtx(), out = ROOT + '/out'; fs.mkdirSync(out, { recursive: true });
 const U = { home: './', source: 'https://www.genrank.com/ko-kr', year: (y) => `y/${y}/`, kind: (k) => `k/${k.key}/` };
 const used = {}; const collect = (svg) => { for (const m of svg.matchAll(/<(?:text|tspan) class="(\w+)"[^>]*>([^<]*)</g)) { const set = (used[m[1]] = used[m[1]] || new Set()); for (const ch of m[2]) set.add(ch); } };

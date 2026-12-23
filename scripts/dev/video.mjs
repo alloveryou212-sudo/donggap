@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { measureCtx, ROOT, createCanvas } from '../lib/env.mjs';
 import { createKit, W, H, M, T, TX, NUM, css, arcLine } from '../../src/core/kit.js';
 import { gz, INK, BONE } from '../../src/core/ganzhi.js';
-import { buildModel } from '../../src/core/model.js';
+import { buildModel, byGanada } from '../../src/core/model.js';
 import { createHome } from '../../src/core/screens/home.js';
 import { createYear } from '../../src/core/screens/year.js';
 import { createRay } from '../../src/core/screens/ray.js';
@@ -19,7 +19,7 @@ import { createCard, CW, CH } from '../../src/core/screens/card.js';
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const OUT = args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'out/donggap-demo.mp4');
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8'));
-const Y1 = S.bark || +S.week.start.slice(0, 4), model = buildModel({ names: S.names, week: S.week, Y1 });
+const Y1 = S.bark || +S.week.start.slice(0, 4), model = buildModel({ names: S.names, week: S.week, Y1, undated: S.undated_count });
 const L = createKit(model), Home = createHome(L), Yr = createYear(L), Ray = createRay(L), Reading = createReading(L), Kind = createKind(L), Card = createCard(L);
 measureCtx();
 const YEAR = +opt('year', 1998), URL_TEXT = opt('url', ''), STILL = opt('still', null);
@@ -27,7 +27,7 @@ const YEAR = +opt('year', 1998), URL_TEXT = opt('url', ''), STILL = opt('still',
 // ---------- the frame: a phone screen and a line of caption under it
 const VW = 1080, VH = 1920, FPS = 30, SC = 1.9, SW = Math.round(W * SC), SH = Math.round(H * SC), PX = Math.round((VW - SW) / 2), PY = 62, RAD = 46;
 const U = { home: './', source: 'x', year: (y) => `y/${y}/`, kind: (k) => `k/${k.key}/`, name: () => 'n', genrank: () => 'g', basis: () => 'b', genrankCat: () => 'c' };
-const UY = { ...U, names: '#names', card: 'card.png', ray: '#ddi', ics: 'dongap.ics' };
+const UY = { ...U, names: '#names', card: 'card.png', ray: '#ddi', ics: 'donggap.ics' };
 
 // a page: screens stacked as on the site, rendered once at video scale
 function page(parts) {      // parts: [(ctx) => height in pt]
@@ -60,40 +60,76 @@ function yearPage(y) {
 }
 // Under a kind's tree the site sets a plain list (HTML). Its top is set here the way the page's CSS sets it, so the video shows what follows the tree.
 function kindList(x, kind) {
-  const list = model.names.filter((n) => n.k === kind.k).sort((p, q) => q.y - p.y || p.n.localeCompare(q.n, 'ko')), P = 20, WW = W - 2 * P, h = 560;
+  const list = model.names.filter((n) => n.k === kind.k).sort((p, q) => q.y - p.y || byGanada(p, q)), P = 20, WW = W - 2 * P, h = 620;
   x.fillStyle = BONE; x.fillRect(0, 0, W, h); x.fillStyle = INK; x.strokeStyle = INK; x.lineWidth = 1.1; x.textBaseline = 'alphabetic';
-  const text = (str, f, tr, px, py, align = 'left') => { x.font = css(f); x.letterSpacing = `${tr}px`; x.textAlign = align; x.fillText(str, px, py); x.letterSpacing = '0px'; const w = x.measureText(str).width; x.textAlign = 'left'; return w; };
-  const rule = (py) => { x.beginPath(); x.moveTo(P, py); x.lineTo(W - P, py); x.stroke(); };
-  const under = (px, py, w) => { x.fillRect(px, py + 3, w, 1.1); };
-  let y = 26 + 14;
-  const w0 = text('同甲', '15.5px SerifBlack', 0, P, y); text(' 동갑내기', '14px PreBold', -0.1, P + w0, y);
-  text(`출처: GenRank.com · ${model.week.y}년 ${model.week.w}주`, '12px PreSemiBold', 0, W - P, y, 'right');
-  y += 10; rule(y);
-  y += 28 + 34; text(`${kind.k}, 어린 이름부터`, '34px PreBlack', -1.5, P, y);
+  const text = (str, f, tr, px, py, align = 'left', color = INK) => { x.fillStyle = color; x.font = css(f); x.letterSpacing = `${tr}px`; x.textAlign = align; x.fillText(str, px, py); x.letterSpacing = '0px'; const w = x.measureText(str).width; x.textAlign = 'left'; x.fillStyle = INK; return w; };
+  const rule = (py) => { x.beginPath(); x.moveTo(0, py); x.lineTo(W, py); x.stroke(); };
+  let y = 28 + 34; text(`${kind.k}, 어린 이름부터`, '34px PreBlack', -1.5, P, y);
   y += 12 + 20;
-  const lead = `GenRank ${kind.cat} 순위에서 태어난 해를 찾은 이름 ${list.length}개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.`;
+  const lead = `GenRank ${kind.k} 분야 ${kind.cats}곳에서 태어난 해를 찾은 이름 ${list.length.toLocaleString('en-US')}개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.`;
   x.font = css('15.5px PreSemiBold'); let line = '';
   for (const word of lead.split(' ')) { const tryL = line ? line + ' ' + word : word; if (x.measureText(tryL).width > WW) { text(line, '15.5px PreSemiBold', 0, P, y); y += 25.6; line = word; } else line = tryL; }
   text(line, '15.5px PreSemiBold', 0, P, y);
-  y += 18 + 12; rule(y);
-  for (const it of list.slice(0, 5)) {
-    y += 11 + 12; text(`${it.y}년 · ${gz(it.y).ko}년`, '11.5px PreBlack', 0, P, y);
-    y += 30; let nm = it.n; x.font = css('25px PreBlack'); x.letterSpacing = '-1px'; while (x.measureText(nm).width > WW && nm.length > 4) nm = nm.slice(0, -2) + '…'; x.letterSpacing = '0px'; text(nm, '25px PreBlack', -1, P, y);
-    y += 3 + 17; const a = `GenRank ${it.cat} ${it.r}위 ↗`, wA = text(a, '12px PreSemiBold', 0, P, y); under(P, y, wA);
-    const b2 = it.qid ? ' · 근거 Wikidata ↗' : '', b1 = `${it.y} ${it.b}`, wB = (x.font = css('12px PreSemiBold'), x.measureText(b1 + b2).width), wB1 = x.measureText(b1).width;
-    text(b1 + b2, '12px PreSemiBold', 0, W - P - wB, y); under(W - P - wB, y, wB1); if (b2) under(W - P - x.measureText('근거 Wikidata ↗').width, y, x.measureText('근거 Wikidata ↗').width);
-    y += 12; rule(y);
-    if (y > h - 60) break;
+  y += 22;
+  let year = null;
+  for (const it of list) {
+    if (it.y !== year) {      // a heading set like a ring label, on that year's colour
+      year = it.y; const g = gz(year), n = list.filter((q) => q.y === year).length;
+      x.fillStyle = g.pal.bg; x.fillRect(0, y, W, 28); x.strokeStyle = INK; rule(y); rule(y + 28);
+      const w0 = text(String(year), '15px N9', 0, P, y + 19.5, 'left', g.pal.fg), w1 = text(` ${g.stem}${g.branch}`, '12.5px SerifBlack', 0, P + w0, y + 19, 'left', g.pal.fg);
+      text(` ${g.ko}년`, '11.5px PreBold', 0, P + w0 + w1, y + 19, 'left', g.pal.fg);
+      text(`${kind.k} ${n}개`, '11.5px PreBold', 0, W - P, y + 19, 'right', g.pal.fg);
+      y += 28;
+    }
+    y += 12 + 26; let nm = it.n; x.font = css('25px PreBlack'); x.letterSpacing = '-1px'; while (x.measureText(nm).width > WW && nm.length > 4) nm = nm.slice(0, -2) + '…'; x.letterSpacing = '0px'; text(nm, '25px PreBlack', -1, P, y);
+    y += 3 + 17; text(`AI 추천 ${it.cat} ${it.r}위 ↗`, '12px PreSemiBold', 0, P, y);
+    y += 19; text(`${it.b} · 근거 ${it.src || 'Wikidata'} ↗`, '12px PreSemiBold', 0, P, y);
+    y += 13; rule(y);
+    if (y > h - 40) break;
   }
   return h;
 }
+// The name finder is plain HTML too: its top, with what has been typed so far and the answer under it.
+const FIND_NAME = (model.names.filter((n) => n.y === YEAR && /^[가-힣]{4,6}$/.test(n.n)).sort((p, q) => p.r - q.r)[0] || model.names[0]), FIND_TYPED = Array.from(FIND_NAME.n).slice(0, 3).join('');
+function findScreen(x, typed) {
+  const g = gz(Y1), bg = g.pal.bg, fg = g.pal.fg, P = 20, WW = W - 2 * P;
+  x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = fg; x.lineWidth = 1.1; x.textBaseline = 'alphabetic';
+  const text = (str, f, tr, px, py, align = 'left', color = fg) => { x.fillStyle = color; x.font = css(f); x.letterSpacing = `${tr}px`; x.textAlign = align; x.fillText(str, px, py); x.letterSpacing = '0px'; const w = x.measureText(str).width; x.textAlign = 'left'; return w; };
+  const rule = (py, x0 = 0, x1 = W, lw = 1.1) => { x.lineWidth = lw; x.beginPath(); x.moveTo(x0, py); x.lineTo(x1, py); x.stroke(); x.lineWidth = 1.1; };
+  let y = 44; const w0 = text('同甲', '15.5px SerifBlack', 0, P, y); text(' 동갑내기', '14px PreBold', -0.1, P + w0, y);
+  { x.font = css('12px PreSemiBold'); const d = new Date(model.week.start + 'T00:00:00Z'); text(`출처: GenRank.com · ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 주`, '12px PreSemiBold', 0, W - P, y, 'right'); }
+  y += 56; text('이름 찾기', '34px PreBlack', -1.5, P, y);
+  y += 34;
+  const lead = `이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 ${model.total.toLocaleString('en-US')}개가 나무에 서 있습니다. 이름을 넣으면 그 이름이 선 나이테를 찾아 줍니다.`;
+  x.font = css('14.5px PreSemiBold'); let line = '';
+  for (const word of lead.split(' ')) { const tryL = line ? line + ' ' + word : word; if (x.measureText(tryL).width > WW) { text(line, '14.5px PreSemiBold', 0, P, y); y += 24; line = word; } else line = tryL; }
+  text(line, '14.5px PreSemiBold', 0, P, y);
+  y += 40; text('이름 또는 태어난 해', '11.5px PreBlack', 0, P, y);
+  y += 34; if (typed) { const w = text(typed, '25px PreBlack', -1, P, y); x.fillStyle = fg; x.fillRect(P + w + 3, y - 22, 2, 27); } else { x.globalAlpha = 0.45; text('예: ' + FIND_NAME.n, '25px PreBlack', -1, P, y); x.globalAlpha = 1; }
+  y += 12; rule(y, P, W - P, 3);
+  if (typed.length >= 2) {
+    y += 24; text('1개를 찾았습니다.', '11.5px PreSemiBold', 0, P, y);
+    y += 16; rule(y);
+    y += 38; text(FIND_NAME.n, '25px PreBlack', -1, P, y);
+    y += 22; text(`${FIND_NAME.y}년 · ${FIND_NAME.k}`, '12px PreSemiBold', 0, P, y);
+    y += 16; rule(y);
+  }
+  y += 56; text('해로 찾기', '19px PreBlack', -0.6, P, y);
+  y += 30;
+  for (let dec = model.Y0; dec <= Y1 && y < H - 10; dec += 10) {
+    for (let k = 0; k < 10 && dec + k <= Y1; k++) { const yr = dec + k, cx = P + k * (WW / 10), gg = gz(yr); x.globalAlpha = L.cnt(yr) ? 1 : 0.45; text(String(yr), '13.5px N9', 0, cx, y); x.globalAlpha = 1; x.fillStyle = gg.pal.bg; x.fillRect(cx, y + 6, WW / 10 - 6, 3); x.strokeStyle = fg; x.lineWidth = 0.6; x.strokeRect(cx, y + 6, WW / 10 - 6, 3); x.lineWidth = 1.1; }
+    y += 30;
+  }
+  return H;
+}
+const FINDS = ['', ...Array.from(FIND_TYPED).map((_, i) => Array.from(FIND_TYPED).slice(0, i + 1).join(''))].map((typed) => page([(x) => findScreen(x, typed)]));
 const kindPage = (kind) => page([(x) => Kind.drawKind(x, kind, U).h, (x) => kindList(x, kind)]);
 
 console.log(`drawing the pages: ${model.total} names, year ${YEAR} holds ${L.cnt(YEAR)}`);
 const HOMES = ['', '1', '19', '199', '1998'].map((d, i) => homePage(String(YEAR).slice(0, i)));
 const PY0 = yearPage(YEAR), PY1 = yearPage(YEAR - 1), PY2 = yearPage(YEAR - 2);
 const KIND = model.kinds.find((k) => k.k === '영화') || model.kinds[0], PK = kindPage(KIND);
-const CARD = (() => { const s = SH / CH, c = createCanvas(Math.round(CW * s), SH), x = c.getContext('2d'); x.scale(s, s); Card.drawCard(x, YEAR); return c; })();
+const CARD = (() => { const s = SH / CH, c = createCanvas(Math.round(CW * s), SH), x = c.getContext('2d'); x.scale(s, s); Card.drawCard(x, YEAR, URL_TEXT ? { site: URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, '') } : {}); return c; })();
 // the last frame: this year's ring across the whole picture
 const END = (() => {
   const c = createCanvas(VW, VH), x = c.getContext('2d'), s = VW / W; x.scale(s, s);
@@ -101,12 +137,13 @@ const END = (() => {
   x.fillStyle = g.pal.bg; x.fillRect(0, 0, W, VH / s); L.paintRings(x, G, { bark: true });
   const t = T(x, G, fg);
   t([['同甲', '58px SerifBlack', -1.5], ['  동갑내기', '33px PreBlack', -1.2]], 262, M - 1, { free: true });
-  t([['AI가 이번 주에 추천한 이름을', '21px PreBlack', -0.8]], 312, M - 1);
-  t([['태어난 해의 나이테에 세웠습니다.', '21px PreBlack', -0.8]], 340, M - 1);
-  arcLine(x, G, 362, 0, W, fg, 1.1);
-  t([TX('출처: GenRank.com  ·  ', 12.5, 'Bold'), ...L.weekSegs(), TX('  ·  태어난 해: Wikidata', 12.5, 'Bold')], 388, M, { free: true });
-  t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 짓습니다', 12.5, 'Bold')], 410, M, { free: true });
-  if (URL_TEXT) t([[URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, ''), '15px PreBlack', -0.2]], 440, M, { free: true });
+  t([['AI가 이번 주에 추천한 영화, 책, 사람, 앱을', '19px PreBlack', -0.8]], 310, M - 1);
+  t([['태어난 해의 나이테에 세웠습니다.', '19px PreBlack', -0.8]], 336, M - 1);
+  arcLine(x, G, 358, 0, W, fg, 1.1);
+  t([TX('출처: GenRank.com  ·  ', 12.5, 'Bold'), ...L.weekSegs()], 382, M, { free: true });
+  t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 짓습니다', 12.5, 'Bold')], 402, M, { free: true });
+  t([TX('태어난 해: Wikidata, 위키백과, 공개 자료', 12.5, 'Bold')], 422, M, { free: true });
+  if (URL_TEXT) t([[URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, ''), '15px PreBlack', -0.2]], 454, M, { free: true });
   return c;
 })();
 
@@ -114,7 +151,7 @@ const END = (() => {
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lerp = (a, b, t) => a + (b - a) * t, span = (t, a, b) => (t - a) / (b - a);
 const names0 = PY0.tops[1] ?? 0, ray0 = PY0.tops[PY0.tops.length - 1], maxScroll = (p) => Math.max(0, p.h - H);
 const goTap = { x: 299, y: HOMES[0].G.yAt(HOMES[0].G.rApex(315), 299) };
-const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: 13.35, ray: 13.9, rayEnd: 18.0, back: 18.4, tapDown1: 19.3, slide1: 19.55, tapDown2: 21.3, slide2: 21.55, toRead: 23.3, read: 23.7, readEnd: 27.6, toKind: 28.0, kindEnd: 31.6, toCard: 32.0, cardEnd: 35.2, toEnd: 35.6, end: 39.0 };
+const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: 13.35, ray: 13.9, rayEnd: 18.0, back: 18.4, tapDown1: 19.3, slide1: 19.55, tapDown2: 21.3, slide2: 21.55, toRead: 23.3, read: 23.7, readEnd: 27.6, toKind: 28.0, kindEnd: 31.6, toFind: 32.0, findType: 32.9, findEnd: 36.0, toCard: 36.4, cardEnd: 39.6, toEnd: 40.0, end: 43.4 };
 const CAPTIONS = [
   [0.2, T_.toYear, '몇 년생인지 넣으면'],
   [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열립니다'],
@@ -123,7 +160,8 @@ const CAPTIONS = [
   [T_.ray, T_.rayEnd, '열두 해 건너 띠동갑, 예순 해 건너 환갑'],
   [T_.back + 0.3, T_.toRead, '아래 나이테를 누르면 한 해씩 안쪽으로'],
   [T_.read, T_.readEnd, 'AI의 추천에도 나이가 있습니다'],
-  [T_.toKind + 0.4, T_.kindEnd, `분야마다 어린 이름부터 한 줄로`],
+  [T_.toKind + 0.4, T_.kindEnd, `갈래마다 어린 이름부터 한 줄로`],
+  [T_.toFind + 0.3, T_.findEnd, '이름을 넣으면 그 이름이 선 나이테로'],
   [T_.toCard + 0.4, T_.cardEnd, '내 나이테는 카드 한 장으로'],
 ];
 // what the screen shows at time t: a list of layers { cv, sy (scroll, pt), dy (px offset), alpha } and an optional tap { x, y (screen pt), k 0..1, dark }
@@ -152,9 +190,12 @@ function screenAt(t) {
   const kEnd = Math.min(maxScroll(PK), 420);
   if (t < T_.toKind) return { layers: fade(lay(HOMES[4], readEnd), lay(PK, 0), span(t, T_.readEnd, T_.toKind)) };
   if (t < T_.kindEnd) return { layers: [lay(PK, lerp(0, kEnd, ease(span(t, T_.toKind + 1.0, T_.kindEnd - 0.2))))] };
-  if (t < T_.toCard) return { layers: [lay(PK, kEnd)], card: ease(span(t, T_.kindEnd, T_.toCard)) };
-  if (t < T_.cardEnd) return { layers: [lay(PK, kEnd)], card: 1 };
-  if (t < T_.toEnd) return { layers: [lay(PK, kEnd)], card: 1, end: ease(span(t, T_.cardEnd, T_.toEnd)) };
+  const fN = FINDS.length - 1, fAt = (tt) => FINDS[tt < T_.findType ? 0 : Math.min(fN, 1 + Math.floor((tt - T_.findType) / 0.42))];
+  if (t < T_.toFind) return { layers: fade(lay(PK, kEnd), lay(FINDS[0]), span(t, T_.kindEnd, T_.toFind)) };
+  if (t < T_.findEnd) return { layers: [lay(fAt(t))] };
+  if (t < T_.toCard) return { layers: [lay(FINDS[fN])], card: ease(span(t, T_.findEnd, T_.toCard)) };
+  if (t < T_.cardEnd) return { layers: [lay(FINDS[fN])], card: 1 };
+  if (t < T_.toEnd) return { layers: [lay(FINDS[fN])], card: 1, end: ease(span(t, T_.cardEnd, T_.toEnd)) };
   return { end: 1 };
 }
 

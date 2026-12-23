@@ -3,6 +3,3 @@ dist/
 out/
 preview/
 .DS_Store
-# the design fixture was read on public pages, not through the API: it stays out of the repository
-data/sample/
-scripts/dev/make-sample.mjs
