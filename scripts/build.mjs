@@ -60,7 +60,7 @@ function collectDoc(html) {
 const files = []; const write = (rel, body) => { const p = path.join(OUT, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); files.push(rel); };
 
 // ---------- page shell
-const FONT_FILES = [['DG Gothic', 900, 'dg-gothic-900'], ['DG Gothic', 700, 'dg-gothic-700'], ['DG Gothic', 600, 'dg-gothic-600'], ['DG Gothic', 500, 'dg-gothic-500'], ['DG Serif', 900, 'dg-serif-900'], ['DG Digits', 900, 'dg-digits-900'], ['DG Digits', 800, 'dg-digits-800']];
+const FONT_FILES = [['DG Gothic', 900, 'dg-gothic-900', 'pk'], ['DG Gothic', 700, 'dg-gothic-700', 'pb'], ['DG Gothic', 600, 'dg-gothic-600', 'ps'], ['DG Gothic', 500, 'dg-gothic-500', 'pm'], ['DG Serif', 900, 'dg-serif-900', 'sb'], ['DG Digits', 900, 'dg-digits-900', 'n9'], ['DG Digits', 800, 'dg-digits-800', 'n8']];      // family, weight, file, the class that asks for it
 const fontCss = (root) => FONT_FILES.map(([fam, w, f]) => `@font-face{font-family:"${fam}";font-weight:${w};font-style:normal;font-display:block;src:url(${root}fonts/${f}.woff2) format("woff2")}`).join('');
 const cssOf = siteCss({ PAL, BONE, INK });      // cssOf(['rows', 'yx']): the base rules and the parts a page uses
 // ---------- links drawn on arcs: where a finger lands, and what the Tab key shows
@@ -409,5 +409,17 @@ fs.writeFileSync(usedPath, JSON.stringify(Object.fromEntries(Object.entries(used
 const rep = execFileSync('python3', [path.join(ROOT, 'scripts/fonts.py'), usedPath, path.join(OUT, 'fonts'), ...(has('ttf') ? ['--ttf'] : [])], { encoding: 'utf8' }).trim();
 fs.rmSync(usedPath);
 fs.rmSync(path.join(OUT, 'fonts/fonts.json'), { force: true });      // the subsetter's own report: not a file of the site
+{       // a face no page set a letter in is not part of the site: its file goes, and so does the rule that names it
+  const idle = FONT_FILES.filter(([, , , cls]) => !(used[cls] && used[cls].size) && !/^n/.test(cls));
+  if (idle.length) {
+    for (const [, , f] of idle) for (const ext of ['woff2', 'ttf']) fs.rmSync(path.join(OUT, `fonts/${f}.${ext}`), { force: true });
+    const cut = idle.map(([fam, w, , cls]) => [new RegExp(`@font-face\\{font-family:"${fam}";font-weight:${w};[^}]*\\}`), `.${cls}{font-family:"${fam}",${/Serif/.test(fam) ? 'serif' : 'sans-serif'};font-weight:${w}}`]);
+    for (const f of files) if (f.endsWith('.html')) {
+      const at = path.join(OUT, f); const was = fs.readFileSync(at, 'utf8'); const end = was.indexOf('</style>'); if (end < 0) continue;
+      let head = was.slice(0, end); for (const [rule, cls] of cut) head = head.replace(rule, '').replace(cls, '');
+      if (head.length !== end) fs.writeFileSync(at, head + was.slice(end));
+    }
+  }
+}
 if (/MISSING/.test(rep)) console.log(rep.split('\n').filter((l) => /MISSING/.test(l)).join('\n'));
 console.log(`built ${files.length} files into ${OUT}: ${model.total} names, ${Y1 - model.Y0 + 1} rings, week ${model.week.start}${SITE ? '' : ' (SITE_URL not set: no canonical links, no sitemap)'}`);
