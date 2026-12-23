@@ -13,7 +13,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 6;      // answers made under older rules (a lower v, or none) are asked again
+const V = 7;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -140,14 +140,15 @@ const HUMAN = 'Q5';
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
 //   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
 //      another site settles it against the item, unless the item is very widely linked (sites move) or the name is Korean (a Korean name rarely has a namesake of the same kind).
-//   2. For apps the name alone is thin evidence. An everyday word (Tempo, Paradox, Front) or a short acronym (SSG, PASS) stands without a site match
-//      only if the item is very widely linked. And "a company of this name" is the weakest match there is: without a site match it stands only
-//      for a label (not an alias) that is no everyday word, on an item known on eight wikis or more, or for a coined name (BambooHR, New Relic) with a single item to it.
-const LATIN = /^[\x20-\x7E]+$/, COINED = /[a-z][A-Z]|\d|\S\s+\S/, ACRONYM = /^[A-Z]{2,5}$/;
+//   2. For apps the name alone is thin evidence. Three signs say a name is shared: Wikidata has a disambiguation page under it (Parallel, Domo, Stripe),
+//      it is an everyday word (Tempo, Front), or it is a short acronym (SSG, PASS). Such a name stands without a site match only on a widely linked item.
+//      And "a company of this name" is the weakest match there is: without a site match it stands only for a label (not an alias)
+//      on an item known on eight wikis or more, or for a coined name (BambooHR, New Relic) with a single item to it.
+const LATIN = /^[\x20-\x7E]+$/, COINED = /[a-z][A-Z]|\d|\S\s+\S/, ACRONYM = /^[A-Z]{2,5}$/, DISAMBIGUATION = 'Q4167410';
 function appStands(e, f, strength, company) {
-  const vague = e.common || ACRONYM.test(e.n.shown);
-  if (!company) return !vague || f.links >= 20;
-  if (vague) return f.links >= 40;
+  if (ACRONYM.test(e.n.shown)) return f.links >= (company ? 40 : 20);
+  if (e.common || [...e.cand.keys()].some((q) => fact(q).types.has(DISAMBIGUATION))) return f.links >= (company ? 15 : 10);
+  if (!company) return true;
   return strength >= 2 && (f.links >= 8 || (COINED.test(e.n.shown) && e.cand.size === 1));
 }
 function choose(e, extra = {}) {

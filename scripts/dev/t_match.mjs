@@ -11,7 +11,7 @@ const week = { week_start: '2026-12-20', complete: true, fetched: {}, categories
   'content-music': { key: 'content-music', name: '음악 아티스트', rankings: rk(['임영웅']) },
   'content-gaming': { key: 'content-gaming', name: '게임', rankings: rk(['Stardew Valley']) },
   'content-tv': { key: 'content-tv', name: 'TV 및 스트리밍', rankings: rk(['핑계고']) },
-  'software-design': { key: 'software-design', name: '디자인 도구', rankings: rk(['캔바 (Canva)', '플렉스 (flex)', '스팀', 'Linear', 'Lever', 'Front', 'Datadog', 'BambooHR', 'Klap', 'Zendesk']) },
+  'software-design': { key: 'software-design', name: '디자인 도구', rankings: rk(['캔바 (Canva)', '플렉스 (flex)', '스팀', 'Linear', 'Lever', 'Front', 'Datadog', 'BambooHR', 'Klap', 'Zendesk', 'Domo']) },
   'content-music-latin': { key: 'content-music-latin', name: '라틴 음악', rankings: rk(['시엘로 (Ximena Sarinana)']) },
   'people-business': { key: 'people-business', name: '기업인', rankings: rk(['이승건']) },
   'content-tv-anime': { key: 'content-tv-anime', name: '애니메이션', rankings: rk(['하이큐!!']) },
