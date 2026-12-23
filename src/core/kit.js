@@ -159,9 +159,12 @@ export function createKit(model) {
     const yc = Math.round(G.yearF), first = Math.min(yc + 14, o.bark ? Y1 : yc + 14);
     ctx.beginGroup?.('rings');
     if (o.bark && yc + 14 > Y1) { ctx.save(); ctx.fillStyle = BONE; ctx.fillRect(-4000, -4000, 8000 + W, 8000 + H); for (let y = Y1 + 1; y <= yc + 14; y++) { ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(y + 0.5), 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.setLineDash([1.2, 3.2]); ctx.stroke(); } ctx.restore(); }
-    for (let y = first; y >= Y0; y--) { ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(y + 0.5), 0, TAU); ctx.fillStyle = gz(y).pal.bg; ctx.fill(); }
-    ctx.beginPath(); ctx.arc(G.cx, G.cy, PITH, 0, TAU); ctx.fillStyle = INK; ctx.fill();
+    // o.cut: the slice ends at this y. A ring that lies wholly under it is never seen, so it is not drawn (most of the tree, on most slices).
+    const low = o.cut != null ? G.cy - o.cut : -1;
+    for (let y = first; y >= Y0; y--) { const r = G.rOf(y + 0.5); if (r < low) break; ctx.beginPath(); ctx.arc(G.cx, G.cy, r, 0, TAU); ctx.fillStyle = gz(y).pal.bg; ctx.fill(); }
+    if (PITH >= low) { ctx.beginPath(); ctx.arc(G.cx, G.cy, PITH, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
     for (let y = first - 1; y >= Y0; y--) {
+      if (G.rOf(y + 0.5) < low) break;
       const g = gz(y), up = gz(y + 1); if (!needsKey(g, up)) continue;
       const r0 = G.rOf(y - 0.5), r1 = G.rOf(y + 0.5), r2 = G.rOf(y + 1.5), wide = Math.max(r1 - r0, r2 - r1) > 9;
       ctx.beginPath(); ctx.arc(G.cx, G.cy, r1, 0, TAU); ctx.strokeStyle = g.e === up.e ? g.pal.fg : INK; ctx.lineWidth = wide ? 1.5 : 0.55; ctx.stroke();

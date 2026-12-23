@@ -23,7 +23,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   const PV = w.DG_PV, home = d.getElementById('v-home'), view = d.getElementById('v-page'), input = d.querySelector('.yi-input'), go = d.getElementById('go'), yi = d.getElementById('yi'), txt = yi.querySelector('text.n9');
   const ok = (name, cond, extra = '') => { console.log((cond ? 'ok   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) errs.push('FAIL ' + name); };
   const type = async (digits, gap = 30) => { input.dispatchEvent(new w.Event('focus')); let v = ''; for (const ch of digits) { v += ch; input.value = v; input.dispatchEvent(new w.Event('input')); await sleep(gap); } };
-  const shown = () => (home.hidden ? view.querySelector('main')?.dataset.year || view.querySelector('h1')?.textContent || 'page' : 'home');
+  const shown = () => (home.hidden ? view.querySelector('main')?.dataset.year || view.querySelector('main')?.dataset.page || view.querySelector('h1')?.textContent || 'page' : 'home');
   const click = async (a) => { a.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(80); };
 
   ok('field starts empty, no maxlength', input.value === '' && !input.hasAttribute('maxlength'));

@@ -19,7 +19,7 @@ export function createYear(L) {
   function stage(ctx, year, U = {}, hb = HB) {
     const g = gz(year), G = L.geom(year, YT, hb);
     ctx.fillStyle = g.pal.bg; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, YT + hb + BELOW);
-    L.paintRings(ctx, G, { bark: true });
+    L.paintRings(ctx, G, { bark: true, cut: YT + hb + BELOW });
     if (year + 1 > Y1) {
       const rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, n = gz(year + 1), INK = '#0E0D0B';
       put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5)], rm, M, INK); put(ctx, G, [TX('아직 자라지 않은 나이테', 10.5)], rm, W - M, INK, { align: 'right' });
