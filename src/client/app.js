@@ -66,7 +66,15 @@ addEventListener('pagereveal', (e) => {
   quiet(e.viewTransition);
   const from = yearOf(self.navigation?.activation?.from?.url), to = yearOf(location.href);
   if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
-  e.viewTransition.finished.catch(() => {}).finally(() => { delete document.documentElement.dataset.dir; });
+  // While the slide runs, Chromium and WebKit let nothing on the new page be pressed: a press lands on the page itself and would be lost.
+  // People hop from ring to ring quickly, so that press is kept and handed to the link under it the moment the slide is over.
+  let held = null; const hold = (ev) => { if (ev.target === document.documentElement || ev.target === document.body) held = [ev.clientX, ev.clientY]; };
+  addEventListener('click', hold, true);
+  e.viewTransition.finished.catch(() => {}).finally(() => {
+    removeEventListener('click', hold, true); delete document.documentElement.dataset.dir;
+    const a = held && document.elementFromPoint(held[0], held[1])?.closest('a[href]');
+    if (a && !a.getAttribute('target')) go2(new URL(a.getAttribute('href'), location.href).href);      // links that open another site wait for a press of their own
+  });
 });
 addEventListener('pageswap', (e) => {
   if (!e.viewTransition) return;
