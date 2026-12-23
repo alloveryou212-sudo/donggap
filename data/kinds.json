@@ -769,7 +769,8 @@
     "Q148",
     "Q8646",
     "Q865",
-    "Q14773"
+    "Q14773",
+    "Q13426199"
    ]
   },
   {
@@ -873,7 +874,8 @@
    "Q628099",
    "Q3246315",
    "Q378622",
-   "Q10841764"
+   "Q10841764",
+   "Q4379701"
   ],
   "politics": [
    "Q82955",
@@ -938,68 +940,68 @@
  },
  "bracketWalks": [
   {
-   "words": "코미디언|개그맨|개그우먼|희극인",
+   "words": "코미디언|개그맨|개그우먼|희극인|comedian",
    "walks": [
     "comedian"
    ]
   },
   {
-   "words": "가수|보컬|래퍼|아이돌|뮤지션|음악가|작곡가|지휘자|피아니스트|바이올리니스트|성악가|명창|소리꾼|프로듀서",
+   "words": "가수|보컬|래퍼|아이돌|뮤지션|음악가|작곡가|지휘자|피아니스트|바이올리니스트|성악가|명창|소리꾼|프로듀서|singer|rapper|musician|composer|pianist|violinist|conductor|vocalist|songwriter|DJ|producer",
    "walks": [
     "music"
    ]
   },
   {
-   "words": "배우|탤런트",
+   "words": "배우|탤런트|actor|actress",
    "walks": [
     "actor"
    ]
   },
   {
-   "words": "미술가|화가|조각가|사진가|사진작가|건축가|디자이너|만화가|일러스트레이터",
+   "words": "미술가|화가|조각가|사진가|사진작가|건축가|디자이너|만화가|일러스트레이터|painter|sculptor|photographer|architect|designer|cartoonist|illustrator|artist",
    "walks": [
     "visual"
    ]
   },
   {
-   "words": "소설가|시인|작가|평론가|번역가|기자|언론인",
+   "words": "소설가|시인|작가|평론가|번역가|기자|언론인|writer|novelist|poet|author|journalist|critic",
    "walks": [
     "write"
    ]
   },
   {
-   "words": "강사|교사",
+   "words": "강사|교사|teacher|lecturer",
    "walks": [
     "teach"
    ]
   },
   {
-   "words": "교수|학자|과학자|박사|연구원|의사",
+   "words": "교수|학자|과학자|박사|연구원|의사|professor|scientist|physicist|chemist|biologist|mathematician|economist|physician|researcher",
    "walks": [
     "science"
    ]
   },
   {
-   "words": "선수|코치",
+   "words": "선수|코치|footballer|baseball|basketball|golfer|athlete|swimmer|skater|gamer|player|coach|wrestler|boxer|racing driver|tennis|축구 선수|야구 선수|농구 선수|배구 선수|골프 선수|프로게이머|축구인|야구인|농구인|운동 선수|스케이팅|역도",
    "walks": [
     "sports"
    ]
   },
   {
-   "words": "정치인|국회의원|대통령|총리|장관|판사|대법관|변호사|검사",
+   "words": "정치인|국회의원|대통령|총리|장관|판사|대법관|변호사|검사|politician|president|minister|diplomat|judge|lawyer|정치가|외교관",
    "walks": [
     "politics"
    ]
   },
   {
-   "words": "기업인|창업자|창업가|사업가|회장",
+   "words": "기업인|창업자|창업가|사업가|회장|businessman|businesswoman|entrepreneur|executive",
    "walks": [
     "business",
     "maker"
    ]
   },
   {
-   "words": "유튜버|크리에이터|스트리머|인플루언서|방송인|아나운서",
+   "words": "유튜버|크리에이터|스트리머|인플루언서|방송인|아나운서|YouTuber|streamer|broadcaster|presenter|entertainer",
    "walks": [
     "online",
     "act",

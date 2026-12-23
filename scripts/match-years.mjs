@@ -22,7 +22,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
 const OFFLINE = process.argv.includes('--offline');      // ask nothing: write data/site.json again from what the cache holds
 const DUMP = process.argv.includes('--dump-cands'), REPLAY = process.argv.includes('--replay'), ALLOW_SMALL = process.argv.includes('--allow-small');      // dump: keep every candidate and what Wikidata said of it (out/cands.json); replay: choose again from that file, asking nothing
-const V = 11;      // answers made under older rules (a lower v, or none) are asked again
+const V = 12;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -99,13 +99,13 @@ const lit = (s, lang) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').repla
 const qidOf = (b) => b.value.slice(b.value.lastIndexOf('/') + 1);
 // who a list of people expects, which country a list of films is from, and what a word in the name's bracket asks for (all in data/kinds.json)
 const WALK = cfg.walks || {}, walksOf = (ns) => [...new Set(ns.flatMap((n) => WALK[n] || []))];
-const OCC = (cfg.occupations || []).map((o) => ({ re: new RegExp(o.match), roots: walksOf(o.walks), few: o.walks.length <= 2 })), LANDS = (cfg.countries || []).map((o) => ({ re: new RegExp(o.match), is: o.is }));
-const BR_WALK = (cfg.bracketWalks || []).map((o) => ({ re: new RegExp(o.words), roots: walksOf(o.walks), few: o.walks.length <= 2 })), BR_CLASS = (cfg.bracketClasses || []).map((o) => ({ re: new RegExp(o.words), roots: o.roots }));
+const OCC = (cfg.occupations || []).map((o) => ({ re: new RegExp(o.match), roots: walksOf(o.walks), names: o.walks, few: o.walks.length <= 2 })), LANDS = (cfg.countries || []).map((o) => ({ re: new RegExp(o.match), is: o.is }));
+const BR_WALK = (cfg.bracketWalks || []).map((o) => ({ re: new RegExp(o.words), roots: Object.assign(walksOf(o.walks), { names: o.walks }), few: o.walks.length <= 2 })), BR_CLASS = (cfg.bracketClasses || []).map((o) => ({ re: new RegExp(o.words), roots: o.roots }));
 const VERSION = /리메이크|리마스터|리부트|시즌\s*\d|\d\s*기(?![가-힣])|파트\s*\d|part\s*\d|season\s*\d|확장판|감독판|에디션|edition|DLC|개정판|실사/i;      // a bracket that names one version of a thing
 const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set([...Object.values(cfg.profiles).flat().flatMap((p) => [...p.roots, ...(p.not || [])]), ...Object.values(WALK).flat(), ...BR_CLASS.flatMap((o) => o.roots)])].sort();
 
 const qLabels = (ls) => `SELECT ?l ?p ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } VALUES ?p { rdfs:label skos:altLabel } ?item ?p ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
-const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } UNION { ?item wdt:P856 ?v . BIND("W" AS ?k) } UNION { ?item wikibase:sitelinks ?v . BIND("L" AS ?k) } UNION { ?item wdt:P106 ?v . BIND("O" AS ?k) } UNION { ?item wdt:P495 ?v . BIND("N" AS ?k) }${DUMP ? ' UNION { ?item schema:description ?v . FILTER(LANG(?v) = "ko") BIND("DK" AS ?k) } UNION { ?item schema:description ?v . FILTER(LANG(?v) = "en") BIND("DE" AS ?k) } UNION { ?item rdfs:label ?v . FILTER(LANG(?v) = "ko") BIND("LK" AS ?k) } UNION { ?item rdfs:label ?v . FILTER(LANG(?v) = "en") BIND("LE" AS ?k) }' : ''} UNION { ?a schema:about ?item ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:name ?v . BIND("K" AS ?k) } UNION { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?v . BIND("E" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
+const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } UNION { ?item wdt:P856 ?v . BIND("W" AS ?k) } UNION { ?item wikibase:sitelinks ?v . BIND("L" AS ?k) } UNION { ?item p:P106 ?os . ?os ps:P106 ?v . FILTER NOT EXISTS { ?os wikibase:rank wikibase:DeprecatedRank } BIND("O" AS ?k) } UNION { ?item wdt:P495 ?v . BIND("N" AS ?k) }${DUMP ? ' UNION { ?item schema:description ?v . FILTER(LANG(?v) = "ko") BIND("DK" AS ?k) } UNION { ?item schema:description ?v . FILTER(LANG(?v) = "en") BIND("DE" AS ?k) } UNION { ?item rdfs:label ?v . FILTER(LANG(?v) = "ko") BIND("LK" AS ?k) } UNION { ?item rdfs:label ?v . FILTER(LANG(?v) = "en") BIND("LE" AS ?k) }' : ''} UNION { ?a schema:about ?item ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:name ?v . BIND("K" AS ?k) } UNION { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?v . BIND("E" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
 const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' + q).join(' ')} } VALUES ?r { ${ROOTS.map((q) => 'wd:' + q).join(' ')} } ?c wdt:P279* ?r . }`;
 
 // ---------- Wikipedia (the MediaWiki API), one request at a time
@@ -245,7 +245,8 @@ function siteMatch(a, b) {
 }
 function birth(f, prof) {
   const per = prof.props.map((p) => ({ p, d: (f.dates[p] || []).find((d) => prof.min == null || d.year >= prof.min) })).filter((x) => x.d); if (!per.length) return null;      // min: no software before computers
-  const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
+  let best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
+  if (prof.bBy && best.p === 'P577') { const began = per.find((x) => x.p === 'P571'); if (began && best.d.year - began.d.year > 3) best = began; }      // Microsoft Edge: begun 2015, "published" 2021 (a later version); Db2: 1983 and 1995
   return { year: best.d.year, md: best.d.md, prop: best.p };
 }
 const under = (types, roots) => [...types].some((t) => roots.some((r) => t === r || classes[`${t}>${r}`]));
@@ -306,6 +307,7 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
   for (const t of types) classes[`${t}>?`] = 1;
 }
+const GENERIC = /^(?:AI|소프트웨어|프로그램|앱|어플|서비스|플랫폼|엔진|검색|챗봇|메신저|브라우저|웹|도구|툴|제품|모델|어시스턴트|에이전트|라이브러리|프레임워크|쇼핑몰|온라인|사이트|웹사이트|포털|신문사|신문|언론사|방송사|통신사|회사|기업|은행|[\s·/,])+$/;
 const HUMAN = 'Q5', NOT_A_PERSON = /채널|팟캐스트|프로그램|방송|커뮤니티|밴드|그룹/, A_PERSON = /가수|배우|작가|소설가|시인|감독|선수|정치인|유튜버|교수|목사|스님|신부|주교|의사|코미디언|개그맨|아나운서|작곡가|화가|강사|기업인/;
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
 //   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
@@ -323,21 +325,29 @@ function appStands(e, f, strength, company) {
 }
 const fitsWalk = (occ, roots) => [...occ].some((o) => roots.some((r) => o === r || classes[`${o}>${r}`]));
 // what the name's lists of people expect: walks of life, or null where anyone fits (역사적 인물, 종교 지도자)
-function walksFor(e) { const roots = []; let few = true; for (const c of e.cats) { if (!PEOPLE.has(c.wd)) continue; const o = OCC.find((x) => x.re.test(c.key)); if (!o) return null; roots.push(...o.roots); few = few && o.few; } if (!roots.length) return null; roots.few = few; return roots; }
+function walksFor(e) { const roots = [], names = []; let few = true; for (const c of e.cats) { if (!PEOPLE.has(c.wd)) continue; const o = OCC.find((x) => x.re.test(c.key)); if (!o) return null; roots.push(...o.roots); names.push(...o.names); few = few && o.few; } if (!roots.length) return null; roots.few = few; roots.names = names; return roots; }
 function landsFor(e) { const s = new Set(); for (const c of e.cats) for (const l of LANDS) if (l.re.test(c.key)) for (const q of l.is) s.add(q); return s.size ? s : null; }
 // A person. Names of people are shared more than any other (three singers called 김다현, a politician and a lecturer called 조정식), so the name alone is not enough:
 //   the bracket's word, if there is one ("트로트 가수", "코미디언"), must fit what Wikidata says the person does;
 //   otherwise the person's occupations must fit the list (a singer in a list of singers), and nobody else of the name may fit as well, unless Wikipedia leads from the name to this one;
 //   someone whose occupations are known and do not fit is another person; someone of whom nothing is known stands only when Wikipedia's own title is the name and the name is not shared.
 // Returns null when the person stands, or why not.
+// what the title of the person's own article says they do: "남진 (가수)", "Lisa (rapper)", "김민재 (1996년생 축구 선수)"
+const titleWalk = (f) => { const out = []; for (const t of [f.art.ko, f.art.en]) { const m = t && /\(([^()]*)\)\s*$/.exec(t); if (m) for (const o of BR_WALK) if (o.re.test(m[1])) out.push(...o.roots.names); } return out; };      // the names of the walks of life (data/kinds.json)
+const walkOf = (f, roots) => fitsWalk(f.occ, roots) || (roots.names ? titleWalk(f).some((n) => roots.names.includes(n)) : false);
 function personStands(e, qid, f, strength) {
   const wikiB = e.wiki.has(qid), humans = [...e.cand.keys()].filter((q) => fact(q).types.has(HUMAN) && fact(q).links > 0);
   const shared = e.shared || humans.length > 1 || [...e.cand.keys()].some((q) => fact(q).types.has(DISAMBIGUATION)), acr = ACRONYM.test(e.n.shown);
   const roots = e.need.occ || walksFor(e);
   if (!roots) return wikiB || (!shared && !acr && f.links >= 10) ? null : 'a shared name, and the list takes anyone';
-  if (fitsWalk(f.occ, roots)) {
-    const rivals = humans.filter((q) => q !== qid && fitsWalk(fact(q).occ, roots));
-    if (rivals.length && !(wikiB && !rivals.some((q) => e.wiki.has(q)))) return 'more than one person of this name fits the list';
+  if (walkOf(f, roots)) {
+    const rivals = humans.filter((q) => q !== qid && walkOf(fact(q), roots));
+    // one of them is far better known than every other who fits (이민호 the actor, 78 wikis, beside a singer of 24 and two ballplayers): that one is meant
+    const towers = strength >= 2 && f.links >= 20 && rivals.every((q) => f.links >= 3 * fact(q).links);
+    if (rivals.length && !towers && !(wikiB && !rivals.some((q) => e.wiki.has(q)))) return 'more than one person of this name fits the list';
+    // reached only through another name of theirs (an alias), in a list that takes many walks of life: a composer called Stu Phillips is not the nutrition scientist Stuart Phillips
+    const own = [f.art.ko, f.art.en].some((t) => { if (!t) return false; const A = new Set(words(e.n.shown)), b = words(bare(t)); return b.length > 1 && b.every((x) => A.has(x)); });      // "Dr. Mark Hyman" for the article "Mark Hyman (doctor)"
+    if (strength < 2 && !wikiB && !own && !roots.few && !e.need.occ) return 'another person may go by this name';
     // (a list of one walk of life — scientists, athletes, politicians — and the only namesake of that walk, with an article of their own: 박남규 the chemist at the head of the science list)
     const alone = roots.few && !e.need.occ && !acr && !!(hangul(e.n.shown) ? f.art.ko : f.art.en);
     return wikiB || f.links >= (shared || acr ? (alone ? 3 : 8) : 3) ? null : 'too little known to tell from a namesake';
@@ -349,12 +359,22 @@ function personStands(e, qid, f, strength) {
 // The name and the article it was matched through. "Zoom Meetings" matched to "Zoom", "DALL-E 3" to "DALL-E", "크라임씬 리턴즈" to "크라임씬": the name says more than the title,
 // so it is a part, a sequel or a plan of that thing, with a birth of its own. "GA4" matched to "Google Analytics" by an alias: a version. "힐스테이트" to "현대건설": another name altogether.
 // A short name ("포토샵" for "어도비 포토샵") or an abbreviation ("VS Code" for "Visual Studio Code") is the same thing. People are left out: "붓다" is 석가모니.
+// Words a name may carry beyond the title and still be the same thing: an article, its maker, a web ending, "series".
+const LEAD_WORD = /^(?:the|a|an|더|어|디)$/i, MAKER = /^(?:apple|google|microsoft|adobe|openai|amazon|aws|meta|samsung|naver|kakao|ibm|oracle|mozilla|autodesk|apache|jetbrains|애플|구글|마이크로소프트|어도비|아마존|메타|삼성|네이버|카카오)$/i, TAIL_WORD = /^(?:com|net|org|io|co|kr|app|ai|시리즈|series)$/i;
 function partOf(e, f, worky) {
   if (f.types.has(HUMAN)) return null;
   const t = hangul(e.n.shown) ? f.art.ko : f.art.en || null; if (!t) return null;
   const a = words(e.n.shown), b = words(bare(t)), A = new Set(a), B = new Set(b), extra = a.filter((x) => !B.has(x)), missing = b.filter((x) => !A.has(x));
   if (!extra.length || !b.length || norm(e.n.shown) === norm(bare(t))) return null;
-  if (!missing.length) return 'says more than the article it leads to: a part, a sequel or a plan of it';
+  if (e.n.also.some((x) => [f.art.en, f.art.ko].some((y) => y && norm(x) === norm(bare(y))))) return null;      // "패트리온 (Patreon)": the bracket's own spelling is the article's title
+  if (hangul(e.n.shown) && !/[A-Za-z]/.test(e.n.shown) && !hangul(bare(t)) && a.length === b.length && a.length <= 2) return null;      // "아이브" for the article "IVE", "뉴진스" for "NewJeans": the name read aloud in Korean
+  if (!missing.length) {
+    const inBracket = new Set(words((/\(([^()]*)\)\s*$/.exec(t) || [])[1] || '')), k = a.findIndex((x) => B.has(x)), head = a.slice(0, k), tail = a.slice(k + b.length);      // the name = head + the title's words + tail
+    const whole = k >= 0 && a.slice(k, k + b.length).join(' ') === b.join(' ');
+    if (extra.every((x) => inBracket.has(x))) return null;      // "Apple Calendar" for "Calendar (Apple)", "mpv media player" for "Mpv (media player)"
+    if (whole && tail.every((x) => TAIL_WORD.test(x)) && (!head.length || head.every((x) => LEAD_WORD.test(x) || MAKER.test(x)) || new RegExp('^\\s*' + head.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\p{P}]+') + '\\s*:', 'iu').test(e.n.shown))) return null;      // "Microsoft Windows 11", "The Late Show…", "techcrunch.com", "Batman: The Dark Knight Returns"
+    return 'says more than the article it leads to: a part, a sequel or a plan of it';
+  }
   if (worky) return null;
   if (extra.some((x) => /\d/.test(x))) return 'a numbered version of another thing';
   const pool = missing.join(''), abbr = (x) => missing.some((m) => m[0] === x[0]) && [...x].reduce((i, ch) => (i < 0 ? i : pool.indexOf(ch, i) + 1 || -1), 0) > 0;
@@ -375,6 +395,7 @@ function choose(e, extra = {}) {
   const known = sites[e.id] && !sites[e.id].missing ? sites[e.id] : null, host = known?.host || null, latin = LATIN.test(e.n.shown);
   const need = e.need, lands = landsFor(e), worky = kinds.every((w) => WORKS.has(w)), acr = ACRONYM.test(e.n.shown), pinned = !!pin?.qid;
   let best = null, sawFit = false, namesake = 0, differ = null; const seen = [], acc = [], why = []; e.leads = [];
+  const allProfiles = kinds.flatMap((w) => cfg.profiles[w] || []), kindred = [...e.cand.keys()].filter((q) => { const f = fact(q); return f.links > 0 && f.types.size && allProfiles.some((p) => fits(f.types, p)); }).length;      // how many things of the list's kind go by this name
   for (const [qid, strength] of e.cand) {
     const f = fact(qid), typed = f.types.size > 0, lk = leadKey(f, latin), lead = lk && wp.lead[lk]?.pv === LEAD_V ? wp.lead[lk] : null;      // lead: what the article's infobox says, once it has been read
     const no = (r) => { namesake++; if (why.length < 5) why.push(`${qid} ${r}`); };
@@ -386,8 +407,8 @@ function choose(e, extra = {}) {
     let same = null; if (host && f.sites.size) { const ms = [...f.sites].map((h) => siteMatch(h, host)); same = ms.includes(true) ? true : ms.includes(null) ? null : false; }
     if (same === false && (f.links < 15 || need.told) && (latin || kinds.includes('software')) && !pinned) { no('its website is another one'); continue; }
     const far = e.far.has(qid) && same !== true && !pinned, wikiB = e.wiki.has(qid);
-    if (!pinned && typed) {      // the bracket of the name says what it is, or which version
-      if (need.cls && !under(f.types, need.cls)) { no('not the kind of thing the bracket names'); continue; }
+    if (!pinned && typed) {      // the bracket of the name says what it is, or which version ("프로그램" in a list of apps is a program, not a television show: there the bracket is weighed further down)
+      if (need.cls && kinds.some((w) => WORKS.has(w) || PEOPLE.has(w)) && !under(f.types, need.cls)) { no('not the kind of thing the bracket names'); continue; }
       if (need.version && strength < 3) { no('the bracket names one version of it'); continue; }
     }
     if (!pinned && same !== true && (strength < 2 || e.far.has(qid))) { const r = partOf(e, f, worky); if (r) { no(r); continue; } }
@@ -400,8 +421,9 @@ function choose(e, extra = {}) {
       sawFit = true;
       const human = typed && f.types.has(HUMAN) && prof.roots.includes(HUMAN);
       if (human && PEOPLE.has(w) && !pinned) { const r = personStands(e, qid, f, strength); if (r) { no(r); break; } }
-      if (!pinned && lands && f.from.size && ![...f.from].some((q) => lands.has(q))) { no('from another country than the list'); break; }      // 괴물 in a list of Korean films is not The Thing
-      if (!pinned && acr && same !== true && !human && w !== 'software') {      // an acronym (PMI, ABA, JDC) stands for many things
+      // 괴물 in a list of Korean films is not The Thing. Where the name is this film's alone (슬럼독 밀리어네어 in a list of Indian films), the list is only loose and the film stands.
+      if (!pinned && lands && f.from.size && ![...f.from].some((q) => lands.has(q)) && (e.shared || kindred > 1 || strength < 2 || !wikiB)) { no('from another country than the list'); break; }
+      if (!pinned && acr && same !== true && !human && w !== 'software' && !(w === 'esports' && prof.b === '창단')) {      // an acronym (PMI, ABA, JDC) stands for many things; an e-sports team in a list of e-sports teams (TSM, DRX) is told by its kind
         if (strength < 2 && !wikiB) { no('an acronym matched through another name only'); break; }
         if (f.links < 10) { no('an acronym on a little known item'); break; }
       }
@@ -414,20 +436,21 @@ function choose(e, extra = {}) {
       const shared = e.shared || [...e.cand.keys()].some((q) => fact(q).types.has(DISAMBIGUATION));
       if (w === 'software' && same !== true && !pinned && (latin ? !appStands(e, f, strength, what === '설립') : what === '설립' && shared && f.links < 15)) { no('an app name shared with other things'); break; }
       // "Bolt (AI 코딩 도구)", "SAM (교보문고 전자책 구독 서비스)": GenRank added the description because the name is shared; without the same website or the same full title the match is a guess
-      if (need.told && !pinned && same !== true && strength < 3 && !human && !WORKS.has(w) && !PEOPLE.has(w) && !(first && !shared && !e.common && f.links >= 10)) { no('the bracket describes it and nothing confirms the match'); break; }
+      // A bracket that only says what kind of thing it is ("React (소프트웨어)", "구글 (검색 엔진)", "Gemini (챗봇)") is Wikipedia's way of telling namesakes apart: a widely known item of the list's kind is the one meant.
+      if (need.told && !pinned && same !== true && strength < 3 && !human && !WORKS.has(w) && !PEOPLE.has(w) && !(GENERIC.test(e.n.inside) && ((first && !shared && !e.common && f.links >= 10) || (strength >= 2 && f.links >= 30)))) { no('the bracket describes it and nothing confirms the match'); break; }
       if (e.n.hintYear != null && Math.abs(b.year - e.n.hintYear) > 1 && !pinned) { no(`the name itself says ${e.n.hintYear}`); break; }      // "리틀 포레스트 (2014년 일본 영화)" is not the film of 2018
       if (PEOPLE.has(w) && typed && b.prop !== 'lead' && lk && !pinned) {      // a person or a group: the article's infobox is held against the item's date
         if (!lead) e.leads.push(lk);
         else { const ly = b.year >= 1000 ? leadYear(lead, human) : null; /* the reader of infoboxes sees four-digit years only: nothing before 1000 is held against it */ if (ly != null && Math.abs(ly - b.year) > 1) { differ = `${b.year} on the item, ${ly} in the article`; no(`its sources disagree: ${differ}`); break; } }
       }
-      const score = f.links + strength * 10000 + (wikiB ? 5000 : 0) + (e.n.hintYear != null ? 50000 : 0) + (first ? 4000 : 0) + (same ? 100000 : 0) + (b.prop === 'lead' ? -2000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
+      const score = f.links + strength * 10000 + (wikiB ? 5000 : 0) + (e.n.hintYear != null ? 50000 : 0) + (first ? 6000 : 0) + (same ? 100000 : 0) + (b.prop === 'lead' ? -2000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       const c = { score, wikiB, same, qid, year: b.year, md: b.md, prop: b.prop, b: what, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(b.prop === 'lead' ? { wiki: lk } : {}), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };
       acc.push(c); if (!best || score > best.score) best = c;
       break;
     }
   }
   // Wikipedia leads nowhere and the label belongs to a little known item, while another name of a far better known one fits as well (Big Bang: an obscure act, and BIGBANG): the better known one
-  if (best && !best.wikiB && best.same !== true && best.how < 3 && !pinned) { const top = acc.filter((c) => c !== best && c.how >= 1.6 && c.links >= Math.max(30, 8 * best.links)).sort((a, b) => b.links - a.links)[0]; if (top) best = top; }
+  if (best && !best.wikiB && best.same !== true && best.how < 3 && !pinned) { const top = acc.filter((c) => c !== best && c.b === best.b && c.how >= 1.6 && c.links >= Math.max(30, 8 * best.links)).sort((a, b) => b.links - a.links)[0]; if (top) best = top; }
   const { score, wikiB, same, ...keep } = best || {};
   const none = !e.cand.size ? 'no item with this name' : best ? null : differ ? 'its sources disagree' : namesake ? 'a namesake, or no way to tell' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
   years[e.id] = { name: e.name, ...(best ? keep : { none, ...(known ? { w: 0 } : {}), ...(seen.length ? { seen: seen.sort((a, b) => b.links - a.links).slice(0, 3) } : {}), ...(why.length ? { why } : {}) }), ...extra, v: V, at: TODAY };
