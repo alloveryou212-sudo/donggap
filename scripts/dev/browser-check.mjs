@@ -281,9 +281,12 @@ async function hands(dev, d, browser) {
   await step('1998, the card link', async () => {
     await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); await sleep(900);
     const can = await page.evaluate(() => ({ share: typeof navigator.share, canShare: typeof navigator.canShare }));
+    // where the browser cannot share a picture, the press saves it under a name of its own: the page stays, and a download starts
+    const saved = page.waitForEvent('download', { timeout: 5000 }).then((d) => d.suggestedFilename()).catch(() => null);
     const c = await centre('a[href$="card.png"]'); if (!c) return { pass: false, got: 'no card link' }; await sleep(120); const c2 = await centre('a[href$="card.png"]'); await press(c2.x, c2.y); await sleep(1500);
     await shoot(page, path.join(OUT, dev, 'go-card.jpg'));
-    return { pass: here().endsWith('/card.png') || can.canShare === 'function', got: { at: here(), ...can, link: `${c.w}x${c.h}`, hits: c.at } };
+    const file = await saved;
+    return { pass: here().endsWith('/card.png') || can.canShare === 'function' || /1998\.png$/.test(file || ''), got: { at: here(), ...can, saved: file, link: `${c.w}x${c.h}`, hits: c.at } };
   });
   await step('1998, the birthday calendar file', async () => {
     const r = await ctx.request.get(BASE + '/y/1998/donggap-1998.ics'), buf = await r.body(), body = buf.toString('utf8');
