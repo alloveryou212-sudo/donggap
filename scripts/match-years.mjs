@@ -229,7 +229,8 @@ async function searchChunk(chunk) {
 }
 
 // ---------- match what is new, within the budget of this run
-const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && c.v === V && !(c.none && retryNone) && !(sites[e.id] && !sites[e.id].missing && c.w === undefined)); }).slice(0, ONLY || MAX);
+const OFFLINE = process.argv.includes('--offline');      // ask nothing: write data/site.json again from what the cache holds
+const todo = OFFLINE ? [] : list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && c.v === V && !(c.none && retryNone) && !(sites[e.id] && !sites[e.id].missing && c.w === undefined)); }).slice(0, ONLY || MAX);
 const save = () => { fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes)); };
 let done = 0; const t0 = Date.now();
 for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
@@ -241,7 +242,7 @@ for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
 }
 save();
 // then the slower second way in, best ranked names first
-const left = !process.argv.includes('--search') ? [] : list.filter((e) => { const c = years[e.id]; return c && c.v === V && c.none === 'no item with this name' && !c.searched; }).slice(0, ONLY || MAX);      // it found a year for 8 names of 225 in half an hour: off unless asked for
+const left = OFFLINE || !process.argv.includes('--search') ? [] : list.filter((e) => { const c = years[e.id]; return c && c.v === V && c.none === 'no item with this name' && !c.searched; }).slice(0, ONLY || MAX);      // it found a year for 8 names of 225 in half an hour: off unless asked for
 let searched = 0, found = 0;
 for (let i = 0; i < left.length && Date.now() < DEADLINE; i += 40) {
   const chunk = left.slice(i, i + 40);
@@ -281,6 +282,15 @@ for (const e of list) {
   else if (y && !y.none && y.year != null) names.push({ ...base, y: y.year, b: y.b, qid: y.qid, ...(y.md ? { d: y.md } : {}) });
   else { const w = y?.none || 'not tried yet'; why[w] = (why[w] || 0) + 1; undated.push({ n: e.name, cat: top.name, r: top.rank, why: w }); }
 }
+// GenRank can list one thing under two names ("Padlet" and "패들렛", "SAP" and "SAP (ERP 소프트웨어)"): they found the same Wikidata item,
+// and the tree holds it once, under the better ranked name. Two different things that share a shown name keep their brackets ("전지적 독자 시점 (웹툰)").
+let merged = 0;
+{
+  const byItem = new Map(); for (const x of names) if (x.qid) { const a = byItem.get(x.qid); if (!a || x.r < a.r || (x.r === a.r && hangul(x.n) && !hangul(a.n))) byItem.set(x.qid, x); }
+  for (let i = names.length - 1; i >= 0; i--) if (names[i].qid && byItem.get(names[i].qid) !== names[i]) { names.splice(i, 1); merged++; }
+  const byShown = new Map(); for (const x of names) (byShown.get(`${x.y} ${x.n}`) || byShown.set(`${x.y} ${x.n}`, []).get(`${x.y} ${x.n}`)).push(x);
+  for (const g of byShown.values()) if (g.length > 1) for (const x of g) if (x.full) { x.n = x.full; delete x.full; }
+}
 const pending = list.filter((e) => !years[e.id]).length;
 fs.writeFileSync(path.join(ROOT_DIR, 'data/site.json'), JSON.stringify({ generated_at: new Date().toISOString(), week: wk, bark: new Date(Date.now() + 9 * 3600000).getUTCFullYear(), categories_read: Object.keys(week.categories).length, categories_complete: !!week.complete, undated_count: undated.length, pending, names, undated: undated.slice(0, 300) }));
-console.log(`site.json: ${names.length} names with a year, ${undated.length} without (${Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'none'}); ${done} asked in this run with ${wdCalls} questions to Wikidata`);
+console.log(`site.json: ${names.length} names with a year${merged ? ` (${merged} more were the same thing under another name)` : ''}, ${undated.length} without (${Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'none'}); ${done} asked in this run with ${wdCalls} questions to Wikidata`);
