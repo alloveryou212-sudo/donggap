@@ -23,8 +23,9 @@ export const PAL = [
 export const INK = PAL[4].bg, BONE = PAL[3].bg;
 const mod = (n, m) => ((n % m) + m) % m;
 export function gz(year) {
-  const s = mod(year - 4, 10), b = mod(year - 4, 12), e = Math.floor(s / 2);
-  return { year, s, b, e, stem: STEMS[s], branch: BRANCHES[b], ko: STEMS_KO[s] + BRANCHES_KO[b], animal: ANIMALS[b], el: ELEMENTS[e], pal: PAL[e], idx60: mod(year - 4, 60) };
+  const a = year < 0 ? year + 1 : year;      // years before 1 are written as BCE here (-4 is 4 BCE); the cycle counts on without a year 0
+  const s = mod(a - 4, 10), b = mod(a - 4, 12), e = Math.floor(s / 2);
+  return { year, s, b, e, stem: STEMS[s], branch: BRANCHES[b], ko: STEMS_KO[s] + BRANCHES_KO[b], animal: ANIMALS[b], el: ELEMENTS[e], pal: PAL[e], idx60: mod(a - 4, 60) };
 }
 const batchim = (ch) => (ch.charCodeAt(0) - 0xac00) % 28 !== 0;
 export const eun = (ko) => (batchim(ko) ? '은' : '는');

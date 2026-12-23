@@ -90,16 +90,20 @@ ${body}
 const slice = (inner, h, label, id) => { collectSvg(inner); for (const m of inner.matchAll(/ data-late="([^"]*)"/g)) use('pb', m[1]); return `<div class="screen"${id ? ` id="${id}"` : ''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="group" aria-label="${esc(label)}">${inner}</svg></div>\n`; };
 const SRC = 'https://www.genrank.com/ko-kr';
 const grCat = (key) => `${SRC}/c/${key}`, grName = (it) => (it.slug ? `${SRC}/e/${encodeURIComponent(it.slug)}` : grCat(it.catKey));
-const basisUrl = (it) => (it.qid ? `https://www.wikidata.org/wiki/${it.qid}` : it.srcUrl || null);
+// where a name's year was read: the page it was found on (a Wikipedia article, a maker's own page), else its Wikidata item
+const basisUrl = (it) => it.srcUrl || (it.qid ? `https://www.wikidata.org/wiki/${it.qid}` : null), basisName = (it) => it.src || 'Wikidata';
+// a year in words and in markup: 1998 · 기원전 4년 · 기원전 563년 무렵
+const yearText = (y) => (y < 0 ? `기원전 ${-y}년` : `${y}년`), numY = (y) => (y < 0 ? `기원전 <span class="n">${-y}</span>` : `<span class="n">${y}</span>`);
+const ageOf = (y) => Y1 - (y < 0 ? y + 1 : y);
 const urls = (root) => ({ home: root, source: SRC, year: (y) => (y >= model.Y0 && y <= Y1 ? `${root}y/${y}/` : null), kind: (k) => `${root}k/${k.key}/`, name: (it) => `${root}n/${it.id}/`, genrank: grName, genrankCat: (k) => grCat(k.key), basis: basisUrl });
 function footer(root, o = {}) {
   const html = `<footer class="foot"><nav>${o.newer ? `<a href="${root}y/${o.newer}/">위로 ${o.newer}</a>` : ''}${o.older ? `<a href="${root}y/${o.older}/">아래로 ${o.older}</a>` : ''}<a href="${root}">첫 화면</a><a href="${root}#read">나이테 읽기</a><a href="${root}pith/">고갱이</a><a href="${root}about/">만든 방법</a></nav>
 <p>출처: <a href="${SRC}" target="_blank" rel="noopener">GenRank.com</a> · ${WEEK} 측정. AI가 답에서 추천한 이름이며, 품질이나 판매 순위가 아닙니다.</p>
-<p>태어난 해의 근거는 Wikidata입니다. 간지는 양력 해를 따랐습니다.${model.sample ? ' 지금은 견본 자료로 지은 미리보기입니다.' : ''}</p></footer>`;
+<p>태어난 해의 근거는 이름마다 달아 둔 고리에 있습니다(Wikidata, 위키백과, 공식 사이트 등). 간지는 양력 해를 따랐습니다.${model.sample ? ' 지금은 견본 자료로 지은 미리보기입니다.' : ''}</p></footer>`;
   collectDoc(html); return html;
 }
 const bar = (root) => `<div class="bar"><a href="${root}"><b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WEEK}</span></div>`;
-const row = (root, it, o = {}) => `<li><span class="k">${esc(o.lead || it.k)}</span><a class="nm" href="${root}n/${it.id}/">${esc(it.n)}</a><span class="mt"><a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a><span><a href="${it.y >= model.Y0 ? `${root}y/${it.y}/` : `${root}pith/`}"><span class="n">${it.y}</span> ${esc(it.b)}</a>${basisUrl(it) ? ` · <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 Wikidata ↗</a>` : ''}</span></span></li>`;
+const row = (root, it, o = {}) => `<li><span class="k">${esc(o.lead || it.k)}</span><a class="nm" href="${root}n/${it.id}/">${esc(it.n)}</a><span class="mt"><a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a><span><a href="${it.y >= model.Y0 ? `${root}y/${it.y}/` : `${root}pith/`}">${numY(it.y)}${it.y < 0 ? '년' : ''}${it.c ? ' 무렵' : ''} ${esc(it.b)}</a>${basisUrl(it) ? ` · <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 ${esc(basisName(it))} ↗</a>` : ''}</span></span></li>`;
 const doc = (root, inner) => { const html = `<main class="doc">${bar(root)}${inner}</main>`; collectDoc(html); return html; };
 
 // ---------- pages
@@ -130,22 +134,22 @@ function yearPage(year) {
 function kindPage(kind) {
   const root = '../../', U = urls(root), a = new SvgCtx(mc), r = Kind.drawKind(a, kind, U);
   const list = model.names.filter((x) => x.k === kind.k).sort((p, q) => q.y - p.y || p.n.localeCompare(q.n, 'ko'));
-  const inner = `<h1>${esc(kind.k)}, 어린 이름부터</h1><p class="lead">GenRank ${esc(kind.cat)} 순위에서 태어난 해를 찾은 이름 <span class="n">${list.length}</span>개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.</p><ol class="rows">${list.map((it) => row(root, it, { lead: `${it.y}년 · ${gz(it.y).ko}년` })).join('')}</ol>`;
+  const inner = `<h1>${esc(kind.k)}, 어린 이름부터</h1><p class="lead">GenRank ${esc(kind.cat)} 순위에서 태어난 해를 찾은 이름 <span class="n">${list.length}</span>개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.</p><ol class="rows">${list.map((it) => row(root, it, { lead: `${yearText(it.y)} · ${gz(it.y).ko}년` })).join('')}</ol>`;
   const body = `<main>\n${slice(a.toString(), r.h, `${kind.k}의 나이테 읽기`, 'read')}</main>\n<div style="background:${BONE};color:${INK}">${doc(root, inner).replace('<main class="doc">', '<div class="doc">').replace('</main>', '</div>')}</div>\n${footer(root)}`;
-  write(`k/${kind.key}/index.html`, page({ root, pathname: `k/${kind.key}/`, title: `${kind.k}의 나이: 이름의 절반은 ${kind.median}년 뒤에 태어났습니다 | 동갑내기`, desc: `AI가 이번 주에 추천한 ${kind.k} 이름 ${list.length}개를 태어난 해로 세웠습니다. 한가운데 나이테는 ${kind.median}년, 가장 오래된 이름은 ${kind.oldest.n}(${kind.oldest.y}), 가장 어린 이름은 ${kind.youngest.n}(${kind.youngest.y}). 출처: GenRank.com, ${WEEK}.`, bg: gz(Y1).pal.bg, fg: gz(Y1).pal.fg, body, og: 'og.png' }));
+  write(`k/${kind.key}/index.html`, page({ root, pathname: `k/${kind.key}/`, title: `${kind.k}의 나이: 이름의 절반은 ${kind.median}년 뒤에 태어났습니다 | 동갑내기`, desc: `AI가 이번 주에 추천한 ${kind.k} 이름 ${list.length}개를 태어난 해로 세웠습니다. 한가운데 나이테는 ${kind.median}년, 가장 오래된 이름은 ${kind.oldest.n}(${yearText(kind.oldest.y)}), 가장 어린 이름은 ${kind.youngest.n}(${yearText(kind.youngest.y)}). 출처: GenRank.com, ${WEEK}.`, bg: gz(Y1).pal.bg, fg: gz(Y1).pal.fg, body, og: 'og.png' }));
 }
 function namePage(it) {
-  const root = '../../', inTree = it.y >= model.Y0, g = gz(it.y), pal = inTree ? g.pal : PAL[4], mates = (inTree ? model.namesOf[it.y] : model.old).filter((x) => x !== it), age = Y1 - it.y;
+  const root = '../../', inTree = it.y >= model.Y0, g = gz(it.y), pal = inTree ? g.pal : PAL[4], mates = (inTree ? model.namesOf[it.y] : model.old).filter((x) => x !== it), age = ageOf(it.y);
   // a full ring can hold hundreds of names: a name's own page lists the twelve best ranked of them, in the ring's order
   const best = new Set(mates.slice().sort((p, q) => p.r - q.r).slice(0, 12)), shown = mates.filter((x) => best.has(x)), countWord = (n) => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'][n] || String(n);
-  const inner = `<h1>${esc(it.n)}</h1><p class="lead"><span class="n">${it.y}</span>년 ${esc(it.b)}. <span class="hj">${g.stem}${g.branch}</span> ${g.ko}년, ${g.el.adj} ${g.animal}의 해에 태어나 ${age > 0 ? `올해 ${numBare(age)}` : '올해 태어난 이름'}입니다.</p>
-<p>이번 주 AI 추천에서 <a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a>${basisUrl(it) ? ` · 태어난 해의 <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 Wikidata ↗</a>` : ''}</p>
+  const inner = `<h1>${esc(it.n)}</h1><p class="lead">${numY(it.y)}년${it.c ? ' 무렵' : ''} ${esc(it.b)}. <span class="hj">${g.stem}${g.branch}</span> ${g.ko}년, ${g.el.adj} ${g.animal}의 해에 태어나 ${age <= 0 ? '올해 태어난 이름' : age < 200 ? `올해 ${numBare(age)}` : `올해 <span class="n">${age.toLocaleString('en-US')}</span>살${it.c ? '쯤' : ''}`}입니다.</p>
+<p>이번 주 AI 추천에서 <a href="${esc(grName(it))}" target="_blank" rel="noopener">GenRank ${esc(it.cat)} <span class="n">${it.r}</span>위 ↗</a>${basisUrl(it) ? ` · 태어난 해의 <a href="${esc(basisUrl(it))}" target="_blank" rel="noopener">근거 ${esc(basisName(it))} ↗</a>` : ''}</p>
 <p><a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테로` : '고갱이로'}</a></p>
 <h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${mates.length}</span>개` : '같은 나이테에 선 이름은 아직 없습니다'}</h2>${mates.length ? `<ol class="rows">${shown.map((x) => row(root, x)).join('')}</ol>` : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:14px">순위가 앞선 ${countWord(shown.length)} 이름만 가나다순으로 적었습니다. 나머지 <span class="n">${mates.length - shown.length}</span>개는 <a href="${inTree ? `${root}y/${it.y}/` : `${root}pith/`}">${inTree ? `${it.y}년 나이테` : '고갱이'}</a>에 있습니다.</p>` : ''}`;
-  write(`n/${it.id}/index.html`, page({ root, pathname: `n/${it.id}/`, title: `${it.n}: ${it.y}년생, ${g.ko}년 ${g.animal}띠 | 동갑내기`, desc: `${it.n}${it.y >= 1 ? `: ${it.y}년 ${it.b}` : ''}. 이번 주 AI 추천에서 GenRank ${it.cat} ${it.r}위. ${mates.length ? `동갑은 ${mates.slice(0, 3).map((x) => x.n).join(', ')}${mates.length > 3 ? ' 외' : ''}.` : ''} 출처: GenRank.com, ${WEEK}.`, bg: pal.bg, fg: pal.fg, body: `${doc(root, inner)}\n${footer(root)}`, og: inTree ? `y/${it.y}/og.png` : 'og.png' }));
+  write(`n/${it.id}/index.html`, page({ root, pathname: `n/${it.id}/`, title: `${it.n}: ${yearText(it.y)}생, ${g.ko}년 ${g.animal}띠 | 동갑내기`, desc: `${it.n}: ${yearText(it.y)}${it.c ? ' 무렵' : ''} ${it.b}. 이번 주 AI 추천에서 GenRank ${it.cat} ${it.r}위. ${mates.length ? `동갑은 ${mates.slice(0, 3).map((x) => x.n).join(', ')}${mates.length > 3 ? ' 외' : ''}.` : ''} 출처: GenRank.com, ${WEEK}.`, bg: pal.bg, fg: pal.fg, body: `${doc(root, inner)}\n${footer(root)}`, og: inTree ? `y/${it.y}/og.png` : 'og.png' }));
 }
 function pithPage() {
-  const root = '../', inner = `<h1>고갱이: <span class="n">${model.Y0 - 1}</span>년과 그 전</h1><p class="lead">나이테는 ${model.Y0}년부터 셉니다. 그보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 <span class="n">${model.old.length}</span>개는 나무 한가운데 고갱이에 서 있습니다.</p><ol class="rows">${model.old.map((x) => row(root, x, { lead: `${x.y}년 · ${gz(x.y).ko}년` })).join('')}</ol>`;
+  const root = '../', inner = `<h1>고갱이: <span class="n">${model.Y0 - 1}</span>년과 그 전</h1><p class="lead">나이테는 ${model.Y0}년부터 셉니다. 그보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 <span class="n">${model.old.length}</span>개는 나무 한가운데 고갱이에 서 있습니다.</p><ol class="rows">${model.old.map((x) => row(root, x, { lead: `${yearText(x.y)} · ${gz(x.y).ko}년` })).join('')}</ol>`;
   write('pith/index.html', page({ root, pathname: 'pith/', title: `고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름 | 동갑내기`, desc: `${model.Y0}년보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 ${model.old.length}개: ${model.old.slice(0, 4).map((x) => x.n).join(', ')}. 출처: GenRank.com, ${WEEK}.`, bg: INK, fg: BONE, body: `${doc(root, inner)}\n${footer(root, { newer: model.Y0 })}`, og: 'og.png' }));
 }
 function aboutPage() {

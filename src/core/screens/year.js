@@ -123,7 +123,7 @@ export function createYear(L) {
     return { lines: [[chars.slice(0, cut).join('') + '…', 17, r1]], top: 60 + 21 };
   }
   const metaL = (it) => [TX('GenRank ' + it.cat + ' ', 11, 'SemiBold', -0.15), NUM(it.r, 13.5), TX('위', 11, 'SemiBold', -0.15)];
-  const metaR = (it) => [NUM(it.y, 13.5), TX(' ' + it.b + (it.qid ? ' · 근거 Wikidata' : it.src ? ' · 근거 ' + it.src : ''), 11, 'SemiBold', -0.15)];
+  const metaR = (it) => [NUM(it.y, 13.5), TX(' ' + it.b + (it.src ? ' · 근거 ' + it.src : it.qid ? ' · 근거 Wikidata' : ''), 11, 'SemiBold', -0.15)];
   const HEAD = 264;            // header of the names part: 간지, the line about 가나다순
   const CTRL_ALL = [['card', '카드 만들기', true], ['ics', '생일 알림', true], ['ray', '띠동갑 · 환갑', false]];
   const ctrlSegs = (s) => [[s, '13.5px PreBlack', -0.4]];

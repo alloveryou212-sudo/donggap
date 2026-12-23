@@ -36,7 +36,7 @@ concurrency:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Is the API key there?
         id: key
@@ -66,7 +66,7 @@ jobs:
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }} --details ${{ inputs.details || '900' }}
-      - name: Date the names with Wikidata
+      - name: Date the names with Wikidata and Wikipedia
         if: steps.key.outputs.set == 'yes'
         run: node scripts/match-years.mjs --minutes ${{ inputs.minutes || '40' }} --only ${{ inputs.only || '0' }}
       - name: Keep what was read (cache and site data) in the repository

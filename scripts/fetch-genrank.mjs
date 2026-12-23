@@ -36,13 +36,14 @@ async function api(pathname, params = {}) {
 const hostOf = (u) => { if (!u) return null; try { return new URL(/^[a-z]+:\/\//i.test(u) ? u : 'https://' + u).hostname.toLowerCase().replace(/^www\./, '') || null; } catch { return null; } };
 async function details() {
   const file = path.join(CACHE, 'entities.json'), want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(file, {});
-  const budget = Math.min(+arg('details', 0), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 60) : 0); let n = 0, shown = false;
+  const budget = Math.min(+arg('details', 0), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 60) : 0); let n = 0, shown = false, described = 0;
   const save = () => fs.writeFileSync(file, JSON.stringify(ents));
   for (const id of want) {
     if (ents[id] || n >= budget) continue;
     try {
       const r = await api(`/entities/${encodeURIComponent(id)}`, { language: LANG }), e = r.entity || r;
       if (!shown) { shown = true; console.log('fields of an entity answer:', Object.keys(e).join(', ')); }
+      if (described < 3 && e.description) { described++; console.log(`how GenRank describes a name (${e.name || id}): ${String(e.description).replace(/\s+/g, ' ').slice(0, 400)}`); }      // do the descriptions state a launch year? three are enough to see
       ents[id] = { host: hostOf(e.website || e.site?.host || e.site?.url || e.url), type: e.type || null, at: new Date().toISOString().slice(0, 10) }; n++;
     } catch (e) { if (e.quota) break; ents[id] = { missing: true, at: new Date().toISOString().slice(0, 10) }; }
     if (n && n % 50 === 0) save();
