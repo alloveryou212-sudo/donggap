@@ -1,6 +1,6 @@
 // Share card, 9:16 (drawn at 360x640, exported at 1080x1920). Story UI covers the top 250px and the bottom 340px, so those hold rings only.
 import { gz } from '../ganzhi.js';
-import { CL, T, TX, NUM, block, onArc, arcLine, runWidth, css } from '../kit.js';
+import { CL, T, TX, NUM, block, arcLine, runWidth } from '../kit.js';
 export const CW = 360, CH = 640, CM = 24;
 export function createCard(L) {
   const { model } = L;
@@ -13,8 +13,7 @@ export function createCard(L) {
     const t = T(ctx, G, fg), list = model.namesOf[year] || [];
     t([['同甲', '19px SerifBlack', -0.4], ['  동갑내기', '13.5px PreBold', -0.3]], 102, CM, { free: true });
     t([...L.weekSegs(), TX('에 AI가 부른 이름', 10.5)], 102, CW - CM, { align: 'right', free: true });
-    { const rB = G.rApex(224), gs = 122, gap = 67; ctx.save(); ctx.fillStyle = fg; ctx.font = css(`${gs}px SerifBlack`); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      [[g.stem, -1], [g.branch, 1]].forEach(([ch, side]) => { const m = ctx.measureText(ch); onArc(ctx, G, rB, CW / 2 + side * gap + (side < 0 ? 2 : -2), () => ctx.fillText(ch, -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, 0)); }); ctx.restore(); }
+    L.bigPair(ctx, G, g, fg, 224, 122, 65, { margin: 14 });      // the same pair as on the year's page: equal side margins from its true ink
     arcLine(ctx, G, 243, 0, CW, fg, 1.1);
     block(ctx, G, [[String(year), '58px N9', 0.3], [' ', '8px PreBlack'], ['년생과 동갑', '19px PreBlack', -0.8]], 299, CM - 2, fg);
     t([[`${g.el.adj} ${g.animal}`, '13.5px PreBold', -0.3]], 297, CW - CM, { align: 'right' });

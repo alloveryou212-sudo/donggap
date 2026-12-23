@@ -144,6 +144,33 @@ export function link(ctx, href, attrs, fn) { if (!href) return fn(); ctx.beginLi
 // an invisible arc-shaped target, so a thin label is still easy to tap
 export function hitArc(ctx, G, r, a0, a1, h) { if (!ctx.hit) return; ctx.hit(G.cx, G.cy, r, a0, a1, h); }
 
+// The ink of the ten stems and twelve branches in the serif face: each glyph's convex outline in em, as x,y pairs from the text origin (x right, y down).
+// Traced once from the font (out of the build: the face is fixed); it is what says where a leaning glyph's ink ends.
+const INK_HULL = {
+  '甲': [0.095,-0.813, 0.805,-0.825, 0.938,-0.721, 0.897,-0.231, 0.563,0.065, 0.53,0.083, 0.468,0.096, 0.416,0.096, 0.095,-0.181],
+  '乙': [0.098,-0.739, 0.723,-0.809, 0.861,-0.676, 0.973,-0.064, 0.969,-0.033, 0.953,-0.007, 0.916,0.015, 0.786,0.04, 0.63,0.045, 0.29,0.036, 0.224,0.022, 0.185,0.009, 0.13,-0.025, 0.091,-0.071, 0.072,-0.13, 0.071,-0.142],
+  '丙': [0.03,-0.774, 0.835,-0.868, 0.974,-0.762, 0.889,0, 0.873,0.036, 0.848,0.06, 0.792,0.084, 0.714,0.096, 0.098,0.098, 0.029,-0.77],
+  '丁': [0.815,-0.835, 0.963,-0.714, 0.963,-0.709, 0.552,0.029, 0.514,0.061, 0.47,0.079, 0.376,0.092, 0.217,-0.07, 0.041,-0.724],
+  '戊': [0.121,-0.675, 0.46,-0.854, 0.642,-0.836, 0.777,-0.815, 0.826,-0.791, 0.838,-0.78, 0.973,-0.608, 0.974,0.049, 0.963,0.069, 0.939,0.087, 0.916,0.095, 0.03,0.094, 0.024,0.089],
+  '己': [0.113,-0.77, 0.725,-0.844, 0.861,-0.739, 0.963,-0.05, 0.955,-0.005, 0.944,0.014, 0.92,0.034, 0.869,0.052, 0.771,0.064, 0.26,0.06, 0.198,0.045, 0.159,0.021, 0.138,-0.005, 0.119,-0.058, 0.114,-0.099],
+  '庚': [0.113,-0.767, 0.459,-0.855, 0.635,-0.843, 0.854,-0.807, 0.975,-0.703, 0.988,-0.406, 0.974,-0.05, 0.873,0.095, 0.031,0.094, 0.022,0.086],
+  '辛': [0.089,-0.691, 0.421,-0.855, 0.608,-0.841, 0.782,-0.787, 0.922,-0.68, 0.978,-0.411, 0.922,-0.199, 0.559,0.07, 0.505,0.09, 0.466,0.094, 0.422,0.094, 0.091,-0.193, 0.025,-0.421],
+  '壬': [0.085,-0.65, 0.723,-0.855, 0.871,-0.718, 0.976,-0.367, 0.938,0.026, 0.929,0.035, 0.914,0.039, 0.096,0.039, 0.089,0.013, 0.025,-0.379],
+  '癸': [0.115,-0.775, 0.403,-0.85, 0.555,-0.854, 0.718,-0.84, 0.851,-0.75, 0.983,-0.624, 0.984,-0.47, 0.956,-0.045, 0.836,0.098, 0.063,0.09, 0.058,0.079, 0.026,-0.345],
+  '子': [0.138,-0.754, 0.767,-0.833, 0.901,-0.716, 0.968,-0.381, 0.531,0.052, 0.491,0.074, 0.384,0.095, 0.375,0.095, 0.214,-0.061, 0.041,-0.371, 0.035,-0.394],
+  '丑': [0.117,-0.76, 0.681,-0.841, 0.821,-0.721, 0.99,-0.395, 0.965,0.03, 0.951,0.04, 0.051,0.041, 0.044,0.015, 0.026,-0.401],
+  '寅': [0.039,-0.623, 0.05,-0.642, 0.166,-0.787, 0.422,-0.856, 0.609,-0.844, 0.855,-0.782, 0.971,-0.671, 0.914,0.044, 0.904,0.061, 0.882,0.08, 0.84,0.095, 0.029,0.089],
+  '卯': [0.099,-0.774, 0.34,-0.858, 0.845,-0.796, 0.97,-0.7, 0.924,-0.16, 0.906,-0.121, 0.891,-0.106, 0.661,0.072, 0.619,0.089, 0.58,0.094, 0.084,0.096, 0.08,0.089, 0.025,-0.211],
+  '辰': [0.124,-0.834, 0.82,-0.863, 0.953,-0.756, 0.973,-0.411, 0.986,-0.039, 0.864,0.086, 0.03,0.098, 0.022,0.091],
+  '巳': [0.116,-0.815, 0.746,-0.83, 0.881,-0.726, 0.974,-0.049, 0.968,-0.015, 0.956,0.005, 0.927,0.028, 0.864,0.049, 0.754,0.06, 0.305,0.058, 0.233,0.044, 0.189,0.025, 0.159,0.001, 0.14,-0.024, 0.125,-0.059, 0.116,-0.107],
+  '午': [0.028,-0.371, 0.216,-0.856, 0.767,-0.765, 0.907,-0.656, 0.973,-0.357, 0.97,-0.352, 0.571,0.064, 0.534,0.084, 0.474,0.095, 0.42,0.095, 0.034,-0.344],
+  '未': [0.033,-0.449, 0.116,-0.66, 0.42,-0.854, 0.606,-0.836, 0.761,-0.752, 0.894,-0.649, 0.969,-0.436, 0.981,-0.138, 0.98,-0.129, 0.861,0.004, 0.465,0.095, 0.42,0.095, 0.028,0.022, 0.02,0.014],
+  '申': [0.104,-0.733, 0.417,-0.854, 0.608,-0.836, 0.802,-0.744, 0.932,-0.641, 0.894,-0.19, 0.54,0.07, 0.486,0.091, 0.464,0.095, 0.417,0.095, 0.104,-0.133],
+  '酉': [0.029,-0.749, 0.833,-0.846, 0.975,-0.736, 0.912,0.049, 0.904,0.056, 0.851,0.077, 0.811,0.083, 0.091,0.091],
+  '戌': [0.114,-0.686, 0.482,-0.853, 0.802,-0.816, 0.845,-0.795, 0.858,-0.782, 0.973,-0.619, 0.976,0.049, 0.961,0.072, 0.938,0.089, 0.914,0.095, 0.031,0.092, 0.024,0.086],
+  '亥': [0.026,-0.682, 0.419,-0.855, 0.608,-0.843, 0.831,-0.785, 0.97,-0.671, 0.921,0.039, 0.914,0.058, 0.891,0.083, 0.86,0.095, 0.036,0.094, 0.034,0.085]
+};
+
 // ---------- the tree, built from a model: { Y0, Y1, byYear: {year: count}, namesOf: {year: [name]}, week: {y, w} }
 export function createKit(model) {
   const { Y0, Y1 } = model;
@@ -198,18 +225,34 @@ export function createKit(model) {
       return a;
     });
   }
-  function bigPair(ctx, G, g, fg, by, gs, gap) {
-    const rB = G.rApex(by); if (!(rB > 1)) return;
-    const font = `${gs}px SerifBlack`, ms = [g.stem, g.branch].map((ch) => ink(ctx, ch, font));
-    const half = ms.map((m) => (m.l + m.r) / 2);
-    // equal side margins: the outer ink edges, after the lean, sit the same distance from the screen edges
-    const lean = Math.asin(gap / rB), extL = half[0] * Math.cos(lean) + gs * 0.08, extR = half[1] * Math.cos(lean) + gs * 0.08;
-    const dx = (extL - extR) / 2;
+  // The year's two characters, as large as the page holds. Each leans with the grain, and a leaning glyph reaches further out at its top
+  // than its width says: the outline (INK_HULL) tells where the ink really ends. The pair is then set so that both side margins are equal,
+  // and at least `margin` wide: first the two are brought together (a clear gap stays between them), then, if that is not enough, made smaller.
+  function pairPlan(ctx, G, g, by, gs, gap, o = {}) {
+    const rB = G.rApex(by), Wd = G.W || W, minM = o.margin ?? 12, minIn = o.inner ?? 14;
+    const reach = (ch, x, size) => {
+      const m = ink(ctx, ch, `${size}px SerifBlack`), h = INK_HULL[ch], phi = Math.asin(Math.max(-1, Math.min(1, (x - G.cx) / rB))), px = G.cx + rB * Math.sin(phi), co = Math.cos(phi), si = Math.sin(phi), x0 = -(m.r - m.l) / 2;
+      let lo = Infinity, hi = -Infinity; for (let i = 0; i < h.length; i += 2) { const X = px + (x0 + h[i] * size) * co - h[i + 1] * size * si; if (X < lo) lo = X; if (X > hi) hi = X; }
+      return { lo, hi };
+    };
+    let size = gs, half = gap, dx = 0, a, b;
+    const centre = () => { for (let i = 0; i < 8; i++) { a = reach(g.stem, Wd / 2 - half + dx, size); b = reach(g.branch, Wd / 2 + half + dx, size); dx += ((Wd - b.hi) - a.lo) / 2; } a = reach(g.stem, Wd / 2 - half + dx, size); b = reach(g.branch, Wd / 2 + half + dx, size); };
+    for (let n = 0; n < 60; n++) {
+      centre();
+      const short = minM - a.lo, inner = b.lo - a.hi; if (short <= 0.05) break;
+      if (inner - minIn > 0.1) half -= Math.min(short, (inner - minIn) / 2) * 0.9 + 0.05; else size -= 1;
+    }
+    return { rB, size, xs: [Wd / 2 - half + dx, Wd / 2 + half + dx], margin: [a.lo, Wd - b.hi], inner: b.lo - a.hi };
+  }
+  function bigPair(ctx, G, g, fg, by, gs, gap, o = {}) {
+    const rB = G.rApex(by); if (!(rB > 1)) return null;
+    const p = pairPlan(ctx, G, g, by, gs, gap, o), font = `${p.size}px SerifBlack`;
     ctx.save(); ctx.fillStyle = fg; ctx.font = css(font); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.beginRun?.();
-    [[g.stem, -1, ms[0]], [g.branch, 1, ms[1]]].forEach(([ch, side, m]) => onArc(ctx, G, rB, W / 2 + side * gap + dx, () => ctx.fillText(ch, -(m.r - m.l) / 2, 0)));
+    [g.stem, g.branch].forEach((ch, i) => { const m = ink(ctx, ch, font); onArc(ctx, G, rB, p.xs[i], () => ctx.fillText(ch, -(m.r - m.l) / 2, 0)); });
     ctx.endRun?.();
     ctx.restore();
+    return p;
   }
-  return { model, Y0, Y1, kn, cnt, th, Dd, cum, geom, needsKey, paintRings, brandRow, ringLabel, bigPair, best, weekSegs };
+  return { model, Y0, Y1, kn, cnt, th, Dd, cum, geom, needsKey, paintRings, brandRow, ringLabel, bigPair, pairPlan, best, weekSegs };
 }
