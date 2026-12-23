@@ -55,7 +55,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
   // 5. every page, every link
   const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about'];
   const data = JSON.parse(d.getElementById('pv-data').textContent); data.names.forEach((_, i) => keys.push('n' + i)); data.cards.forEach((y) => keys.push('c' + y));
-  let links = 0, inner = 0; const ext = new Map(), bad = [], idsOf = new Map();
+  let links = 0, inner = 0, ics = 0; const ext = new Map(), bad = [], idsOf = new Map();
   const ids = async (key) => { if (!idsOf.has(key)) { await PV.open(PV.pathOf(key)); idsOf.set(key, new Set([...(home.hidden ? view : home).querySelectorAll('[id]')].map((e) => e.id))); } return idsOf.get(key); };
   for (const key of keys) {
     await PV.open(PV.pathOf(key)); if (PV.at() !== PV.pathOf(key)) { bad.push(`${key}: did not open`); continue; }
@@ -65,12 +65,13 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     for (const href of todo) {
       links++; const to = PV.resolve(href);
       if (!to) { const h = new URL(href).host; ext.set(h, (ext.get(h) || 0) + 1); continue; }
-      inner++; const k = PV.keyOf(to.path); if (!k) { bad.push(`${key}: ${href} leads nowhere`); continue; }
+      inner++; const k = PV.keyOf(to.path); if (!k) { if (/\.ics$/.test(to.path)) { ics++; continue; } bad.push(`${key}: ${href} leads nowhere`); continue; }      // the calendar file is not in the preview: the shell says so in a toast
       if (to.hash && !(await ids(k)).has(to.hash)) bad.push(`${key}: ${href} has no #${to.hash}`);
       if (PV.at() !== PV.pathOf(key)) await PV.open(PV.pathOf(key));
     }
   }
   ok(`all ${keys.length} pages open; ${links} links, ${inner} inside the site, none broken`, bad.length === 0, bad.slice(0, 12).join(' | '));
+  console.log(`calendar files, which the preview does not carry: ${ics} links`);
   console.log('links to other sites:', [...ext].map(([h, n]) => `${h} ${n}`).join(', '));
   console.log('files fetched:', new Set(fetched).size, '| errors:', errs.length ? errs : 'none');
   process.exit(errs.length ? 1 : 0);

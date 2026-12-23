@@ -149,7 +149,7 @@ function pithPage() {
   write('pith/index.html', page({ root, pathname: 'pith/', title: `고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름 | 동갑내기`, desc: `${model.Y0}년보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 ${model.old.length}개: ${model.old.slice(0, 4).map((x) => x.n).join(', ')}. 출처: GenRank.com, ${WEEK}.`, bg: INK, fg: BONE, body: `${doc(root, inner)}\n${footer(root, { newer: model.Y0 })}`, og: 'og.png' }));
 }
 function aboutPage() {
-  const root = '../', src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ week: WEEK, total: model.total, undatedLine: (S.undated_count ?? model.undated) > 0 ? ` 해를 찾지 못한 이름 <span class="n">${S.undated_count ?? model.undated}</span>개는 세우지 않았습니다.` : '', y0: model.Y0, y1: Y1, kinds: model.kinds.length })[k] ?? '');
+  const root = '../', src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({ week: WEEK, total: model.total.toLocaleString('en-US'), undatedLine: (S.undated_count ?? model.undated) > 0 ? ` 해를 찾지 못한 이름 <span class="n">${(S.undated_count ?? model.undated).toLocaleString('en-US')}</span>개는 세우지 않았습니다. 대부분 Wikidata에 아직 항목이 없는 앱과 서비스입니다.` : '', y0: model.Y0, y1: Y1, kinds: model.kinds.length })[k] ?? '');
   write('about/index.html', page({ root, pathname: 'about/', title: '만든 방법: 동갑내기는 무엇을 어떻게 세웠나', desc: '동갑내기가 GenRank의 주간 AI 추천 데이터와 Wikidata의 태어난 해를 어떻게 맞추고, 나이테 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.', bg: BONE, fg: INK, body: `${doc(root, src)}\n${footer(root)}`, og: 'og.png' }));
 }
 function notFound() {

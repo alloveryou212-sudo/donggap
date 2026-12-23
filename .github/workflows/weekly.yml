@@ -80,4 +80,4 @@ jobs:
           git push
       - name: Build the site, to check that it builds
         if: steps.key.outputs.set == 'yes'
-        run: node scripts/build.mjs --no-images
+        run: node scripts/build.mjs   # with the card pictures, as the public build will make them
