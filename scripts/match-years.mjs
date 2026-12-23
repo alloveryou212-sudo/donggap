@@ -13,7 +13,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 5;      // answers made under older rules (a lower v, or none) are asked again
+const V = 6;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -89,13 +89,14 @@ if (classes['#roots'] !== ROOTS.join(' ')) { for (const k of Object.keys(classes
 const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {}, sites: new Set() }).get(q);
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
 // Two hosts: the same site (true), another site (false), or no telling (null).
-// zendesk.kr is zendesk.com's Korean door, so a country ending settles it; linear.app and linear.com are two companies, so two world endings do not.
+// Only the same host says yes. The same word under another ending says nothing: zendesk.kr is zendesk.com's Korean door,
+// but linear.co.jp, linear.com and linear.app are three companies.
 const CC = /\.(?:(?:co|or|ne|go|ac|com|net|org)\.)?(?:kr|jp|cn|tw|hk|uk|de|fr|es|it|nl|se|no|fi|dk|ru|br|in|au|ca|us|eu|sg|id|vn|th|mx)$/;
 const brandOf = (h) => { const p = h.replace(CC, '').split('.'); return p.length > 1 && !CC.test(h) ? p[p.length - 2] : p[p.length - 1]; };
 function siteMatch(a, b) {
   if (a === b || a.endsWith('.' + b) || b.endsWith('.' + a)) return true;
   const ba = brandOf(a), bb = brandOf(b);
-  if (ba === bb && ba.length >= 3) return CC.test(a) || CC.test(b) ? true : null;
+  if (ba === bb && ba.length >= 3) return null;
   if (a.split('.').includes(bb) || b.split('.').includes(ba)) return null;      // jtbc.co.kr and jtbc.joins.com
   return false;
 }
@@ -139,9 +140,16 @@ const HUMAN = 'Q5';
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
 //   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
 //      another site settles it against the item, unless the item is very widely linked (sites move) or the name is Korean (a Korean name rarely has a namesake of the same kind).
-//   2. An app dated only through "a company of this name" is the weakest match there is. Without a site match it stands only if the name
-//      is not an everyday word and the item is known on five wikis or more, or if the name is a coined one (BambooHR, ThoughtSpot) with a single item to its name.
-const LATIN = /^[\x20-\x7E]+$/, COINED = /[a-z][A-Z]|\d/;
+//   2. For apps the name alone is thin evidence. An everyday word (Tempo, Paradox, Front) or a short acronym (SSG, PASS) stands without a site match
+//      only if the item is very widely linked. And "a company of this name" is the weakest match there is: without a site match it stands only
+//      for a label (not an alias) that is no everyday word, on an item known on eight wikis or more, or for a coined name (BambooHR, New Relic) with a single item to it.
+const LATIN = /^[\x20-\x7E]+$/, COINED = /[a-z][A-Z]|\d|\S\s+\S/, ACRONYM = /^[A-Z]{2,5}$/;
+function appStands(e, f, strength, company) {
+  const vague = e.common || ACRONYM.test(e.n.shown);
+  if (!company) return !vague || f.links >= 20;
+  if (vague) return f.links >= 40;
+  return strength >= 2 && (f.links >= 8 || (COINED.test(e.n.shown) && e.cand.size === 1));
+}
 function choose(e, extra = {}) {
   const thisYear = new Date().getUTCFullYear(), kinds = [...new Set(e.cats.map((c) => c.wd))];
   const floor = e.cats.every((c) => c.min != null) ? Math.min(...e.cats.map((c) => c.min)) : null;      // a founder listed under business was not born in 619
@@ -159,7 +167,7 @@ function choose(e, extra = {}) {
     for (const { p: prof, first, w } of profiles) {
       if (!fits(f.types, prof)) continue;
       sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear || (floor != null && b.year < floor)) break;
-      if (w === 'software' && prof.b === '설립' && same !== true && latin && !pin?.qid && !(e.common ? false : f.links >= 5 || (COINED.test(e.n.shown) && e.cand.size === 1))) { namesake++; break; }
+      if (w === 'software' && same !== true && latin && !pin?.qid && !appStands(e, f, strength, prof.b === '설립')) { namesake++; break; }
       const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
       const score = f.links + strength * 10000 + hint + (first ? 4000 : 0) + (same ? 100000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };

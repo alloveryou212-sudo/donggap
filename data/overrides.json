@@ -28,5 +28,10 @@
   "name": "Python",
   "qid": "Q28865",
   "why": "프로그래밍 언어 Python"
+ },
+ "01d3cf7d-9f73-461b-98e0-ec6079068ee3": {
+  "name": "InVision",
+  "skip": true,
+  "why": "디자인 도구 InVision과 독일 회사 InVision AG는 이름만 같다"
  }
 }
