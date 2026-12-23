@@ -31,7 +31,7 @@ export function createReading(L) {
     ctx.fillStyle = BONE; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, h);      // outside the bark everything is sky, however wide the window
     paintOpen(ctx, L, G);
     const t = T(ctx, G, fg), n1 = gz(year + 1), rf = (G.fedge[year + 1][0] + G.fedge[year + 1][1]) / 2 - 3.4;
-    put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch, 11.5), sm('  ' + n1.ko)], rf, M, INK, { free: true });
+    put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch), sm('  ' + n1.ko)], rf, M, INK, { free: true });
     put(ctx, G, [sm('아직 자라지 않은 나이테')], rf, W - M, INK, { align: 'right', free: true });
     const yT = G.cy - G.edge[year][1], N = (n) => NUM(n.toLocaleString('en-US'), 15);
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });

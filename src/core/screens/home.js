@@ -41,7 +41,7 @@ export function createHome(L) {
     const G = L.geom(year, YT, HB, { real: true });
     L.paintRings(ctx, G, { bark: true });
     const t = T(ctx, G, fg), n1 = gz(year + 1), rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, sm = (s, w = 'SemiBold') => TX(s, 11.5, w, -0.15), md = (s, w = 'SemiBold') => TX(s, 12.5, w, -0.25);
-    put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch, 11.5), sm('  ' + n1.ko)], rm, M, INK);
+    put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch), sm('  ' + n1.ko)], rm, M, INK);
     put(ctx, G, [sm('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     // three lines of one size: 28, or as much smaller as the longest of them needs to keep inside the margins
     const LINES = ['AI가 이번 주에 추천한', '영화, 책, 사람, 앱을', '태어난 해의 나이테에 세웠습니다.'], hd = (x, v) => [[x, `${v}px PreBlack`, -1.2 * v / 28]];
@@ -54,7 +54,7 @@ export function createHome(L) {
     const yQ = 273, ask = [TX('몇 년생이세요?', 12.5, 'Bold', -0.25)];
     ctx.beginGroup?.('', ' id="yq"'); const q = t(ask, yQ, M); ctx.endGroup?.();
     if (ctx.beginGroup) { ctx.beginGroup('', ' id="yh" visibility="hidden" aria-hidden="true"'); arcRun(ctx, [sm('  ' + HINT)], G.cx, G.cy, q.r, 0, fg, { phi: q.phi1 }); ctx.endGroup(); }      // the page shows this while the example year stands
-    t([sm('올해 '), HJ(g.stem + g.branch, 12), sm(` ${g.ko}년 · `), HJ(g.stem, 12), sm(`${eun(g.ko[0])} ${g.el.why}`)], yQ, W - M, { align: 'right' });
+    t([sm('올해 '), HJ(g.stem + g.branch), sm(` ${g.ko}년 · `), HJ(g.stem), sm(`${eun(g.ko[0])} ${g.el.why}`)], yQ, W - M, { align: 'right' });
     // four slots of one width, each digit centred in its slot, so the page can swap digits without measuring anything.
     // Each slot is a box: four boxes in a row are read as a place to type a number.
     const DIG = '62px N9', advD = [...'0123456789'].map((d) => advs(ctx, d, DIG, 0).total), sw = Math.max(...advD) + 10;

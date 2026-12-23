@@ -93,7 +93,7 @@ export function createRay(L) {
         } else {      // the whole disc shows: its name across the heart, set straight
           const big = G.pith >= 74;
           flat(ctx, [['고갱이', `${big ? 21 : 16}px PreBlack`, big ? -0.8 : -0.6]], G.cx, G.cy + (big ? -2 : 5.5), BONE);
-          if (big) flat(ctx, [[String(Y0 - 1), '14.5px N8', 0.2], ['년과 그 전  ·  이름 ', '11.5px PreBold', -0.2], [String(n), '14.5px N8', 0.2], ['개', '11.5px PreBold', -0.2]], G.cx, G.cy + 16, BONE);
+          if (big) flat(ctx, [[String(Y0 - 1), '13.5px N8', 0.2], ['년과 그 전  ·  이름 ', '11.5px PreBold', -0.2], [String(n), '13.5px N8', 0.2], ['개', '11.5px PreBold', -0.2]], G.cx, G.cy + 16, BONE);
           if (href) hitArc(ctx, G, G.pith / 2, -3.1, 3.1, G.pith);
         }
       });

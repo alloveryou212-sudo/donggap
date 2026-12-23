@@ -34,9 +34,9 @@ export function css(f) {
   return c;
 }
 const fsz = (f) => parseFloat(f);
-export const HJ = (s, size = 11) => [s, `${size}px SerifBlack`, 0.3];
-export const NUM = (s, size = 13, w = 8) => [String(s), `${size}px N${w}`, 0.2];
-export const TX = (s, size = 10.5, w = 'SemiBold', tr = -0.1) => [s, `${size}px Pre${w}`, tr];
+export const HJ = (s, size = 12.5) => [s, `${size}px SerifBlack`, 0.3];
+export const NUM = (s, size = 13.5, w = 8) => [String(s), `${size}px N${w}`, 0.2];
+export const TX = (s, size = 11.5, w = 'SemiBold', tr = -0.15) => [s, `${size}px Pre${w}`, tr];
 
 // ---------- measuring (cached: the live stage asks for the same runs every frame)
 export function advs(ctx, s, font, track = 0) {
@@ -157,8 +157,8 @@ export function colourKey(ctx, G, yApex, fg, o = {}) {
   const a0 = Math.max(-CL, Math.asin(Math.max(-1, ((o.x0 ?? M) - G.cx) / r))), a1 = Math.min(CL, Math.asin(Math.min(1, ((o.x1 ?? (G.W || W) - M) - G.cx) / r))), gap = 7 / r, w = (a1 - a0 + gap) / 5;
   ELEMENTS.forEach((el, e) => {
     const p0 = a0 + e * w, p1 = p0 + w - gap, pal = PAL[e], cap = capsulePhi(ctx, G, r, p0, p1, 19, pal.bg, fg);
-    capLabel(ctx, G, cap, [HJ(STEMS[2 * e] + ' ' + STEMS[2 * e + 1], 12)], pal.fg, 4.4);
-    const segs = [HJ(el.han, 12), TX(' ' + el.color, 11.5, 'SemiBold', -0.15)], wd = runWidth(ctx, segs), r2 = r - 25;
+    capLabel(ctx, G, cap, [HJ(STEMS[2 * e] + ' ' + STEMS[2 * e + 1])], pal.fg, 4.4);
+    const segs = [HJ(el.han), TX(' ' + el.color)], wd = runWidth(ctx, segs), r2 = r - 25;
     arcRun(ctx, segs, G.cx, G.cy, r2, 0, fg, { phi: (p0 + p1) / 2 - wd / (2 * r2) });
   });
   return yApex + 25;
@@ -223,20 +223,21 @@ export function createKit(model) {
     if (o.bark && yc + 14 > Y1) { const w = 4.5; ctx.save(); ctx.beginPath(); ctx.arc(G.cx, G.cy, G.rOf(Y1 + 0.5) + w / 2 - 0.2, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = w; ctx.stroke(); ctx.restore(); }
     ctx.endGroup?.();
   }
-  const weekSegs = () => [NUM(model.week.y, 12.5), TX('년 ', 10.5), NUM(model.week.w, 12.5), TX('주', 10.5)];
+  // the week is said as a date, the day it began: 12월 20일 주
+  const weekSegs = () => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(model.week.start || ''); return m ? [NUM(+m[1]), TX('월 '), NUM(+m[2]), TX('일 주')] : [NUM(model.week.y), TX('년 '), NUM(model.week.w), TX('주')]; };
   function brandRow(ctx, G, fg, yApex, o = {}) {
     const t = T(ctx, G, fg);
     link(ctx, o.home, { label: '동갑내기 첫 화면' }, () => t([['同甲', '20px SerifBlack', -0.4], ['  동갑내기', '14px PreBold', -0.3]], yApex, o.M ?? M, { free: true }));
-    link(ctx, o.source, { label: '출처: GenRank.com', ext: true }, () => t([...(o.short ? [] : [TX('출처: GenRank.com  ·  ', 10.5, 'SemiBold')]), ...weekSegs()], yApex, (G.W || W) - (o.M ?? M), { align: 'right', free: true }));
+    link(ctx, o.source, { label: '출처: GenRank.com', ext: true }, () => t([...(o.short ? [] : [TX('출처: GenRank.com  ·  ')]), ...weekSegs()], yApex, (G.W || W) - (o.M ?? M), { align: 'right', free: true }));
   }
   const best = (y) => (model.namesOf[y] || []).slice().sort((a, b) => a.r - b.r)[0];
   // label a neighbour ring: it is a way to the next year, so it carries a chevron
   function ringLabel(ctx, G, y, o = {}) {
     const n = gz(y), r0 = G.rOf(y - 0.5), r1 = G.rOf(y + 0.5), rm = (r0 + r1) / 2 - 3.7, c = n.pal.fg, k = cnt(y);
-    const left = [NUM(y, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5)];
+    const left = [NUM(y), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch)];
     return link(ctx, o.href, { label: `${y}년 ${n.ko}년 나이테` }, () => {
       const b = best(y);
-      const right = o.future ? [TX('아직 자라지 않은 나이테', 10.5)] : k ? [TX(o.name && b ? b.n + (k > 1 ? ' 외 ' : '') : '이름 ', 10.5), ...(o.name && k === 1 ? [] : [NUM(o.name ? k - 1 : k, 12.5), TX('개', 10.5)])] : [TX('이름 없음', 10.5)];
+      const right = o.future ? [TX('아직 자라지 않은 나이테')] : k ? [TX(o.name && b ? b.n + (k > 1 ? ' 외 ' : '') : '이름 '), ...(o.name && k === 1 ? [] : [NUM(o.name ? k - 1 : k), TX('개')])] : [TX('이름 없음')];
       const both = runWidth(ctx, left) + runWidth(ctx, right) + (o.chev ? 15 : 0) + 18 <= 2 * CL * rm;      // deep in the tree the wedge holds only the year
       const a = both ? put(ctx, G, left, rm, M + (o.chev ? 15 : 0), c) : arcRun(ctx, left, G.cx, G.cy, rm, 0, c, { phi: -(runWidth(ctx, left) - (o.chev ? 13 : 0)) / (2 * rm) });
       if (o.chev) { const ph = a.phi0 - 9.5 / rm; atPhiUpright(ctx, G, rm + 4.2, ph, () => chev(ctx, 0, 0, 3.6, o.chev === 'up', c), TILT); }      // on a tight ring the label starts far round the arc: there the chevron stands upright

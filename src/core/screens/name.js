@@ -119,9 +119,9 @@ export function createName(L, Yr) {
       const old = age >= 200 ? (v) => [...big('올해 ', v), [N(age), `${v * 1.3}px N9`, 0], ...big(`살${it.c ? '쯤' : ''}`, v)] : (v) => big(age <= 0 ? '올해 태어난 이름' : `올해 ${numBare(age)}`, v);
       p.head(old, [27, 24, 21], y += 38);
       p.rule(y += 20);
-      p.out(U.genrank?.(it), `GenRank에서 ${it.n} 보기: ${it.cat} ${it.r}위`, [TX('GenRank ' + it.cat + ' ', 11, 'SemiBold', -0.15), NUM(it.r, 13.5), TX('위', 11, 'SemiBold', -0.15)], y += 25);
+      p.out(U.genrank?.(it), `GenRank에서 ${it.n} 보기: ${it.cat} ${it.r}위`, [TX('GenRank ' + it.cat + ' '), NUM(it.r), TX('위')], y += 25);
       const basis = U.basis?.(it);
-      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${it.y}년 ${it.b}, 근거 보기`, [TX('태어난 해의 근거 ' + (it.src || 'Wikidata'), 11, 'SemiBold', -0.15)], y += 21);
+      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${it.y}년 ${it.b}, 근거 보기`, [TX('태어난 해의 근거 ' + (it.src || 'Wikidata'))], y += 21);
       return p.caps([{ href: inTree ? U.year?.(it.y) : U.pith, label: inTree ? `${it.y}년 나이테로` : '고갱이로', solid: true }, { href: mates > 0 ? U.mates : null, label: `${inTree ? '동갑' : '이름'} ${N(mates)}`, aria: `같은 ${inTree ? '나이테' : '고갱이'}에 선 이름 ${mates}개 보기` }], y += 52, bg);
     }, U);
   }
@@ -153,7 +153,7 @@ export function createName(L, Yr) {
       p.head((v) => big('만든 방법', v), [58, 50, 44], 182);
       p.rule(206);
       const tx = (v) => TX(v, 12.5, 'SemiBold', -0.25), row = (k, segs, y) => { p.small([TX(k, 11.5, 'Black', -0.2)], y); p.small(segs, y, W - M, { align: 'right' }); };
-      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13), tx(`, ${g.el.color}`)], 258);
+      row('한 해', [tx('나이테 한 테')], 234); row('테의 색', [tx('그 해의 천간 · 올해는 '), HJ(g.stem, 13.5), tx(`, ${g.el.color}`)], 258);
       colourKey(ctx, G, 282, fg);      // the five colours, each with its two stems
       row('테의 두께', [tx('그 해에 태어나 AI가 아직 추천하는 이름 수')], 334); row('같은 테', [tx('동갑')], 358);
       p.rule(378);
@@ -167,7 +167,7 @@ export function createName(L, Yr) {
     return slice(mk, skyStage, (ctx, { G, bg, fg }, _U, memo) => {
       const p = pen(ctx, G, fg, memo), n = gz(Y1 + 1);
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
-      p.small([NUM(Y1 + 1, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
+      p.small([NUM(Y1 + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('아직 자라지 않은', v), [38, 34, 30], 176);
       p.head((v) => big('나이테입니다.', v), [38, 34, 30], 218);
       p.rule(242);

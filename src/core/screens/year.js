@@ -22,7 +22,7 @@ export function createYear(L) {
     L.paintRings(ctx, G, { bark: true, cut: YT + hb + BELOW });
     if (year + 1 > Y1) {
       const rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, n = gz(year + 1), INK = '#0E0D0B';
-      put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreMedium'], HJ(n.stem + n.branch, 11.5)], rm, M, INK); put(ctx, G, [TX('아직 자라지 않은 나이테', 10.5)], rm, W - M, INK, { align: 'right' });
+      put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  ' + n.ko)], rm, M, INK); put(ctx, G, [TX('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     } else L.ringLabel(ctx, G, year + 1, { chev: 'up', href: U.year?.(year + 1) });
     if (year - 1 >= L.Y0) L.ringLabel(ctx, G, year - 1, { chev: 'down', href: U.year?.(year - 1) });
     return { G, g, bg: g.pal.bg, fg: g.pal.fg };
@@ -100,7 +100,7 @@ export function createYear(L) {
           });
           ph = a1 + 8 / r;
         });
-        t([TX('가까운 나이테', 10.5, 'SemiBold')], 596, W / 2, { align: 'center' });
+        t([TX('가까운 나이테')], 596, W / 2, { align: 'center' });
       }
     }
     return G;
@@ -134,8 +134,8 @@ export function createYear(L) {
     const chars = Array.from(name); let cut = chars.length; while (cut > 4 && w(chars.slice(0, cut).join('') + '…', 17) > avail(G, r1) - 2) cut--;
     return { lines: [[chars.slice(0, cut).join('') + '…', 17, r1]], top: 60 + 21 };
   }
-  const metaL = (it) => [TX('GenRank ' + it.cat + ' ', 11, 'SemiBold', -0.15), NUM(it.r, 13.5), TX('위', 11, 'SemiBold', -0.15)];
-  const metaR = (it) => [NUM(it.y, 13.5), TX(' ' + it.b + (it.src ? ' · 근거 ' + it.src : it.qid ? ' · 근거 Wikidata' : ''), 11, 'SemiBold', -0.15)];
+  const metaL = (it) => [TX('GenRank ' + it.cat + ' '), NUM(it.r), TX('위')];
+  const metaR = (it) => [NUM(it.y), TX(' ' + it.b + (it.src ? ' · 근거 ' + it.src : it.qid ? ' · 근거 Wikidata' : ''))];
   const HEAD = 264;            // header of the names part: 간지, the line about 가나다순
   const CTRL_ALL = [['card', '카드 만들기', true], ['ics', '생일 알림', true], ['ray', '띠동갑 · 환갑', false]];
   const ctrlSegs = (s) => [[s, '13.5px PreBlack', -0.4]];
@@ -193,7 +193,7 @@ export function createYear(L) {
     const c1 = t([[g.stem + g.branch, '36px SerifBlack', -1.2]], 146, M - 1);
     const c2 = arcRun(ctx, [[String(year), '27px N9', 0]], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c1.phi1 + 10 / G.rApex(146) });
     arcRun(ctx, [TX(`${g.ko}년 · ${g.el.adj} ${g.animal}`, 12.5, 'Bold', -0.25)], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c2.phi1 + 9 / G.rApex(146) });
-    t([TX('이름 ', 11.5, 'Bold', -0.2), NUM(L.cnt(year), 14), TX('개', 11.5, 'Bold', -0.2)], 146, W - M, { align: 'right' });
+    t([TX('이름 ', 11.5, 'Bold', -0.2), NUM(L.cnt(year)), TX('개', 11.5, 'Bold', -0.2)], 146, W - M, { align: 'right' });
     grainLine(ctx, G, 166, fg, 1.1);
     t([['동갑이니까,', '29px PreBlack', -1.2]], 207, M - 1);
     t([['위아래 없이 가나다순.', '29px PreBlack', -1.2]], 242, M - 1);

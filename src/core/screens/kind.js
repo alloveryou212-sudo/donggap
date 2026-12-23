@@ -32,7 +32,7 @@ export function createKind(L) {
     const age = `올해 ${numCount(year - y)} 살`, half = ['절반은 이 해까지,', '절반은 이 해부터'];
     const said = (lines) => ({ n: lines.length, make: (rooms) => { const s = lines.map((x) => [sm(x)]); return s.every((x, i) => runWidth(ctx, x) <= rooms[i]) ? s : null; } });
     const bodies = it
-      ? [[1, 15], [1, 13.5], [2, 15], [2, 13.5], [2, 12], [3, 13.5], [3, 12], [4, 12], [5, 12]].map(([k, size]) => ({ n: k, make: (rooms) => nameLines(ctx, it.n, size, rooms) }))
+      ? [[1, 15], [1, 13.5], [2, 15], [2, 13.5], [2, 12.5], [3, 13.5], [3, 12.5], [4, 12.5], [5, 12.5]].map(([k, size]) => ({ n: k, make: (rooms) => nameLines(ctx, it.n, size, rooms) }))
       : [said([`${half.join(' ')} · ${age}`]), said([half[0], `${half[1]} · ${age}`]), said([half.join(' ')]), said(half), said([age])];
     const room = (r, mode) => (mode === 'left' ? avail(AX, r) : mode === 'flat' ? W - 2 * M : 2 * LIM * r), fits = (segs, r, mode) => runWidth(ctx, segs) <= room(r, mode);
     const lay = (hd, bd, mode) => {
@@ -53,7 +53,7 @@ export function createKind(L) {
       if (best) return best;
     }
     for (const bd of bodies) for (const mode of modes) for (const hd of heads) { const p = lay(hd, bd, mode); if (p) return p; }
-    return { lines: [[yr, r0 + 31.5], [[[it ? it.n : age, '12px PreBlack', -0.4]], r0 + 11.5]], mode: 'centre', t: 52 };
+    return { lines: [[yr, r0 + 31.5], [[[it ? it.n : age, '12.5px PreBlack', -0.4]], r0 + 11.5]], mode: 'centre', t: 52 };
   }
   function drawKind(ctx, kind, U = {}) {
     const year = Y1, g = gz(year), fg = g.pal.fg;
@@ -84,7 +84,7 @@ export function createKind(L) {
     ctx.fillStyle = BONE; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, h);      // outside the bark everything is sky, however wide the window
     paintOpen(ctx, L, G);
     const t = T(ctx, G, fg), n1 = gz(year + 1), rf = (G.fedge[year + 1][0] + G.fedge[year + 1][1]) / 2 - 3.4;
-    put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch, 11.5), sm('  ' + n1.ko)], rf, M, INK, { free: true });
+    put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch), sm('  ' + n1.ko)], rf, M, INK, { free: true });
     put(ctx, G, [sm('아직 자라지 않은 나이테')], rf, W - M, INK, { align: 'right', free: true });
     const yT = G.cy - G.edge[year][1];
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });
