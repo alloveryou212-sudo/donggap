@@ -99,8 +99,8 @@ const lit = (s, lang) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').repla
 const qidOf = (b) => b.value.slice(b.value.lastIndexOf('/') + 1);
 // who a list of people expects, which country a list of films is from, and what a word in the name's bracket asks for (all in data/kinds.json)
 const WALK = cfg.walks || {}, walksOf = (ns) => [...new Set(ns.flatMap((n) => WALK[n] || []))];
-const OCC = (cfg.occupations || []).map((o) => ({ re: new RegExp(o.match), roots: walksOf(o.walks) })), LANDS = (cfg.countries || []).map((o) => ({ re: new RegExp(o.match), is: o.is }));
-const BR_WALK = (cfg.bracketWalks || []).map((o) => ({ re: new RegExp(o.words), roots: walksOf(o.walks) })), BR_CLASS = (cfg.bracketClasses || []).map((o) => ({ re: new RegExp(o.words), roots: o.roots }));
+const OCC = (cfg.occupations || []).map((o) => ({ re: new RegExp(o.match), roots: walksOf(o.walks), few: o.walks.length <= 2 })), LANDS = (cfg.countries || []).map((o) => ({ re: new RegExp(o.match), is: o.is }));
+const BR_WALK = (cfg.bracketWalks || []).map((o) => ({ re: new RegExp(o.words), roots: walksOf(o.walks), few: o.walks.length <= 2 })), BR_CLASS = (cfg.bracketClasses || []).map((o) => ({ re: new RegExp(o.words), roots: o.roots }));
 const VERSION = /리메이크|리마스터|리부트|시즌\s*\d|\d\s*기(?![가-힣])|파트\s*\d|part\s*\d|season\s*\d|확장판|감독판|에디션|edition|DLC|개정판|실사/i;      // a bracket that names one version of a thing
 const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.props))], ROOTS = [...new Set([...Object.values(cfg.profiles).flat().flatMap((p) => [...p.roots, ...(p.not || [])]), ...Object.values(WALK).flat(), ...BR_CLASS.flatMap((o) => o.roots)])].sort();
 
@@ -323,7 +323,7 @@ function appStands(e, f, strength, company) {
 }
 const fitsWalk = (occ, roots) => [...occ].some((o) => roots.some((r) => o === r || classes[`${o}>${r}`]));
 // what the name's lists of people expect: walks of life, or null where anyone fits (역사적 인물, 종교 지도자)
-function walksFor(e) { const roots = []; for (const c of e.cats) { if (!PEOPLE.has(c.wd)) continue; const o = OCC.find((x) => x.re.test(c.key)); if (!o) return null; roots.push(...o.roots); } return roots.length ? roots : null; }
+function walksFor(e) { const roots = []; let few = true; for (const c of e.cats) { if (!PEOPLE.has(c.wd)) continue; const o = OCC.find((x) => x.re.test(c.key)); if (!o) return null; roots.push(...o.roots); few = few && o.few; } if (!roots.length) return null; roots.few = few; return roots; }
 function landsFor(e) { const s = new Set(); for (const c of e.cats) for (const l of LANDS) if (l.re.test(c.key)) for (const q of l.is) s.add(q); return s.size ? s : null; }
 // A person. Names of people are shared more than any other (three singers called 김다현, a politician and a lecturer called 조정식), so the name alone is not enough:
 //   the bracket's word, if there is one ("트로트 가수", "코미디언"), must fit what Wikidata says the person does;
@@ -338,7 +338,9 @@ function personStands(e, qid, f, strength) {
   if (fitsWalk(f.occ, roots)) {
     const rivals = humans.filter((q) => q !== qid && fitsWalk(fact(q).occ, roots));
     if (rivals.length && !(wikiB && !rivals.some((q) => e.wiki.has(q)))) return 'more than one person of this name fits the list';
-    return wikiB || f.links >= (shared || acr ? 8 : 3) ? null : 'too little known to tell from a namesake';
+    // (a list of one walk of life — scientists, athletes, politicians — and the only namesake of that walk, with an article of their own: 박남규 the chemist at the head of the science list)
+    const alone = roots.few && !e.need.occ && !acr && !!(hangul(e.n.shown) ? f.art.ko : f.art.en);
+    return wikiB || f.links >= (shared || acr ? (alone ? 3 : 8) : 3) ? null : 'too little known to tell from a namesake';
   }
   if (e.need.occ) return strength >= 3 && wikiB ? null : 'not the person the bracket names';
   if (f.occ.size) return 'a person of another walk of life';
@@ -416,7 +418,7 @@ function choose(e, extra = {}) {
       if (e.n.hintYear != null && Math.abs(b.year - e.n.hintYear) > 1 && !pinned) { no(`the name itself says ${e.n.hintYear}`); break; }      // "리틀 포레스트 (2014년 일본 영화)" is not the film of 2018
       if (PEOPLE.has(w) && typed && b.prop !== 'lead' && lk && !pinned) {      // a person or a group: the article's infobox is held against the item's date
         if (!lead) e.leads.push(lk);
-        else { const ly = leadYear(lead, human); if (ly != null && Math.abs(ly - b.year) > 1) { differ = `${b.year} on the item, ${ly} in the article`; no(`its sources disagree: ${differ}`); break; } }
+        else { const ly = b.year >= 1000 ? leadYear(lead, human) : null; /* the reader of infoboxes sees four-digit years only: nothing before 1000 is held against it */ if (ly != null && Math.abs(ly - b.year) > 1) { differ = `${b.year} on the item, ${ly} in the article`; no(`its sources disagree: ${differ}`); break; } }
       }
       const score = f.links + strength * 10000 + (wikiB ? 5000 : 0) + (e.n.hintYear != null ? 50000 : 0) + (first ? 4000 : 0) + (same ? 100000 : 0) + (b.prop === 'lead' ? -2000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       const c = { score, wikiB, same, qid, year: b.year, md: b.md, prop: b.prop, b: what, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(b.prop === 'lead' ? { wiki: lk } : {}), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };
@@ -462,7 +464,9 @@ async function matchChunk(chunk) {
   await learn(chunk);
   await settle(chunk);
   // 5. names nothing fitting was filed under: the wiki's own search, which forgives spacing, marks and a longer title
-  const lost = chunk.filter((e) => /^no item/.test(years[e.id]?.none || '') && !(overrides[e.id] || overrides[e.slug])?.qid && (e.cats[0].rank <= 10 || e.cats.some((c) => c.wd !== 'software'))), found = [];
+  // (a name with a bracket whose every candidate was turned away is searched too: "러브레터 (1995년 영화)" is filed under a title the lookups above do not guess)
+  const astray = (e) => /^no item/.test(years[e.id]?.none || '') || (/^a namesake/.test(years[e.id]?.none || '') && (e.need.told || e.n.hintYear != null));
+  const lost = chunk.filter((e) => astray(e) && !(overrides[e.id] || overrides[e.slug])?.qid && (e.cats[0].rank <= 10 || e.cats.some((c) => c.wd !== 'software'))), found = [];
   for (const e of lost) {
     if (Date.now() > DEADLINE) { for (const x of lost.slice(lost.indexOf(e))) years[x.id].v = 0; break; }      // out of time: these are asked again next run
     const lang = hangul(e.n.shown) ? 'ko' : 'en', text = words(e.n.full).join(' '); if (text.length < 2) continue;

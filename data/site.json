@@ -5,9 +5,9 @@
 "categories_complete":true,
 "names_read":7110,
 "same_thing_twice":89,
-"sources":{"wikidata":2887,"page":931,"infobox":184},
-"undated_count":3019,
-"undated_why":{"a namesake, or no way to tell":135,"no item with this name":2331,"its sources disagree":1,"item found, no date on it":172,"no item of a fitting kind":374,"set aside by hand":6},
+"sources":{"wikidata":2889,"page":931,"infobox":184},
+"undated_count":3017,
+"undated_why":{"a namesake, or no way to tell":134,"no item with this name":2331,"item found, no date on it":172,"no item of a fitting kind":374,"set aside by hand":6},
 "pending":0,
 "names":[
 {"n":"센과 치히로의 행방불명","r":1,"k":"영화","cat":"영화 및 시네마","catKey":"content-film","slug":"센과-치히로의-행방불명","y":2001,"b":"개봉","qid":"Q155653","d":"07-20"},
@@ -114,6 +114,7 @@
 {"n":"이카운트 ERP","r":1,"k":"소프트웨어","cat":"재무 및 회계 소프트웨어","catKey":"software-finance","slug":"이카운트-erp","y":1999,"b":"출시","srcUrl":"https://en.wikipedia.org/wiki/ECOUNT_ERP","src":"위키백과"},
 {"n":"뱅크샐러드","r":1,"k":"소프트웨어","cat":"가계부 및 개인 재무 앱","catKey":"software-finance-budgeting","slug":"뱅크샐러드","y":2014,"b":"출시","srcUrl":"https://newstomato.com/ReadNews.aspx?no=497147","src":"newstomato.com"},
 {"n":"손택스 앱","r":1,"k":"소프트웨어","cat":"세금 신고 소프트웨어","catKey":"software-finance-tax","slug":"손택스-앱","y":2012,"b":"출시","srcUrl":"https://appgoblin.info/apps/kr.go.nts.android","src":"appgoblin.info"},
+{"n":"박남규","r":1,"k":"사람","cat":"과학 및 학계","catKey":"people-science","slug":"박남규","y":1960,"b":"출생","qid":"Q41222059","d":"09-03"},
 {"n":"굿닥","r":1,"k":"소프트웨어","cat":"건강 및 피트니스 앱","catKey":"software-health","slug":"굿닥","y":2012,"b":"출시","srcUrl":"https://www.sidae.com/article/2022092717252689030","src":"sidae.com"},
 {"n":"나이키 트레이닝 클럽","r":1,"k":"소프트웨어","cat":"피트니스 및 운동 앱","catKey":"software-health-fitness","slug":"나이키-트레이닝-클럽","y":2009,"b":"출시","srcUrl":"https://appgoblin.info/apps/301521403","src":"appgoblin.info"},
 {"n":"마보","r":1,"k":"소프트웨어","cat":"명상 및 마음챙김 앱","catKey":"software-health-meditation","slug":"마보","y":2016,"b":"출시","srcUrl":"https://www.tech42.co.kr/%ed%98%84%ec%9e%ac%ec%99%80-%ea%b4%80%ea%b3%84-%eb%a7%ba%eb%8a%94-%eb%b2%95%ec%9d%84-%ec%95%84%ec%8b%9c%eb%82%98%ec%9a%94-%eb%aa%85%ec%83%81-%ec%95%b1-%eb%a7%88%eb%b3%b4-%ec%9c%a0%ec%a0%95/","src":"tech42.co.kr"},
@@ -127,6 +128,7 @@
 {"n":"OBS Studio","r":1,"k":"소프트웨어","cat":"PC 유틸리티","catKey":"software-lifestyle-pc-utilities","slug":"obs-studio","y":2012,"b":"출시","qid":"Q21707789","d":"09-01"},
 {"n":"카카오페이지","r":1,"k":"소프트웨어","cat":"웹툰 및 웹소설 플랫폼","catKey":"software-entertainment-webtoon","slug":"카카오페이지","y":2013,"b":"시작","qid":"Q21463262"},
 {"n":"제14대 달라이 라마","r":1,"k":"사람","cat":"종교 및 영적 지도자","catKey":"people-religious","slug":"제14대-달라이-라마","y":1935,"b":"출생","qid":"Q17293","d":"07-06"},
+{"n":"무함마드","r":1,"k":"사람","cat":"역사적 인물","catKey":"people-historical","slug":"무함마드","y":571,"b":"출생","qid":"Q9458","d":"04-22","c":1},
 {"n":"Tinder","r":1,"k":"소프트웨어","cat":"데이팅 앱","catKey":"software-social-dating","slug":"tinder-2","y":2012,"b":"출시","qid":"Q15078152","d":"09-15"},
 {"n":"Google Meet","r":1,"k":"소프트웨어","cat":"화상 회의 도구","catKey":"software-social-video","slug":"google-meet-2","y":2017,"b":"출시","qid":"Q56669074"},
 {"n":"인스타그램","r":1,"k":"소프트웨어","cat":"디지털 광고 플랫폼","catKey":"software-marketing-ads","slug":"인스타그램","y":2010,"b":"출시","qid":"Q209330","d":"10-06"},
@@ -4014,11 +4016,9 @@
 {"n":"이영현","r":50,"k":"음악","cat":"발라드 및 R&B","catKey":"content-music-ballad","slug":"이영현","y":1981,"b":"출생","qid":"Q16091016","d":"12-25"}
 ],
 "undated":[
-{"n":"박남규","cat":"과학 및 학계","r":1,"why":"a namesake, or no way to tell"},
 {"n":"인아웃","cat":"영양 및 식단 관리 앱","r":1,"why":"a namesake, or no way to tell"},
 {"n":"네이버 지도","cat":"라이프스타일 및 유틸리티","r":1,"why":"no item with this name"},
 {"n":"전지적 독자 시점 (웹툰)","cat":"웹툰","r":1,"why":"a namesake, or no way to tell"},
-{"n":"무함마드","cat":"역사적 인물","r":1,"why":"its sources disagree"},
 {"n":"온하이","cat":"산업별 전문 소프트웨어","r":1,"why":"no item with this name"},
 {"n":"XpERP","cat":"부동산 소프트웨어","r":1,"why":"no item with this name"},
 {"n":"Maus","cat":"만화 및 그래픽 노블","r":2,"why":"item found, no date on it"},
@@ -4313,6 +4313,8 @@
 {"n":"디시인사이드 자동차 갤러리","cat":"온라인 커뮤니티","r":18,"why":"no item with this name"},
 {"n":"홍이모","cat":"디지털 크리에이터","r":18,"why":"no item with this name"},
 {"n":"네이버 앱","cat":"비대면 진료 및 병원 예약 앱","r":18,"why":"no item with this name"},
-{"n":"해커스토익","cat":"언어 학습 앱","r":18,"why":"no item of a fitting kind"}
+{"n":"해커스토익","cat":"언어 학습 앱","r":18,"why":"no item of a fitting kind"},
+{"n":"작전명 순정","cat":"웹툰","r":18,"why":"no item with this name"},
+{"n":"노자","cat":"종교 및 영적 지도자","r":18,"why":"item found, no date on it"}
 ]
 }
