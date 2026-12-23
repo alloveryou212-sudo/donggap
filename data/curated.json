@@ -1,1 +1,2750 @@
-{}
+{
+ "84f6006c-2fbb-44cf-8090-1eb365fb68c4": {
+  "name": "Fusion 360",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://www.autodesk.com/products/fusion-360/blog/were-celebrating-6-years-of-fusion-360/",
+  "note": "Autodesk cloud CAD/CAM tool; Autodesk's own blog says 'In 2013, Fusion 360 officially launched as a commercial product' (a pre-release beta was shown in late 2012)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "246eee90-5387-4cc3-8e82-82786da1126c": {
+  "name": "Jasper",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://research.contrary.com/company/jasper",
+  "note": "AI writing tool Jasper (first sold as Conversion.ai, then Jarvis); Contrary Research profile says 'In January 2021, they launched the first version of Jasper'",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "4136bd0c-d7de-433f-aac1-f5c95333c047": {
+  "name": "헤이젠",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/HeyGen",
+  "note": "AI avatar video tool HeyGen (earlier Surreal / Movio); Wikipedia says the company was founded in 2020 and 'The HeyGen app launched in September 2022'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0754bc8c-21c2-46ed-9745-dbc5515bfb0a": {
+  "name": "Runway",
+  "year": 2018,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Runway_(company)",
+  "note": "AI video generation company and tool Runway; Wikipedia says 'The company was founded in 2018'; no first product launch year is given, so founding year used",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "445da440-8193-4991-ba4b-53140e3a4a9b": {
+  "name": "OpusClip",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://opus.pro/blog/celebrating-2-years-of-opusclip-from-the-best-ai-clipping-tool-to-the-best-ai-growth-tool-for-video-creators",
+  "note": "AI video clipping tool OpusClip; the maker's two-year anniversary post (June 2025) says 'Since launching in June 2023'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a7e3c925-dd08-438d-9a58-13e4ad75e4d1": {
+  "name": "마이크로소프트 365 코파일럿",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/microsoft-365-copilot-is-generally-available/3969331",
+  "note": "Microsoft 365 Copilot, AI assistant in the Microsoft 365 apps; Microsoft's post of 1 Nov 2023 says 'Starting today, Microsoft 365 Copilot is generally available for enterprise customers worldwide'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "89f06150-fe83-4b99-904f-25d975024174": {
+  "name": "Adobe Podcast",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Adobe_Enhanced_Speech",
+  "note": "Adobe's web audio tool Adobe Podcast; Wikipedia's article on its Enhance Speech tool (podcast.adobe.com/enhance) gives 'Launched: December 2022'; the page covers that tool and does not name Adobe Podcast as a whole",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "f9baf29a-a5a3-47c4-b4bd-6d6489fb3ab1": {
+  "name": "Adobe Firefly",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Adobe_Firefly",
+  "note": "Adobe's generative AI image tool Firefly; Wikipedia says 'It was initially released as a public beta in March 2023'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "85737a4a-25c7-436d-b16a-615e93b694d2": {
+  "name": "Ideogram",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Ideogram_(text-to-image_model)",
+  "note": "AI image generator Ideogram; Wikipedia says 'It was first released with its 0.1 model on August 22, 2023' (infobox says 29 August 2023, same year)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4b85a528-2b19-4993-951e-1d38b929ee46": {
+  "name": "Photoroom",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://photoroom.com/company",
+  "note": "AI photo editing / background removal app Photoroom; the company page says 'Created in 2020'; Sacra's profile says founded 2019 and 'officially launched in February 2020', so launch year 2020 used",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "21088e0a-1178-45e3-8de7-0b9d8a24cd73": {
+  "name": "GitHub Copilot Free",
+  "year": 2024,
+  "b": "출시",
+  "source": "https://code.visualstudio.com/blogs/2024/12/18/free-github-copilot",
+  "note": "Free plan of the GitHub Copilot coding assistant; VS Code blog of 18 Dec 2024 announces 'an all new free plan for GitHub Copilot, available for everyone today in VS Code'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cad74508-73bb-4d79-9e46-e988382d84ab": {
+  "name": "Codex (AI 코딩 에이전트)",
+  "year": 2025,
+  "b": "출시",
+  "source": "https://openai.com/index/introducing-codex/",
+  "note": "OpenAI's Codex coding agent (not the 2021 Codex model); OpenAI's 'Introducing Codex' post of 16 May 2025 launches it as a research preview, 'Available to ChatGPT Pro, Business, and Enterprise users today'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bffc32d9-a812-4a4c-8530-fb67543be829": {
+  "name": "ClovaNote",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.fnnews.com/news/202011291203253181",
+  "note": "Naver's AI voice recording and transcription service Clova Note; Financial News article of 29 Nov 2020 reports that Naver launched it",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "71ca7d29-ab4c-45b8-b14e-80da00a0cad0": {
+  "name": "Fathom AI Notetaker",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://www.businesswire.com/news/home/20220124005098/en",
+  "note": "AI meeting notetaker Fathom; press release 'Fathom Launches With $4.7M in Seed Funding' (24 Jan 2022, date read from the release id) announces the launch 'today' and says 'Founded in 2020'; launch year used, an earlier beta is not ruled out",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "2bcb802b-eb7e-4388-9cad-84eaf71ee710": {
+  "name": "Fireflies.ai",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://venturebeat.com/business/fireflies-ai-launches-meeting-transcription-and-automated-task-assignment-service",
+  "note": "AI meeting notetaker Fireflies.ai; VentureBeat of 18 Oct 2018 reports the launch of its web app that anybody can use (before that enterprise customers only) and says the company was founded in 2016; first year open to the public used",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "6f996e54-3993-4792-9df5-ffb42bc7b7e3": {
+  "name": "Otter.ai",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Otter.ai",
+  "note": "AI meeting transcription service Otter.ai; Wikipedia says the company was founded as AISense in 2016 and debuted its first Otter app at Mobile World Congress in 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5d92c1a7-aaaa-4200-b268-9b23ffb86e95": {
+  "name": "Granola (앱)",
+  "year": 2024,
+  "b": "출시",
+  "source": "https://www.granola.ai/blog/announcement",
+  "note": "AI notepad for meetings Granola; the maker's post 'Introducing Granola' of 22 May 2024 says 'Our launch today is our first step'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7083e135-7052-436a-aae5-3f86deba88c8": {
+  "name": "HubSpot CRM",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://www.demandgenreport.com/industry-news/hubspot-unveils-crm-at-inbound-2014/22662/",
+  "note": "HubSpot's free CRM; Demand Gen Report of 17 Sep 2014 says it was unveiled at INBOUND 2014 and 'is currently in public beta for hundreds of HubSpot customers'; HubSpot's own release put the wider launch in early 2015; first public beta year used",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "dc4962e9-7b1b-40a8-8b9c-4cd4b498fbba": {
+  "name": "Zoho CRM",
+  "year": 2005,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Zoho_CRM_(application)",
+  "note": "Zoho's customer relationship management software; Wikipedia says 'Zoho CRM was launched in 2005' (infobox release year 2005)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "771d1663-1b14-4ad3-b560-1cc4ced61907": {
+  "name": "Terraform",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Terraform_(software)",
+  "note": "HashiCorp's infrastructure-as-code tool; Wikipedia infobox gives release 28 July 2014 and the text says 'Terraform was launched by HashiCorp in 2014'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3ee4c775-b798-47a3-9b72-ede5027fc791": {
+  "name": "GitHub Actions",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://techcrunch.com/2019/08/08/github-actions-is-now-a-ci-cd-service/",
+  "note": "GitHub's workflow automation / CI-CD service; TechCrunch of 8 Aug 2019 says 'Ten months ago, GitHub launched Actions' (launch link dated 16 Oct 2018), with general availability planned for 13 Nov 2019; first launch year used",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bd1cd18c-9034-4140-8d67-e9a8c914b7cd": {
+  "name": "SAP Korea S/4HANA",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/SAP_S/4HANA",
+  "note": "SAP's ERP suite S/4HANA (as sold by SAP Korea); Wikipedia says it 'launched on 3 February 2015 at the New York Stock Exchange'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6edf4fac-c814-4e86-a090-05964cada1ca": {
+  "name": "Amaranth 10",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.etoday.co.kr/news/view/2024589",
+  "note": "Douzone Bizon's integrated ERP / groupware product Amaranth 10; Etoday article of 11 May 2021 reports that Douzone Bizon launched it",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5677cf12-0069-4536-b695-b7fccb7c8340": {
+  "name": "Okta",
+  "year": 2009,
+  "b": "설립",
+  "source": "https://okta.com/company/",
+  "note": "Identity and access management company and service Okta; its company page says 'In 2009, co-founders Todd McKinnon and Frederic Kerrest created a new category with Identity-as-a-Service'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0f509e3c-76e7-470b-91dc-610c23c756c5": {
+  "name": "토스플레이스",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://toss.im/tossfeed/article/tossplace-launching",
+  "note": "Toss Place payment terminal and store-management (POS) program; Toss press release of 7 March 2023 announces the official launch, after a five-month pilot in about 200 stores",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "16d4b85d-6344-4aef-9785-6b2733031a3a": {
+  "name": "티오더",
+  "year": 2019,
+  "b": "설립",
+  "source": "https://m.etnews.com/20230921000420",
+  "note": "Korean tablet table-ordering platform T-order; ETnews says the company was founded in January 2019 and began as an ordering service",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0d9919d0-8067-4fcc-8a37-b2b7f7ca47c7": {
+  "name": "SEMrush",
+  "year": 2008,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Semrush",
+  "note": "SEO and online-visibility SaaS platform Semrush; Wikipedia infobox gives Founded: 2008 (no separate first-release year stated)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4ea7d4de-cd8f-4386-ae6e-9540f71ac49f": {
+  "name": "Ahrefs",
+  "year": 2010,
+  "b": "설립",
+  "source": "https://www.ahrefs.com/media-kit",
+  "note": "SEO toolset Ahrefs; the company's own media kit says it was founded in 2010 by Dmytro Gerasimenko",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8401eb99-c510-4818-b122-86ae53dba911": {
+  "name": "Screaming Frog SEO Spider",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://www.screamingfrog.co.uk/our-story/",
+  "note": "Website crawler for SEO audits; Screaming Frog's own history page says the SEO Spider was released to the public in 2010",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7ddde2b4-d18f-42dc-9357-49cb790765b8": {
+  "name": "Framer",
+  "year": 2014,
+  "b": "설립",
+  "source": "https://techcrunch.com/?p=1743880",
+  "note": "Interactive design and prototyping tool Framer; TechCrunch (Nov 2018) says Koen Bok and Jorn van Dijk left to found Framer in 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8e715d6f-2f74-4ec7-aa75-eeb27aff69b8": {
+  "name": "Axure RP",
+  "year": 2003,
+  "b": "출시",
+  "source": "https://en.everybodywiki.com/Axure_Software",
+  "note": "Wireframing and prototyping tool Axure RP; EverybodyWiki says Axure Software Solutions was founded in 2002 and released Axure RP in 2003",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7c7e0ab5-0233-4469-b0ca-7068233f2cc2": {
+  "name": "ProtoPie",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://techcrunch.com/2020/02/24/protopie-helps-designers-translate-their-work-to-engineering-without-the-hassles",
+  "note": "Interaction prototyping tool ProtoPie (Studio XID, Korea); TechCrunch says the product first launched in January 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "39a108f1-9495-482e-80ea-2bba0d6ad3c4": {
+  "name": "Proton VPN",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Proton_VPN",
+  "note": "VPN service by Proton AG; Wikipedia says Proton VPN is a VPN service launched in 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "78e11acb-c4b3-4215-b6c3-2bb51166f44f": {
+  "name": "ExpressVPN",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/ExpressVPN",
+  "note": "VPN service ExpressVPN; Wikipedia infobox gives Launched: 2009 and says it was founded in 2009",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2fd1fdb3-91b1-4967-b862-6253588aebda": {
+  "name": "Mullvad",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Mullvad",
+  "note": "Swedish VPN service Mullvad; Wikipedia says it was launched in March 2009 by Amagicom",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d5c4ab0d-abcc-4511-b0c4-2d3e9be950d4": {
+  "name": "뱅크샐러드",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://newstomato.com/ReadNews.aspx?no=497147",
+  "note": "Korean personal-finance service Banksalad (Rainist); NewsTomato interview of 11 Sep 2014 says the web beta service started 'last March' (2014); the mobile app followed in March 2017 per later press, so the first public year is taken",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "bb5226f7-c7c3-4f1c-b8cb-2e844f69d171": {
+  "name": "편한가계부",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://apps.apple.com/kr/app/%ED%8E%B8%ED%95%9C%EA%B0%80%EA%B3%84%EB%B6%80-classic-pc-%EA%B0%80%EA%B3%84%EB%B6%80/id395153197",
+  "note": "Korean household account book app by RealByte; App Store page of the original (Classic) app says it has ranked no. 1 in the Finance category since October 2010 (no explicit release date stated)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "33899bf8-f72c-4a75-b77c-893ca7dd604f": {
+  "name": "아이부자 (하나은행 용돈 관리 앱)",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.metroseoul.co.kr/article/20210629500025",
+  "note": "Hana Bank allowance-management app for children and parents; Metro Seoul reports on 29 June 2021 that Hana Bank launched the app",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b5275985-d1db-4f3a-a9ba-7da39d614c3d": {
+  "name": "굿닥",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://www.sidae.com/article/2022092717252689030",
+  "note": "Korean hospital search and booking app Goodoc; Money S says it was founded in 2012 and started its hospital booking/search service in 2012",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1a488868-f103-4ecf-a70f-c9563804a1f2": {
+  "name": "Hevy",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://www.hevyapp.com/launch-press-release/",
+  "note": "Workout tracker app Hevy; the maker's launch press release is dated 16 November 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "491186d7-5e10-4a6c-b880-f36fad1e3d3b": {
+  "name": "Fieldwire",
+  "year": 2013,
+  "b": "설립",
+  "source": "https://hilti.com/content/hilti/W1/US/en/company/news/press-releases/2021-fieldwire-joins-hilti.html",
+  "note": "Construction jobsite management app Fieldwire; Hilti's 2021 acquisition press release says 'Founded in 2013', and Fieldwire's own about page says it has served North America since 2013",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3e68114d-338d-4e30-bcd2-4f5a57b1dd02": {
+  "name": "Buildertrend",
+  "year": 2006,
+  "b": "설립",
+  "source": "https://buildertrend.com/press-releases/buildertrend-at-20-transforming-residential-construction/",
+  "note": "Residential construction management software Buildertrend; the company's own 20th-anniversary press release (Feb 2026) says it was founded in 2006",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "97cccfbf-fd8f-4e99-a494-d7b4d8e9322b": {
+  "name": "Contractor Foreman",
+  "year": 2017,
+  "b": "설립",
+  "source": "https://www.builtinla.com/company/contractor-foreman",
+  "note": "Construction management software Contractor Foreman; Built In company profile gives Year Founded: 2017 (a Workyard page also says founded in 2017); no maker or news page found",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "9ef8ba02-6b95-4b0f-9929-b0d900512207": {
+  "name": "RISS",
+  "year": 1998,
+  "b": "출시",
+  "source": "https://hangyo.com/news/article.html?no=17692",
+  "note": "Korean academic research information service RISS run by KERIS; Hangyo (Korea Education Newspaper, 2006) says the RISS service was opened in 1998",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "ce8ccf1b-a472-47f3-b2f2-c4e72c024a86": {
+  "name": "채널톡",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://zdnet.co.kr/view/?no=20230923121150",
+  "note": "Korean business messenger / customer-support SaaS Channel Talk; ZDNet Korea says Channel Talk was introduced in 2017 by Channel Corporation (founded 2014)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cb61b61e-aba8-4574-8e0e-73e1d9031003": {
+  "name": "Freshdesk",
+  "year": 2010,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Freshworks",
+  "note": "Cloud helpdesk software Freshdesk; Wikipedia says Freshworks was founded in 2010 in Chennai as Freshdesk (no separate product launch year stated)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "af6e9ace-47fc-4f4a-ab8b-0d66ab8041a8": {
+  "name": "Zoho Desk",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.destinationcrm.com/Articles/CRM-News/CRM-Across-the-Wire/Zoho-Launches-Zoho-Desk-114912.aspx",
+  "note": "Zoho's help desk software Zoho Desk; destinationCRM reports on 21 Nov 2016 that Zoho launched Zoho Desk, a rearchitected help desk product (Zoho's own community post says Zoho Desk turns 10 in 2026)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f7153309-bf3b-4b77-83dc-ac8d65b828b8": {
+  "name": "열품타",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://namu.moe/w/%EC%97%B4%EC%B9%B4",
+  "note": "Korean study-timer app Yeolpumta (열정 품은 타이머, YPT); Namuwiki says the app was released on 11 November 2018; no better source found",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "0bd6b146-fde6-41d2-832d-613596088c33": {
+  "name": "포레스트",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Forest_(application)",
+  "note": "Focus-timer app Forest by Seekrtech; Wikipedia says it was first released on iOS in May 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "581796e3-9699-4528-a330-a96addc283d1": {
+  "name": "콴다",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/QANDA",
+  "note": "Korean AI homework-help app QANDA by Mathpresso; Wikipedia says QANDA was launched in January 2016 (company founded June 2015)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b71945a5-485f-453f-88fe-9c4b6b31a4f8": {
+  "name": "듀오링고",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Duolingo",
+  "note": "Language-learning app Duolingo; Wikipedia says a private (invite-only) beta began in November 2011 and it launched to the general public on 19 June 2012; the public launch year is taken",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b6c5c111-5747-4a08-a6f9-5a0193045fa1": {
+  "name": "Miricanvas",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://www.newswire.co.kr/newsRead.php?no=939570",
+  "note": "Korean web-based design tool Miricanvas by Miridih; the company's Feb 2022 press release says Miricanvas was introduced in 2019 and officially launched in July 2019 after a trial period of about a year",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8bf800f4-357e-4d50-85a9-0b8d861126a1": {
+  "name": "Daouoffice",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://www.inews24.com/view/808466",
+  "note": "Korean groupware by Daou Technology; iNews24 article of 12 March 2014 reports Daou Tech released the new groupware solution 'Daouoffice'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e3f614a1-fffb-4105-ac52-d72fb408fe87": {
+  "name": "네이버웍스",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://www.ajunews.com/view/20201117095542971",
+  "note": "Naver's business collaboration suite (Works Mobile); Aju News says the Naver Works service was launched in Korea in January 2013 (company spun off 2015, paid from 2016)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "878fd972-3732-4fb5-9740-8b9cfcffdb80": {
+  "name": "카카오워크",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.kakaocorp.com/page/detail/8823",
+  "note": "Kakao Enterprise's work platform Kakao Work; Kakao press release dated 16 September 2020 announces its launch that day",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "02c3ce7d-ebc8-45da-b477-5ef13f664de4": {
+  "name": "뉴플로이",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://news.mtn.co.kr/news-detail/2020041015245968032",
+  "note": "Korean attendance and payroll automation service by Newploy (formerly Purunbam); MTN says the service (then named Albam) launched in September 2014; the company took the name Newploy in July 2020",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "8d652753-ca8c-4d2c-8e13-7bb2040e205c": {
+  "name": "Bubble",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Bubble_(programming_language)",
+  "note": "No-code web app builder Bubble; Wikipedia says Bubble was founded by Emmanuel Straschnov and Josh Haas in 2012 in New York (Bubble's own blog adds a first paying customer in December 2012)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1cdaf9f0-b928-416f-a09d-83d8677805d8": {
+  "name": "Glide",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://medium.com/glideapps/announcing-glide-amazing-apps-from-google-sheets-a874594c81a",
+  "note": "No-code app builder Glide (glideapps); the company's own announcement post of 12 February 2019 says 'Today we're launching Glide'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1c3e6012-a945-49a1-a46a-0e7f3edd6e1a": {
+  "name": "FlutterFlow",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.theregister.com/2021/09/22/an_easier_way_to_flutter/",
+  "note": "Low-code builder for Flutter apps; The Register (22 September 2021) says FlutterFlow was launched in May (2021)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c8568758-9096-402c-af95-cf1978a598f8": {
+  "name": "Softr",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.producthunt.com/posts/softr",
+  "note": "No-code web app builder Softr; its Product Hunt page says 'Launched in 2020' (ranked #2 of the week of 25 August 2020). TechCrunch says the company started in 2019; Softr's blog dates the web-app platform launch to early 2021",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7477e41b-bf97-4e09-b2f7-52951e88ab12": {
+  "name": "Tableau",
+  "year": 2003,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Tableau_Software",
+  "note": "Data visualization software company Tableau; Wikipedia says Tableau was formally founded in January 2003 (no page found stating the first product release year)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cc04df21-3902-47c8-80fb-d6b9d9061804": {
+  "name": "큐브리드",
+  "year": 2008,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/CUBRID",
+  "note": "Korean open-source relational DBMS CUBRID; Wikipedia gives the release as 20 November 2008, with version 1.0 (first stable release) in October 2008. ZDNet Korea says the company CUBRID was founded in 2006 and the DBMS business goes back to the early 1990s",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "4a197ca1-d8bd-4721-9cd3-ce9a9407904e": {
+  "name": "SQLite",
+  "year": 2000,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/SQLite",
+  "note": "Embedded SQL database engine; Wikipedia says version 1.0 of SQLite was released in August 2000 (infobox: 17 August 2000)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "099f8751-6dd4-449c-93dc-b64748d53f84": {
+  "name": "스카이피플",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://apps.apple.com/KR/app/id1191259452",
+  "note": "Korean verified-profile dating app SkyPeople by H Society; the maker's App Store description says the service first launched in 2015",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "79d3f97c-4146-42ac-8b27-02c379ad658a": {
+  "name": "Hinge",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Hinge_(app)",
+  "note": "Dating app Hinge; Wikipedia infobox gives the release as 2012 and Hinge's own timeline says Justin McLeod created Hinge in 2012 (the mobile version launched in February 2013)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "75b8e020-93c9-4876-a0dc-822a04b8d3d5": {
+  "name": "클립스튜디오",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Clip_Studio_Paint",
+  "note": "Celsys drawing software Clip Studio Paint; Wikipedia says it was released on 31 May 2012 (predecessor Comic Studio dates from 2001)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bb28d43d-c684-459b-a15c-5f3f313e64f7": {
+  "name": "ibis Paint X",
+  "year": 2011,
+  "b": "출시",
+  "source": "https://ibispaint.com/information.jsp?newsID=2",
+  "note": "Mobile drawing app ibisPaint by ibis Inc.; the maker's news page dates ibisPaint ver. 1.0.1 to 24 June 2011, and EverybodyWiki says ibisPaint was released in 2011",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "185f2b51-360a-4b30-8d4e-f7f88dac455e": {
+  "name": "MediBang Paint",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://medibangpaint.com/en/9-years-of-medibang-paint",
+  "note": "Free drawing and manga app MediBang Paint; the maker's '9 years of MediBang Paint' page (27 November 2023) says MediBang was conceived in summer 2014, first released as CloudAlpaca that November, and relaunched as MediBang Paint in June 2015; first public use taken as 2014",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "8ce6936b-8d51-4d4f-9889-cab4da81e6be": {
+  "name": "Google Ads",
+  "year": 2000,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_Ads",
+  "note": "Google's advertising platform (formerly AdWords); Wikipedia says Google launched AdWords in 2000 (infobox: 24 October 2000)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f0614530-4c0d-4587-8d30-87737385e452": {
+  "name": "Google Colab",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_Colab",
+  "note": "Google's hosted Jupyter notebook service (Colaboratory); Wikipedia infobox gives release 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "eaee16d3-5121-435a-b589-deed5463156b": {
+  "name": "Google Vertex AI",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Vertex_AI",
+  "note": "Google Cloud machine learning platform; announced at Google I/O and released as generally available on May 18, 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "08a76bc6-d8e9-4f2c-8b30-9a29e4ef9bc7": {
+  "name": "Azure Machine Learning",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://www.pcworld.com/article/431939/microsoft-launches-machine-learning-as-an-azure-service.html",
+  "note": "Microsoft's cloud machine learning service; first launched as a public preview in June 2014 (general availability followed in 2015)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a88fcdd0-c9fd-47ff-a32a-3432a14275bb": {
+  "name": "Scikit-learn",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Scikit-learn",
+  "note": "Python machine learning library; began as a 2007 Google Summer of Code project (infobox says June 2007), first public release v0.1 beta on February 1, 2010",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "1e176576-0f8a-4aa3-9373-5bed1830e1d9": {
+  "name": "마보",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.tech42.co.kr/%ed%98%84%ec%9e%ac%ec%99%80-%ea%b4%80%ea%b3%84-%eb%a7%ba%eb%8a%94-%eb%b2%95%ec%9d%84-%ec%95%84%ec%8b%9c%eb%82%98%ec%9a%94-%eb%aa%85%ec%83%81-%ec%95%b1-%eb%a7%88%eb%b3%b4-%ec%9c%a0%ec%a0%95/",
+  "note": "Korean mindfulness meditation app Mabo; Android version released August 2016",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8df60e3e-1955-4dd1-b925-9f15a7695671": {
+  "name": "Insight Timer",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://www.starterstory.com/insight-timer-breakdown",
+  "note": "Meditation app; page says it launched in 2009 as the first meditation timer app on the App Store (its profile field lists 2010; builtin.com lists founded 2009)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "ba159df4-0681-4d1e-80b9-37d01d57ad98": {
+  "name": "Calm",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Calm_(company)",
+  "note": "Meditation and sleep app and its company; Calm was founded on May 4, 2012 (no separate app launch date given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "40b36bd3-1411-4aed-aeed-808841631f7e": {
+  "name": "Headspace",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://www.wikiwand.com/en/articles/Headspace_(company)",
+  "note": "Meditation app; first version of the Headspace app launched in 2012 (the company was incorporated in May 2010)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8e1afe9b-73c5-4cbc-8128-bd3f2c7ecc8d": {
+  "name": "코끼리",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/804246/",
+  "note": "Korean meditation app Kokkiri by Maeum Sueop; article of March 2020 says it was released in August of the previous year (2019)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1981d44f-214e-43b0-b07e-6640ac06c440": {
+  "name": "Prometheus",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://prometheus.io/blog/2016/01/26/one-year-of-open-prometheus-development/",
+  "note": "Open-source monitoring system from SoundCloud; project's own blog says it started as an open-source project on GitHub in 2012 (publicly announced only in January 2015)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "c663c326-6cca-45cb-99f1-f321cd4b0155": {
+  "name": "Grafana",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Grafana",
+  "note": "Open-source analytics and monitoring dashboard; first released by Torkel Odegaard in January 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1c20bcde-b5a9-4de2-89ce-a8c0073c58c5": {
+  "name": "알리고",
+  "year": 2015,
+  "b": "설립",
+  "source": "https://thevc.kr/alipeople",
+  "note": "Korean bulk SMS and KakaoTalk notification sender Aligo; its operator Alipeople is listed as established February 2015 (no separate service launch date given)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "214b3f02-f37f-4023-abe6-44d791d0680c": {
+  "name": "NHN Cloud",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://company.nhncloud.com/about",
+  "note": "Korean cloud platform (formerly TOAST Cloud); company history says the OpenStack public cloud service launched in December 2014 (separate company established April 2022)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "edef172d-2b01-4995-91ab-e00ed4af6b68": {
+  "name": "Microsoft Defender",
+  "year": 2005,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Microsoft_Defender_Antivirus",
+  "note": "Microsoft's built-in antivirus (Windows Defender); first public beta as Microsoft AntiSpyware on January 6, 2005, final Windows Defender release on October 23, 2006",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "d9b1a433-e8f3-4824-b3cf-6b067e05dbe4": {
+  "name": "V3 Lite",
+  "year": 2008,
+  "b": "출시",
+  "source": "https://m.boannews.com/html/detail.html?idx=13260",
+  "note": "AhnLab's free antivirus for home users; article of December 19, 2008 says official service began that day after about three weeks of open beta",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "afc65321-f348-4474-b93d-bc7b94c9e242": {
+  "name": "Bitdefender Mobile Security",
+  "year": 2011,
+  "b": "출시",
+  "source": "https://www.bitdefender.com/en-us/news/bitdefender-announces-mobile-security-beta-2099",
+  "note": "Bitdefender's antivirus app for Android; press release of May 16, 2011 launches the public beta, installable from Android Market",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f90273a5-66ec-4f63-8d66-f48c2296016c": {
+  "name": "아실",
+  "year": 2014,
+  "b": "설립",
+  "source": "https://news.mtn.co.kr/news-detail/2021120813513827111",
+  "note": "Korean apartment real-transaction-price app/service Asil; MTN says developer Jeon Byeong-ok founded Asil in 2014 (no launch year stated; iOS app followed in 2017)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "b460452d-c3e5-4efa-a038-74f54a141829": {
+  "name": "다방",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://www.ajunews.com/view/20150421090155596",
+  "note": "Korean room/real-estate listing app Dabang (Station3); Aju News says it appeared on the market in July 2013",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "63c06242-7d2b-4dca-b892-69d5bbe4c781": {
+  "name": "OneTab",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://thenextweb.com/news/tnw-pick-of-the-day-onetab-for-chrome-condenses-all-your-tabs-into-a-single-list-to-save-memory",
+  "note": "Tab-management browser extension OneTab; TNW covered OneTab for Chrome on 12 March 2013 as freshly highlighted on Hacker News (page shows availability in 2013, does not state a release date)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "4b18c6d3-4077-46ff-b442-15c63a60674e": {
+  "name": "Immersive Translate",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://immersivetranslate.com/blog/immersive-translate-chrome-favorites-of-2024/",
+  "note": "Bilingual web-page translation browser extension Immersive Translate; maker's blog says it was listed (launched) in October 2022",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bf73cac7-7c33-4599-a373-0d7b8366f1da": {
+  "name": "닥터나우",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/846626/",
+  "note": "Korean telemedicine and medicine-delivery app Doctor Now; VentureSquare refers to its launch in December 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3665f9cf-527a-47cc-8dea-b9414deb3045": {
+  "name": "똑닥",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://dealsite.co.kr/articles/44256",
+  "note": "Korean hospital booking/check-in app Ddocdoc by Vbros; news article dated 6 Oct 2015 reports the launch of the Ddocdoc app (booking service added later, around 2017)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d2155b10-2512-44f1-8d4e-7140e8b22f5e": {
+  "name": "나만의닥터",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.mt.co.kr/future/2023/05/22/2023051811453897195",
+  "note": "Korean telemedicine app My Doctor by Merakiplace; Money Today says the company was incorporated in August 2021 and launched the app in December 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4ee7e611-23c2-4fe2-af52-24c9a51d9b53": {
+  "name": "모두닥",
+  "year": 2017,
+  "b": "설립",
+  "source": "https://thevc.kr/modoodoc",
+  "note": "Korean verified hospital-review and booking app Modoodoc; THE VC startup database lists the company's founding date as 2017-09-28 (no launch date stated)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "70faa841-4d93-4f96-bb32-dfa65d15b262": {
+  "name": "프로톤 패스",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://techcrunch.com/2023/06/28/proton-launches-its-password-manager-proton-pass/amp",
+  "note": "Proton's password manager Proton Pass; TechCrunch reports the official launch to everyone on 28 June 2023 (beta unveiled April 2023)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cbfb411c-a306-42eb-8606-b4b916c21a42": {
+  "name": "NordPass",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/NordPass",
+  "note": "Password manager NordPass by Nord Security; Wikipedia says it was launched in 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "283ab21f-8d24-4cee-8b0c-e541566ecf2a": {
+  "name": "Looker Studio",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Looker_Studio",
+  "note": "Google's dashboard/reporting tool Looker Studio (formerly Google Data Studio); Wikipedia says it was announced and released on 15 March 2016, free version May 2016",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b0cd2f3b-09ae-4bd2-8ebd-323df846df07": {
+  "name": "Looker",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Looker_(company)",
+  "note": "BI platform and company Looker (now Google Cloud); Wikipedia says it was founded in Santa Cruz in January 2012 (no separate product launch date stated)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "afd5aee0-b0c6-4505-85eb-c7eabc9c4475": {
+  "name": "Metabase",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://www.metabase.com/blog/unveiling-metabase.md",
+  "note": "Open-source business intelligence tool Metabase; maker's blog post of 21 October 2015 announces 'Today, we're open sourcing Metabase'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "effb5a8b-d590-484b-a48d-233a7dec1c2f": {
+  "name": "SNOW",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Snow_(app)",
+  "note": "Korean selfie camera/photo app Snow; Wikipedia says it was launched in September 2015 by Camp Mobile",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "ebb2fd24-cfee-410d-bc9c-71af60fc2041": {
+  "name": "라이트룸",
+  "year": 2006,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Adobe_Lightroom",
+  "note": "Adobe's photo editing/organising software Lightroom, taken as the product line; Wikipedia says an early version was released to the public as a Mac-only beta on 9 Jan 2006 and 1.0 shipped 19 Feb 2007 (first public year taken; the cloud-based app now called Lightroom dates from Oct 2017, mobile 2014)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "35a11c71-a71e-4d16-ab8f-a0ef63060fcb": {
+  "name": "어도비 라이트룸 클래식",
+  "year": 2006,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Adobe_Lightroom",
+  "note": "Adobe Lightroom Classic, the original desktop Lightroom renamed in Oct 2017; Wikipedia says the first public (Mac-only) beta came out on 9 Jan 2006 and version 1.0 shipped on 19 Feb 2007 (first public year taken)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "ba7dafdd-963d-4860-9f8a-5d27315b1269": {
+  "name": "셀메이트",
+  "year": 2013,
+  "b": "설립",
+  "source": "https://thevc.kr/sellmate",
+  "note": "Korean shopping-mall integrated management solution Sellmate; page says the company Sellmate was founded August 2013 (2013-08-14); no separate product launch date documented",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "5088bea0-8666-4414-afe5-94e0fbfd0ff3": {
+  "name": "이지어드민",
+  "year": 2004,
+  "b": "설립",
+  "source": "https://thevc.kr/pimz",
+  "note": "Korean shopping-mall integrated management solution EzAdmin by Pimz; page says the company Pimz was founded June 2004 (2004-06-02); no separate product launch date documented",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "f2693c2b-61fe-40db-bb6f-89c2a6c5f140": {
+  "name": "SKT '에이닷 전화'",
+  "year": 2024,
+  "b": "출시",
+  "source": "https://news.sktelecom.com/207708",
+  "note": "SK Telecom AI call app 'A. Phone'; SKT press release of 14 Oct 2024 says T전화 is renamed and rebranded as 에이닷 전화 with AI call features (year of the rebrand; the app it continues, T전화, is older)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7395bd54-2ae3-442f-bf59-84cbb62987eb": {
+  "name": "시티즌코난",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.wikitree.co.kr/articles/1166778",
+  "note": "Korean police voice-phishing prevention app Citizen Conan; article cites the project report recording '2021년 9월 24일 시티즌코난 오픈' (opened 24 Sep 2021)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "d0ef88aa-86db-45d9-bf2e-9b9f85809c6a": {
+  "name": "T전화",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://www.etoday.co.kr/news/view/891520",
+  "note": "SK Telecom call platform app T Phone; article of 27 Mar 2014 says it was first unveiled on 23 January and had been out for about two months",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4816f0e4-974b-40c4-99c4-41fb84c1a191": {
+  "name": "Speak",
+  "year": 2016,
+  "b": "설립",
+  "source": "https://techcrunch.com/?p=2443775",
+  "note": "AI English/language-learning speaking app Speak; TechCrunch says 'Speak was founded in 2016 by Connor Zwick and Andrew Hsu' (another article dates its Korean market entry to 2019)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "0fa0035e-fed2-4857-91a9-d897e7a8c03e": {
+  "name": "TVING",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/TVING",
+  "note": "Korean video streaming service TVING; Wikipedia says it was launched on May 31, 2010, by CJ HelloVision",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "26386c8a-724d-4d9f-a1e3-76bda22592a9": {
+  "name": "브루",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://voyagerx.com/en/",
+  "note": "AI video editor Vrew by VoyagerX; maker's site says the developer joined in February 2018, prototyped Vrew in 2 weeks and launched the service in 5 months (so mid-2018; the year is derived, not written as a plain launch date)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "12875c43-bb85-41fa-ad5e-b455d36eb45f": {
+  "name": "필모라",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Wondershare_Filmora",
+  "note": "Wondershare Filmora video editing software; Wikipedia says it was initially released as Video Studio Express in 2010 (infobox Release: 2010)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8dcd7a24-8e07-41ac-bd5c-f2fa1393b72b": {
+  "name": "필라이즈",
+  "year": 2021,
+  "b": "설립",
+  "source": "https://www.mt.co.kr/future/2023/08/26/2023082502555418450",
+  "note": "Korean supplement/diet management app Pillyze; Money Today says Pillyze was founded in 2021 (app launch date not stated, only '14 months after launch' as of Aug 2023)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "61c5ab51-89c2-4638-83eb-0eb969843af2": {
+  "name": "마이피트니스팔",
+  "year": 2005,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/MyFitnessPal",
+  "note": "Calorie and nutrition tracking app MyFitnessPal; Wikipedia says it officially launched in September 2005 (infobox Release: 2005)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "973e0f34-0c01-4dd7-8261-a0f9c5fb70a1": {
+  "name": "FatSecret",
+  "year": 2007,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Fatsecret",
+  "note": "Calorie counter and diet tracking service FatSecret; Wikipedia infobox gives Release: 2007 (company founded 2006 in Melbourne)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1e551d2a-c546-4155-a401-4b781ed6b894": {
+  "name": "밀리그램",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/851948/",
+  "note": "Korean diet/weight record app Milligram by Kilo; article says '밀리그램은 2020년 5월 출시 이후' (since its launch in May 2020)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "84dc2389-13c9-4c72-99b6-2cf05f3bc064": {
+  "name": "Microsoft Clarity",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://clarity.microsoft.com/blog/clarity-turns-five/",
+  "note": "Microsoft's free web behaviour analytics tool Clarity; its own blog says 'When Clarity launched in late 2020' (general availability was announced 28 Oct 2020, after a pre-release period whose start the pages do not date)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "ca5121b1-69b3-4ffe-8def-4449e719e8ae": {
+  "name": "PostHog",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://posthog.com/hogpedia/history-of-posthog",
+  "note": "Open-source product analytics platform PostHog; maker's site says the company was founded 23 January 2020 and released the first version on Hacker News four weeks after the first line of code",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "127e3714-1a12-4fe1-8a4e-6d15723217c6": {
+  "name": "Mixpanel",
+  "year": 2009,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Mixpanel",
+  "note": "Product analytics service Mixpanel; Wikipedia says Mixpanel was founded by Suhail Doshi and Tim Trefren in 2009 (infobox Founded: 2009)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bf96402c-cbc0-49fe-8046-cbb3e2024129": {
+  "name": "Cafe24",
+  "year": 2003,
+  "b": "출시",
+  "source": "https://m.etnews.com/20210402000035?SNS=00002",
+  "note": "Korean e-commerce platform Cafe24; article says the company was founded in 1999, began an IT infrastructure business in 2002 and entered the e-commerce shopping-mall solution market in 2003 (the founding year would be 1999)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "29ee5ff4-41fd-46ca-9eb0-12f4c92c5a68": {
+  "name": "스마트스토어",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://www.mt.co.kr/living/2020/05/12/2020051014342833804",
+  "note": "Naver's seller store platform Smart Store; article says Naver revamped Store Farm into Smart Store in 2018; the predecessor Store Farm replaced ShopN in June 2014 and ShopN opened in 2012, so 2014 is the alternative if the predecessor counts",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "a3d87b6c-09c0-44b8-807d-36da45e967f4": {
+  "name": "레몬베이스",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://byline.network/2022/02/16-180/",
+  "note": "Korean performance-management SaaS Lemonbase; article says the service launched in April 2020 (company formed 2018)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "62b12f61-2e30-4530-b3a9-e4a392ce55dc": {
+  "name": "다우오피스 HR",
+  "year": 2025,
+  "b": "출시",
+  "source": "https://www.smarttoday.co.kr/ko-kr/articles/85296",
+  "note": "Daou Tech's HR solution DaouOffice HR; article dated 9 July 2025 says Daou Tech announced that day it had launched DaouOffice HR",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8ae6a58e-bacd-4408-ab82-f6d28a32e0dd": {
+  "name": "플렉스 (flex)",
+  "year": 2019,
+  "b": "설립",
+  "source": "https://www.tech42.co.kr/?p=103413",
+  "note": "Korean all-in-one HR platform flex (company and product share the name); article says it was founded in May 2019; no page stating the service launch year was found",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4c31dd1f-699d-4455-bcee-b2be6b576c7f": {
+  "name": "시프티",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://shiftee.io/ko/company",
+  "note": "Korean attendance and workforce management service Shiftee; the company's own page says the service launched in 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d7ad5016-be38-4c60-bdb6-3578a42ff01a": {
+  "name": "이카운트 ERP",
+  "year": 1999,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/ECOUNT_ERP",
+  "note": "Korean cloud ERP ECOUNT ERP; Wikipedia says it was first released in 1999 (infobox: initial release 1999)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "62e00628-9161-4799-8e8f-e80dee2d37f7": {
+  "name": "토스",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://toss.im/tossfeed/article/10TO100MEDIADAY",
+  "note": "Korean finance app Toss; Toss's own page on the app's 10th anniversary says Toss launched its certificate-free money transfer service in 2015",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "adfd096c-bfa1-40bc-968e-6def320f0b95": {
+  "name": "모두싸인",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://view.asiae.co.kr/article/2026012916315649099",
+  "note": "Korean e-signature and e-contract service Modusign; interview article says the CEO launched Modusign in 2016",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "fd64c806-fa2e-47de-8aba-ba1ecf09f409": {
+  "name": "DocuSign",
+  "year": 2003,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Docusign",
+  "note": "US e-signature company and product DocuSign; Wikipedia says it was founded in 2003 and began sales in 2005; no first-release year is stated as such, so the founding year is given",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7d97d0c9-7024-482e-bceb-b9705d5a4164": {
+  "name": "Dropbox Sign",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://techcrunch.com/2012/08/01/hellofax-creates-hellosign-a-free-digital-signature-service",
+  "note": "E-signature service Dropbox Sign, launched as HelloSign; TechCrunch article of 1 Aug 2012 says HelloFax launches the HelloSign service that day (HelloSign was later renamed Dropbox Sign)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "28dbc76a-2dd5-4167-9b78-701d99a7e000": {
+  "name": "번개장터",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://www.jobplanet.co.kr/contents/news-1563",
+  "note": "Korean second-hand market app Bungaejangter; article says the Bungaejangter service started in October 2010 (company then named Quicket)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "33735af4-4cd9-4bd3-8f72-17a20952f10a": {
+  "name": "iCloud+",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://imore.com/apple-confirms-icloud-upgrades-ios-15-rollout",
+  "note": "Apple's paid iCloud subscription tier; article of 21 Sep 2021 says iCloud+ upgrades rolled out with the public release of iOS 15 the day before (announced at WWDC June 2021)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b2b635b2-c32f-4ba4-8bd9-28d48936146a": {
+  "name": "구글원",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_One",
+  "note": "Google One, Google's paid cloud storage subscription; Wikipedia: initial release May 14, 2018, 'Google One was launched in May 2018'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2e83a1bb-143d-4c0b-9141-2019c97ec02b": {
+  "name": "나이키 트레이닝 클럽",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://appgoblin.info/apps/301521403",
+  "note": "Nike Training Club workout app; app-store tracker page for the iOS app lists 'First Released: 2009-01-15' (no news or maker page found stating the year)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "ddbe4411-30ab-4727-b02a-e2bad4e467d4": {
+  "name": "플랜핏",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.kedglobal.com/newsView/ked202501070008",
+  "note": "Korean AI workout-routine app Planfit; KED Global: 'Since the launch of its first version in May 2020'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3c3ee60b-50a7-4ace-b997-7a9469366fa3": {
+  "name": "나이키 런 클럽",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Nike%2BiPod",
+  "note": "Nike Run Club running app; Wikipedia: released on the App Store on September 7, 2010 as Nike+ GPS (later Nike+ Running), renamed Nike+ Run Club in August 2016",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c37156f3-84b9-451a-884b-78477851ab69": {
+  "name": "TalentLMS",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://www.talentlms.com/blog/talentlms-5th-birthday/",
+  "note": "Cloud learning management system by Epignosis; maker's own 5th-birthday post: 'From the very first day, on October 5th of 2012'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "9d78669e-7bce-4243-83d7-89c61b70469a": {
+  "name": "Docebo",
+  "year": 2005,
+  "b": "설립",
+  "source": "https://wikiwand.com/en/articles/Docebo",
+  "note": "Learning management system company/product; Wikipedia text: 'Docebo was founded in 2005 by Claudio Erba' (no separate product release year given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "42bac96e-c2e0-40f4-9536-ed90ce0ed259": {
+  "name": "클래스팅 (교육 플랫폼)",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/574544/",
+  "note": "Korean education SNS/class platform Classting; VentureSquare: 'an education SNS opened in March 2012' (a 2016 Newstomato article also says March 2012, with a stray mention of a site opening in 2011)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cd20f164-ab24-477a-8aba-a3b68e9bc18f": {
+  "name": "출결버스",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://apps.apple.com/cd/app/%EC%B6%9C%EA%B2%B0%EB%B2%84%EC%8A%A4/id1071632763",
+  "note": "Korean academy attendance-management app by IronTrain Inc.; App Store page shows '(c) 2016 IronTrain Inc.' and earliest listed version 1.0.4 dated 21 Apr 2016 (inferred from the iOS listing; no page states a launch date outright)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "dcb3d262-5a19-4518-99aa-5b4a84b1dff9": {
+  "name": "어나더클래스",
+  "year": 2022,
+  "b": "출시",
+  "source": "https://appshunter.io/ios/app/id1621066744",
+  "note": "Korean academy-management app (어나더클래스 학원앱); app tracker page lists the iOS app as 'Released December 7, 2022' (tracker only; no news or maker page found)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "49869474-0106-4346-8dc4-6aa87e1fc7d1": {
+  "name": "Google Calendar",
+  "year": 2006,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Google_Calendar",
+  "note": "Google's calendar service; Wikipedia: 'became available in beta release April 13, 2006, and in general release in July 2009' (public beta year taken)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "866e1329-180d-4e58-a50f-0f5a11fa8ba2": {
+  "name": "TickTick",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://blog.ticktick.com/2013/05/31/lets-give-ticktick-a-warm-welcome/",
+  "note": "To-do list and task app; maker's own blog post of 31 May 2013: 'TickTick.com has been officially launched', web version first, other platforms the following month",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "77b2ae91-a926-40af-be10-4d9440c56ccb": {
+  "name": "TimeTree",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://thebridge.jp/2016/03/timetree",
+  "note": "Shared calendar app by JUBILEE WORKS; The Bridge (Mar 2016): a service started in 2015, 1M users within 10 months of launch",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7ea91f15-a8e2-4eb8-b8d8-c2ace27944dd": {
+  "name": "네이버 캘린더",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://navercorp.com/media/pressReleasesDetail?seq=26621",
+  "note": "Naver's calendar service; Naver press release of 30 Jun 2009: Naver Calendar web service opened in trial (beta) that day (Android app followed in March 2012)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d836a868-0378-45ff-b70c-c17c657449e9": {
+  "name": "Jobber",
+  "year": 2011,
+  "b": "출시",
+  "source": "https://research.contrary.com/company/jobber",
+  "note": "Field service management software for home-service businesses; Contrary Research: founded in 2011, 'officially launching to the public in September 2011'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e9c3db41-d294-4f79-8d1d-14dd1b392310": {
+  "name": "Housecall Pro",
+  "year": 2013,
+  "b": "설립",
+  "source": "https://www.housecallpro.com/about/",
+  "note": "Field service software for home-service professionals; maker's About page: 'Founded in 2013' (no separate product launch date given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "fa757f21-bd37-4f68-a14d-4bdcff788f2a": {
+  "name": "Salesforce Field Service",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.salesforce.com/news/press-releases/2016/03/15/salesforce-delivers-field-service-lightning-redefining-field-service-for-the-connected-era/",
+  "note": "Salesforce's field service product, launched as Field Service Lightning; press release: 'expected to be generally available on March 15, 2016'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1ca8846a-96c5-4a9c-a96a-e96ce17d5b1b": {
+  "name": "Microsoft Dynamics 365 Field Service",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://learn.microsoft.com/en-us/lifecycle/products/dynamics-365-field-service",
+  "note": "Microsoft's field service management application; Microsoft lifecycle page lists the product's start date as 5/2/2016 (built on FieldOne, which Microsoft acquired in July 2015)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "860e78d8-39bd-44d1-89f7-95a42f8f5891": {
+  "name": "Cisco Webex",
+  "year": 1995,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Webex",
+  "note": "Web/video conferencing service; Wikipedia: 'WebEx Communications, Inc., was founded in 1995' (acquired by Cisco in May 2007; no first-release year given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "efa00090-e8b3-4815-bc78-3245fbaeaa47": {
+  "name": "Zoom Webinar",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://www.globenewswire.com/news-release/2014/08/14/1311011/0/en/Zoom-Announces-Version-3-0-for-the-Best-Unified-Messaging-and-Meeting-Experience.html",
+  "note": "Zoom's webinar product (Zoom Video Webinar); Zoom press release of 14 Aug 2014 lists among Version 3.0's new features 'Video webinar supports 25 video panelists and streams to 1,000 attendees'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "12a1d506-d53a-4eca-a26f-d4767e2073c8": {
+  "name": "경리나라",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://zdnet.co.kr/view/?no=20180103165451",
+  "note": "Webcash's bookkeeping software for SMEs; ZDNet Korea (3 Jan 2018): launched 'last December 1' (2017), about 700 client firms in a month. A 2019 eToday article says January 2018; the earlier date is taken",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "dd3640fc-2271-4c4c-95c9-af5756fc0ddf": {
+  "name": "자비스",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/763408",
+  "note": "Korean receipt/accounting and tax service Jobis by Jobis & Villains; VentureSquare: the company 'started the service in 2015', expanding to tax support in April 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1ee7bd0e-b4a2-4ad3-bef3-351e1aa60ba7": {
+  "name": "비즈플레이",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://zdnet.co.kr/view/?no=20141111152631",
+  "note": "Webcash's business platform Bizplay (later expense management service); ZDNet Korea: official launch event for the 'business open platform Bizplay' held 11 Nov 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c816cadb-eac6-44e8-8648-3fece20ac60d": {
+  "name": "스파이×가족",
+  "year": 2022,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+  "note": "Japanese anime TV series Spy × Family; first part aired from 9 April to 25 June 2022",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "8bded825-efde-4fb5-8801-783808a10b23": {
+  "name": "약사의 혼잣말 3기",
+  "year": 2026,
+  "b": "첫 방송",
+  "source": "https://myanimelist.net/anime/61987",
+  "note": "Third season of the anime The Apothecary Diaries (Kusuriya no Hitorigoto 3rd Season); listed as aired from Oct 2, 2026, premiered Fall 2026",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "016b6d78-a4a9-4b67-bf6a-7de967857b6d": {
+  "name": "드래곤라자",
+  "year": 1997,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Dragon_Raja",
+  "note": "Korean fantasy novel Dragon Raja by Lee Yeongdo; first chapters posted on the HiTel online serial forum on October 3, 1997, book edition released in twelve volumes from 1998 (year given is the start of the online serialization, the first year the public could read it)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7a5845ab-b84a-491c-9979-897f450729bb": {
+  "name": "아주 작은 습관의 힘",
+  "year": 2018,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Atomic_Habits",
+  "note": "Korean edition title of Atomic Habits by James Clear; first published by Avery on October 16, 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a495377d-6e61-403c-9ea2-f6e91311ba55": {
+  "name": "사서함 110호의 우편물",
+  "year": 2004,
+  "b": "출간",
+  "source": "https://klwave.or.kr/klw/books/101413/featuredView.do",
+  "note": "Korean romance novel Mail from PO Box 110 by Lee Do Woo; LTI Korea page says it has sold over 500,000 copies since its first publication in 2004",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "dfb2c020-d884-438d-ada0-93e4ce1b0779": {
+  "name": "7년의 밤",
+  "year": 2011,
+  "b": "출간",
+  "source": "https://klwave.or.kr/klw/books/100097/featuredView.do",
+  "note": "Korean thriller novel Seven Years of Darkness by Jeong You Jeong; LTI Korea page lists year published 2011",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d7f1e89c-6bda-41d1-9db3-462853601294": {
+  "name": "홍학의 자리",
+  "year": 2021,
+  "b": "출간",
+  "source": "https://ridibooks.com/books/371002434",
+  "note": "Korean mystery novel by Jung Hae-yeon (publisher Elixir); Ridibooks lists the e-book release as 2021.07.21, and Watcha Pedia titles the book '홍학의 자리 (2021)'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6f306f0d-4c1e-49eb-880f-4367f8d06ed3": {
+  "name": "린 스타트업",
+  "year": 2011,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/The_Lean_Startup",
+  "note": "Korean edition title of The Lean Startup by Eric Ries; infobox gives publication date 2011 (USA)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "71c78ccd-e2f4-4bdd-98c6-2e6edc3687e1": {
+  "name": "포지셔닝",
+  "year": 1981,
+  "b": "출간",
+  "source": "https://www.ries.com/positioning-pioneers/",
+  "note": "Korean edition title of Positioning: The Battle for Your Mind by Al Ries and Jack Trout; the authors' firm says it was published by McGraw-Hill in 1981",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f7e1e68f-96c3-433e-8af3-82f7d7fe8a6a": {
+  "name": "돈의 심리학",
+  "year": 2020,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/The_Psychology_of_Money",
+  "note": "Korean edition title of The Psychology of Money by Morgan Housel; published in 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2b284068-cc64-4ca6-ad2f-12e4573719c9": {
+  "name": "《강아지 똥》",
+  "year": 1969,
+  "b": "출간",
+  "source": "https://encykorea.aks.ac.kr/Article/E0071412",
+  "note": "Korean children's story Gangaji Ttong (Puppy Poo) by Kwon Jeong-saeng; Encyclopedia of Korean Culture says it won the first Christian children's literature award of the journal 기독교교육 in 1969 and was the author's debut (year of the original story, not of later picture-book editions)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e1d3f95d-b148-4c78-8d9b-438928145749": {
+  "name": "알사탕",
+  "year": 2017,
+  "b": "출간",
+  "source": "https://alma.se/en/laureates/baek-heena/",
+  "note": "Korean picture book Magic Candies by Baek Heena; the Astrid Lindgren Memorial Award page lists 'Al-sa-taang (2017, Magic Candies)'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f0c6b151-cdfd-457c-b1e9-fbb7236debb0": {
+  "name": "구름빵",
+  "year": 2004,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Baek_Hee-na",
+  "note": "Korean picture book Cloud Bread by Baek Heena; bibliography lists '2004 Cloud Bread (Hansol Soobook)', her debut picture book",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0680ae0a-77fc-4f66-b8c8-1e9428b1c017": {
+  "name": "수박 수영장",
+  "year": 2015,
+  "b": "출간",
+  "source": "https://pedia.watcha.com/ko/contents/boqdWVm",
+  "note": "Korean picture book The Watermelon Pool by Anyeongdal (publisher Changbi); the publisher's blurb on the Watcha Pedia page of the author's later book says the author appeared with the publication of 수박 수영장 in 2015",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "0640371c-7c25-4cfa-b2df-831b8f11d64a": {
+  "name": "전지적 독자 시점 (웹소설)",
+  "year": 2018,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Omniscient_Reader%27s_Viewpoint",
+  "note": "Korean web novel Omniscient Reader's Viewpoint; first published on January 6, 2018 on the platform Munpia",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1630dcfa-2cff-4fac-8d61-fead791cd8ae": {
+  "name": "화산귀환 (웹소설)",
+  "year": 2019,
+  "b": "연재 시작",
+  "source": "https://navercorp.com/media/pressReleasesDetail?seq=30834",
+  "note": "Korean martial-arts web novel Return of the Mount Hua Sect; Naver press release says it has been serialized exclusively on Naver Series since 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "68101623-bfd9-430d-8d07-139cdfff13ca": {
+  "name": "재혼 황후",
+  "year": 2018,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/The_Remarried_Empress_(novel)",
+  "note": "Korean web novel The Remarried Empress; serialized on Naver's web novel platform from November 2, 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4a1a3b8e-6124-4e60-9af1-dd249224c378": {
+  "name": "광마회귀 (웹소설)",
+  "year": 2020,
+  "b": "연재 시작",
+  "source": "https://www.webtoonguide.com/ko/db/content-info/118",
+  "note": "Korean martial-arts web novel Return of the Mad Demon by Yu Jin-seong on Naver Series; Webtoon Guide database lists serialization start date 2020.02.26 (webtoon adaptation 2021)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "4bc5e20f-44b0-4931-a8ce-facdbfe0e0b3": {
+  "name": "나 혼자만 레벨업 (웹소설)",
+  "year": 2016,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Solo_Leveling",
+  "note": "Korean web novel Solo Leveling; serialized on KakaoPage beginning on July 25, 2016",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5354b19b-09e3-447f-9208-9586ebf32f3f": {
+  "name": "사피엔스",
+  "year": 2011,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Sapiens:_A_Brief_History_of_Humankind",
+  "note": "Korean edition title of Sapiens: A Brief History of Humankind by Yuval Noah Harari; first published in Hebrew in Israel in 2011 (English 2014)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "06cf8c47-6c14-4cf8-9bd8-2d6c51efa7b6": {
+  "name": "생각에 관한 생각",
+  "year": 2011,
+  "b": "출간",
+  "source": "https://www.wikiwand.com/en/Thinking,_Fast_and_Slow",
+  "note": "Korean edition title of Thinking, Fast and Slow by Daniel Kahneman; described as a 2011 popular science book (Wikipedia text via Wikiwand)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "04c79c12-27cf-4158-b5d7-b617301bd51e": {
+  "name": "《그릿 (GRIT)》",
+  "year": 2016,
+  "b": "출간",
+  "source": "https://www.simonandschuster.com/books/9781501111105",
+  "note": "Grit: The Power of Passion and Perseverance by Angela Duckworth; publisher page lists the hardcover as Scribner (May 3, 2016)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "85a00645-103f-4d4a-af7c-4d289cda8e86": {
+  "name": "원씽",
+  "year": 2013,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/The_One_Thing_(book)",
+  "note": "Korean edition title of The One Thing by Gary Keller and Jay Papasan; first published by Bard Press on April 1, 2013",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d515dd27-efd7-4191-b1a6-148f82b89ed5": {
+  "name": "슈 독",
+  "year": 2016,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Shoe_Dog",
+  "note": "Korean edition title of Shoe Dog, memoir by Nike co-founder Phil Knight; released on April 26, 2016 by Simon & Schuster",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "71485607-e749-44db-9b64-456ec3fd79e5": {
+  "name": "에듀케이티드: 타라 웨스트오버",
+  "year": 2018,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Educated_(memoir)",
+  "note": "Educated, memoir by Tara Westover; infobox gives publication date February 18, 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a2f0e0ca-f1b7-488a-9384-54808fa3852d": {
+  "name": "매경",
+  "year": 1966,
+  "b": "시작",
+  "source": "https://encykorea.aks.ac.kr/Article/E0017984",
+  "note": "Korean business daily Maeil Business Newspaper (매일경제, short name 매경); Encyclopedia of Korean Culture says it was first issued on March 24, 1966",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4dd3544c-ae87-4cde-9a19-828124cdbd98": {
+  "name": "숏박스",
+  "year": 2021,
+  "b": "시작",
+  "source": "https://www.tenasia.co.kr/article/2026100773294",
+  "note": "Korean sketch-comedy YouTube channel Short Box (Kim Won-hoon, Jo Jin-se and others); news article says the channel was opened on October 29, 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "231bc3ac-65ae-443d-b491-d279bcbae07c": {
+  "name": "DONA 도나",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://vidiq.com/youtube-stats/channel/@dona_mukbang/",
+  "note": "Korean mukbang/ASMR YouTube channel DONA 도나 (@dona_mukbang); vidIQ stats page says the channel joined YouTube on Apr 5, 2018 (channel creation date; its food videos may have started later)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "42c93d77-7af4-45a9-8b5c-6e58bea85ffe": {
+  "name": "피식대학",
+  "year": 2019,
+  "b": "시작",
+  "source": "https://ko.wikipedia.org/wiki/%ED%94%BC%EC%8B%9D%EB%8C%80%ED%95%99",
+  "note": "Korean comedy YouTube channel Psick University; page says channel created 1 April 2019, first video 7 April 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2872e124-48a8-4aa1-b82a-a261c95f5949": {
+  "name": "밀리의 서재",
+  "year": 2017,
+  "b": "시작",
+  "source": "https://www.heraldk.com/article/2026050318244257657",
+  "note": "Korean e-book subscription platform Millie's Library; article says company founded 2016 and the monthly e-book subscription service was first offered in 2017 (service start taken)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6cd54e71-3c0f-4281-bde0-2a265f6d4c6a": {
+  "name": "윌라",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://www.newstomato.com/readNews.aspx?no=984292",
+  "note": "Korean audiobook and lecture platform Welaaa by Influential; article says the service was launched in 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "72fa6fd7-d2e9-4f35-b3c6-86e425bc6050": {
+  "name": "리디셀렉트",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://byline.network/2018/07/04-5/",
+  "note": "Ridi's monthly e-book subscription service Ridi Select; article of 4 July 2018 says the service started the day before",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "90504929-557c-458b-9246-a75b40560f9c": {
+  "name": "송은이 김숙의 비밀보장",
+  "year": 2015,
+  "b": "시작",
+  "source": "https://www.tenasia.co.kr/article/2015051939664",
+  "note": "Podcast Bimilbojang by Song Eun-i and Kim Sook; article of 19 May 2015 says the podcast launched on 7 April (2015)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7fbfe5d8-6d9e-4150-a834-bebc3975980a": {
+  "name": "삼프로TV_경제의 신과 함께",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://www.gg.go.kr/myggd/vol158/sub2_2.html",
+  "note": "Korean economy podcast 'Sin-gwa Hamkke' (later 3ProTV); Gyeonggi province magazine interview says the podcast appeared at the very start of 2018 and moved onto YouTube in 2019",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "1692a818-b18d-41b6-82a4-57a58239c165": {
+  "name": "유미의 세포들 (이동건)",
+  "year": 2015,
+  "b": "연재 시작",
+  "source": "https://ko.wikipedia.org/wiki/%EC%9C%A0%EB%AF%B8%EC%9D%98_%EC%84%B8%ED%8F%AC%EB%93%A4",
+  "note": "Naver webtoon Yumi's Cells by Lee Dong-gun; serialized from 1 April 2015 to 8 November 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7fef9d63-774d-423d-bb54-4ea3637cbcb3": {
+  "name": "타인은 지옥이다",
+  "year": 2018,
+  "b": "연재 시작",
+  "source": "https://weekly.khan.co.kr/article/201809031429191",
+  "note": "Naver webtoon Strangers from Hell by Kim Yong-ki; Weekly Kyunghyang article says serialization began in March 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f847377b-6be3-4522-a488-5013524077f4": {
+  "name": "화산귀환",
+  "year": 2021,
+  "b": "연재 시작",
+  "source": "https://en.wikipedia.org/wiki/Return_of_the_Blossoming_Blade",
+  "note": "Return of the Blossoming Blade (Return of the Mount Hua Sect), ranked as a webtoon; webtoon first serialized on Naver Webtoon 23 March 2021 (original web novel began 25 April 2019)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e38640ec-4c4f-4143-82b5-d82188e958e0": {
+  "name": "Gen.G",
+  "year": 2017,
+  "b": "창단",
+  "source": "https://en.wikipedia.org/wiki/Gen.G",
+  "note": "Esports organisation Gen.G; infobox says founded August 2017, formed in 2017 as KSV eSports",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cef68a34-4811-4f70-bcb6-28e2c7dae0f0": {
+  "name": "암호레스 페루스",
+  "year": 2000,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Amores_perros",
+  "note": "Mexican film Amores perros (Inarritu); premiered 14 May 2000 at Cannes, Mexican theatrical release 16 June 2000",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a40aafb1-db1c-4eb9-ae8b-8e86daab81b1": {
+  "name": "이 투 마마 탐비엔",
+  "year": 2001,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Y_tu_mam%C3%A1_tambi%C3%A9n",
+  "note": "Mexican film Y tu mama tambien (Cuaron); infobox release date 8 June 2001",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "752b3736-0e21-4204-be79-430098074472": {
+  "name": "쇼라이",
+  "year": 1975,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Sholay",
+  "note": "Hindi film Sholay; theatrically released 15 August 1975",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b394f578-8ca0-4c2b-a2c9-021db522fe84": {
+  "name": "인투치블",
+  "year": 2011,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/The_Intouchables",
+  "note": "French film The Intouchables; premiered 23 September 2011 at San Sebastian, released in France 2 November 2011",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7d8032ca-186a-45e8-8d1c-8100c42db213": {
+  "name": "러브레터 (1995년 영화)",
+  "year": 1995,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Love_Letter_(1995_film)",
+  "note": "Japanese film Love Letter by Shunji Iwai; released in Japan 25 March 1995",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "9f2cf1e5-066a-4157-8010-da03405fc153": {
+  "name": "스타워즈: 새로운 희망",
+  "year": 1977,
+  "b": "개봉",
+  "source": "https://en.wikipedia.org/wiki/Star_Wars_(film)",
+  "note": "Star Wars (Episode IV - A New Hope); release date 25 May 1977",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "990ad84b-fe65-4d5b-afcf-92ed17fca8fd": {
+  "name": "잇 테이크 투",
+  "year": 2021,
+  "b": "발매",
+  "source": "https://en.wikipedia.org/wiki/It_Takes_Two_(video_game)",
+  "note": "Co-op game It Takes Two by Hazelight; released 26 March 2021 for PS4, PS5, Windows, Xbox",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "075d6153-b6be-4330-a686-4dad6d199a32": {
+  "name": "워크아웃 미니 골프",
+  "year": 2020,
+  "b": "발매",
+  "source": "https://en.wikipedia.org/wiki/Walkabout_Mini_Golf",
+  "note": "VR game Walkabout Mini Golf; first released 24 September 2020 on Meta Quest",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "9b7860c7-dc25-4dd5-b62e-33652418ecc0": {
+  "name": "레 밀즈 바디콤뱃",
+  "year": 2022,
+  "b": "발매",
+  "source": "https://www.lesmills.com/fit-planet/media/les-mills-takes-martial-arts-into-the-metaverse-with-bodycombat-vr-app",
+  "note": "VR fitness game Les Mills Bodycombat; Les Mills release dated 03.02.2022 says the app is available now in the Quest Store",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6156658a-72b7-449b-a5bb-6232afa0a0ba": {
+  "name": "서도밴드",
+  "year": 2018,
+  "b": "결성",
+  "source": "https://m.seoul.co.kr/news/2022/01/17/20220117500068",
+  "note": "Korean 'Joseon pop' band sEODo Band; Seoul Shinmun says university alumni put the team together in 2018 to enter the 21C Korean Music Project (ko.wikipedia lists activity from the 2021 debut EP)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "e14c5d81-196a-4687-8b58-81e0f52f2cac": {
+  "name": "A.R. 라만",
+  "year": 1967,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/A._R._Rahman",
+  "note": "Indian composer A. R. Rahman; born 6 January 1967 in Madras",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cfe094c7-e9eb-4c7a-85b9-c558e1cb8c5f": {
+  "name": "루트비히 반 베토벤",
+  "year": 1770,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven",
+  "note": "Composer Ludwig van Beethoven; baptised 17 December 1770, generally agreed to have been born 16 December 1770",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f27b24f0-80a4-42b9-90b9-96e2023144f9": {
+  "name": "무신사 스탠다드",
+  "year": 2017,
+  "b": "설립",
+  "source": "https://news.bizwatch.co.kr/article/consumer/2024/08/29/0033",
+  "note": "Musinsa's own-label casual wear brand Musinsa Standard; article says the brand was launched in 2017",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "b5e39a61-6f9d-4c77-9aa6-ca2f1a26ac73": {
+  "name": "굿네이버스 인터내셔날",
+  "year": 1991,
+  "b": "설립",
+  "source": "https://reliefweb.int/organization/good-neighbors-international",
+  "note": "Humanitarian NGO Good Neighbors International; ReliefWeb profile says it was founded in Korea in 1991 (en.wikipedia: founded 28 March 1991 in Seoul)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "22fd6d52-f51e-494e-9852-36e5f850eb30": {
+  "name": "초록우산",
+  "year": 1948,
+  "b": "설립",
+  "source": "https://childfund.or.kr/eng/org/history.do",
+  "note": "Korean child welfare foundation ChildFund Korea (Green Umbrella); its own history says the Korean Branch of CCF, its original form, began support in October 1948 (Encyclopedia of Korean Culture lists 1951, when the CCF Korea committee was set up in Busan)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "c01ff574-e43e-4523-a84c-ab3c7ab8ba82": {
+  "name": "뽐뿌",
+  "year": 2005,
+  "b": "설립",
+  "source": "https://ko.wikipedia.org/wiki/%EB%BD%90%EB%BF%8C%EC%BB%A4%EB%AE%A4%EB%8B%88%EC%BC%80%EC%9D%B4%EC%85%98",
+  "note": "Korean shopping-deal online community Ppomppu; its operating company Ppomppu Communication was founded 16 November 2005",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4e296b0f-f25a-4118-bab0-f7729a0d89e4": {
+  "name": "에펨코리아",
+  "year": 2008,
+  "b": "설립",
+  "source": "https://ko.wikipedia.org/wiki/%EC%97%90%ED%8E%A8%EC%BD%94%EB%A6%AC%EC%95%84",
+  "note": "Korean internet community FMKorea; the article says it was founded in 2008",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "9f1e0c44-5a67-4518-b627-f6e46d08653c": {
+  "name": "블라인드",
+  "year": 2013,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Blind_(app)",
+  "note": "Anonymous workplace community app Blind (Teamblind); founded in 2013, the article puts the South Korean launch in 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "448388f2-9a5d-4292-b412-0ee5758f646e": {
+  "name": "보배드림",
+  "year": 1999,
+  "b": "설립",
+  "source": "https://namu.moe/w/%EB%B3%B4%EB%B0%B0%EB%93%9C%EB%A6%BC",
+  "note": "Korean used-car marketplace and car community Bobaedream, run by Bobae Network; founding date given as 2 May 1999 (JobKorea's company page for Bobae Network gives the same date)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "57462a63-90ac-4a62-a82e-2e9b3c1aa52c": {
+  "name": "미국 전기전자학회",
+  "year": 1963,
+  "b": "설립",
+  "source": "https://ethw.org/IEEE_History",
+  "note": "IEEE, the Institute of Electrical and Electronics Engineers; formed on 1 January 1963 by the merger of AIEE and IRE",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5a088358-2065-441f-846e-d17d22743a4f": {
+  "name": "양양 낙산사",
+  "year": 671,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Naksansa",
+  "note": "Naksansa, Buddhist temple in Yangyang; founded in 671 by the Silla monk Uisang",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "457eb90d-9fc2-41fb-8ccd-01b7b1df04ab": {
+  "name": "생활코딩",
+  "year": 2011,
+  "b": "시작",
+  "source": "https://ko.wikipedia.org/wiki/%EC%9D%B4%EA%B3%A0%EC%9E%89",
+  "note": "Korean free programming lessons project and channel Saenghwal Coding (Opentutorials); the article on its founder egoing says he started it in 2011",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "49308613-35fc-46a0-9f12-70c46178eac1": {
+  "name": "닥터프렌즈",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://www.medicaltimes.com/Users/News/NewsView.html?ID=1123768",
+  "note": "Korean YouTube channel run by three doctors, Doctor Friends; article of 14 January 2019 says video uploads began in May of the previous year",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "16c89022-61ff-4fda-89f3-9424bd894e30": {
+  "name": "정신과의사 뇌부자들",
+  "year": 2017,
+  "b": "시작",
+  "source": "https://magazine.hankyung.com/job-joy/article/202109076955d",
+  "note": "Korean psychiatrists' podcast and YouTube channel Noebujadeul (Brainrich); the podcast has run since 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "009e0e20-feb4-4bf7-bf62-fc4da9388cdc": {
+  "name": "Dr. Mike Varshavski",
+  "year": 1989,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Doctor_Mike",
+  "note": "Doctor Mike (Mikhail Varshavski), physician and YouTuber; born 12 November 1989",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4b37797a-0d86-4616-ad29-efd444558229": {
+  "name": "Dr. Peter Attia",
+  "year": 1973,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Peter_Attia",
+  "note": "Peter Attia, physician and longevity author and podcaster; born 19 March 1973",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "805a1507-2b77-43d7-a113-8f12d402952e": {
+  "name": "KIMPRO (유튜브 채널)",
+  "year": 2017,
+  "b": "시작",
+  "source": "https://en.wikipedia.org/wiki/KIMPRO",
+  "note": "South Korean short-form YouTube channel KIMPRO; channel started 11 November 2017 (years active 2017-present), though its first video dates from August 2022",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "3969ec6b-c0d4-4236-a7bf-716ae0b55b45": {
+  "name": "예수",
+  "year": -4,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Date_of_the_birth_of_Jesus",
+  "circa": true,
+  "note": "Jesus of Nazareth; most biblical scholars and ancient historians place his birth around 6 to 4 BC",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "dd5b57b5-5e9c-4745-b855-68a4d9fceff5": {
+  "name": "칭기즈칸",
+  "year": 1162,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/Genghis_Khan",
+  "circa": true,
+  "note": "Genghis Khan, founder of the Mongol Empire; born c. 1162, the date accepted by most historians",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6d3a0b20-7dde-47f1-8766-f40f9cd3fc70": {
+  "name": "붓다",
+  "year": -563,
+  "b": "출생",
+  "source": "https://en.wikipedia.org/wiki/The_Buddha",
+  "circa": true,
+  "note": "The Buddha (Siddhartha Gautama); infobox gives born c. 563 or 480 BCE, 563 BCE being the traditional earlier date",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "a23e8e82-a9ba-4511-9902-83075830c84e": {
+  "name": "플래닛 어스 2",
+  "year": 2016,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Planet_Earth_II",
+  "note": "BBC nature documentary series Planet Earth II; premiered 6 November 2016 on BBC One",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7b5af70d-aec9-49fb-aba8-a200448ce3d4": {
+  "name": "KBS 〈인사이트 아시아 - 차마고도〉",
+  "year": 2007,
+  "b": "첫 방송",
+  "source": "https://ko.wikipedia.org/wiki/%EC%9D%B8%EC%82%AC%EC%9D%B4%ED%8A%B8_%EC%95%84%EC%8B%9C%EC%95%84_-_%EC%B0%A8%EB%A7%88%EA%B3%A0%EB%8F%84",
+  "note": "KBS documentary series Insight Asia - Chamagodo (Asian Corridor in Heaven); aired from early September to late November 2007",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "87400dc0-a276-43ae-913f-056787a65383": {
+  "name": "고양이는 건드리지 마라: 인터넷 킬러 사냥",
+  "year": 2019,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Don%27t_F**k_with_Cats:_Hunting_an_Internet_Killer",
+  "note": "Netflix true-crime docuseries Don't F**k with Cats: Hunting an Internet Killer; released 18 December 2019",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6a207260-bd0f-4d9c-8749-d994c4cdadb4": {
+  "name": "옥을 찾아서",
+  "year": 2026,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Pursuit_of_Jade",
+  "note": "Chinese historical romance series Pursuit of Jade (逐玉), shown in Korea on Netflix as 옥을 찾아서; released 6 March 2026 on Tencent Video, iQIYI and Netflix",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d6f08e02-66b7-4f25-b224-566a57c76126": {
+  "name": "나는 SOLO",
+  "year": 2021,
+  "b": "첫 방송",
+  "source": "https://ko.wikipedia.org/wiki/%EB%82%98%EB%8A%94_SOLO",
+  "note": "Korean dating reality show I Am Solo (나는 SOLO); first cast's episodes ran from 14 July 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "337dcddc-e106-44e2-a6a6-1a9ac48f7648": {
+  "name": "요 소이 베티, 라 페아",
+  "year": 1999,
+  "b": "첫 방송",
+  "source": "https://tmdb.org/tv/16286-yo-soy-betty-la-fea",
+  "note": "Colombian telenovela Yo soy Betty, la fea; TMDB lists it as I am Betty, the Ugly one (1999)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7ac7d57a-8639-4340-925f-8018122fbdde": {
+  "name": "아베니다 브라질",
+  "year": 2012,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Avenida_Brasil_(TV_series)",
+  "note": "Brazilian telenovela Avenida Brasil; premiered 26 March 2012 on TV Globo",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "2cbaac5a-7253-4478-ab18-1c9824cf7619": {
+  "name": "노예 소녀 이사우라",
+  "year": 1976,
+  "b": "첫 방송",
+  "source": "https://en.wikipedia.org/wiki/Escrava_Isaura_(1976_TV_series)",
+  "note": "Brazilian telenovela Escrava Isaura (Isaura the Slave Girl); the Wikipedia article is titled Escrava Isaura (1976 TV series)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c3468dce-f605-4d9a-8d1c-63dcff5a3ea4": {
+  "name": "핑계고",
+  "year": 2022,
+  "b": "첫 방송",
+  "source": "https://www.themoviedb.org/tv/215199",
+  "note": "Yoo Jae-suk's YouTube talk show Pinggyego (Just an Excuse) on the DdeunDdeun channel; TMDB lists it as a TV series from 2022",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "f7b7c66e-5c15-43af-b847-177ffb5070ee": {
+  "name": "살롱드립",
+  "year": 2023,
+  "b": "첫 방송",
+  "source": "https://mydramalist.com/753669-salon-drip",
+  "note": "YouTube talk show Salon Drip (TEO channel) hosted by Jang Do-yeon; MyDramaList gives the first run as aired from 23 May 2023, and TMDB also lists 2023",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "34fa55d9-8a45-4397-84d2-4bbfc3e101b8": {
+  "name": "유 퀴즈 온 더 블록",
+  "year": 2018,
+  "b": "첫 방송",
+  "source": "https://www.themoviedb.org/tv/81978",
+  "note": "tvN talk and quiz show You Quiz on the Block; TMDB lists it as You Quiz On The Block (2018)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "47fc3b5d-7f0a-4b8b-aea1-31aa275a5b47": {
+  "name": "Microsoft Entra ID",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://learn.microsoft.com/es-es/archive/blogs/usisvde/developer-preview-of-windows-azure-ad-provides-single-sign-on-graph-api",
+  "note": "Microsoft's cloud identity service, formerly (Windows) Azure Active Directory; Microsoft blog of 20 July 2012 presents the first public developer preview; general availability followed in April 2013 (Wikipedia's infobox instead gives 27 Oct 2008)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "6d491dd7-1c6c-444a-b7fd-d88ce3ee9ec8": {
+  "name": "PingOne",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://redmondmag.com/Blogs/The-Schwartz-Cloud-Report/2012/03/Ping-to-Offer-Federated-ID-Management-in-Cloud.aspx?p=1",
+  "note": "Ping Identity's cloud identity service; Redmond Magazine post of 21 Mar 2012 says Ping will start offering the new PingOne service in April (2012)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "eaec88b9-9f0c-430a-802f-046e7c140394": {
+  "name": "SailPoint",
+  "year": 2005,
+  "b": "설립",
+  "source": "https://sailpoint.com/en-nz/why-us/about-us",
+  "note": "Identity security software company SailPoint; the company's own history timeline lists 2005 as 'Founded on a vision' (an investor profile says 2004)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bb2b472e-7a68-4fc3-984a-3b73295d6532": {
+  "name": "VLC Media Player",
+  "year": 2001,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/VLC_media_player",
+  "note": "VideoLAN's open-source media player; Wikipedia says it was released under the GPL on 1 February 2001 (infobox release date the same)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "b51d35b6-9108-4f6e-8381-0d54847294ab": {
+  "name": "반디집",
+  "year": 2011,
+  "b": "출시",
+  "source": "https://www.bandisoft.com/bandizip/history",
+  "note": "Bandisoft's file archiver Bandizip; the maker's version history lists the first beta (0.2.0) and the official version 1.0.1 both in 2011",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d5cded09-20de-403e-9eaf-610cb0a2af1a": {
+  "name": "페이히어",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://www.cio.com/article/3537806/%EC%95%B1%EC%9C%BC%EB%A1%9C-%EB%93%A4%EC%96%B4%EA%B0%84-%ED%8F%AC%EC%8A%A4%EA%B8%B0%C2%B7%C2%B7%C2%B7-%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-pos-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%97%85.html",
+  "note": "Korean cloud POS app Payhere; CIO Korea article says Payhere launched its cloud-based POS service in February 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "04b3c787-5376-424e-a0c3-589f68e90803": {
+  "name": "토스 포스",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://toss.im/tossfeed/article/tossplace-launching",
+  "note": "Toss Place's free store management (POS) software Toss POS; Toss's own article of 7 Mar 2023 announces the official launch of the terminal and Toss POS",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f77bb0fd-cfc5-4e67-b2a5-3ed405290260": {
+  "name": "네이버 검색광고",
+  "year": 2001,
+  "b": "출시",
+  "source": "https://www.i-boss.co.kr/ab-6141-17057",
+  "note": "Naver's keyword search advertising service; an i-boss article (Dec 2015) says Naver Shopping started together with Naver keyword advertising in May 2001; Naver's own pages give no start year",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "d54d34c6-1333-4d1c-bce8-9213c851e06f": {
+  "name": "Meta Ads",
+  "year": 2007,
+  "b": "출시",
+  "source": "https://about.fb.com/News/235/Facebook-Unveils-Facebook-Ads",
+  "note": "Meta's advertising platform, launched as Facebook Ads; Meta newsroom release dated 6 Nov 2007 says Mark Zuckerberg 'today introduced Facebook Ads'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "00d4f5db-2a78-4111-9f56-71a43d497907": {
+  "name": "SOOP",
+  "year": 2005,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Soop_(service)",
+  "note": "Korean live streaming platform SOOP, formerly AfreecaTV; Wikipedia gives launch 11 May 2005 as the 'W' beta service (open beta later in 2005), officially named Afreeca on 9 March 2006; first year the public could use it taken, Korean press usually counts from 2006",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7aaebbed-017f-44eb-874b-6a263a8fb02f": {
+  "name": "YouTube Live",
+  "year": 2011,
+  "b": "출시",
+  "source": "https://blog.youtube/news-and-events/youtube-is-going-live/",
+  "note": "YouTube's live streaming service; official YouTube blog post of 8 Apr 2011 announces the initial rollout of YouTube Live (youtube.com/live and partner live-stream beta)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a9af22da-5ee4-41d2-a104-6f0cc9fe992d": {
+  "name": "틱톡 라이브",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://streamscharts.com/news/tiktok-live-explained",
+  "note": "TikTok's live streaming feature TikTok LIVE; Streams Charts article says 'TikTok Live debuted in 2019'",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "bb827279-564c-48f6-91de-5679d56183a4": {
+  "name": "티맵",
+  "year": 2002,
+  "b": "출시",
+  "source": "https://news.sktelecom.com/122349",
+  "note": "Korean navigation service T map; SK Telecom newsroom (May 2020) says T map started in 2002 under the name Nate Drive and was upgraded to the smartphone-based T map in 2009",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7385ef11-ed42-4f42-a89a-09146b7bbc72": {
+  "name": "Stibee",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://www.theteams.kr/teams/1013/post/64779",
+  "note": "Korean email marketing service Stibee; the maker's own launch post says the beta test began in December 2015 and announces the official version (that post carries no year); beta start taken as first availability",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "96efd1f4-c217-4189-a2df-f0f250c8e182": {
+  "name": "공비서 원장님 (미용실 원장용 앱)",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://thevc.kr/herren",
+  "note": "Beauty-shop customer management (CRM) app Gongbiseo by Herren; The VC company page carries a news excerpt beginning '2017년 뷰티샵 CRM 고객관리 프로그램 공비서를 가장…' (cut off), with the company founded September 2016",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "fdeef96b-6119-4cf5-b8e6-d26b8d2b28ae": {
+  "name": "네이버 예약",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://zdnet.co.kr/view/?no=20150319114334",
+  "note": "Naver's online booking tool for businesses; ZDNet Korea article of 19 Mar 2015 says Naver is recruiting businesses for the Naver Booking beta service, which starts on 26 March (2015)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4cf8325b-d95d-412e-8232-3e6409720c51": {
+  "name": "캐치테이블",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/1002422/",
+  "note": "Korean restaurant reservation platform Catch Table; Venturesquare article of 1 Sep 2025 says it started in 2018 as a B2B reservation solution and released its consumer app in 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c7d0b784-1266-4944-9899-bdda694efebd": {
+  "name": "도도포인트",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://zdnet.co.kr/view/?no=20150804102325",
+  "note": "Spoqa's tablet-based store loyalty point service Dodo Point; ZDNet Korea article of 4 Aug 2015 says the service has been offered since April 2012",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1067cf94-63f2-4dfa-af3c-5380806b06af": {
+  "name": "테이블링",
+  "year": 2016,
+  "b": "설립",
+  "source": "https://thevc.kr/tabling",
+  "note": "Korean restaurant waiting/queue app Tabling; only the company's founding is documented: The VC page says the company was founded in 2016 (14 Apr 2016, under its former name 밀랑, renamed Tabling in 2020); service launch date not stated",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "5f76ddee-70a0-485b-b2ec-419643f76dfb": {
+  "name": "Apple Notes",
+  "year": 2007,
+  "b": "출시",
+  "source": "https://www.idropnews.com/how-to/apples-notes-app-is-extraordinarily-powerful-but-most-users-dont-realize-it/102525/",
+  "note": "Apple's built-in note-taking app; page says it began as a very basic note-taking app on the original 2007 iPhone",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "2499367e-6d91-4057-a86c-186301d13cc4": {
+  "name": "파파고",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://news.mtn.co.kr/news-detail/2016080910255436829",
+  "note": "Naver's AI translation/interpretation app Papago; news item of 9 Aug 2016 says Naver released the app that day as a public beta (Android first); the official launch followed in July 2017, so 2016 is the first year the public could use it",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "583e389a-ab87-4b4a-b544-669147235874": {
+  "name": "후후",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://www.inews24.com/view/881999",
+  "note": "Korean spam-blocking caller-ID app Whowho (KT CS); article says it was released in August 2013",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "57875ac4-8bbf-486f-97eb-c5684e4f537e": {
+  "name": "부기사",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://apps.apple.com/kr/app/%EB%B6%80%EA%B8%B0%EC%82%AC-%EC%A0%84%EA%B5%AD-%EB%B6%80%EB%8F%99%EC%82%B0-%EB%A7%A4%EB%AC%BC-%EC%A0%95%EB%B3%B4-%EA%B3%B5%EC%9C%A0-%ED%94%8C%EB%9E%AB%ED%8F%BC/id6474126702?l=ko",
+  "note": "Korean real-estate data/listing-sharing app Bugisa (BUGISA Inc.); App Store version history shows version 1.0 dated 12 Dec 2023",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "1b1321b2-989c-4817-aef5-9938a0f9ab25": {
+  "name": "호갱노노",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://byline.network/2018/04/12-10/",
+  "note": "Korean apartment price and transaction info service Hogangnono; article says it opened in August 2015",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "c7878480-ea7a-4d45-ac62-ea0139be0e9d": {
+  "name": "네이버 부동산",
+  "year": 2003,
+  "b": "출시",
+  "source": "https://www.ajunews.com/view/20200907142426682",
+  "note": "Naver's real-estate listing service; article says Naver first offered 'Naver Real Estate' in March 2003",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0e2e9adf-5588-48a2-a792-c48642c6d272": {
+  "name": "직방",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://company.zigbang.com/who-we-are",
+  "note": "Korean real-estate app Zigbang; maker's history page lists 'Zigbang APP released' in January 2012 (company Channel Breeze founded Nov 2010)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "cfa064a9-061b-4584-b7cd-00e7a26731a6": {
+  "name": "손택스 앱",
+  "year": 2012,
+  "b": "출시",
+  "source": "https://appgoblin.info/apps/kr.go.nts.android",
+  "note": "Korea National Tax Service's mobile HomeTax app (branded Sontax in 2019); app-data page lists the Android app as first released on 2012-01-30",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "a8728ba2-954d-4707-8388-c352576da533": {
+  "name": "삼쩜삼",
+  "year": 2020,
+  "b": "출시",
+  "source": "https://blog.3o3.co.kr/220218_news/",
+  "note": "Korean tax refund/filing service Samjjeomsam (3.3) by Jobis & Villains; maker's blog says it was launched in May 2020",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "3bbb96e7-d064-4afd-a3e0-c992e18de205": {
+  "name": "홈택스",
+  "year": 2002,
+  "b": "출시",
+  "source": "https://www.etnews.com/20221118000110",
+  "note": "Korea National Tax Service's online tax portal Hometax; article says Hometax opened in April 2002",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "91a60232-d59c-49c2-9238-daacc721c825": {
+  "name": "SSEM",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://www.taxwatch.co.kr/article/tax/2024/06/17/0001",
+  "note": "Korean tax filing app SSEM by Nullee Soft; article says it was launched in January 2019 (another article mentions beta testing from 2018)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "282131dc-7d40-4f43-9bb2-df6cc8826fe5": {
+  "name": "세무통",
+  "year": 2017,
+  "b": "출시",
+  "source": "https://www.taxwatch.co.kr/article/tax/2024/06/17/0001",
+  "note": "Korean tax-accountant matching/quote platform Semutong (Taxdoc); article says it was launched in early 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "649c4371-75cb-4d7e-9947-35e09472f2f3": {
+  "name": "Buffer",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/Buffer_(application)",
+  "note": "Social media scheduling tool Buffer; Wikipedia says the initial version launched on November 30, 2010",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e95f99b5-99a5-4e21-8a46-6afec81086ab": {
+  "name": "Metricool",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://metricool.com/about/",
+  "note": "Spanish social media analytics and scheduling tool Metricool; maker's timeline says its first version was born in 2014 as Bloggerespacio and took the name Metricool in 2015; 2014 is the first year the public could use it",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "60ceafc3-2d5b-46e1-aa47-f7446092399b": {
+  "name": "SocialPilot",
+  "year": 2014,
+  "b": "설립",
+  "source": "https://yourstory.com/companies/socialpilot",
+  "note": "Social media scheduling tool SocialPilot (product and company are one); company profile says it was founded by Jimit Bagadiya and Tejas Mehta in 2014",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "6bc015c9-2bc9-4226-949d-8d54cc019640": {
+  "name": "스레즈",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/",
+  "note": "Meta's text-based social app Threads; Meta's announcement dated July 5, 2023 says it is rolling out that day in more than 100 countries for iOS and Android",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6f12f975-a464-4a94-b039-18c464664e76": {
+  "name": "무신사",
+  "year": 2001,
+  "b": "설립",
+  "source": "https://www.newsis.com/view/NISX20250103_0003020289",
+  "note": "Korean fashion shopping platform Musinsa; Newsis (Jan 2025, '24th anniversary') says it began in 2001 as a sneaker fans' community on Freechal; the shopping store was added in 2009 - the earlier year is taken as the name's start",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7d207fbb-e9c1-4157-8288-421ef582e1bf": {
+  "name": "네이버 쇼핑",
+  "year": 2000,
+  "b": "출시",
+  "source": "https://www.mt.co.kr/living/2020/05/12/2020051014342833804",
+  "note": "Naver's shopping service; Money Today says Naver first entered shopping with a price-comparison 'shopping agent' service opened in September 2000, and that 'Naver Knowledge Shopping' opened in 2003 - the earlier year is taken",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "cacadaea-fc03-4f38-9747-d4680a137e17": {
+  "name": "네이버플러스 스토어",
+  "year": 2024,
+  "b": "출시",
+  "source": "https://navercorp.com/media/pressReleasesDetail?seq=32113",
+  "note": "Naver's AI-based personalised shopping service Naver Plus Store; Naver's press release of 30 Oct 2024 says it opened in beta that day (the separate app followed on 12 Mar 2025)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "d049bd1d-4fc5-4c33-8cdf-c6a38e7fc001": {
+  "name": "플레이오토",
+  "year": 2005,
+  "b": "설립",
+  "source": "https://www.innoforest.co.kr/company/CP00000837",
+  "note": "Korean multi-marketplace seller management solution Playauto (product and company share the name); the Innoforest company profile gives the founding date 2005-10-20; no product launch date found",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7967858d-7a5e-43e9-a9e8-bac00e26240b": {
+  "name": "Amplitude",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://ycombinator.com/companies/amplitude",
+  "note": "Digital product analytics platform Amplitude (product and company are one); its Y Combinator directory page (Winter 2012 batch) states 'Founded: 2012'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e438b23d-0dff-4799-8fc6-ccf6adae0533": {
+  "name": "FastAPI",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/FastAPI",
+  "note": "Python web framework FastAPI; the English Wikipedia infobox gives the release date December 5, 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f54cc26f-1c5c-4cfb-b5c8-ef8e0997e847": {
+  "name": "아임웹",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.venturesquare.net/1039415/",
+  "note": "Korean no-code website builder imweb; Venturesquare (Feb 2026) says imweb started as a no-code web builder in 2016 and marks the service's 10th anniversary in 2026 (Money Today says the business itself was started in 2010; the service year is taken)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "767149ea-68ba-4a57-be9e-e520d8ffb4e6": {
+  "name": "네이버웹툰",
+  "year": 2004,
+  "b": "출시",
+  "source": "https://news.bizwatch.co.kr/article/industry/2021/08/02/0024",
+  "note": "Naver's webtoon platform Naver Webtoon; Bizwatch says Naver introduced 'Naver Webtoon' in June 2004 (spun off as a separate company in 2017)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1e73b543-a9ea-46f4-8760-64f6a2a82b98": {
+  "name": "리디",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://economist.co.kr/article/view/ecn202208210011",
+  "note": "Korean e-book, web novel and webtoon platform Ridi (formerly Ridibooks); Economist Korea says the company was founded in 2008 and the e-book service 'Ridibooks' was introduced in 2009",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "378748b4-512a-45c0-895e-ee7ed9c0c5af": {
+  "name": "네이버시리즈",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://navercorp.com/media/pressReleasesDetail?seq=29850",
+  "note": "Naver's paid novel and comics platform Series; Naver's press release of 20 Sept 2018 says Naver Webtoon renewed the earlier 'Naver Books' into the platform 'Series' (the year is that of the Series name; the predecessor Naver Books is older)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "082b35cb-cedc-43fb-a28b-bc3a3b309263": {
+  "name": "문피아",
+  "year": 2002,
+  "b": "출시",
+  "source": "https://www.kocca.kr/n_content/vol19/sub/trend1.html",
+  "note": "Korean web novel serialization platform Munpia; a KOCCA webzine article says Munpia started in 2002 from its predecessor site (Gomurim, misspelt there as 'Godurim'); the Munpia name and paid service came later",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7d175677-76e6-4a08-87cf-0a12aac9ecfe": {
+  "name": "애플뮤직",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://www.apple.com/newsroom/2015/06/08Introducing-Apple-Music-All-The-Ways-You-Love-Music-All-in-One-Place-/",
+  "note": "Apple's music streaming service Apple Music; Apple's press release of June 8, 2015 says it will be available starting June 30 in over 100 countries",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1839e831-4030-4a30-a1b1-efceb1d940ba": {
+  "name": "의사랑",
+  "year": 1993,
+  "b": "출시",
+  "source": "https://m.jobkorea.co.kr/company/1979781/Analysis/View?News_No=21590",
+  "note": "UBcare's electronic medical record (EMR) software for clinics, Euisarang; a JobKorea company analysis of UBcare says it released 'Euisarang', Korea's first clinic EMR, in 1993",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "b29621a4-dd73-4df3-800f-b76951eedf0d": {
+  "name": "오름차트",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://medigatenews.com/news/2493094668",
+  "note": "Senacle Soft's cloud EMR for clinics, Oreum Chart; Medigate News article dated 15 Jan 2021 says the company launches the cloud EMR 'Oreum Chart' on the 15th and starts service through its website",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "7202c4b0-8fd9-4708-889d-cf8e376d10f7": {
+  "name": "beehiiv",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://techcrunch.com/2023/06/21/beehiiv-a-newsletter-platform-gets-12-5m-in-its-inbox/",
+  "note": "Newsletter publishing platform beehiiv; TechCrunch says 'NYC-based beehiiv was launched in October 2021'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1a65c052-870b-4f60-8cab-c4752884bc0f": {
+  "name": "이폼사인",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://en.prnasia.com/story/215042-0.shtml",
+  "note": "FORCS's cloud e-form and e-signature service eformsign; FORCS's press release of June 26, 2018 says 'eformsign officially launched in Singapore today' (a Feb 2018 Korean article still described the service as planned)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "f4919cdc-a413-4d0d-a265-81649d514d3b": {
+  "name": "당근",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://byline.network/2020/02/26-89/",
+  "note": "Korean second-hand market app Danggeun (Danggeun Market); Byline Network says its predecessor 'Pangyo Market' launched in July 2015 and was rebranded Danggeun Market in November 2015",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "0573168e-9b8c-435a-a23d-83f9fa15fd5d": {
+  "name": "중고나라",
+  "year": 2003,
+  "b": "설립",
+  "source": "https://weekly.khan.co.kr/article/202009241641241",
+  "note": "Korean second-hand trading platform Joonggonara; Weekly Kyunghyang says it has gathered some 18 million members since the cafe was founded in 2003 (the app came later)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1f943468-8d54-4e67-b6f0-049aebc8a224": {
+  "name": "민팃",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://ceoscoredaily.com/page/view/2021080415582551147",
+  "note": "SK Networks' used-phone buying brand Mintit (unmanned ATM kiosks); CEO Score Daily (Aug 2021) says SK Networks entered the used-phone market through Mintit in 2019 and speaks of two years since the brand's launch (a legal entity had been set up in 2018)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "c46ea5d3-e11e-429c-a114-08eff6764cb8": {
+  "name": "카카오맵",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.kakaocorp.com/page/detail/8137",
+  "note": "Kakao's map app KakaoMap; Kakao's press release of 19 Sept 2016 says it released the Android app of the new map service 'KakaoMap' that day, made as a full update of the Daum Map app released in 2009 (the year is that of KakaoMap; Daum Map is not counted)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "145daf62-bd0c-42f2-b96d-e26ecf171e17": {
+  "name": "카카오내비",
+  "year": 2016,
+  "b": "출시",
+  "source": "https://www.kakaocorp.com/page/detail/7940",
+  "note": "Kakao's mobile navigation app KakaoNavi; Kakao's own press release dated 24 Feb 2016 says Kakao unveils KakaoNavi that day (the former Kimgisa app relaunched under the new name)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "a9e306f8-c669-44ed-9279-b11154042f3f": {
+  "name": "Greenhouse",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Greenhouse_Software",
+  "note": "Greenhouse Software, US applicant tracking system company and product; Wikipedia says 'Greenhouse was founded in 2012' (no separate product launch date given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1efbd231-2e81-4350-b40c-a63b9e488d45": {
+  "name": "그리팅",
+  "year": 2021,
+  "b": "출시",
+  "source": "https://www.tech42.co.kr/?p=65771",
+  "note": "Korean recruiting management (ATS) service Greeting by Doodlin; Tech42 article of 15 Feb 2023 says Doodlin officially launched Greeting in July 2021",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4c66bea5-f41a-4ae0-a465-3ddf9888fead": {
+  "name": "나인하이어",
+  "year": 2021,
+  "b": "설립",
+  "source": "https://thevc.kr/ninehire",
+  "note": "Korean recruiting management (ATS) solution Ninehire, product and company of the same name; startup database TheVC lists the company as founded 16 July 2021 (CB Insights also says founded 2021); no page states the service launch date",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "1f9ef995-7c12-4122-9186-499a660d5afb": {
+  "name": "뷰인터 HR",
+  "year": 2019,
+  "b": "출시",
+  "source": "https://www.ddaily.co.kr/page/view/2024022715321199725",
+  "note": "AI video interview solution ViewInter HR by Genesis Lab; Digital Daily article of 27 Feb 2024 says the company developed ViewInter HR in 2019 (says 'developed', not 'launched')",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "f85ab9f4-67a7-4e71-af60-20383ea77162": {
+  "name": "Workable",
+  "year": 2012,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/Workable_(software)",
+  "note": "Workable, recruiting software company and product; Wikipedia says 'Workable was founded in June 2012 in Athens' (no separate product launch date given)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "e6686d8c-e908-453f-92e3-5ab83697f6dd": {
+  "name": "사람인",
+  "year": 2002,
+  "b": "출시",
+  "source": "https://www.ddaily.co.kr/page/view/2025121115552197022",
+  "note": "Korean job portal Saramin; Digital Daily article of 15 Dec 2025 says the online job site 'Saramin' was opened in 2002 by a company called Websolus (the company's official founding date is 7 Oct 2005)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "caa2448b-a0e5-4f5b-a247-2bd2df572ee2": {
+  "name": "Wanted",
+  "year": 2015,
+  "b": "출시",
+  "source": "https://newstomato.com/ReadNews.aspx?no=591902",
+  "note": "Korean referral recruiting platform Wanted by Wantedlab; News Tomato interview dated 16 Oct 2015 quotes the CEO saying the beta service launched 'in January this year', i.e. January 2015",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "4432a134-b446-4285-a925-3cfaf2ae29d7": {
+  "name": "리멤버",
+  "year": 2014,
+  "b": "출시",
+  "source": "https://view.asiae.co.kr/article/2019020715282622041",
+  "note": "Korean business card and career app Remember by Drama & Company; Asia Economy article of 8 Feb 2019 says the Remember service was launched in 2014",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "47da5356-740e-4344-8214-41dfce9c4227": {
+  "name": "IntelliJ IDEA",
+  "year": 2001,
+  "b": "출시",
+  "source": "https://en.wikipedia.org/wiki/IntelliJ_IDEA",
+  "note": "JetBrains' Java IDE IntelliJ IDEA; Wikipedia says 'The first version of IntelliJ IDEA was released in January 2001'",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "04df24eb-32ce-4046-a6ca-395f20db4ede": {
+  "name": "Zed",
+  "year": 2023,
+  "b": "출시",
+  "source": "https://www.prweb.com/releases/2023/3/prweb19217168.htm",
+  "note": "Code editor Zed by Zed Industries; the maker's press release of 15 March 2023 announces Zed launching into beta after an alpha phase, downloadable on Mac (first public release)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "6999b54d-5611-41e4-b813-121a8be39f6e": {
+  "name": "PyCharm",
+  "year": 2010,
+  "b": "출시",
+  "source": "https://www.newswire.ca/news-releases/with-pycharm-python-developers-finally-get-a-powerful-ide-545810692.html",
+  "note": "JetBrains' Python IDE PyCharm; JetBrains press release dated 13 Oct 2010 says JetBrains releases PyCharm 1.0 for Python and Django developers",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "5eef8fe8-6671-4efd-a8d4-083eefecef35": {
+  "name": "캔바 (Canva)",
+  "year": 2013,
+  "b": "출시",
+  "source": "https://techcrunch.com/2013/08/26/backed-by-3-million-in-funding-canva-launches-a-graphic-design-platform-anyone-can-use",
+  "note": "Online graphic design platform Canva; TechCrunch article of 26 Aug 2013 reports Canva launching that day with its public beta release",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "122f1a16-0261-4e0b-ba12-02d71df4e77b": {
+  "name": "네이버 MYBOX",
+  "year": 2009,
+  "b": "출시",
+  "source": "https://navercorp.com/media/pressReleasesDetail?seq=26580",
+  "note": "Naver's personal cloud storage, launched as N Drive and later renamed Naver Cloud, then MYBOX; Naver's own press release dated 31 July 2009 announces the new N Drive web storage service (5GB per user)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bfc1f108-409f-4c0a-8b26-4648f7dc546f": {
+  "name": "테크몽",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://namu.wiki/w/%ED%85%8C%ED%81%AC%EB%AA%BD?uuid=78942e87-0d03-4ca6-9e90-574ef8524b67",
+  "note": "Korean tech YouTube channel Techmong; Namuwiki says the YouTube channel was opened in June 2018 (a stats site lists the underlying YouTube account as 'Youtuber since 2012'; the later year is when the channel began)",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "072c6811-442f-4cf1-a213-748830bc2559": {
+  "name": "손에 잡히는 경제",
+  "year": 1994,
+  "b": "시작",
+  "source": "https://namu.wiki/w/%EC%86%90%EC%97%90%20%EC%9E%A1%ED%9E%88%EB%8A%94%20%EA%B2%BD%EC%A0%9C?uuid=a4e72d19-0839-4023-bbb3-3cb743c5242d",
+  "note": "MBC radio economy programme (also distributed as a podcast); Namuwiki says it first aired on 10 October 1994; no better source found",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "08cad58c-5a47-4e1e-b412-80fbdf70bdad": {
+  "name": "지적 대화를 위한 넓고 얕은 지식",
+  "year": 2014,
+  "b": "시작",
+  "source": "https://namu.wiki/w/%EC%A7%80%EC%A0%81%20%EB%8C%80%ED%99%94%EB%A5%BC%20%EC%9C%84%ED%95%9C%20%EB%84%93%EA%B3%A0%20%EC%96%95%EC%9D%80%20%EC%A7%80%EC%8B%9D",
+  "note": "Korean podcast Jidaeneolyat; Namuwiki gives the broadcast period as starting 1 April 2014 (season finale 20 August 2017); no better source found",
+  "sure": "medium",
+  "checked": "2026-12-23"
+ },
+ "7430445e-21cf-419b-b96b-04dac914daa3": {
+  "name": "Voice of America Learning English",
+  "year": 1959,
+  "b": "시작",
+  "source": "https://en.wikipedia.org/wiki/Learning_English_(version_of_English)",
+  "note": "VOA's Learning English programme, formerly called Special English; Wikipedia says it was first used on October 19, 1959 and is still presented daily by Voice of America",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "bb5382d3-1b43-4522-9489-edeecc00bb19": {
+  "name": "짠한형 신동엽",
+  "year": 2023,
+  "b": "첫 방송",
+  "source": "https://www.osen.co.kr/article/G1112181263",
+  "note": "YouTube drinking talk show hosted by Shin Dong-yup; OSEN article of 16 Sept 2023 says his new YouTube channel had Lee Hyo-ri as its first guest on the 4th (September 2023)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ }
+}

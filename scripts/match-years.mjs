@@ -17,7 +17,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 8;      // answers made under older rules (a lower v, or none) are asked again
+const V = 9;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -47,12 +47,12 @@ function readName(name) {
   let t = full.replace(/^[〈《「『“"]\s*(.*?)\s*[〉》」』”"]$/, '$1');
   // a bracket at the end: after a space, or straight after Korean when it holds a spelling in Latin letters ("팀 오브 라이벌스(Team of Rivals)")
   const m = /^(.*\S)\s+\(([^()]*)\)$/.exec(t) || (/^(.*[가-힣])\(([^()]*[A-Za-z]{3}[^()]*)\)$/.exec(t));
-  if (!m) return { shown: t, full, also: [], hintYear: null };
+  if (!m) return { shown: t, full, also: [], hintYear: null, inside: '' };
   const inside = m[2], y = /(?:^|[^\d])(1[5-9]\d\d|20\d\d)(?:[^\d]|$)/.exec(inside);
   // Korean in the bracket says what kind of thing it is or who made it ("유튜브 채널", "윤태호"); Latin letters are another spelling ("Radical Candor").
   // Short ones are left out: "flex", "BBC" and "Roma" name too many other things.
   const also = inside.split(/[,，]/).map((x) => x.trim()).filter((x) => x && !hangul(x) && !KIND_WORD.test(x) && /[A-Za-z]/.test(x) && (x.replace(/[^A-Za-z]/g, '').length >= 6 || /\S\s+\S/.test(x)));
-  return { shown: m[1], full, also, hintYear: y ? +y[1] : null };
+  return { shown: m[1], full, also, hintYear: y ? +y[1] : null, inside };
 }
 const norm = (x) => String(x).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
 const words = (x) => String(x).normalize('NFKC').toLowerCase().split(/[\s\p{P}\p{S}]+/u).filter(Boolean);
@@ -100,21 +100,25 @@ const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' +
 
 // ---------- Wikipedia (the MediaWiki API), one request at a time
 const WIKI = { ko: 'https://ko.wikipedia.org/w/api.php', en: 'https://en.wikipedia.org/w/api.php' };
-let wpCalls = 0, wpWait = 0;
+let wpCalls = 0, wpWait = 0, wpPause = 1100, wpCalm = 0, wpRefused = 0;      // wpPause: the gap between two requests; it widens when Wikipedia says slow down and narrows again when all is well
 async function wiki(lang, params, label) {
   for (let i = 0; ; i++) {
     wpCalls++;
     let res;
     try { res = await fetch(WIKI[lang], { method: 'POST', headers: { 'User-Agent': UA, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params }), signal: AbortSignal.timeout(45000) }); }
     catch (e) { if (i >= 3) throw new Error(`${label}: ${e.message}`); await sleep(3000 * (i + 1)); continue; }
-    const wait = async () => { const s = Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 5 * (i + 1))); wpWait += s; await sleep(s * 1000); };
+    const wait = async (why) => {
+      const s = Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 5 * (i + 1))); wpWait += s; wpCalm = 0; wpPause = Math.min(6000, Math.round(wpPause * 1.6));
+      if (wpRefused++ < 3) console.log(`Wikipedia said to slow down (${why}, retry-after ${res.headers.get('retry-after') ?? 'none'}): waiting ${s} s, then ${wpPause} ms between requests`);
+      await sleep(s * 1000);
+    };
     if (res.ok) {
       const j = await res.json().catch(() => null);
-      if (j && !j.error) { await sleep(120); return j; }
-      if (j?.error?.code === 'maxlag' && i < 5) { await wait(); continue; }      // the servers are busy: wait as told
+      if (j && !j.error) { if (++wpCalm >= 25) { wpCalm = 0; wpPause = Math.max(700, Math.round(wpPause * 0.9)); } await sleep(wpPause); return j; }
+      if (j?.error?.code === 'maxlag' && i < 5) { await wait('maxlag'); continue; }      // the servers are busy: wait as told
       throw new Error(`${label}: ${j?.error?.code || 'no JSON'} ${String(j?.error?.info || '').slice(0, 120)}`);
     }
-    if ((res.status === 429 || res.status >= 500) && i < 3) { await wait(); continue; }
+    if ((res.status === 429 || res.status >= 500) && i < 3) { await wait('HTTP ' + res.status); continue; }
     throw Object.assign(new Error(`${label}: HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 160).replace(/\s+/g, ' ')}`), { status: res.status });
   }
 }
@@ -146,38 +150,50 @@ async function askSearch(lang, text) {
 const YEAR_IN = /(?<![\d.,])(1[5-9]\d\d|20[0-2]\d)(?![\d.]|px|x\d)/;
 function readLead(text) {
   const t = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '');
-  const boxes = [...t.matchAll(/\{\{\s*([^|{}\n]+?)\s*(?=\||\n|\}\})/g)].map((m) => m[1].toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' ')).filter((n) => /^infobox\b|정보(?:\/|$)|^정보상자/.test(n)).slice(0, 6);
-  const fields = [], lines = t.split('\n');
-  for (let i = 0; i < lines.length && fields.length < 60; i++) {
-    const m = /^\s*\|\s*([^=|{}\[\]]{1,40}?)\s*=\s*(.*)$/.exec(lines[i]); if (!m) continue;
-    let v = m[2]; for (let k = 1; !YEAR_IN.test(v) && k <= 3 && i + k < lines.length && !/^\s*(\||\}\})/.test(lines[i + k]); k++) v += ' ' + lines[i + k];      // a value may start on the next line, as a list
-    const y = YEAR_IN.exec(v); if (y) fields.push([m[1].toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' '), +y[1]]);
+  const boxes = [], fields = [];
+  for (const m of t.matchAll(/\{\{\s*([^|{}\n]+?)\s*(?=\||\n|\}\})/g)) {
+    const name = m[1].toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' '); if (!/^infobox\b|정보(?:\/|$)|^정보상자/.test(name) || boxes.length >= 6) continue;
+    boxes.push(name);
+    // the template's parameters: cut at the bars of its own level, so a date template or a link inside a value stays whole
+    let depth = 0, cur = ''; const parts = [];
+    for (let i = m.index; i < t.length; i++) {
+      const two = t.substr(i, 2);
+      if (two === '{{' || two === '[[') { depth++; cur += two; i++; continue; }
+      if (two === '}}' || two === ']]') { depth--; if (depth <= 0) break; cur += two; i++; continue; }
+      if (t[i] === '|' && depth === 1) { parts.push(cur); cur = ''; continue; }
+      cur += t[i];
+    }
+    parts.push(cur);
+    for (const part of parts.slice(1)) {
+      const eq = part.indexOf('='); if (eq < 1 || eq > 40) continue;
+      const y = YEAR_IN.exec(part.slice(eq + 1)); if (y && fields.length < 60) fields.push([part.slice(0, eq).trim().toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' '), +y[1]]);
+    }
   }
   return { boxes, fields };
 }
-let leadsOneByOne = false;
+let leadsOneByOne = false; const LEAD_V = 2;      // LEAD_V: the reader's version; what an older reader took from an article is read again
 async function askLeads(keys) {
-  const need = [...new Set(keys)].filter((k) => !(wp.lead[k] && daysSince(wp.lead[k].at) < 60));
+  const need = [...new Set(keys)].filter((k) => !(wp.lead[k] && wp.lead[k].pv === LEAD_V && daysSince(wp.lead[k].at) < 60));
   for (const lang of ['ko', 'en']) {
     const ts = need.filter((k) => k.startsWith(lang + '|')).map((k) => k.slice(3)).filter(okTitle);
     for (let i = 0; i < ts.length; i += 20) {
       const part = ts.slice(i, i + 20), read = async (titles) => {
         const j = await wiki(lang, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0', titles: titles.join('|') }, 'leads'), q = j.query || {};
         const normed = new Map((q.normalized || []).map((x) => [x.from, x.to])), pages = new Map((q.pages || []).map((p) => [p.title, p]));
-        for (const t of titles) { const p = pages.get(normed.get(t) ?? t), text = p?.revisions?.[0]?.slots?.main?.content; wp.lead[tKey(lang, t)] = typeof text === 'string' ? { ...readLead(text), at: TODAY } : { boxes: [], fields: [], at: TODAY }; }
+        for (const t of titles) { const p = pages.get(normed.get(t) ?? t), text = p?.revisions?.[0]?.slots?.main?.content; wp.lead[tKey(lang, t)] = typeof text === 'string' ? { ...readLead(text), pv: LEAD_V, at: TODAY } : { boxes: [], fields: [], pv: LEAD_V, at: TODAY }; }
       };
       if (!leadsOneByOne) { try { await read(part); continue; } catch (err) { leadsOneByOne = true; console.warn(`articles are read one a call from here on: ${err.message.slice(0, 140)}`); } }
-      for (const t of part) { try { await read([t]); } catch { wp.lead[tKey(lang, t)] = { boxes: [], fields: [], at: TODAY }; } }
+      for (const t of part) { try { await read([t]); } catch { wp.lead[tKey(lang, t)] = { boxes: [], fields: [], pv: LEAD_V, at: TODAY }; } }
     }
   }
 }
 // What an infobox is, which of our kinds it suits, and which of its fields holds the birth. First match wins: people before films ("영화인 정보"), games before software.
 const BOXES = [
   { is: 'person', re: /인물|영화인|기업인|언론인|방송인|종교인|배우|가수|음악가|작가|선수|정치인|과학자|학자|예술가|유튜버|person|artist|writer|scientist|biography|officeholder|youtube personality|sportsperson/, fields: ['출생일', '출생', 'birth date', 'born'], b: { person: '출생', music: '출생', channel: '출생' } },
-  { is: 'group', re: /음악 그룹|밴드|musical ensemble|band/, fields: ['결성', '결성일', '활동 시기', '활동 기간', 'years active'], b: { music: '결성', person: '결성' } },
+  { is: 'group', re: /음악 그룹|밴드|musical ensemble|band/, fields: ['결성', '결성일', 'formed', 'founded'], then: [{ fields: ['활동 시기', '활동 기간', 'years active'], b: '활동 시작' }], b: { music: '결성', person: '결성' } },
   { is: 'game', re: /비디오 게임|게임 정보|video game|\bvg\b/, fields: ['출시일', '발매일', '출시', '발매', 'released', 'release'], b: { game: '발매', esports: '발매' } },
   { is: 'software', re: /소프트웨어|software|웹 브라우저|web browser|운영 체제|\bos\b|operating system|프로그래밍 언어|programming language|모바일 앱|mobile app|앱 정보/, fields: ['발표일', '출시일', '최초 출시일', '초기 출시일', '첫 출시', '공개일', '출시', '발표', 'released', 'release date', 'initial release', 'first release', 'launch date', 'launched'], b: { software: '출시', product: '출시' } },
-  { is: 'website', re: /웹사이트|website|online service|온라인 서비스|dot-com/, fields: ['개설일', '개설', '시작일', '서비스 시작', '서비스 개시', '출시일', 'launch date', 'launched', 'launchdate', '설립일', '설립', '창립', 'founded', 'foundation'], b: { software: '출시', product: '출시', channel: '시작', tv: '시작', org: '설립' } },
+  { is: 'website', re: /웹사이트|website|online service|온라인 서비스|dot-com/, fields: ['개설일', '개설', '시작일', '서비스 시작', '서비스 개시', '출시일', 'launch date', 'launched', 'launchdate'], found: ['설립일', '설립', '창립', '창립일', 'founded', 'foundation'], b: { software: '출시', product: '출시', channel: '시작', tv: '시작', org: '설립' } },
   { is: 'company', re: /기업|회사|company|corporation/, fields: ['창립', '창립일', '설립', '설립일', '창업', '창업일', 'founded', 'foundation', 'founding'], b: { org: '설립', software: '설립', product: '설립', channel: '설립' } },
   { is: 'press', re: /신문|언론|잡지|방송국|newspaper|magazine|broadcasting|network/, fields: ['창간', '창간일', '설립', '설립일', '개국', '개국일', 'founded', 'foundation', 'launched', 'launch date', 'first issue'], b: { channel: '시작', org: '설립' } },
   { is: 'org', re: /조직|단체|기관|대학|학교|정당|organization|organisation|university|institute|political party/, fields: ['설립', '설립일', '창립', '창립일', '결성일', '개교', 'founded', 'formation', 'established', 'foundation'], b: { org: '설립' } },
@@ -191,15 +207,19 @@ const boxOf = (lead, w) => { for (const n of lead.boxes) { const B = BOXES.find(
 function leadBirth(lead, w, prof, floor) {
   const B = boxOf(lead, w); if (!B) return null;
   const lo = Math.max(prof?.min ?? -Infinity, floor ?? -Infinity);
-  for (const k of B.fields) { const hit = lead.fields.find(([name, y]) => name === k && y >= lo); if (hit) return { year: hit[1], md: null, prop: 'lead', b: B.b[w] }; }
-  return null;
+  const take = (names, b) => { for (const k of names) { const hit = lead.fields.find(([name, y]) => name === k && y >= lo); if (hit) return { year: hit[1], md: null, prop: 'lead', b }; } return null; };
+  // a site's box can hold both the day it opened and the day its company was founded: a company is asked for the founding, an app for the opening
+  if (B.found && w === 'org') return take(B.found, '설립') || take(B.fields, '설립');
+  let got = take(B.fields, B.b[w]) || (B.found ? take(B.found, '설립') : null);
+  for (const t of B.then || []) got = got || take(t.fields, t.b);      // a band's box may give only the years it has been active
+  return got;
 }
 const wikiUrl = (key) => `https://${key.slice(0, 2)}.wikipedia.org/wiki/${encodeURIComponent(key.slice(3).replace(/ /g, '_'))}`;
 
 const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ year, md }] }, sites, art: { ko, en } }
 if (classes['#roots'] !== ROOTS.join(' ')) { for (const k of Object.keys(classes)) delete classes[k]; classes['#roots'] = ROOTS.join(' '); }      // other roots: every lineage is asked again
 const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {}, sites: new Set(), art: {} }).get(q);
-const leadKey = (f) => (f.art.ko ? tKey('ko', f.art.ko) : f.art.en ? tKey('en', f.art.en) : null);
+const leadKey = (f, enFirst = false) => { const ko = f.art.ko ? tKey('ko', f.art.ko) : null, en = f.art.en ? tKey('en', f.art.en) : null; return enFirst ? en || ko : ko || en; };      // a name in Latin letters is read from the English article first
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
 // Two hosts: the same site (true), another site (false), or no telling (null).
 // Only the same host says yes. The same word under another ending says nothing: zendesk.kr is zendesk.com's Korean door,
@@ -271,7 +291,7 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
   for (const t of types) classes[`${t}>?`] = 1;
 }
-const HUMAN = 'Q5';
+const HUMAN = 'Q5', NOT_A_PERSON = /채널|팟캐스트|프로그램|방송|커뮤니티|밴드|그룹/;
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
 //   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
 //      another site settles it against the item, unless the item is very widely linked (sites move) or the name is Korean (a Korean name rarely has a namesake of the same kind).
@@ -294,7 +314,7 @@ function choose(e, extra = {}) {
   const known = sites[e.id] && !sites[e.id].missing ? sites[e.id] : null, host = known?.host || null, latin = LATIN.test(e.n.shown);
   let best = null, sawFit = false, namesake = 0; const seen = []; e.leads = [];
   for (const [qid, strength] of e.cand) {
-    const f = fact(qid), typed = f.types.size > 0, lk = leadKey(f), lead = lk ? wp.lead[lk] : null;      // lead: what the article's infobox says, once it has been read
+    const f = fact(qid), typed = f.types.size > 0, lk = leadKey(f, latin), lead = lk && wp.lead[lk]?.pv === LEAD_V ? wp.lead[lk] : null;      // lead: what the article's infobox says, once it has been read
     if (!f.links && !pin?.qid) continue;
     if (!typed && !(strength >= 2 && lk)) continue;      // an item that does not say what it is counts only when its article carries the very name
     seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
@@ -311,8 +331,11 @@ function choose(e, extra = {}) {
       let b = typed ? birth(f, prof) : null;
       if (!b && lk) { if (!lead) { e.leads.push(lk); break; } b = leadBirth(lead, w, prof, floor); }      // no date on the item: the article's infobox may have it
       if (!b || b.year > thisYear || (floor != null && b.year < floor)) break;
-      const what = b.b || prof.b;
-      if (w === 'software' && same !== true && latin && !pin?.qid && !appStands(e, f, strength, what === '설립')) { namesake++; break; }
+      const what = b.b || (b.prop === 'P2031' ? '활동 시작' : prof.b);
+      if (what === '출생' && NOT_A_PERSON.test(e.n.inside)) break;      // "슈카월드 (유튜브 채널)": the channel is asked for, not the birthday of the person behind it
+      // a Korean name: the kind check does most of the work, but "a company of this name" under a shared name (자비스: an accounting service, and an X-ray maker) needs a widely known item
+      const shared = e.shared || [...e.cand.keys()].some((q) => fact(q).types.has(DISAMBIGUATION));
+      if (w === 'software' && same !== true && !pin?.qid && (latin ? !appStands(e, f, strength, what === '설립') : what === '설립' && shared && f.links < 15)) { namesake++; break; }
       const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
       const score = f.links + strength * 10000 + hint + (first ? 4000 : 0) + (same ? 100000 : 0) + (b.prop === 'lead' ? -2000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
       if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: what, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(b.prop === 'lead' ? { wiki: lk } : {}), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };
@@ -355,7 +378,7 @@ async function matchChunk(chunk) {
   await learn(chunk);
   await settle(chunk);
   // 5. names nothing fitting was filed under: the wiki's own search, which forgives spacing, marks and a longer title
-  const lost = chunk.filter((e) => /^no item/.test(years[e.id]?.none || '') && !(overrides[e.id] || overrides[e.slug])?.qid), found = [];
+  const lost = chunk.filter((e) => /^no item/.test(years[e.id]?.none || '') && !(overrides[e.id] || overrides[e.slug])?.qid && (e.cats[0].rank <= 10 || e.cats.some((c) => c.wd !== 'software'))), found = [];
   for (const e of lost) {
     if (Date.now() > DEADLINE) { for (const x of lost.slice(lost.indexOf(e))) years[x.id].v = 0; break; }      // out of time: these are asked again next run
     const lang = hangul(e.n.shown) ? 'ko' : 'en', text = words(e.n.full).join(' '); if (text.length < 2) continue;
@@ -380,7 +403,8 @@ for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
   try { await matchChunk(chunk); done += chunk.length; save(); }
   catch (err) { console.warn(`a batch of ${chunk.length} names could not be matched: ${err.message.slice(0, 200)}`); await sleep(15000); }
   const got = chunk.filter((e) => years[e.id] && !years[e.id].none).length;
-  console.log(`asked ${done} of ${todo.length}: ${got} of the last ${chunk.length} got a year (${wdCalls} questions to Wikidata, ${wpCalls} to Wikipedia, ${Math.round((Date.now() - t0) / 1000)} s, waited ${wdWait + wpWait} s when told to)`);
+  const told = `asked ${done} of ${todo.length}: ${got} of the last ${chunk.length} got a year (${wdCalls} questions to Wikidata, ${wpCalls} to Wikipedia, ${Math.round((Date.now() - t0) / 1000)} s, waited ${wdWait + wpWait} s when told to)`;
+  console.log(told); if (process.env.GITHUB_ACTIONS && (i === 0 || (i / 300) % 6 === 5)) console.log(`::notice title=matching::${told}`);      // a few lines that can be read while the job still runs
 }
 save();
 
@@ -421,10 +445,11 @@ for (const e of list) {
   const top = e.cats[0], o = overrides[e.id] || overrides[e.slug], y = years[e.id], c = curated[e.id], n = readName(e.name);
   const base = { n: n.shown, ...(n.shown !== e.name ? { full: e.name } : {}), r: top.rank, k: top.k, cat: top.name, catKey: top.key, slug: e.slug };
   const auto = y && !y.none && y.year != null, hand = c && Number.isInteger(c.year) && /^https:\/\//.test(c.source || '');
-  if (auto && hand && Math.abs(c.year - y.year) > 1) differ.push(`${e.name}: ${y.year} ${y.b} (${y.wiki ? '위키백과' : 'Wikidata'} ${y.qid}) / ${c.year} ${c.b} (${srcName(c.source)})${c.prefer ? ' [the latter is used]' : ''}`);
+  const handWins = hand && (c.prefer || !auto || !!y.wiki);      // a date on the Wikidata item first, then a year looked up on a page, then what an infobox gave
+  if (auto && hand && Math.abs(c.year - y.year) > 1) differ.push(`${e.name}: ${y.year} ${y.b} (${y.wiki ? '위키백과' : 'Wikidata'} ${y.qid}) / ${c.year} ${c.b} (${srcName(c.source)}) [${handWins ? 'the latter' : 'the former'} is used]`);
   const count = (s) => { bySource[s] = (bySource[s] || 0) + 1; };
   if (o?.year != null) { names.push({ ...base, y: o.year, b: o.b || '태어난 해', srcUrl: o.source || null, src: o.source ? srcName(o.source) : undefined }); count('set by hand'); }
-  else if (hand && (c.prefer || !auto)) { names.push({ ...base, y: c.year, b: c.b || '태어난 해', srcUrl: c.source, src: srcName(c.source), ...(c.circa ? { c: 1 } : {}) }); count('looked up, with its page'); }      // looked up by hand, with the page it was read on
+  else if (handWins) { names.push({ ...base, y: c.year, b: c.b || '태어난 해', srcUrl: c.source, src: srcName(c.source), ...(c.circa ? { c: 1 } : {}) }); count('looked up, with its page'); }      // looked up by hand, with the page it was read on
   else if (auto) { names.push({ ...base, y: y.year, b: y.b, qid: y.qid, ...(y.md ? { d: y.md } : {}), ...(y.wiki ? { srcUrl: wikiUrl(y.wiki), src: '위키백과' } : {}) }); count(y.wiki ? 'Wikipedia infobox' : 'Wikidata'); }
   else { const w = y?.none || 'not tried yet'; why[w] = (why[w] || 0) + 1; undated.push({ n: e.name, cat: top.name, r: top.rank, why: w }); }
 }
