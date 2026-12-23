@@ -193,7 +193,36 @@ async function hands(dev, d, browser) {
     return { pass: r.pass, got: `${r.got}; capsule ${c.w}x${c.h}, centre hits ${c.at}` };
   });
   // between rings
-  const follow = async (sel, re) => { const c = await centre(sel); if (!c) return { pass: false, got: `no link ${sel}` }; await sleep(120); const c2 = await centre(sel); await press(c2.x, c2.y); const r = await arrive(re, 3000), slide = await ready(page); const vt = await page.evaluate(() => window.__vt ?? null); return { pass: r.pass, got: `${r.got}; link box ${c.w}x${c.h}, its centre hits ${c.at}; slide between pages: ${vt ? `yes, over ${slide} ms after the page loaded` : 'no'}` }; };
+  // a point on the link's own label, where a person presses: the middle glyph of its first run of text
+  const glyph = async (sel) => page.evaluate((s) => {
+    const e = document.querySelector(s); if (!e) return null; const t = e.querySelector('tspan[x]') || e.querySelector('text[x]'); if (!t) return null;
+    const xs = t.getAttribute('x').trim().split(/\s+/).map(Number), ys = t.getAttribute('y').trim().split(/\s+/).map(Number), i = Math.floor(xs.length / 2), fs = +(t.getAttribute('font-size') || 12);
+    const svg = e.ownerSVGElement, pt = svg.createSVGPoint(); pt.x = xs[i] + fs * 0.25; pt.y = (ys[i] ?? ys[0]) - fs * 0.3; const q = pt.matrixTransform(svg.getScreenCTM()), at = document.elementFromPoint(q.x, q.y);
+    return { x: q.x, y: q.y, on: at ? at.tagName.toLowerCase() + (at.getAttribute('class') ? '.' + at.getAttribute('class') : '') : 'nothing', inLink: !!at && e.contains(at) };
+  }, sel);
+  const follow = async (sel, re) => {
+    const c0 = await centre(sel); if (!c0) return { pass: false, got: `no link ${sel}` };
+    await sleep(120); const c = await centre(sel);
+    const before = await page.evaluate(([x, y]) => { const a = document.elementFromPoint(x, y); return (a ? a.tagName.toLowerCase() + (a.getAttribute('class') ? '.' + a.getAttribute('class') : '') : 'nothing') + ` at ${Math.round(x)},${Math.round(y)} of ${innerWidth}x${innerHeight}, scrolled ${Math.round(scrollY)}`; }, [c.x, c.y]);
+    await press(c.x, c.y); let r = await arrive(re, 1500), how = 'a press inside its box';
+    if (!r.pass) { const g = await glyph(sel); if (g) { await press(g.x, g.y); r = await arrive(re, 2500); how = `a press inside its box (${before}) went nowhere; a press on its label (${g.on} at ${Math.round(g.x)},${Math.round(g.y)}) ${r.pass ? 'opened it' : 'went nowhere too'}`; } }
+    const slide = await ready(page), vt = await page.evaluate(() => window.__vt ?? null);
+    return { pass: r.pass, got: `${r.got} by ${how}; link box ${c.w}x${c.h}, its centre hits ${c.at}; slide between pages: ${vt ? `yes, over ${slide} ms after the page loaded` : 'no'}` };
+  };
+  // what a link is made of and how large the browser says each part is (browsers differ on rotated text and wide invisible strokes)
+  const anatomy = async (sel) => page.evaluate((s) => {
+    const e = document.querySelector(s); if (!e) return null; const rr = (x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+    return { box: rr(e), scale: +e.ownerSVGElement.getScreenCTM().a.toFixed(3), parts: [...e.children].map((k) => ({ tag: k.tagName.toLowerCase(), cls: k.getAttribute('class'), box: rr(k), strokeWidth: k.getAttribute('stroke-width'), pointerEvents: k.getAttribute('pointer-events') })) };
+  }, sel);
+  if (!d.mobile) {
+    report.anatomy ??= {}; const an = report.anatomy[dev] = {};
+    try {
+      await page.goto(BASE + '/y/1999/', { waitUntil: 'load' }); await ready(page);
+      an['1999, link down to 1998'] = await anatomy('a[href$="/y/1998/"]'); an['1999, link up to 2000'] = await anatomy('a[href$="/y/2000/"]'); an['1999, names capsule'] = await anatomy('a[href="#names"]');
+      await page.goto(BASE + '/', { waitUntil: 'load' }); await ready(page); an['home, capsule'] = await anatomy('#go');
+    } catch (e) { an.error = String(e.message || e).slice(0, 200); }
+    save();
+  }
   await step('1998, link to the next ring: 1999', async () => { await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); return follow('a[href$="/y/1999/"]', /\/y\/1999\/$/); });
   await step('1999, link to the ring before: 1998', async () => follow('a[href$="/y/1998/"]', /\/y\/1998\/$/));
   await step('1998, link to the ring before: 1997', async () => follow('a[href$="/y/1997/"]', /\/y\/1997\/$/));
