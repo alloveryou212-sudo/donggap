@@ -42,6 +42,8 @@ jobs:
           if [ -n "$GENRANK_API_KEY" ]; then echo "set=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::GENRANK_API_KEY is not set yet. Nothing was read."; fi
       - uses: actions/checkout@v4
         if: steps.key.outputs.set == 'yes'
+        with:
+          ref: ${{ github.ref_name }}   # the branch as it is when the job starts, not as it was when the run was queued
       - uses: actions/setup-node@v4
         if: steps.key.outputs.set == 'yes'
         with:
@@ -70,7 +72,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/cache data/site.json
           git diff --cached --quiet || git commit -m "data: week $(node -p "require('./data/cache/latest.json').week_start")"
-          git pull --rebase origin "${GITHUB_REF_NAME}"   # the branch may have moved while this job ran
+          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"   # the branch may have moved while this job ran; where both changed a data file, this run's reading is kept
           git push
       - name: Build the site, to check that it builds
         if: steps.key.outputs.set == 'yes'

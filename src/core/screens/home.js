@@ -20,7 +20,7 @@ export function createHome(L) {
       });
     }
   }
-  const kindsLine = () => { const ks = model.kinds.map((x) => x.k); return ks.length <= 5 ? ks.join(', ') + '에서 ' : `${ks.slice(0, 3).join(', ')} 등 분야 ${ks.length}곳에서 `; };
+  const kindsLine = () => { const ks = model.kinds.map((x) => x.k); return ks.length <= 3 ? ks.join(', ') + '에서 ' : `${ks.slice(0, 2).join(', ')} 등 ${ks.length}개 분야 `; };
   // digits: the year shown in the input. It is an example until the visitor types their own.
   function drawHome(ctx, U = {}, digits = '1998') {
     const year = Y1, g = gz(year), bg = g.pal.bg, fg = g.pal.fg;
@@ -34,7 +34,7 @@ export function createHome(L) {
     t([['AI가 이번 주에 추천한 이름을', '28px PreBlack', -1.2]], 142, M - 1);
     t([['태어난 해의 나이테에', '28px PreBlack', -1.2]], 176, M - 1);
     t([['세웠습니다.', '28px PreBlack', -1.2]], 210, M - 1);
-    t([TX(kindsLine(), 12.5, 'SemiBold', -0.25), NUM(model.total, 15), TX('개. 같은 나이테에 선 이름이 ', 12.5, 'SemiBold', -0.25), TX('동갑', 12.5, 'Black', -0.25), TX('입니다.', 12.5, 'SemiBold', -0.25)], 237, M);
+    t([TX(kindsLine(), 12.5, 'SemiBold', -0.25), NUM(model.total.toLocaleString('en-US'), 15), TX('개. 같은 나이테면 ', 12.5, 'SemiBold', -0.25), TX('동갑', 12.5, 'Black', -0.25), TX('입니다.', 12.5, 'SemiBold', -0.25)], 237, M);
     arcLine(ctx, G, 254, 0, W, fg, 1.1);
     // the input: digits you can change, and one capsule to go
     ctx.beginGroup?.('', ' id="yq"'); t([TX('몇 년생이세요?', 12.5, 'Bold', -0.25)], 273, M); ctx.endGroup?.();
