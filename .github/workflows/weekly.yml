@@ -20,6 +20,10 @@ on:
         description: 'date at most this many names in this run (0: all that are left)'
         type: string
         default: '0'
+      minutes:
+        description: 'spend at most this many minutes on dating names'
+        type: string
+        default: '40'
 permissions:
   contents: write
 concurrency:
@@ -58,7 +62,7 @@ jobs:
         run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }}
       - name: Date the names with Wikidata
         if: steps.key.outputs.set == 'yes'
-        run: node scripts/match-years.mjs --minutes 40 --only ${{ inputs.only || '0' }}
+        run: node scripts/match-years.mjs --minutes ${{ inputs.minutes || '40' }} --only ${{ inputs.only || '0' }}
       - name: Keep what was read (cache and site data) in the repository
         if: steps.key.outputs.set == 'yes'
         run: |
