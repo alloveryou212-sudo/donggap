@@ -17,7 +17,7 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 9;      // answers made under older rules (a lower v, or none) are asked again
+const V = 10;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -291,7 +291,7 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const b of await askBatch(types, qKinds, 'kinds', 60)) classes[`${qidOf(b.c)}>${qidOf(b.r)}`] = true;
   for (const t of types) classes[`${t}>?`] = 1;
 }
-const HUMAN = 'Q5', NOT_A_PERSON = /채널|팟캐스트|프로그램|방송|커뮤니티|밴드|그룹/;
+const HUMAN = 'Q5', NOT_A_PERSON = /채널|팟캐스트|프로그램|방송|커뮤니티|밴드|그룹/, A_PERSON = /가수|배우|작가|소설가|시인|감독|선수|정치인|유튜버|교수|목사|스님|신부|주교|의사|코미디언|개그맨|아나운서|작곡가|화가|강사|기업인/;
 // Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
 //   1. Where GenRank gives the name's website and Wikidata the item's official website: the same site settles it for the item;
 //      another site settles it against the item, unless the item is very widely linked (sites move) or the name is Korean (a Korean name rarely has a namesake of the same kind).
@@ -318,6 +318,7 @@ function choose(e, extra = {}) {
     if (!f.links && !pin?.qid) continue;
     if (!typed && !(strength >= 2 && lk)) continue;      // an item that does not say what it is counts only when its article carries the very name
     seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
+    if (typed && !f.types.has(HUMAN) && A_PERSON.test(e.n.inside) && !NOT_A_PERSON.test(e.n.inside)) continue;      // "한강 (소설가)" is the novelist, not the novel of that name
     const weak = strength < STRONG; if (weak && (f.types.has(HUMAN) || kinds.includes('software'))) continue;      // the bracket of a song names its singer; the bracket of an app names its platform
     let same = null; if (host && f.sites.size) { const ms = [...f.sites].map((h) => siteMatch(h, host)); same = ms.includes(true) ? true : ms.includes(null) ? null : false; }
     if (same === false && f.links < 15 && (latin || kinds.includes('software')) && !pin?.qid) { namesake++; continue; }
@@ -356,7 +357,7 @@ function hitStrength(e, title) {      // is this search hit the name?
   if (norm(title) === norm(e.n.full)) return 2;                           // the same title but for spacing and marks: "칭기즈칸" and "칭기즈 칸"
   if (norm(bare(title)) === norm(e.n.shown)) return 1.2;                  // the name with a bracket of Wikipedia's own: "사피엔스 (책)"
   const a = words(e.n.shown), b = new Set(words(bare(title)));
-  return a.length >= 2 && a.every((x) => b.has(x)) && b.size <= a.length + 3 ? 1.2 : 0;      // every word of the name, and little more: "스타워즈 에피소드 4: 새로운 희망"
+  return a.length >= 3 && a.every((x) => b.has(x)) && b.size <= a.length + 3 ? 1.2 : 0;      // every word of the name, and little more: "스타워즈 에피소드 4: 새로운 희망"
 }
 async function matchChunk(chunk) {
   for (const e of chunk) plan(e);

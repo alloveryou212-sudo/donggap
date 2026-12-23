@@ -33,5 +33,40 @@
   "name": "InVision",
   "skip": true,
   "why": "디자인 도구 InVision과 독일 회사 InVision AG는 이름만 같다"
+ },
+ "fbc105bc-99eb-41ab-9e66-c611bd0c1119": {
+  "name": "SM",
+  "skip": true,
+  "why": "엔터테인먼트 회사 SM을 뜻하는데, 같은 글자의 다른 항목(나라, 오토바이)이 잡힌다. 해는 data/curated.json에 따로 적었다"
+ },
+ "f85b08c3-fc3e-4748-8dc5-4bea46ef993d": {
+  "name": "Publisher (Affinity)",
+  "skip": true,
+  "why": "Affinity Publisher인데 Microsoft Publisher가 잡힌다"
+ },
+ "0ac725d2-9744-4639-a029-f6b1a18337fe": {
+  "name": "위스퍼 (Wispr Notetaker)",
+  "skip": true,
+  "why": "Wispr의 회의 기록 도구인데 OpenAI의 Whisper가 잡힌다"
+ },
+ "38e5e93f-f690-4f67-8aa4-db01efff5938": {
+  "name": "Sage 300 (건설 관리 소프트웨어)",
+  "skip": true,
+  "why": "건설용 Sage 300 CRE인데 회계용 Sage 300(1976)이 잡힌다"
+ },
+ "8af73293-0832-4fef-aebc-1e424a723f0b": {
+  "name": "베스트 오브 베스트",
+  "skip": true,
+  "why": "볼리우드 목록의 이름인데 같은 제목의 다른 영화가 잡힌다"
+ },
+ "4ad05903-27e2-4805-8ed8-2203db5125d0": {
+  "name": "컬리 (Kurly)",
+  "qid": "Q97203011",
+  "why": "이름이 같은 다른 것이 있지만 이 항목이 맞다(손으로 확인)"
+ },
+ "2829d6b8-32c8-48bf-b6f0-e4f496fc6733": {
+  "name": "Basecamp",
+  "qid": "Q2364173",
+  "why": "이름이 같은 다른 것이 있지만 이 항목이 맞다(손으로 확인)"
  }
 }

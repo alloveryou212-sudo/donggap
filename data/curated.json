@@ -6790,5 +6790,71 @@
   "note": "Brazilian telenovela O Clone by Gloria Perez; aired on Rede Globo from 1 October 2001 to June 2002. Taken as the original; a Spanish-language remake, El Clon, followed in 2010",
   "sure": "medium",
   "checked": "2026-12-23"
+ },
+ "fbc105bc-99eb-41ab-9e66-c611bd0c1119": {
+  "name": "SM",
+  "year": 1995,
+  "b": "설립",
+  "source": "https://en.wikipedia.org/wiki/SM_Entertainment",
+  "note": "SM Entertainment; Wikipedia infobox: founded 14 February 1995 as SM Entertainment (1989 as SM Studio)",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "1f370e86-53e2-4d47-b179-3443dd6c84de": {
+  "name": "더 데일리",
+  "year": 2017,
+  "b": "시작",
+  "source": "https://en.wikipedia.org/wiki/The_Daily_(podcast)",
+  "note": "The Daily, the New York Times news podcast; Wikipedia infobox: original release 1 February 2017",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "dc9675fa-a0e9-4a92-9076-40e44a1d895e": {
+  "name": "네이버 바이브",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://www.ddaily.co.kr/page/view/2026082718110386196",
+  "note": "Naver music service VIBE; Digital Daily says Naver introduced it in June 2018",
+  "sure": "high",
+  "checked": "2026-12-23",
+  "prefer": true
+ },
+ "3efaf0e2-6b71-4ec8-b76c-afd8b59825a6": {
+  "name": "네이버 VIBE",
+  "year": 2018,
+  "b": "출시",
+  "source": "https://www.ddaily.co.kr/page/view/2026082718110386196",
+  "note": "Naver music service VIBE; Digital Daily says Naver introduced it in June 2018",
+  "sure": "high",
+  "checked": "2026-12-23",
+  "prefer": true
+ },
+ "aae99ea7-770f-470f-aa30-2d1443a63edb": {
+  "name": "한강 (소설가)",
+  "year": 1970,
+  "b": "출생",
+  "source": "https://www.nobelprize.org/prizes/literature/2024/bio-bibliography/",
+  "note": "Novelist Han Kang; the Nobel Prize biobibliography says she was born in 1970 in Gwangju",
+  "sure": "high",
+  "checked": "2026-12-23"
+ },
+ "da285e44-d5c4-4407-b77a-75174f3ac23b": {
+  "name": "와일드 (셰릴 스트레이드)",
+  "year": 2012,
+  "b": "출간",
+  "source": "https://en.wikipedia.org/wiki/Wild_(memoir)",
+  "note": "Wild, memoir by Cheryl Strayed; Wikipedia infobox: publication date 20 March 2012",
+  "sure": "high",
+  "checked": "2026-12-23",
+  "prefer": true
+ },
+ "3577e265-373b-40d0-a639-63cc2ead35d4": {
+  "name": "쯔양 (유튜브 채널)",
+  "year": 2018,
+  "b": "시작",
+  "source": "https://www.koreaherald.com/article/2297569",
+  "note": "YouTube channel of Tzuyang; Korea Herald says she started on AfreecaTV in October 2018 and moved to YouTube in November 2018",
+  "sure": "high",
+  "checked": "2026-12-23"
  }
 }
