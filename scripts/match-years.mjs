@@ -13,11 +13,11 @@ import { ROOT_DIR } from './lib/paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
-const V = 3;      // answers made under older rules (a lower v, or none) are asked again
+const V = 4;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
-const week = readJson(path.join(CACHE, 'weeks', `${latest.week_start}.json`)), years = readJson(path.join(CACHE, 'years.json'), {}), classes = readJson(path.join(CACHE, 'wd-classes.json'), {});
+const week = readJson(path.join(CACHE, 'weeks', `${latest.week_start}.json`)), years = readJson(path.join(CACHE, 'years.json'), {}), classes = readJson(path.join(CACHE, 'wd-classes.json'), {}), sites = readJson(path.join(CACHE, 'entities.json'), {});      // sites: the website GenRank gives for a name, where the fetch step has read it
 const overrides = readJson(path.join(ROOT_DIR, 'data/overrides.json'), {});
 const ruleOf = (key) => cfg.rules.find((r) => new RegExp(r.match).test(key));
 
@@ -81,12 +81,14 @@ const PROPS = [...new Set(Object.values(cfg.profiles).flat().flatMap((p) => p.pr
 
 const qTitles = (ts) => `SELECT ?t ?item ?links WHERE { VALUES ?t { ${ts.map((t) => lit(t, 'ko')).join(' ')} } ?a schema:name ?t ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:about ?item . ?item wikibase:sitelinks ?links . }`;
 const qLabels = (ls) => `SELECT ?l ?p ?item ?links WHERE { VALUES ?l { ${ls.join(' ')} } VALUES ?p { rdfs:label skos:altLabel } ?item ?p ?l . ?item wikibase:sitelinks ?links . FILTER(?links > 0) }`;
-const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
+const qFacts = (ids) => `SELECT ?item ?k ?v WHERE { VALUES ?item { ${ids.map((q) => 'wd:' + q).join(' ')} } { ?item wdt:P31 ?v . BIND("C" AS ?k) } UNION { ?item wdt:P856 ?v . BIND("W" AS ?k) } ${PROPS.map((p) => `UNION { ?item p:${p} ?s . ?s a wikibase:BestRank ; psv:${p} ?n . ?n wikibase:timeValue ?t ; wikibase:timePrecision ?pr . BIND(CONCAT(STR(?t), "/", STR(?pr)) AS ?v) BIND("${p}" AS ?k) }`).join(' ')} }`;
 const qKinds = (cs) => `SELECT ?c ?r WHERE { VALUES ?c { ${cs.map((q) => 'wd:' + q).join(' ')} } VALUES ?r { ${ROOTS.map((q) => 'wd:' + q).join(' ')} } ?c wdt:P279* ?r . }`;
 
 const facts = new Map();      // qid -> { links, types: Set, dates: { P577: [{ year, md }] } }
 if (classes['#roots'] !== ROOTS.join(' ')) { for (const k of Object.keys(classes)) delete classes[k]; classes['#roots'] = ROOTS.join(' '); }      // other roots: every lineage is asked again
-const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {} }).get(q);
+const fact = (q) => facts.get(q) || facts.set(q, { links: 0, types: new Set(), dates: {}, sites: new Set() }).get(q);
+const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
+const sameSite = (a, b) => a === b || a.endsWith('.' + b) || b.endsWith('.' + a);
 function birth(f, prof) {
   const per = prof.props.map((p) => ({ p, d: (f.dates[p] || []).find((d) => prof.min == null || d.year >= prof.min) })).filter((x) => x.d); if (!per.length) return null;      // min: no software before computers
   const best = prof.pick === 'earliest' ? per.sort((a, b) => a.d.year - b.d.year)[0] : per[0];
@@ -112,6 +114,7 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const b of await askBatch(want, qFacts, 'facts', 120)) {
     const f = fact(qidOf(b.item)), k = b.k.value, v = b.v.value;
     if (k === 'C') { f.types.add(v.slice(v.lastIndexOf('/') + 1)); continue; }
+    if (k === 'W') { const h = hostOf(v); if (h) f.sites.add(h); continue; }
     const m = /^(-?)(\d+)-(\d\d)-(\d\d)T[^/]*\/(\d+)$/.exec(v); if (!m || +m[5] < 9) continue;      // known to the year or better
     (f.dates[k] = f.dates[k] || []).push({ year: (m[1] ? -1 : 1) * +m[2], md: +m[5] >= 11 ? `${m[3]}-${m[4]}` : null });
   }
@@ -121,29 +124,38 @@ async function learn(chunk) {      // questions 3 and 4 for every candidate of t
   for (const t of types) classes[`${t}>?`] = 1;
 }
 const HUMAN = 'Q5';
+// Many names are shared: Linear is an issue tracker and an old chip maker, Amplitude an analytics tool and a video game.
+// Where GenRank gives the name's website and Wikidata gives the item's official website, the two settle it:
+//   the same site: this is the one.   different sites: it is a namesake, unless the item is very widely linked (a site can move).
+//   one of them missing: a plain word dated only as "some company of this name" is left out; everything else stands as before.
+const PLAIN = /^[A-Za-z]+$/;
 function choose(e, extra = {}) {
   const thisYear = new Date().getUTCFullYear(), kinds = [...new Set(e.cats.map((c) => c.wd))];
   const floor = e.cats.every((c) => c.min != null) ? Math.min(...e.cats.map((c) => c.min)) : null;      // a founder listed under business was not born in 619
   const pin = overrides[e.id] || overrides[e.slug];
   if (pin?.skip) { years[e.id] = { name: e.name, none: 'set aside by hand', v: V, at: new Date().toISOString().slice(0, 10) }; return; }
-  let best = null, sawFit = false; const seen = [];
+  const known = sites[e.id] && !sites[e.id].missing ? sites[e.id] : null, host = known?.host || null;
+  let best = null, sawFit = false, namesake = 0; const seen = [];
   for (const [qid, strength] of e.cand) {
     const f = fact(qid); if (!f.types.size || (!f.links && !pin?.qid)) continue;
     seen.push({ qid, links: f.links, types: [...f.types].slice(0, 6), has: Object.keys(f.dates) });
-    const weak = strength < STRONG; if (weak && f.types.has(HUMAN)) continue;      // the bracket of a song names its singer, not another spelling of the song
-    const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).filter((_, i) => !weak || i === 0));
-    for (const prof of profiles) {
+    const weak = strength < STRONG; if (weak && (f.types.has(HUMAN) || kinds.includes('software'))) continue;      // the bracket of a song names its singer; the bracket of an app names its platform
+    const same = host && f.sites.size ? [...f.sites].some((h) => sameSite(h, host)) : null;
+    if (same === false && f.links < 15 && !pin?.qid) { namesake++; continue; }
+    const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).map((p, i) => ({ p, first: i === 0, w })).filter((x) => !weak || x.first));
+    for (const { p: prof, first, w } of profiles) {
       if (!fits(f.types, prof)) continue;
       sawFit = true; const b = birth(f, prof); if (!b || b.year > thisYear || (floor != null && b.year < floor)) break;
+      if (known && same !== true && !first && w === 'software' && PLAIN.test(e.n.shown) && !pin?.qid) { namesake++; break; }
       const hint = e.n.hintYear == null ? 0 : Math.abs(b.year - e.n.hintYear) <= 1 ? 50000 : -50000;      // the name itself says which year's namesake it is
-      const score = f.links + strength * 10000 + hint + (prof === profiles[0] ? 4000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
-      if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4) };
+      const score = f.links + strength * 10000 + hint + (first ? 4000 : 0) + (same ? 100000 : 0);      // a film named in a film list beats its better known namesake of a fallback kind
+      if (!best || score > best.score) best = { score, qid, year: b.year, md: b.md, prop: b.prop, b: prof.b, links: f.links, how: strength, t: [...f.types].slice(0, 4), ...(known ? { w: same === true ? 1 : same === false ? -1 : 0 } : {}) };
       break;
     }
   }
   const { score, ...keep } = best || {};
-  const none = !e.cand.size ? 'no item with this name' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
-  years[e.id] = { name: e.name, ...(best ? keep : { none, ...(seen.length ? { seen: seen.sort((a, b) => b.links - a.links).slice(0, 3) } : {}) }), ...extra, v: V, at: new Date().toISOString().slice(0, 10) };
+  const none = !e.cand.size ? 'no item with this name' : best ? null : namesake ? 'only namesakes with another website' : sawFit ? 'item found, no date on it' : 'no item of a fitting kind';
+  years[e.id] = { name: e.name, ...(best ? keep : { none, ...(known ? { w: 0 } : {}), ...(seen.length ? { seen: seen.sort((a, b) => b.links - a.links).slice(0, 3) } : {}) }), ...extra, v: V, at: new Date().toISOString().slice(0, 10) };
 }
 async function matchChunk(chunk) {
   for (const e of chunk) plan(e);
@@ -193,7 +205,7 @@ async function searchChunk(chunk) {
 }
 
 // ---------- match what is new, within the budget of this run
-const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && c.v === V && !(c.none && retryNone)); }).slice(0, ONLY || MAX);
+const todo = list.filter((e) => { const c = years[e.id]; return !(c && c.name === e.name && c.v === V && !(c.none && retryNone) && !(sites[e.id] && !sites[e.id].missing && c.w === undefined)); }).slice(0, ONLY || MAX);
 const save = () => { fs.writeFileSync(path.join(CACHE, 'years.json'), JSON.stringify(years, null, 0)); fs.writeFileSync(path.join(CACHE, 'wd-classes.json'), JSON.stringify(classes)); };
 let done = 0; const t0 = Date.now();
 for (let i = 0; i < todo.length && Date.now() < DEADLINE; i += 300) {
@@ -214,6 +226,15 @@ for (let i = 0; i < left.length && Date.now() < DEADLINE; i += 40) {
 }
 if (left.length) console.log(`searched ${searched} of ${left.length} names that had no item: ${found} got a year (${wdCalls} questions to Wikidata in all, ${Math.round((Date.now() - t0) / 1000)} s)`);
 save();
+
+// ---------- which names the fetch step should read the website of: things that have websites and share their names, the dated and best ranked first
+{
+  const WEBBY = new Set(['software', 'org', 'channel', 'product', 'esports']);
+  const need = list.filter((e) => !sites[e.id] && e.cats.some((c) => WEBBY.has(c.wd)) && years[e.id] && (years[e.id].year != null || years[e.id].seen))
+    .sort((a, b) => (years[b.id].year != null) - (years[a.id].year != null) || a.cats[0].rank - b.cats[0].rank).map((e) => e.id);
+  fs.writeFileSync(path.join(CACHE, 'need-details.json'), JSON.stringify(need));
+  console.log(`${Object.keys(sites).length} names have their GenRank website read; ${need.length} more would help`);
+}
 
 // ---------- data/site.json: what the build reads
 const start = week.week_start, jan1 = new Date(Date.UTC(+start.slice(0, 4), 0, 1)), doy = Math.round((Date.parse(start + 'T00:00:00Z') - jan1) / 86400000);

@@ -2,7 +2,7 @@
 // Kept: for each category this site reads, the names and their ranks for the newest week. Nothing else of the index is stored.
 // The key comes from the environment (GENRANK_API_KEY, a repository secret). It is never written anywhere.
 // API paths used:  GET /runs  ·  GET /categories  ·  GET /categories/{key}/rankings  ·  GET /entities/{id} (only for names that could not be dated)
-// usage: node scripts/fetch-genrank.mjs [--force] [--details 50]
+// usage: node scripts/fetch-genrank.mjs [--force] [--details 300]
 import fs from 'node:fs';
 import path from 'node:path';
 import { getJson, sleep } from './lib/http.mjs';
@@ -31,6 +31,26 @@ async function api(pathname, params = {}) {
   return res.json;
 }
 
+// The matcher asks for the website of names that share their name with other things (data/cache/need-details.json):
+// GET /entities/{id}, and of the answer only the website's host and the type are kept. A budget keeps the month's allowance for the rankings.
+const hostOf = (u) => { if (!u) return null; try { return new URL(/^[a-z]+:\/\//i.test(u) ? u : 'https://' + u).hostname.toLowerCase().replace(/^www\./, '') || null; } catch { return null; } };
+async function details() {
+  const file = path.join(CACHE, 'entities.json'), want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(file, {});
+  const budget = Math.min(+arg('details', 0), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 60) : 0); let n = 0, shown = false;
+  const save = () => fs.writeFileSync(file, JSON.stringify(ents));
+  for (const id of want) {
+    if (ents[id] || n >= budget) continue;
+    try {
+      const r = await api(`/entities/${encodeURIComponent(id)}`, { language: LANG }), e = r.entity || r;
+      if (!shown) { shown = true; console.log('fields of an entity answer:', Object.keys(e).join(', ')); }
+      ents[id] = { host: hostOf(e.website || e.site?.host || e.site?.url || e.url), type: e.type || null, at: new Date().toISOString().slice(0, 10) }; n++;
+    } catch (e) { if (e.quota) break; ents[id] = { missing: true, at: new Date().toISOString().slice(0, 10) }; }
+    if (n && n % 50 === 0) save();
+  }
+  if (n) save();
+  console.log(`${n} entity answers read for their website (${Object.values(ents).filter((x) => x.host).length} hosts known, ${want.filter((id) => !ents[id]).length} still wanted)`);
+}
+
 // 1. which week is the newest finished one
 let runs;
 try { runs = await api('/runs', { language: LANG }); }
@@ -39,7 +59,7 @@ const done = (runs.runs || []).filter((r) => r.status === 'completed').sort((a, 
 if (!done) { console.log('no completed run yet'); process.exit(0); }
 const weekFile = path.join(CACHE, 'weeks', `${done.week_start}.json`), week = readJson(weekFile, { week_start: done.week_start, run_id: done.id, fetched: {}, categories: {} });
 console.log(`newest completed week: ${done.week_start}`);
-if (week.complete && !force) { console.log('that week is already whole in the cache: one call made, nothing to read'); process.exit(0); }
+if (week.complete && !force) { console.log('that week is already whole in the cache: one call made, no ranking to read'); try { await details(); } catch (e) { if (!e.quota) throw e; console.warn(e.message); } process.exit(0); }
 
 // 2. the categories this site reads
 let cats;
@@ -61,14 +81,7 @@ try {
     } catch (e) { if (e.quota) throw e; if (e.status === 404) { week.fetched[c.key] = 'not measured'; continue; } console.warn(`skipped ${c.key}: ${e.message}`); }
     if (calls % 20 === 0) fs.writeFileSync(weekFile, JSON.stringify(week));
   }
-  // 4. details (aliases, website, description) only for names the matcher asked for, within a budget
-  const want = readJson(path.join(CACHE, 'need-details.json'), []), ents = readJson(path.join(CACHE, 'entities.json'), {}), budget = Math.min(+arg('details', 0), Number.isFinite(dayLeft) ? Math.max(0, dayLeft - 5) : 0); let n = 0;      // off unless asked for: a month's allowance is about five weeks of rankings
-  for (const id of want) {
-    if (ents[id] || n >= budget) continue;
-    try { const r = await api(`/entities/${encodeURIComponent(id)}`, { language: LANG }), e = r.entity || r; ents[id] = { name: e.name, type: e.type, aliases: e.aliases || [], website: e.website || e.site?.host || null, description: e.description || null, at: new Date().toISOString() }; n++; }
-    catch (e) { if (e.quota) throw e; ents[id] = { missing: true, at: new Date().toISOString() }; }
-  }
-  if (n) fs.writeFileSync(path.join(CACHE, 'entities.json'), JSON.stringify(ents, null, 1));
+  await details();
 } catch (e) { if (!e.quota) throw e; console.warn(e.message); }
 week.complete = wanted.every((c) => week.fetched[c.key]);
 fs.writeFileSync(weekFile, JSON.stringify(week));

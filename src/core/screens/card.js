@@ -21,7 +21,7 @@ export function createCard(L) {
     arcLine(ctx, G, 315, 0, CW, fg, 1.1);
     t([TX(list.length ? '같은 나이테에 서서 이번 주에도 불린 이름' : '이 나이테에는 아직 불리는 이름이 없습니다', 11, 'Bold', -0.2)], 336, CM);
     let y = 369;
-    for (const it of list.slice(0, 3)) {
+    for (const it of list.slice().sort((p, q) => p.r - q.r).slice(0, 3)) {      // a ring can hold dozens of names: the card carries the three best ranked
       const room = 2 * CL * G.rApex(y) - 6;
       if (runWidth(ctx, [[it.n, '26px PreBlack', -1.1]]) <= room) t([[it.n, '26px PreBlack', -1.1]], y, CM);
       else { let [a, b = ''] = two(it.n); const fit = (s) => { let c = Array.from(s); while (c.length > 3 && runWidth(ctx, [[c.join(''), '19px PreBlack', -0.75]]) > room) c = [...c.slice(0, -2), '…']; return c.join(''); }; t([[fit(a), '19px PreBlack', -0.75]], y - 5, CM); if (b) { t([[fit(b), '19px PreBlack', -0.75]], y + 17, CM); y += 20; } }

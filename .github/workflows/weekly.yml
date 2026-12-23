@@ -24,6 +24,10 @@ on:
         description: 'spend at most this many minutes on dating names'
         type: string
         default: '40'
+      details:
+        description: 'read the website of at most this many names from GenRank (they tell namesakes apart)'
+        type: string
+        default: '900'
 permissions:
   contents: write
 concurrency:
@@ -61,7 +65,7 @@ jobs:
         if: steps.key.outputs.set == 'yes' && inputs.skip_fetch != true
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }}
+        run: node scripts/fetch-genrank.mjs ${{ inputs.force && '--force' || '' }} --details ${{ inputs.details || '900' }}
       - name: Date the names with Wikidata
         if: steps.key.outputs.set == 'yes'
         run: node scripts/match-years.mjs --minutes ${{ inputs.minutes || '40' }} --only ${{ inputs.only || '0' }}
