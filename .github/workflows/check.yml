@@ -1,0 +1,50 @@
+# Opens the built site in real browsers (Chromium, WebKit, Firefox), takes pictures of the pages at phone, tablet and desktop
+# sizes, and types a year into the first screen the way a person would. Run by hand only: nothing starts it on its own.
+# It reads nothing from GenRank and needs no secret: it builds from the data already in the repository.
+# The pictures and report.json go to a branch of their own, `checks`, which is overwritten on every run.
+# A check that fails is written into report.json and shown as a warning; the run itself fails only when the script breaks.
+name: check
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: check
+  cancel-in-progress: true
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python3 -m pip install fonttools brotli
+      - name: Build the site
+        run: node scripts/build.mjs
+      - name: Get the browsers
+        run: |
+          npm i --no-save playwright@1   # only here: the site itself does not depend on it
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Open the pages, take the pictures, try the year field
+        run: node scripts/dev/browser-check.mjs dist out/shots
+      - name: Keep the pictures on the branch `checks`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/shots/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
+          cd out/shots
+          git init -q -b checks
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" checks
+          echo "::notice::$(ls -R | grep -c '\.jpg$') pictures kept on the branch checks"
