@@ -1,6 +1,6 @@
 // 나이테 읽기: one tree; the ring where half of a kind's names have arrived (its 중간 나이테) is opened.
 import { gz, INK, BONE, numCount } from '../ganzhi.js';
-import { W, H, M, SIDE, T, TX, NUM, HJ, put, arcRun, flat, grainLine, runWidth, link, hitArc, colourKey } from '../kit.js';
+import { W, H, M, SIDE, T, TX, NUM, HJ, AIR, put, arcRun, flat, grainLine, runWidth, link, hitArc, colourKey } from '../kit.js';
 import { avail } from './year.js';
 import { openTree, paintOpen } from '../open.js';
 const LIM = 38 * Math.PI / 180, AX = { cx: W / 2 };
@@ -37,8 +37,8 @@ export function createReading(L) {
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });
     t([md('나이테 읽기', 'Black')], yT + 62, M);
     t([sm('이번 주에 자른 단면')], yT + 62, W - M, { align: 'right' });
-    t([['AI가 추천한 이름의 절반은', '28px PreBlack', -1.2]], yT + 104, M - 1.7);
-    t([[String(all), '37px N9', 0.4], [' ', '5px PreBlack'], ['년 이후에 태어났습니다.', '28px PreBlack', -1.2]], yT + 140, M);
+    t([['AI가 추천한 이름의 절반은', '28px PreBlack', -1.2]], yT + 104, M);
+    t([[String(all), '37px N9', 0.4], AIR(5), ['년 이후에 태어났습니다.', '28px PreBlack', -1.2]], yT + 140, M);
     t([md('태어난 해를 찾은 '), N(model.total), md('개 기준입니다.')], yT + 168, M);
     const lost = U.undated ?? model.undated;      // names of this week whose year was not found
     if (lost > 0) t([md('찾지 못한 '), N(lost), md('개는 세우지 못했습니다.')], yT + 186, M);

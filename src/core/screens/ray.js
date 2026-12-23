@@ -1,6 +1,6 @@
 // 띠동갑 · 환갑: every twelfth ring is opened; the eleven between keep their real thickness.
 import { gz, INK, BONE, numBare, numAdj } from '../ganzhi.js';
-import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, block, flat, grainLine, runWidth, link, hitArc } from '../kit.js';
+import { W, H, M, SIDE, CL, T, TX, NUM, HJ, AIR, put, arcRun, block, flat, grainLine, runWidth, link, hitArc } from '../kit.js';
 import { openTree, paintOpen } from '../open.js';
 const AGO = { 1: '열두 해 전', 2: '스물네 해 전', 3: '서른여섯 해 전', 4: '마흔여덟 해 전', 5: '예순 해 전' };
 export function createRay(L) {
@@ -32,7 +32,11 @@ export function createRay(L) {
     // rings that have not grown yet: the one sixty years on is this year's 환갑
     for (const f of future) {
       const [a, b] = G.fedge[f.y], n = gz(f.y), big = f.y === year + 60, rm = (a + b) / 2 - (big ? 6.2 : 3.8);
-      if (big) { put(ctx, G, [NUM(f.y, 24, 9), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch, 16.5)], rm, M, INK, { free: true }); put(ctx, G, [sm('예순 해 뒤, 같은 색으로 돌아오는 '), TX('이 해의 환갑', 13.5, 'Black', -0.3)], rm + 1.5, W - M, INK, { align: 'right', free: true }); }
+      if (big) {
+        const l0 = [NUM(f.y, 24, 9), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch, 16.5)], l1 = [...l0, TX('  ' + n.ko, 12.5, 'Bold', -0.25)], say = [sm('예순 해 뒤, 같은 색으로 돌아오는 '), TX('이 해의 환갑', 13.5, 'Black', -0.3)];
+        const room = 2 * Math.asin(Math.min(1, (W / 2 - M) / rm)) * rm - 14;      // the reading stands beside the 한자 where the row has room for it
+        put(ctx, G, runWidth(ctx, l1) + runWidth(ctx, say) <= room ? l1 : l0, rm, M, INK, { free: true }); put(ctx, G, say, rm + 1.5, W - M, INK, { align: 'right', free: true });
+      }
       else ends(rm, INK, [tag(f.y), tag(f.y, false)], [[sm(later(f.y))]]);
     }
     // opened rings outside mine, already grown
@@ -85,7 +89,7 @@ export function createRay(L) {
       const n = model.old.length, two = model.old.slice().sort((p, q) => p.r - q.r).filter(short).slice(0, 2).map((x) => x.n), href = U.pith || (U.home != null ? U.home + 'pith/' : null);
       link(ctx, href, { label: `고갱이: ${Y0 - 1}년과 그 전에 태어난 이름 ${n}개` }, () => {
         if (G.pith >= 150) {      // a cap of the disc shows: two lines on its grain, as on the opened rings
-          const l1 = [['고갱이', '25px PreBlack', -0.9], [' ', '17px PreBlack'], [String(Y0 - 1), '31px N9', 0.3], [' ', '5px PreBlack'], ['년과 그 전', '15px PreBlack', -0.5]], rel = sm('첫 나이테보다 먼저 태어난 이름', 'Black'), r2 = G.pith - 57;
+          const l1 = [['고갱이', '25px PreBlack', -0.9], [' ', '17px PreBlack'], [String(Y0 - 1), '31px N9', 0.3], AIR(5), ['년과 그 전', '15px PreBlack', -0.5]], rel = sm('첫 나이테보다 먼저 태어난 이름', 'Black'), r2 = G.pith - 57;
           // the second line names two of them while it keeps within 38 degrees of the apex; on a smaller disc it only counts them
           const count = [sm(' ', 'Black'), NUM(n, 13.5), sm('개', 'Black')], l2 = [[rel, sm('    ' + two.join(', ') + (n > two.length ? ` 외 ${n - two.length}` : ''))], [rel, ...count], [sm('먼저 태어난 이름', 'Black'), ...count]].find((x, i) => i === 2 || runWidth(ctx, x) <= 2 * LIM * r2);
           for (const [segs, r] of [[l1, G.pith - 38], [l2, r2]]) { const w = runWidth(ctx, segs); arcRun(ctx, segs, G.cx, G.cy, r, 0, BONE, { phi: -w / (2 * r) }); }

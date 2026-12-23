@@ -1,34 +1,53 @@
 // Share card, 9:16 (drawn at 360x640, exported at 1080x1920). Story UI covers the top 250px and the bottom 340px, so those hold rings only.
 import { gz } from '../ganzhi.js';
-import { CL, T, TX, NUM, block, arcLine, runWidth } from '../kit.js';
+import { T, TX, NUM, AIR, block, flat, arcLine, runWidth } from '../kit.js';
 export const CW = 360, CH = 640, CM = 24;
 export function createCard(L) {
   const { model } = L;
   const two = (name) => { const i = name.indexOf(': '); if (i > 0) return [name.slice(0, i + 1), name.slice(i + 2)]; const ws = name.split(' '); let best = null; for (let k = 1; k < ws.length; k++) { const a = ws.slice(0, k).join(' '), b = ws.slice(k).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d, v: [a, b] }; } return best ? best.v : [name]; };
-  function drawCard(ctx, year) {
+  // o.site: the site's address as it is said ("example.org/donggap"), printed with the year's page when the build knows where the site lives
+  function drawCard(ctx, year, o = {}) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, YT = 70, HB = 457;
     ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
     const G = Object.assign(L.geom(year, YT, HB, { cx: CW / 2 }), { W: CW, M: CM });
     L.paintRings(ctx, G, { bark: true });
-    const t = T(ctx, G, fg), list = model.namesOf[year] || [];
+    // The lower half of the card is set one of three ways, by how deep in the tree the ring lies (the radius of its last line):
+    //   wide grain: every line starts at the card's margin, one edge for all of them (the card has its full width; the wedge's ray would step them right);
+    //   tighter: an arc from the margin would turn the type too far, so the lines are centred on the grain;
+    //   near the heart: even a centred line would wrap round, so the lines are set straight, centred, above the ring's inner edge.
+    const rLow = G.rApex(503), mode = rLow >= 320 ? 'left' : rLow >= 240 ? 'mid' : 'flat';
+    const setC = (segs, y) => { if (mode === 'flat') flat(ctx, segs, CW / 2, y, fg); else t(segs, y, CW / 2, { align: 'center' }); };
+    const setL = (segs, y) => { if (mode === 'left') t(segs, y, CM, { free: true }); else setC(segs, y); };
+    const t = T(ctx, G, fg), list = model.namesOf[year] || [], shown = (model.showOf && model.showOf[year]) || list;      // shown: the twelve the year's page draws, 가나다순
     t([['同甲', '19px SerifBlack', -0.4], ['  동갑내기', '13.5px PreBold', -0.3]], 102, CM, { free: true });
-    t([...L.weekSegs(), TX('에 AI가 부른 이름', 10.5)], 102, CW - CM, { align: 'right', free: true });
+    t([...L.weekSegs(), TX('에 AI가 추천한 이름')], 102, CW - CM, { align: 'right', free: true });
     L.bigPair(ctx, G, g, fg, 224, 122, 65, { margin: 14 });      // the same pair as on the year's page: equal side margins from its true ink
     arcLine(ctx, G, 243, 0, CW, fg, 1.1);
-    block(ctx, G, [[String(year), '58px N9', 0.3], [' ', '8px PreBlack'], ['년생과 동갑', '19px PreBlack', -0.8]], 299, CM, fg);
+    block(ctx, G, [[String(year), '58px N9', 0.3], AIR(8), ['년생과 동갑', '19px PreBlack', -0.8]], 299, CM, fg);
+    t([[`${g.ko}년`, '13.5px PreBlack', -0.3]], 280, CW - CM, { align: 'right' });      // how the pair above is read
     t([[`${g.el.adj} ${g.animal}`, '13.5px PreBold', -0.3]], 297, CW - CM, { align: 'right' });
-    arcLine(ctx, G, 315, 0, CW, fg, 1.1);
-    t([TX(list.length ? '같은 나이테에 서서 이번 주에도 불린 이름' : '이 나이테에는 아직 불리는 이름이 없습니다', 11, 'Bold', -0.2)], 336, CM);
-    let y = 369;
-    for (const it of list.slice().sort((p, q) => p.r - q.r).slice(0, 3)) {      // a ring can hold dozens of names: the card carries the three best ranked
-      const room = 2 * CL * G.rApex(y) - 6;
-      if (runWidth(ctx, [[it.n, '26px PreBlack', -1.1]]) <= room) t([[it.n, '26px PreBlack', -1.1]], y, CM);
-      else { let [a, b = ''] = two(it.n); const fit = (s) => { let c = Array.from(s); while (c.length > 3 && runWidth(ctx, [[c.join(''), '19px PreBlack', -0.75]]) > room) c = [...c.slice(0, -2), '…']; return c.join(''); }; t([[fit(a), '19px PreBlack', -0.75]], y - 5, CM); if (b) { t([[fit(b), '19px PreBlack', -0.75]], y + 17, CM); y += 20; } }
-      y += 33;
+    // Near the heart the rule under the year curves down fast, and the lines below it are straight: there the rule runs only while it stays within 8 units of its apex,
+    // and the line under it stands 2 units lower, so the rule never strikes through the type.
+    const r315 = G.rApex(315), dRule = mode === 'flat' ? Math.sqrt(Math.max(0, 16 * r315 - 64)) : CW / 2;
+    arcLine(ctx, G, 315, CW / 2 - dRule, CW / 2 + dRule, fg, 1.1);
+    const yHead = mode === 'flat' ? 338 : 336;
+    if (!list.length) {      // an empty ring says so the way its page does: the small line, then the sentence's end in the size a name would have
+      setL([TX('이 해에 태어나 AI가 아직 추천하는', 11.5, 'Bold', -0.2)], yHead);
+      setL([['이름이 없습니다.', '26px PreBlack', -1.1]], 369);
+    } else setL([TX('같은 나이테에 서서 AI가 아직 추천하는 이름', 11.5, 'Bold', -0.2)], yHead);
+    let y = 369, n = 0;
+    const room = CW - 2 * CM - 8, fit = (s) => { let c = Array.from(s); while (c.length > 3 && runWidth(ctx, [[c.join(''), '19px PreBlack', -0.75]]) > room) c = [...c.slice(0, -2), '…']; return c.join(''); };
+    for (const it of shown.slice(0, 3)) {      // a ring can hold dozens of names: the card carries the first three of the page's twelve, 가나다순 like the page (no rank among 동갑)
+      const one = runWidth(ctx, [[it.n, '26px PreBlack', -1.1]]) <= room, [a, b = ''] = one ? [it.n] : two(it.n), h = b ? 53 : 33;
+      if (n && y + h > 470) break;      // the lines under the names keep their place: a name that needs two lines takes the room of the next one
+      if (one) setL([[it.n, '26px PreBlack', -1.1]], y);
+      else { setL([[fit(a), '19px PreBlack', -0.75]], y - 5); if (b) setL([[fit(b), '19px PreBlack', -0.75]], y + 17); }
+      y += h; n++;
     }
-    if (list.length > 3) t([TX(`외 ${list.length - 3}`, 12, 'Bold')], y - 8, CM);
-    t([['동갑이니까, 위아래 없이.', '13.5px PreBlack', -0.4]], 484, CW / 2, { align: 'center' });
-    t([TX('출처: GenRank.com  ·  태어난 해: Wikidata, 위키백과 등', 9.5, 'SemiBold')], 503, CW / 2, { align: 'center' });
+    if (list.length > n) setL([TX('외 ', 12.5, 'Bold'), NUM(list.length - n, 15), TX('개', 12.5, 'Bold')], y - 8);
+    setC([['동갑이니까, 위아래 없이.', '13.5px PreBlack', -0.4]], 484);
+    setC([TX('출처: GenRank.com  ·  태어난 해: Wikidata, 위키백과 등')], 503);
+    if (o.site) setC([TX(`${o.site}/y/${year}`, 11.5, 'Black', 0)], 520);      // where the card came from, so whoever receives it can find the ring
   }
   return { drawCard };
 }

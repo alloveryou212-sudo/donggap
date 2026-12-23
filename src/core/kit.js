@@ -37,6 +37,8 @@ const fsz = (f) => parseFloat(f);
 export const HJ = (s, size = 12.5) => [s, `${size}px SerifBlack`, 0.3];
 export const NUM = (s, size = 13.5, w = 8) => [String(s), `${size}px N${w}`, 0.2];
 export const TX = (s, size = 11.5, w = 'SemiBold', tr = -0.15) => [s, `${size}px Pre${w}`, tr];
+// air between a number and the word that belongs to it (1998 년생, 41 개): it takes room in the drawing and is no part of the text, so the page reads 1998년생
+export const AIR = (size) => [' ', `${size}px PreBlack`, 0, 0, true];
 
 // ---------- measuring (cached: the live stage asks for the same runs every frame)
 export function advs(ctx, s, font, track = 0) {
@@ -66,7 +68,8 @@ export function endInk(ctx, segs, right = false) {
   for (const [str, f, tr = 0] of list) {
     const chars = Array.from(str), ch = (right ? chars.reverse() : chars).find((c) => c.trim()); if (!ch) continue;
     const k = ink(ctx, ch, f), w = advs(ctx, ch, f, 0).total;
-    return { top: Math.max(0, k.t), air: right ? w - k.r : -k.l, adv: w + tr };
+    // A and 4 have no ink at their upper left corner (nor A at its upper right): such a glyph is set by its foot
+    return { top: /[AΛ]/.test(ch) ? 0 : !right && ch === '4' ? Math.max(0, k.t) * 0.35 : Math.max(0, k.t), air: right ? w - k.r : -k.l, adv: w + tr };      // (the bar of a 4 ends a third of the way up)
   }
   return { top: 0, air: 0, adv: 0 };
 }
@@ -80,14 +83,14 @@ export function startPhi(ctx, G, segs, r, x, right = false, lim = CL) {
 
 // ---------- type on the grain
 export function arcRun(ctx, segs, cx, cy, r, x, color, opt = {}) {
-  const parts = segs.map(([s, f, tr = 0]) => ({ f, ...advs(ctx, s, f, tr) })), total = parts.reduce((a, p) => a + p.total, 0);
+  const parts = segs.map(([s, f, tr = 0, , air]) => ({ f, air, ...advs(ctx, s, f, tr) })), total = parts.reduce((a, p) => a + p.total, 0);
   if (!(r > 1) || (opt.phi == null && Math.abs((x - cx) / r) > 1)) return { total, phi0: 0, phi1: 0, skipped: true };
   let phi = opt.phi != null ? opt.phi : Math.asin((x - cx) / r);
   if (opt.align === 'right') phi -= total / r; else if (opt.align === 'center') phi -= total / (2 * r);
   const phi0 = phi;
   ctx.save(); ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   ctx.beginRun?.();
-  for (const p of parts) { ctx.font = css(p.f); p.chars.forEach((ch, i) => { const a = p.adv[i], pc = phi + a / (2 * r); ctx.save(); ctx.translate(cx + r * Math.sin(pc), cy - r * Math.cos(pc)); ctx.rotate(pc); ctx.fillText(ch, -a / 2, 0); ctx.restore(); phi += a / r; }); }
+  for (const p of parts) { ctx.font = css(p.f); p.chars.forEach((ch, i) => { const a = p.adv[i], pc = phi + a / (2 * r); if (!p.air) { ctx.save(); ctx.translate(cx + r * Math.sin(pc), cy - r * Math.cos(pc)); ctx.rotate(pc); ctx.fillText(ch, -a / 2, 0); ctx.restore(); } phi += a / r; }); }
   ctx.endRun?.();
   ctx.restore();
   return { total, phi0, phi1: phi, r };
@@ -117,7 +120,7 @@ export function block(ctx, G, segs, yApex, x, color, opt = {}) {
   ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   let cxx = -w / 2;
   ctx.beginRun?.();
-  for (const [s, f, tr = 0, dy = 0] of segs) { const a = advs(ctx, s, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { ctx.fillText(ch, cxx, dy); cxx += a.adv[i]; }); }
+  for (const [s, f, tr = 0, dy = 0, air] of segs) { const a = advs(ctx, s, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { if (!air) ctx.fillText(ch, cxx, dy); cxx += a.adv[i]; }); }
   ctx.endRun?.();
   if (opt.fn) opt.fn(-w / 2, w);
   ctx.restore();
@@ -256,11 +259,11 @@ export function createKit(model) {
   // label a neighbour ring: it is a way to the next year, so it carries a chevron
   function ringLabel(ctx, G, y, o = {}) {
     const n = gz(y), r0 = G.rOf(y - 0.5), r1 = G.rOf(y + 0.5), rm = (r0 + r1) / 2 - 3.7, c = n.pal.fg, k = cnt(y);
-    const left = [NUM(y), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch)];
+    const bare = [NUM(y), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch)], read = [...bare, TX('  ' + n.ko)];      // 1999 己卯 기묘: the reading stands beside the 한자 where the ring has room for it
     return link(ctx, o.href, { label: `${y}년 ${n.ko}년 나이테` }, () => {
       const b = best(y);
       const right = o.future ? [TX('아직 자라지 않은 나이테')] : k ? [TX(o.name && b ? b.n + (k > 1 ? ' 외 ' : '') : '이름 '), ...(o.name && k === 1 ? [] : [NUM(o.name ? k - 1 : k), TX('개')])] : [TX('이름 없음')];
-      const both = runWidth(ctx, left) + runWidth(ctx, right) + (o.chev ? 15 : 0) + 18 <= 2 * CL * rm;      // deep in the tree the wedge holds only the year
+      const room = (l) => runWidth(ctx, l) + runWidth(ctx, right) + (o.chev ? 15 : 0) + 18 <= 2 * CL * rm, left = room(read) ? read : bare, both = room(left);      // deep in the tree the wedge holds only the year
       const a = both ? put(ctx, G, left, rm, M + (o.chev ? 15 : 0), c) : arcRun(ctx, left, G.cx, G.cy, rm, 0, c, { phi: -(runWidth(ctx, left) - (o.chev ? 13 : 0)) / (2 * rm) });
       if (o.chev) { const ph = a.phi0 - 9.5 / rm; atPhiUpright(ctx, G, rm + 4.2, ph, () => chev(ctx, 0, 0, 3.6, o.chev === 'up', c), TILT); }      // on a tight ring the label starts far round the arc: there the chevron stands upright
       if (both) put(ctx, G, right, rm, W - M, c, { align: 'right' });

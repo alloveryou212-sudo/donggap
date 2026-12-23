@@ -46,7 +46,7 @@ export function createHome(L) {
     // three lines of one size: 28, or as much smaller as the longest of them needs to keep inside the margins
     const LINES = ['AI가 이번 주에 추천한', '영화, 책, 사람, 앱을', '태어난 해의 나이테에 세웠습니다.'], hd = (x, v) => [[x, `${v}px PreBlack`, -1.2 * v / 28]];
     let hs = 28; while (hs > 23 && LINES.some((x) => runWidth(ctx, hd(x, hs)) > W - 2 * M)) hs -= 0.5;
-    LINES.forEach((x, i) => t(hd(x, hs), 136 + 34 * i, M - (i ? 0 : 0.06 * hs)));      // a line that opens on A is drawn a little to the left: the letter's foot starts inside its box
+    LINES.forEach((x, i) => t(hd(x, hs), 136 + 34 * i, M));
     t([md('영화는 개봉한 해, 사람은 태어난 해, 앱은 나온 해.')], 226, M);
     t([md(`${numCount(model.kinds.length)} 갈래 `), NUM(model.total.toLocaleString('en-US'), 15), md('개. 같은 나이테면 '), md('동갑', 'Black'), md('입니다.')], 243, M);
     grainLine(ctx, G, 255, fg, 1.1);
@@ -69,7 +69,7 @@ export function createHome(L) {
     Array.from(digits.slice(0, 4)).forEach((d, i) => { if (/\d/.test(d)) ctx.fillText(d, -wAll / 2 + i * sw + (sw - advD[+d]) / 2, 0); });
     ctx.endRun?.();
     ctx.beginRun?.(); let cxx = -wAll / 2 + 4 * sw;
-    for (const [str, f, tr = 0] of tail) { const a = advs(ctx, str, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { ctx.fillText(ch, cxx, 0); cxx += a.adv[i]; }); }
+    for (const [str, f, tr = 0] of tail) { const a = advs(ctx, str, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { if (ch.trim()) ctx.fillText(ch, cxx, 0); cxx += a.adv[i]; }); }      // the air before 년생 is room, not text: the page reads 1998년생
     ctx.endRun?.();
     ctx.restore();
     ctx.endGroup?.();

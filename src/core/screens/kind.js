@@ -1,6 +1,6 @@
 // One kind (영화, 음악, 책 … ten of them) read on the tree: its youngest name, its middle ring, its oldest name.
 import { gz, INK, BONE, numCount, yearKo } from '../ganzhi.js';
-import { W, M, SIDE, T, TX, NUM, HJ, put, arcRun, flat, grainLine, runWidth, link, hitArc, arrowNE, onArc, xEnd } from '../kit.js';
+import { W, M, SIDE, T, TX, NUM, HJ, AIR, put, arcRun, flat, grainLine, runWidth, link, hitArc, arrowNE, onArc, xEnd } from '../kit.js';
 import { avail } from './year.js';
 import { openTree, paintOpen } from '../open.js';
 const LIM = 38 * Math.PI / 180;      // type that follows a small ring never turns further than this from upright
@@ -90,7 +90,7 @@ export function createKind(L) {
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });
     t([TX('나이테 읽기 · ' + kind.k, 12.5, 'Black', -0.25)], yT + 62, M);
     // the two lines of the sentence are one size: the largest at which the longer of them keeps inside the margins
-    const l1 = (s) => [[kind.k + ' 이름의 절반은', `${s}px PreBlack`, -1.2 * s / 28]], l2 = (s) => [[String(kind.median), `${Math.round(s * 37 / 28 * 2) / 2}px N9`, 0.4], [' ', '5px PreBlack'], ['년 이후에 태어났습니다.', `${s}px PreBlack`, -1.2 * s / 28]];
+    const l1 = (s) => [[kind.k + ' 이름의 절반은', `${s}px PreBlack`, -1.2 * s / 28]], l2 = (s) => [[String(kind.median), `${Math.round(s * 37 / 28 * 2) / 2}px N9`, 0.4], AIR(5), ['년 이후에 태어났습니다.', `${s}px PreBlack`, -1.2 * s / 28]];
     let s = 28; while (s > 22 && (runWidth(ctx, l1(s)) > avail(G, G.rApex(yT + 104)) || runWidth(ctx, l2(s)) > avail(G, G.rApex(yT + 140)))) s -= 0.5;
     t(l1(s), yT + 104, M); t(l2(s), yT + 140, M);
     // a kind gathers names from one GenRank category (분야) or from many: the line says how many, and leads to that category or to GenRank itself

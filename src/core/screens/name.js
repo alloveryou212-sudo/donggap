@@ -1,8 +1,8 @@
 // The pages that are mostly words open on the tree too. A name's page opens on the ring the name stands on; the pith's page on the pith;
 // the page about how it was made on this year's ring; the page for an address that is not there on a ring that has not grown.
 // Each is one short slice, drawn with the same kit as the rings, so it bleeds across a wide window the way they do.
-import { gz, INK, BONE, numBare } from '../ganzhi.js';
-import { W, M, SIDE, CL, TAU, TX, NUM, HJ, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd, colourKey, endTop } from '../kit.js';
+import { gz, INK, BONE, numCount, yearKo } from '../ganzhi.js';
+import { W, M, SIDE, CL, TAU, TX, NUM, HJ, AIR, put, arcRun, block, onArc, grainLine, capsulePhi, capLabel, arrowNE, runWidth, link, hitArc, xEnd, colourKey, endTop } from '../kit.js';
 import { YT, avail } from './year.js';
 
 const BELOW = 84;      // older rings showing under the opened one
@@ -112,18 +112,18 @@ export function createName(L, Yr) {
       let y = p.name(it.n, 170);
       p.rule(y += 22);
       // the year, as large as the year's own page sets it small: digits first, then what happened that year
-      const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], [' ', `${s * 0.16}px PreBlack`], [`년${it.c ? ' 무렵' : ''} ${it.b}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
+      const yr = (s) => [...(it.y < 0 ? [['기원전 ', `${s * 0.33}px PreBlack`, -0.012 * s]] : []), [String(Math.abs(it.y)), `${s}px N9`, -0.3], AIR(s * 0.16), [`년${it.c ? ' 무렵' : ''} ${it.b}`, `${s * 0.33}px PreBlack`, -0.012 * s]];
       const YR = [64, 56, 48, 40], yi = YR.findIndex((v, i) => i >= (memo.yr ?? 0) && runWidth(ctx, yr(v)) <= p.room(y + 62, yr(v))), s = YR[p.keep('yr', yi < 0 ? YR.length - 1 : yi)], w = runWidth(ctx, yr(s));
       y += s * 0.72 + 16;
       if (!memo.yrMid && w <= p.room(y, yr(s))) block(ctx, G, yr(s), y, M, fg); else { memo.yrMid = true; block(ctx, G, yr(s), y, W / 2, fg, { align: 'center' }); }
       p.small([HJ(g.stem + g.branch, 13.5), TX(`  ${g.ko}년 · ${g.el.adj} ${g.animal}의 해`, 12.5, 'Bold', -0.25)], y += 25);
-      const old = age >= 200 ? (v) => [...big('올해 ', v), [N(age), `${v * 1.3}px N9`, 0], ...big(`살${it.c ? '쯤' : ''}`, v)] : (v) => big(age <= 0 ? '올해 태어난 이름' : `올해 ${numBare(age)}`, v);
+      const old = age >= 200 ? (v) => [...big('올해 ', v), [N(age), `${v * 1.3}px N9`, 0], ...big(`살${it.c ? '쯤' : ''}`, v)] : (v) => big(age <= 0 ? '올해 태어난 이름' : `올해 ${numCount(age)} 살`, v);
       p.head(old, [27, 24, 21], y += 38);
       p.rule(y += 20);
-      p.out(U.genrank?.(it), `GenRank에서 ${it.n} 보기: ${it.cat} ${it.r}위`, [TX('GenRank ' + it.cat + ' '), NUM(it.r), TX('위')], y += 25);
+      p.out(U.genrank?.(it), `GenRank에서 ${it.n} 보기: AI 추천 ${it.cat} ${it.r}위`, [TX('AI 추천 ' + it.cat + ' '), NUM(it.r), TX('위')], y += 25);
       const basis = U.basis?.(it);
-      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${it.y}년 ${it.b}, 근거 보기`, [TX('태어난 해의 근거 ' + (it.src || 'Wikidata'))], y += 21);
-      return p.caps([{ href: inTree ? U.year?.(it.y) : U.pith, label: inTree ? `${it.y}년 나이테로` : '고갱이로', solid: true }, { href: mates > 0 ? U.mates : null, label: `${inTree ? '동갑' : '이름'} ${N(mates)}`, aria: `같은 ${inTree ? '나이테' : '고갱이'}에 선 이름 ${mates}개 보기` }], y += 52, bg);
+      if (basis || it.src || it.qid) p.out(basis, `${it.n}: ${yearKo(it.y)}${it.c ? ' 무렵' : ''} ${it.b}, 근거 보기`, [TX('태어난 해의 근거: ' + (it.src || 'Wikidata'))], y += 21);
+      return p.caps([{ href: inTree ? U.year?.(it.y) : U.pith, label: inTree ? `${it.y}년 나이테로` : '고갱이로', solid: true }, { href: mates > 0 ? U.mates : null, label: `${inTree ? '동갑' : '이름'} ${N(mates)}개`, aria: `같은 ${inTree ? '나이테' : '고갱이'}에 선 이름 ${mates}개 보기` }], y += 52, bg);
     }, U);
   }
 
@@ -172,7 +172,7 @@ export function createName(L, Yr) {
       p.head((v) => big('아직 자라지 않은', v), [38, 34, 30], 176);
       p.head((v) => big('나이테입니다.', v), [38, 34, 30], 218);
       p.rule(242);
-      p.small([TX('찾으시는 쪽이 없습니다.', 12.5, 'Bold', -0.25)], 270);
+      p.small([TX('찾으시는 페이지가 없습니다.', 12.5, 'Bold', -0.25)], 270);
       p.small([TX(`나이테는 ${Y0}년부터 ${Y1}년까지 있습니다.`, 12.5, 'SemiBold', -0.25)], 290);
       return p.caps([{ href: U.home, label: '첫 화면으로', solid: true }, { href: U.year?.(Y1), label: `${Y1}년 나이테로` }], 338, bg);
     }, U);
