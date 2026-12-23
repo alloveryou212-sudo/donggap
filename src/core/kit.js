@@ -41,8 +41,12 @@ export const TX = (s, size = 10.5, w = 'SemiBold', tr = -0.1) => [s, `${size}px 
 // ---------- measuring (cached: the live stage asks for the same runs every frame)
 export function advs(ctx, s, font, track = 0) {
   const key = font + '|' + track + '|' + s; let v = advCache.get(key); if (v) return v;
-  ctx.save(); ctx.font = css(font); const chars = Array.from(s), adv = []; let prev = 0, acc = '';
-  for (const ch of chars) { acc += ch; const w = ctx.measureText(acc).width; adv.push(w - prev + track); prev = w; }
+  ctx.save(); ctx.font = css(font); const chars = Array.from(s), upto = [0]; let acc = '';
+  for (const ch of chars) { acc += ch; upto.push(ctx.measureText(acc).width); }
+  // A glyph starts where the run up to and including it ends, less its own width: a kerned pair (Yo, To, AV, 74) then closes its own gap.
+  // Taking each advance as the growth of the run would leave that gap open and tighten the next one instead.
+  const own = (ch) => { const k = font + '|w|' + ch; let w = inkCache.get(k); if (w == null) { w = ctx.measureText(ch).width; inkCache.set(k, w); } return w; };
+  const start = chars.map((ch, i) => (i ? upto[i + 1] - own(ch) : 0)), n = chars.length, adv = chars.map((ch, i) => (i < n - 1 ? start[i + 1] - start[i] : upto[n] - start[i]) + track);
   ctx.restore(); v = { chars, adv, total: adv.reduce((a, b) => a + b, 0) }; if (advCache.size < 20000) advCache.set(key, v); return v;
 }
 export const clearMeasureCache = () => advCache.clear();

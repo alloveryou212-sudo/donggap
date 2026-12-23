@@ -174,7 +174,7 @@ const basisUrl = (it) => it.srcUrl || (it.qid ? `https://www.wikidata.org/wiki/$
 // a year in words and in markup: 1998 · 기원전 4년 · 기원전 563년 무렵
 const yearText = (y) => (y < 0 ? `기원전 ${-y}년` : `${y}년`), numY = (y) => (y < 0 ? `기원전 <span class="n">${-y}</span>` : `<span class="n">${y}</span>`);
 const ageOf = (y) => Y1 - (y < 0 ? y + 1 : y);
-const urls = (root) => ({ home: root, source: SRC, year: (y) => (y >= model.Y0 && y <= Y1 ? `${root}y/${y}/` : null), kind: (k) => `${root}k/${k.key}/`, name: (it) => `${root}n/${it.id}/`, genrank: grName, genrankCat: (k) => grCat(k.key), basis: basisUrl, pith: `${root}pith/` });
+const urls = (root) => ({ home: root, source: SRC, year: (y) => (y >= model.Y0 && y <= Y1 ? `${root}y/${y}/` : null), kind: (k) => `${root}k/${k.key}/`, name: (it) => `${root}n/${it.id}/`, genrank: grName, genrankCat: (k) => grCat(k.catKey), basis: basisUrl, pith: `${root}pith/` });
 function footer(root, o = {}) {
   const rings = `${o.newer ? `<a href="${root}y/${o.newer}/">위로 ${o.newer}</a>` : ''}${o.older ? `<a href="${root}y/${o.older}/">아래로 ${o.older}</a>` : ''}`;      // the two groups break apart as wholes on a narrow screen
   const html = `<footer class="foot"><div class="in"><nav>${rings ? `<span>${rings}</span>` : ''}<span><a href="${root}">첫 화면</a><a href="${root}#read">나이테 읽기</a><a href="${root}pith/">고갱이</a><a href="${root}about/">만든 방법</a></span></nav>

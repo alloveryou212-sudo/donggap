@@ -39,7 +39,7 @@ const korApp = slugOf('당근', (n) => n.k === '소프트웨어'), bce = slugOf(
 const PAGES = [
   ['home', '/', ['#read']], ['y1998', '/y/1998/', ['#names', '#rest', '#ddi']], ['y2015', '/y/2015/', ['#names', '#rest', '#ddi']], ['y1984', '/y/1984/', ['#names', '#ddi']],
   [`y${old}-old`, `/y/${old}/`, ['#names', '#ddi']], ...(empty.length ? [[`y${empty[0]}-empty`, `/y/${empty[0]}/`, ['#ddi']]] : []), [`y${Y1}-bark`, `/y/${Y1}/`, ['#names']],
-  ['pith', '/pith/', []], ['k-film', '/k/content-film/', []], ['n-app', `/n/${korApp}/`, []], ['n-bce', `/n/${bce}/`, []], ['about', '/about/', []],
+  ['pith', '/pith/', []], ['k-film', '/k/film/', []], ['n-app', `/n/${korApp}/`, []], ['n-bce', `/n/${bce}/`, []], ['about', '/about/', []],
   ['404', `/y/${Y1 + 5}/`, []], ['card1998', '/y/1998/card.png', []],
 ];
 const FEW = new Set(['home', 'y1998', 'k-film']);

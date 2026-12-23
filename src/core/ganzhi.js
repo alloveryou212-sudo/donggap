@@ -35,3 +35,4 @@ const KOR_NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '
 export const numBare = (n) => (n <= 0 ? '' : n >= 100 ? '백' + numBare(n - 100) : KOR_TEN[Math.floor(n / 10)] + KOR_ONE[n % 10]);      // 백스물하나: one word, as the spelling rules have it (numbers are spaced only at 만)
 const adj99 = (n) => (n === 20 ? '스무' : KOR_TEN[Math.floor(n / 10)] + KOR_NUM[n % 10]);
 export const numAdj = (n) => (n <= 0 ? '' : n === 1 ? '첫' : n >= 100 ? '백' + (n > 100 ? adj99(n - 100) : '') : adj99(n));
+export const numCount = (n) => (n === 1 ? '한' : numAdj(n));      // before 살 or 해: 한 살, 스무 살, 스물한 살 (첫 is only for 번째)

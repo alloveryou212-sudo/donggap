@@ -31,7 +31,6 @@ export function createHome(L) {
     const t = T(ctx, G, fg), n1 = gz(year + 1), rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6;
     put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreMedium'], HJ(n1.stem + n1.branch, 11.5)], rm, M, INK);
     put(ctx, G, [TX('아직 자라지 않은 나이테', 10.5)], rm, W - M, INK, { align: 'right' });
-    L.brandRow(ctx, G, fg, YT + 30, { source: U.source });
     t([['AI가 이번 주에 추천한 이름을', '28px PreBlack', -1.2]], 142, M - 1);
     t([['태어난 해의 나이테에', '28px PreBlack', -1.2]], 176, M - 1);
     t([['세웠습니다.', '28px PreBlack', -1.2]], 210, M - 1);
@@ -64,6 +63,7 @@ export function createHome(L) {
       atPhi(ctx, G, cap.r, p0 + (lw + 15) / r, () => arrowE(ctx, 0, 0, 7, bg, 2));
     });
     selfLabels(ctx, G, U);
+    L.brandRow(ctx, G, fg, YT + 30, { source: U.source });      // drawn last, so the Tab key goes from the year to its capsule before it leaves for the source
     return G;
   }
   return { drawHome, pickName };

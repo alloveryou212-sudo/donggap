@@ -1,8 +1,8 @@
 // 나이테 읽기: one tree; the ring where half of a kind's names have arrived is opened.
-import { gz, INK, BONE, numAdj } from '../ganzhi.js';
+import { gz, INK, BONE, numCount } from '../ganzhi.js';
 import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, grainLine, runWidth, link, hitArc } from '../kit.js';
 import { openTree, paintOpen } from '../open.js';
-const ageWord = (n) => (n <= 0 ? '올해' : numAdj(n) + ' 살');
+const ageWord = (n) => (n <= 0 ? '올해' : numCount(n) + ' 살');
 export function createReading(L) {
   const { model } = L, { Y1 } = L;
   function drawReading(ctx, U = {}) {

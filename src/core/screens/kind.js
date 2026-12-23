@@ -1,5 +1,5 @@
 // One kind (a GenRank category) read on the tree: its youngest name, its middle ring, its oldest name.
-import { gz, INK, BONE, numAdj, iga } from '../ganzhi.js';
+import { gz, INK, BONE, numCount, iga } from '../ganzhi.js';
 import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, grainLine, runWidth, link, hitArc, arrowNE, onArc, xEnd } from '../kit.js';
 import { avail } from './year.js';
 import { openTree, paintOpen } from '../open.js';
@@ -48,7 +48,7 @@ export function createKind(L) {
       // a name on a tight ring is set smaller, then cut, until it keeps within forty degrees of the apex: it is never left out
       const nameFit = (name) => { const lim = 2 * (40 * Math.PI / 180) * rB; for (const [size, tr] of [[15, -0.5], [13, -0.4], [11.5, -0.3]]) { const s2 = [[cut(name, 22), `${size}px PreBlack`, tr]]; if (runWidth(ctx, s2) <= lim) return s2; } let k = 21, s2; do { s2 = [[cut(name, k), '11.5px PreBlack', -0.3]]; k--; } while (k > 3 && runWidth(ctx, s2) > lim); return s2; };
       // the line under the middle ring shortens the same way
-      const lim40 = (r) => 2 * (40 * Math.PI / 180) * r, age = `올해 ${numAdj(year - y)} 살`, said = [`${kind.k} 이름의 절반이 이 나이테까지 들어왔습니다 · ${age}`, `이름의 절반이 여기까지 · ${age}`, age].map((x) => [TX(x, 11, 'SemiBold', -0.15)]);
+      const lim40 = (r) => 2 * (40 * Math.PI / 180) * r, age = `올해 ${numCount(year - y)} 살`, said = [`${kind.k} 이름의 절반이 이 나이테까지 들어왔습니다 · ${age}`, `이름의 절반이 여기까지 · ${age}`, age].map((x) => [TX(x, 11, 'SemiBold', -0.15)]);
       const body = its.length ? (r0 > 150 ? [[cut(its[0].n, 22), '15px PreBlack', -0.5]] : nameFit(its[0].n)) : said.find((x) => runWidth(ctx, x) <= (r0 > 150 ? Math.max(2 * CL * rB, lim40(rB)) : lim40(rB))) || said[2];
       link(ctx, U.year?.(y), { label: `${y}년 ${n.ko}년 나이테: ${ms.map((m) => m.tag).join(', ')}` }, () => {
         for (const [segs, r] of [[head, rA], [body, rB]]) { const w = runWidth(ctx, segs); if (w <= 2 * CL * r && r0 > 150) put(ctx, G, segs, r, M, c); else if (w <= 2 * (40 * Math.PI / 180) * r) arcRun(ctx, segs, G.cx, G.cy, r, 0, c, { phi: -w / (2 * r) }); else if (segs === head) { const s2 = head.slice(0, 3), w2 = runWidth(ctx, s2); arcRun(ctx, s2, G.cx, G.cy, r, 0, c, { phi: -w2 / (2 * r) }); } }
