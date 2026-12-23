@@ -5,7 +5,7 @@ export const YT = 56, HB = 298;
 // said in place of the question when someone types a year the tree has not grown yet; the page puts the year in front
 export const LATE = '년은 아직 자라지 않았습니다';
 // said beside the question while the field still shows its example year (the page shows it; without the script the field cannot be typed in)
-export const HINT = '숫자를 눌러 바꾸세요';
+export const HINT = '숫자를 눌러 바꿉니다';
 export function createHome(L) {
   const { model } = L, Y1 = L.Y1;
   const pickName = (y) => { const a = (model.namesOf[y] || []).slice().sort((p, q) => p.r - q.r); return a.find((x) => Array.from(x.n).length <= 12) || a[0]; };

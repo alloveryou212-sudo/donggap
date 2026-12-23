@@ -32,7 +32,7 @@ for (const it of S.names) if (it.srcUrl && (!it.src || it.src === '공개 자료
 // every name gets an address of its own on this site
 const seen = new Set(); const slugify = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-+|-+$/g, '') || 'name';
 for (const it of S.names) { let s = slugify(it.slug || it.n), i = 2; while (seen.has(s)) s = slugify(it.slug || it.n) + '-' + i++; seen.add(s); it.id = s; }
-const model = buildModel({ names: S.names, week: S.week, Y1, sample: !!S.note });
+const model = buildModel({ names: S.names, week: S.week, Y1, sample: !!S.note, undated: S.undated_count });
 const L = createKit(model), Yr = createYear(L), Home = createHome(L), Ray = createRay(L), Reading = createReading(L), Kind = createKind(L), Card = createCard(L), Nm = createName(L, Yr), mc = measureCtx(), mk = () => new SvgCtx(mc);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // the week is a date, never a week number: "2026년 12월 20일 주" (long) and "12월 20일 주" (short), from the first day of GenRank's week
