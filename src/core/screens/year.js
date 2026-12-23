@@ -1,6 +1,6 @@
 // A year's ring, opened. Two parts: the face of the ring (hero) and the names standing on it.
 import { gz, eun, numBare, numAdj } from '../ganzhi.js';
-import { W, H, M, CL, T, TX, NUM, HJ, put, arcRun, block, onArc, atPhi, arcLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc } from '../kit.js';
+import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, block, onArc, atPhiUpright, grainLine, capsule, capsulePhi, capLabel, arrowDown, arrowNE, chev, rayX, xEnd, runWidth, link, hitArc } from '../kit.js';
 
 export const YT = 56, HB = 612, BELOW = H - YT - HB;   // the opened ring starts 56pt down and is 612pt tall on a phone; 176pt of older rings show below it
 
@@ -18,7 +18,7 @@ export function createYear(L) {
 
   function stage(ctx, year, U = {}, hb = HB) {
     const g = gz(year), G = L.geom(year, YT, hb);
-    ctx.fillStyle = g.pal.bg; ctx.fillRect(0, 0, W, YT + hb + BELOW);
+    ctx.fillStyle = g.pal.bg; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, YT + hb + BELOW);
     L.paintRings(ctx, G, { bark: true });
     if (year + 1 > Y1) {
       const rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, n = gz(year + 1), INK = '#0E0D0B';
@@ -47,32 +47,44 @@ export function createYear(L) {
   function drawHero(ctx, year, U = {}) { const st = stage(ctx, year, U); heroContent(ctx, st.G, year, U); return st.G; }
   function heroContent(ctx, G, year, U = {}, o = {}) {
     const g = gz(year), bg = g.pal.bg, fg = g.pal.fg, t = T(ctx, G, fg), k = L.cnt(year);
+    const fits = (segs, yApex, x) => { const r = G.rApex(yApex), a = Math.max(-CL, Math.asin(Math.max(-1, (x - G.cx) / r))); return a + runWidth(ctx, segs) / r <= CL + 0.02; };      // set from x (or from the left ray), does the run end before the right ray
     if (!o.noBrand) L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
     L.bigPair(ctx, G, g, fg, 268, 172, 91);
-    arcLine(ctx, G, 300, 0, W, fg, 1.1);
+    grainLine(ctx, G, 300, fg, 1.1);
     t([[g.ko + '년', '31px PreBlack', -1.3]], 343, M - 1);
     t([[`${g.el.adj} ${g.animal}의 해`, '15px PreBold', -0.35]], 343, W - M, { align: 'right', free: true });
     t([HJ(g.stem, 12.5), TX(`${eun(g.ko[0])} ${g.el.why},  `, 11.5, 'SemiBold', -0.2), HJ(g.branch, 12.5), TX(`${eun(g.ko[1])} ${g.animal}`, 11.5, 'SemiBold', -0.2)], 322, W - M, { align: 'right', free: true });
-    arcLine(ctx, G, 366, 0, W, fg, 1.1);
+    grainLine(ctx, G, 366, fg, 1.1);
     block(ctx, G, [[String(year), '104px N9', -0.5], [' ', '14px PreBlack'], ['년생', '23px PreBlack', -0.8]], 452, M - 3, fg);
     const n = Y1 - year;
-    if (n > 0) t([TX('올해 ', 12.5, 'SemiBold', -0.25), TX(numBare(n), 12.5, 'Black', -0.25), TX('  ·  껍질에서 ', 12.5, 'SemiBold', -0.25), TX(numAdj(n) + ' 번째', 12.5, 'Black', -0.25), TX(' 나이테', 12.5, 'SemiBold', -0.25)], 477, M, { free: true });
-    else t([TX('껍질 바로 안쪽, ', 12.5, 'SemiBold', -0.25), TX('올해의 나이테', 12.5, 'Black', -0.25)], 477, M, { free: true });
-    arcLine(ctx, G, 496, 0, W, fg, 1.1);
+    // deep in the tree the wedge is narrow, and the page margin lies outside it: there the line starts at the left ray, under the year
+    const age = n > 0 ? [TX('올해 ', 12.5, 'SemiBold', -0.25), TX(numBare(n), 12.5, 'Black', -0.25), TX('  ·  껍질에서 ', 12.5, 'SemiBold', -0.25), TX(numAdj(n) + ' 번째', 12.5, 'Black', -0.25), TX(' 나이테', 12.5, 'SemiBold', -0.25)] : [TX('껍질 바로 안쪽, ', 12.5, 'SemiBold', -0.25), TX('올해의 나이테', 12.5, 'Black', -0.25)];
+    t(age, 477, M, { free: Math.asin(Math.max(-1, (M - G.cx) / G.rApex(477))) >= -(CL + 0.07) });      // from the page margin while that is at the left ray; further in, from the ray, or centred if it cannot fit
+    grainLine(ctx, G, 496, fg, 1.1);
     if (k) {
       link(ctx, U.names, { label: `${year}년에 태어나 아직 불리는 이름 ${k}개 보기` }, () => {
-        t([TX('같은 나이테에 서서', 12.5, 'SemiBold', -0.25)], 526, M);
-        const nm = t([['아직 불리는 이름 ', '27px PreBlack', -1.1]], 562, M - 1);
-        const c = arcRun(ctx, [[String(k), '37px N9', 0]], G.cx, G.cy, G.rApex(562), 0, fg, { phi: nm.phi1 });
-        arcRun(ctx, [['개', '27px PreBlack', -1.1]], G.cx, G.cy, G.rApex(562), 0, fg, { phi: c.phi1 + 2 / c.r });
-        onArc(ctx, G, G.rApex(552), rayX(G, G.rApex(552), 1) - 10, () => arrowDown(ctx, 0, 0, 12, fg, 2.4), true);
+        const r2 = G.rApex(562), head = (s) => [[['아직 불리는 이름 ', `${s}px PreBlack`, -1.1 * s / 27]], [[String(k), `${Math.round(s * 37 / 27 * 2) / 2}px N9`, 0]], [['개', `${s}px PreBlack`, -1.1 * s / 27]]];
+        const wHead = (s) => head(s).reduce((a, seg) => a + runWidth(ctx, seg), 0) + 2, xArrow = rayX(G, G.rApex(552), 1) - 10;
+        const set = (s, phi) => { for (const [i, seg] of head(s).entries()) phi = arcRun(ctx, seg, G.cx, G.cy, r2, 0, fg, { phi }).phi1 + (i === 1 ? 2 / r2 : 0); };
+        const a0 = Math.max(-CL, Math.asin(Math.max(-1, (M - 1 - G.cx) / r2)));
+        if (G.cx + r2 * Math.sin(a0 + wHead(27) / r2) + 14 <= xArrow - 8.64) {      // the heading and its arrow share the line while a clear third of an em stays between them (the last glyph leans toward the arrow)
+          t([TX('같은 나이테에 서서', 12.5, 'SemiBold', -0.25)], 526, M);
+          set(27, a0);
+          onArc(ctx, G, G.rApex(552), xArrow, () => arrowDown(ctx, 0, 0, 12, fg, 2.4), true);
+        } else {      // a tight ring: both lines are centred on the apex, the heading as large as 27 degrees to each side allow, and the arrow goes under it
+          let s = 27; while (s > 21 && wHead(s) > 2 * (27 * Math.PI / 180) * r2) s -= 0.5;
+          t([TX('같은 나이테에 서서', 12.5, 'SemiBold', -0.25)], 526, W / 2, { align: 'center' });
+          set(s, -wHead(s) / (2 * r2));
+          onArc(ctx, G, G.rApex(599), W / 2, () => arrowDown(ctx, 0, 0, 10, fg, 2.2), true);
+        }
         nameStrip(ctx, G, fg, year, 636);
         if (U.names) hitArc(ctx, G, G.rApex(590), -CL, CL, 130);
       });
     } else {
       // an empty ring is not a dead end
-      t([TX('이 해에 태어나 아직 불리는', 12.5, 'SemiBold', -0.25)], 526, M);
-      t([['이름이 없습니다.', '27px PreBlack', -1.1]], 562, M - 1);
+      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]], tight = !fits(none, 562, M - 1);
+      t([TX('이 해에 태어나 아직 불리는', 12.5, 'SemiBold', -0.25)], 526, tight ? W / 2 : M, tight ? { align: 'center' } : {});
+      t(none, 562, tight ? W / 2 : M - 1, tight ? { align: 'center' } : {});
       const { up, dn } = nearest(year), r = G.rApex(624);
       const mk = (y) => { const b = L.best(y), more = model.namesOf[y].length - 1, nm = Array.from(b.n); return [NUM(y, 13.5), TX('  ' + (nm.length > 13 ? nm.slice(0, 12).join('') + '…' : b.n) + (more ? ` 외 ${more}` : ''), 11.5, 'Bold', -0.2)]; };
       const items = []; if (up) items.push([mk(up), true, up]); if (dn) items.push([mk(dn), false, dn]);
@@ -84,7 +96,7 @@ export function createYear(L) {
           link(ctx, U.year?.(y), { label: `${y}년 나이테로` }, () => {
             capsulePhi(ctx, G, r, a0, a1, 30, bg, fg);
             arcRun(ctx, s, G.cx, G.cy, r - 4.6, 0, fg, { phi: a0 + 24 / r });
-            atPhi(ctx, G, r, a0 + 13 / r, () => chev(ctx, 0, 0, 3.8, dirUp, fg, 1.6));
+            atPhiUpright(ctx, G, r, a0 + 13 / r, () => chev(ctx, 0, 0, 3.8, dirUp, fg, 1.6));      // upright: turned with the capsule it reads as a slanted tick
           });
           ph = a1 + 8 / r;
         });
@@ -171,7 +183,7 @@ export function createYear(L) {
   function drawNames(ctx, year, U = {}) {
     const lay = layoutNames(ctx, year, U), st = stage(ctx, year, U, lay.hb);
     L.brandRow(ctx, st.G, st.fg, YT + 30, { home: U.home, source: U.source });
-    arcLine(ctx, st.G, 100, 0, W, st.fg, 1.1);
+    grainLine(ctx, st.G, 100, st.fg, 1.1);
     namesContent(ctx, st.G, year, U, lay);
     return { G: st.G, h: YT + lay.hb + BELOW };
   }
@@ -182,11 +194,11 @@ export function createYear(L) {
     const c2 = arcRun(ctx, [[String(year), '27px N9', 0]], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c1.phi1 + 10 / G.rApex(146) });
     arcRun(ctx, [TX(`${g.ko}년 · ${g.el.adj} ${g.animal}`, 12.5, 'Bold', -0.25)], G.cx, G.cy, G.rApex(146), 0, fg, { phi: c2.phi1 + 9 / G.rApex(146) });
     t([TX('이름 ', 11.5, 'Bold', -0.2), NUM(L.cnt(year), 14), TX('개', 11.5, 'Bold', -0.2)], 146, W - M, { align: 'right' });
-    arcLine(ctx, G, 166, 0, W, fg, 1.1);
+    grainLine(ctx, G, 166, fg, 1.1);
     t([['동갑이니까,', '29px PreBlack', -1.2]], 207, M - 1);
     t([['위아래 없이 가나다순.', '29px PreBlack', -1.2]], 242, M - 1);
     const top = lay.rows.length ? lay.rows[0].rTop : G.rApex(HEAD);
-    arcLine(ctx, G, R(top), 0, W, fg, 1.1);
+    grainLine(ctx, G, R(top), fg, 1.1);
     lay.rows.forEach((row, i) => {
       const { it, rMeta, stacked, fit, rKind, rBottom } = row;
       ctx.beginGroup?.('name');
@@ -204,7 +216,7 @@ export function createYear(L) {
         if (stacked) { const b = put(ctx, G, metaR(it), rR, M, fg); if (href) { onArc(ctx, G, b.r, xEnd(G, b) + 4.5, () => arrowNE(ctx, 0, -0.5, 8, fg, 1.3)); hitArc(ctx, G, rR + 4, b.phi0, b.phi1 + 16 / rR, 22); } }
         else { const xr = rayX(G, rR, 1), b = put(ctx, G, metaR(it), rR, xr - (href ? 13 : 0), fg, { align: 'right', free: true }); if (href) { onArc(ctx, G, rR, xr - 9, () => arrowNE(ctx, 0, -0.5, 8, fg, 1.3)); hitArc(ctx, G, rR + 4, b.phi0 - 4 / rR, b.phi1 + 14 / rR, 26); } }
       });
-      if (i < lay.rows.length - 1) arcLine(ctx, G, R(rBottom), 0, W, fg, 1.1);
+      if (i < lay.rows.length - 1) grainLine(ctx, G, R(rBottom), fg, 1.1);
       ctx.endGroup?.();
     });
     // controls are capsules, not rings

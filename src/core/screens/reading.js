@@ -1,6 +1,6 @@
 // 나이테 읽기: one tree; the ring where half of a kind's names have arrived is opened.
 import { gz, INK, BONE, numAdj } from '../ganzhi.js';
-import { W, H, M, CL, T, TX, NUM, HJ, put, arcRun, arcLine, runWidth, link, hitArc } from '../kit.js';
+import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, grainLine, runWidth, link, hitArc } from '../kit.js';
 import { openTree, paintOpen } from '../open.js';
 const ageWord = (n) => (n <= 0 ? '올해' : numAdj(n) + ' 살');
 export function createReading(L) {
@@ -13,7 +13,7 @@ export function createReading(L) {
     const opened = { [year]: HBme }; for (const y of Object.keys(marks)) if (+y !== year) opened[y] = 38;
     const G = openTree(L, { cx: W / 2, top: 20, scale: 0.6, opened, future: [{ y: year + 1, t: 30 }], gap: 0 });
     const h = Math.round(Math.min(Math.max(G.cy + G.pith + 30, H), 1400));
-    ctx.fillStyle = BONE; ctx.fillRect(0, 0, W, h);
+    ctx.fillStyle = BONE; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, h);      // outside the bark everything is sky, however wide the window
     paintOpen(ctx, L, G);
     const t = T(ctx, G, fg), n1 = gz(year + 1), rf = (G.fedge[year + 1][0] + G.fedge[year + 1][1]) / 2 - 3.4;
     put(ctx, G, [NUM(year + 1, 13), ['  ', '8px PreMedium'], HJ(n1.stem + n1.branch, 11.5)], rf, M, INK, { free: true });
@@ -26,9 +26,9 @@ export function createReading(L) {
     t([[String(all), '37px N9', 0.4], [' ', '5px PreBlack'], ['년 뒤에 태어났습니다.', '28px PreBlack', -1.2]], yT + 140, M - 1);
     t([TX('추천에도 나이가 있습니다. 분야마다 이름의 절반이 들어온', 12.5, 'SemiBold', -0.25)], yT + 170, M);
     t([TX('한가운데 나이테', 12.5, 'Black', -0.25), TX('를 열어 두었습니다. 사이의 나이테는 제 두께 그대로입니다.', 12.5, 'SemiBold', -0.25)], yT + 189, M);
-    arcLine(ctx, G, yT + 206, 0, W, fg, 1.1);
+    grainLine(ctx, G, yT + 206, fg, 1.1);
     t([TX('열린 나이테', 10.5, 'Black'), TX('  분야 · 한가운데 해 · 올해 나이', 10.5, 'Medium')], yT + 230, M);
-    t([TX('이름 ', 10.5, 'Medium'), NUM(model.total, 13), TX('개', 10.5, 'Medium')], yT + 230, W - M, { align: 'right' });
+    t([TX('이름 ', 10.5, 'Medium'), NUM(model.total.toLocaleString('en-US'), 13), TX('개', 10.5, 'Medium')], yT + 230, W - M, { align: 'right' });
     for (const [ys, ms] of Object.entries(marks)) {
       const y = +ys; if (y === year) continue;
       const n = gz(y), [r0, r1] = G.edge[y], c = n.pal.fg, rm = (r0 + r1) / 2 - 6, labels = ms.map((m) => m.label).join(' · '), href = ms.find((m) => m.href)?.href || U.year?.(y);

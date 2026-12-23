@@ -1,6 +1,6 @@
 // Home = this year's ring. The whole tree rises below it, every ring at its real thickness, bark to pith.
 import { gz, INK } from '../ganzhi.js';
-import { W, H, M, CL, T, TX, NUM, HJ, put, arcRun, capsule, arcLine, advs, runWidth, atPhi, arrowE, link, hitArc, rayX, css } from '../kit.js';
+import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, capsule, grainLine, advs, runWidth, atPhi, arrowE, link, hitArc, rayX, css } from '../kit.js';
 export const YT = 56, HB = 298;
 // said in place of the question when someone types a year the tree has not grown yet; the page puts the year in front
 export const LATE = '년은 아직 자라지 않았어요';
@@ -25,7 +25,7 @@ export function createHome(L) {
   // digits: the year shown in the input. It is an example until the visitor types their own.
   function drawHome(ctx, U = {}, digits = '1998') {
     const year = Y1, g = gz(year), bg = g.pal.bg, fg = g.pal.fg;
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, H);
     const G = L.geom(year, YT, HB, { real: true });
     L.paintRings(ctx, G, { bark: true });
     const t = T(ctx, G, fg), n1 = gz(year + 1), rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6;
@@ -36,7 +36,7 @@ export function createHome(L) {
     t([['태어난 해의 나이테에', '28px PreBlack', -1.2]], 176, M - 1);
     t([['세웠습니다.', '28px PreBlack', -1.2]], 210, M - 1);
     t([TX(kindsLine(), 12.5, 'SemiBold', -0.25), NUM(model.total.toLocaleString('en-US'), 15), TX('개. 같은 나이테면 ', 12.5, 'SemiBold', -0.25), TX('동갑', 12.5, 'Black', -0.25), TX('입니다.', 12.5, 'SemiBold', -0.25)], 237, M);
-    arcLine(ctx, G, 254, 0, W, fg, 1.1);
+    grainLine(ctx, G, 254, fg, 1.1);
     // the input: digits you can change, and one capsule to go
     ctx.beginGroup?.('', ' id="yq"'); t([TX('몇 년생이세요?', 12.5, 'Bold', -0.25)], 273, M); ctx.endGroup?.();
     t([HJ(g.stem + g.branch, 11.5), TX(`  올해는 ${g.el.adj} ${g.animal}의 해라 ${g.el.color}입니다`, 10.5, 'Medium')], 273, W - M, { align: 'right' });

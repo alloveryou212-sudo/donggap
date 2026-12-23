@@ -13,10 +13,9 @@ export function buildModel({ names, week, Y0 = 1900, Y1, sample = false, cap = 1
   for (const y of Object.keys(namesOf)) { namesOf[y].sort(byGanada); showOf[y] = namesOf[y].length > cap ? namesOf[y].slice().sort((p, q) => p.r - q.r || byGanada(p, q)).slice(0, cap).sort(byGanada) : namesOf[y]; }
   old.sort((a, b) => a.y - b.y || byGanada(a, b));
   const dated = names.filter((x) => x.y != null && x.y <= Y1);
-  // kinds, largest first; the middle ring of a kind is the year by which half of its names had arrived
+  // kinds, largest first; the middle ring of a kind is the year by which half of its names had arrived. A kind gathers names from several GenRank categories (cats says how many)
   const groups = {}; for (const it of dated) (groups[it.k] = groups[it.k] || []).push(it);
-  const kinds = Object.entries(groups).map(([k, a]) => ({ k, key: a[0].catKey, cat: a[0].cat, count: a.length, median: lowerMedian(a.map((x) => x.y)), oldest: a.reduce((m, x) => (x.y < m.y ? x : m)), youngest: a.reduce((m, x) => (x.y > m.y ? x : m)) })).sort((a, b) => b.count - a.count || a.k.localeCompare(b.k, 'ko'));
+  const kinds = Object.entries(groups).map(([k, a]) => ({ k, key: a[0].catKey, cat: a[0].cat, cats: new Set(a.map((x) => x.catKey || x.cat)).size, count: a.length, median: lowerMedian(a.map((x) => x.y)), oldest: a.reduce((m, x) => (x.y < m.y ? x : m)), youngest: a.reduce((m, x) => (x.y > m.y ? x : m)) })).sort((a, b) => b.count - a.count || a.k.localeCompare(b.k, 'ko'));
   return { Y0, Y1, week, names: dated, byYear, namesOf, showOf, old, kinds, median: dated.length ? lowerMedian(dated.map((x) => x.y)) : null, total: dated.length, undated: names.length - dated.length, sample };
 }
 export function lowerMedian(a) { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; }
-const _unused = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };

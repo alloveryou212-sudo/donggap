@@ -6,6 +6,7 @@
 import { gz, INK, BONE } from './ganzhi.js';
 
 export const W = 390, H = 844, M = 20, TAU = Math.PI * 2;
+export const SIDE = 4000;      // a field of colour runs this far past the phone frame on both sides, so on a wide window it bleeds as the rings do
 export const T0 = 1.1;          // thickness of a ring with no names, pt
 export const KN = 1.75;         // added thickness per name, pt, when the tree holds about 190 names
 export const R_GROWTH = 334.25; // what all names add to the radius together: with more names each one adds less, and the tree keeps its size
@@ -96,12 +97,27 @@ export function block(ctx, G, segs, yApex, x, color, opt = {}) {
   ctx.restore();
   return { w, phi, r };
 }
+// a rigid line set straight and centred on xc: for the heart of the tree, where there is no grain to follow
+export function flat(ctx, segs, xc, y, color) {
+  const w = runWidth(ctx, segs); let x = xc - w / 2;
+  ctx.save(); ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.beginRun?.();
+  for (const [s, f, tr = 0] of segs) { const a = advs(ctx, s, f, tr); ctx.font = css(f); a.chars.forEach((ch, i) => { ctx.fillText(ch, x, y); x += a.adv[i]; }); }
+  ctx.endRun?.();
+  ctx.restore();
+  return w;
+}
 export function onArc(ctx, G, r, x, fn, upright = false) { if (!(r > 1) || Math.abs((x - G.cx) / r) > 1) return; const phi = Math.asin((x - G.cx) / r); ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); if (!upright) ctx.rotate(phi); fn(phi); ctx.restore(); }
 export function atPhi(ctx, G, r, phi, fn) { ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); ctx.rotate(phi); fn(); ctx.restore(); }
+// the same place, turned by no more than `max`: a chevron leaning further than that stops reading as up or down
+export const TILT = 26 * Math.PI / 180;
+export function atPhiUpright(ctx, G, r, phi, fn, max = 0) { ctx.save(); ctx.translate(G.cx + r * Math.sin(phi), G.cy - r * Math.cos(phi)); if (max && Math.abs(phi) <= max) ctx.rotate(phi); fn(); ctx.restore(); }
 export function arcLine(ctx, G, yApex, x0, x1, color, lw, dash) {
   const r = G.rApex(yApex); if (!(r > 1)) return; const c = (x) => Math.max(-1, Math.min(1, (x - G.cx) / r)), p0 = Math.asin(c(x0)), p1 = Math.asin(c(x1));
   ctx.save(); if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(G.cx, G.cy, r, p0 - Math.PI / 2, p1 - Math.PI / 2); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); ctx.restore();
 }
+// a rule on the grain is a whole ring, hair-thin: inside the phone frame it is the arc it always was, and on a wide window it runs off both sides
+export function grainLine(ctx, G, yApex, color, lw) { const r = G.rApex(yApex); if (!(r > 1)) return; ctx.save(); ctx.beginPath(); ctx.arc(G.cx, G.cy, r, 0, TAU); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); ctx.restore(); }
 // a control: a capsule lying on the grain. Never a full ring.
 export function capsule(ctx, G, yApexMid, x0, x1, h, fill, stroke) {
   const r = G.rApex(yApexMid); if (!(r > 1)) return null; const c = (x) => Math.max(-1, Math.min(1, (x - G.cx) / r));
@@ -169,7 +185,7 @@ export function createKit(model) {
       const right = o.future ? [TX('아직 자라지 않은 나이테', 10.5)] : k ? [TX(o.name && b ? b.n + (k > 1 ? ' 외 ' : '') : '이름 ', 10.5), ...(o.name && k === 1 ? [] : [NUM(o.name ? k - 1 : k, 12.5), TX('개', 10.5)])] : [TX('이름 없음', 10.5)];
       const both = runWidth(ctx, left) + runWidth(ctx, right) + (o.chev ? 15 : 0) + 18 <= 2 * CL * rm;      // deep in the tree the wedge holds only the year
       const a = both ? put(ctx, G, left, rm, M + (o.chev ? 15 : 0), c) : arcRun(ctx, left, G.cx, G.cy, rm, 0, c, { phi: -(runWidth(ctx, left) - (o.chev ? 13 : 0)) / (2 * rm) });
-      if (o.chev) { const ph = a.phi0 - 9.5 / rm; atPhi(ctx, G, rm + 4.2, ph, () => chev(ctx, 0, 0, 3.6, o.chev === 'up', c)); }
+      if (o.chev) { const ph = a.phi0 - 9.5 / rm; atPhiUpright(ctx, G, rm + 4.2, ph, () => chev(ctx, 0, 0, 3.6, o.chev === 'up', c), TILT); }      // on a tight ring the label starts far round the arc: there the chevron stands upright
       if (both) put(ctx, G, right, rm, W - M, c, { align: 'right' });
       if (o.href) hitArc(ctx, G, (r0 + r1) / 2, -CL * 1.25, CL * 1.25, Math.max(r1 - r0, 22));
       return a;
