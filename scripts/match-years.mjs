@@ -22,7 +22,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const MAX = +arg('max', 20000), DEADLINE = Date.now() + +arg('minutes', 40) * 60000, retryNone = process.argv.includes('--retry-none'), ONLY = +arg('only', 0);
 const OFFLINE = process.argv.includes('--offline');      // ask nothing: write data/site.json again from what the cache holds
 const DUMP = process.argv.includes('--dump-cands'), REPLAY = process.argv.includes('--replay'), ALLOW_SMALL = process.argv.includes('--allow-small');      // dump: keep every candidate and what Wikidata said of it (out/cands.json); replay: choose again from that file, asking nothing
-const V = 12;      // answers made under older rules (a lower v, or none) are asked again
+const V = 13;      // answers made under older rules (a lower v, or none) are asked again
 const CACHE = path.join(ROOT_DIR, 'data/cache'), readJson = (p, d) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d);
 const cfg = readJson(path.join(ROOT_DIR, 'data/kinds.json')), latest = readJson(path.join(CACHE, 'latest.json'));
 if (!latest) { console.error('no week in the cache yet: run scripts/fetch-genrank.mjs first'); process.exit(2); }
@@ -179,21 +179,26 @@ function readLead(text) {
       const y = YEAR_IN.exec(part.slice(eq + 1)); if (y && fields.length < 60) fields.push([part.slice(0, eq).trim().toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' '), +y[1]]);
     }
   }
-  return { boxes, fields };
+  // the names the article opens with: what stands in bold in its first paragraph ("'''한국철도공사'''(…, '''코레일''')는 …")
+  let prose = t; for (let i = 0; i < 6 && /\{\{[^{}]*\}\}/.test(prose); i++) prose = prose.replace(/\{\{[^{}]*\}\}/g, '');
+  prose = prose.replace(/\[\[(?:파일|그림|File|Image):[^\[\]]*(?:\[\[[^\[\]]*\]\][^\[\]]*)*\]\]/gi, '').replace(/\{\|[\s\S]*?\|\}/g, '').trim();
+  const first = prose.split(/\n\s*\n/)[0].slice(0, 1200), names = [];
+  for (const m of first.matchAll(/'''(.+?)'''/g)) { const x = norm(m[1].replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/''/g, '')); if (x && x.length <= 60 && !names.includes(x) && names.length < 8) names.push(x); }
+  return { boxes, fields, names };
 }
-let leadsOneByOne = false; const LEAD_V = 2;      // LEAD_V: the reader's version; what an older reader took from an article is read again
+const wantNames = new Set(); let leadsOneByOne = false; const LEAD_V = 2;      // LEAD_V: the reader's version; what an older reader took from an article is read again
 async function askLeads(keys) {
-  const need = [...new Set(keys)].filter((k) => !(wp.lead[k] && wp.lead[k].pv === LEAD_V && daysSince(wp.lead[k].at) < 60));
+  const need = [...new Set(keys)].filter((k) => !(wp.lead[k] && wp.lead[k].pv === LEAD_V && daysSince(wp.lead[k].at) < 60 && (wp.lead[k].names || !wantNames.has(k))));      // read before the opening names were kept: read again when they are wanted
   for (const lang of ['ko', 'en']) {
     const ts = need.filter((k) => k.startsWith(lang + '|')).map((k) => k.slice(3)).filter(okTitle);
     for (let i = 0; i < ts.length; i += 20) {
       const part = ts.slice(i, i + 20), read = async (titles) => {
         const j = await wiki(lang, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0', titles: titles.join('|') }, 'leads'), q = j.query || {};
         const normed = new Map((q.normalized || []).map((x) => [x.from, x.to])), pages = new Map((q.pages || []).map((p) => [p.title, p]));
-        for (const t of titles) { const p = pages.get(normed.get(t) ?? t), text = p?.revisions?.[0]?.slots?.main?.content; wp.lead[tKey(lang, t)] = typeof text === 'string' ? { ...readLead(text), pv: LEAD_V, at: TODAY } : { boxes: [], fields: [], pv: LEAD_V, at: TODAY }; }
+        for (const t of titles) { const p = pages.get(normed.get(t) ?? t), text = p?.revisions?.[0]?.slots?.main?.content; wp.lead[tKey(lang, t)] = typeof text === 'string' ? { ...readLead(text), pv: LEAD_V, at: TODAY } : { boxes: [], fields: [], names: [], pv: LEAD_V, at: TODAY }; }
       };
       if (!leadsOneByOne) { try { await read(part); continue; } catch (err) { leadsOneByOne = true; console.warn(`articles are read one a call from here on: ${err.message.slice(0, 140)}`); } }
-      for (const t of part) { try { await read([t]); } catch { wp.lead[tKey(lang, t)] = { boxes: [], fields: [], pv: LEAD_V, at: TODAY }; } }
+      for (const t of part) { try { await read([t]); } catch { wp.lead[tKey(lang, t)] = { boxes: [], fields: [], names: [], pv: LEAD_V, at: TODAY }; } }
     }
   }
 }
@@ -411,7 +416,13 @@ function choose(e, extra = {}) {
       if (need.cls && kinds.some((w) => WORKS.has(w) || PEOPLE.has(w)) && !under(f.types, need.cls)) { no('not the kind of thing the bracket names'); continue; }
       if (need.version && strength < 3) { no('the bracket names one version of it'); continue; }
     }
-    if (!pinned && same !== true && (strength < 2 || e.far.has(qid))) { const r = partOf(e, f, worky); if (r) { no(r); continue; } }
+    if (!pinned && same !== true && (strength < 2 || e.far.has(qid))) {
+      const r = partOf(e, f, worky);
+      if (r && r.startsWith('another name') && wikiB && lk && !e.far.has(qid)) {      // Wikipedia leads from the name to an article titled otherwise (코레일 to 한국철도공사): it is the same thing when the article opens with this name too
+        if (!lead || !lead.names) { wantNames.add(lk); e.leads.push(lk); continue; }
+        if (!lead.names.includes(norm(e.n.shown))) { no(r); continue; }
+      } else if (r) { no(r); continue; }
+    }
     if (!typed && lk && !lead) { e.leads.push(lk); continue; }      // ask its article what it is, then choose again
     // in a list of people or of musicians a person and a group stand side by side: the better known wins, not whichever profile comes first (퀸 the band, not a singer called 퀸)
     const profiles = kinds.flatMap((w) => (cfg.profiles[w] || []).map((p, i) => ({ p, first: i === 0 || (i === 1 && PEOPLE.has(w)), w })).filter((x) => !weak || x.first));
