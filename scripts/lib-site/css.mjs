@@ -52,7 +52,7 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 .rows .k{display:block;width:fit-content;font-weight:900;font-size:.767em;line-height:1.5}
 .rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22;margin:.06em 0 .12em;text-wrap:balance}.rows .nm i{font-style:normal;display:inline-block}
 .rows .mt{display:block;font-size:.8em;line-height:2.1}.rows .mt>*{display:block;width:fit-content}
-.rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}.rows .mt span a::before{top:-5px;bottom:-5px}`,
+.rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}.rows .mt span a::before{top:-4px;bottom:-7px}`,
     kinds: `.yg{margin:0}.yg .rows{margin-top:0}.yg .rows::before{display:none}.yg+.yg{margin-top:1.2em}
 .yh{position:relative;position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:.8em;margin:0;padding:.42em 0 .4em;font-size:.867em;font-weight:900;line-height:1.5;color:var(--yf);background:var(--yb);border-bottom:var(--ln) solid var(--f)}
 .yh::before,.yh::after{content:"";position:absolute;top:0;bottom:calc(0px - var(--ln));width:100vmax;background:var(--yb);border-bottom:var(--ln) solid var(--f)}.yh::before{right:100%}.yh::after{left:100%}
