@@ -98,7 +98,7 @@ function arcOf(d) {      // the arcs the kit draws: M x0 y0 A r r 0 large 1 x1 y
   const [x0, y0, r, , x1, y1] = [+m[1], +m[2], +m[3], 0, +m[5], +m[6]], c = Math.hypot(x1 - x0, y1 - y0) / 2; if (!(c > 0) || r < c) return null;
   let nx = -(y1 - y0) / (2 * c), ny = (x1 - x0) / (2 * c); if ((ny < 0) !== (m[4] === '1')) { nx = -nx; ny = -ny; }
   const h = Math.sqrt(r * r - c * c), cx = (x0 + x1) / 2 + nx * h, cy = (y0 + y1) / 2 + ny * h;
-  return { r, at: (r2) => `M${f2(cx + (x0 - cx) * r2 / r)} ${f2(cy + (y0 - cy) * r2 / r)}A${f2(r2)} ${f2(r2)} 0 ${m[4]} 1 ${f2(cx + (x1 - cx) * r2 / r)} ${f2(cy + (y1 - cy) * r2 / r)}` };
+  return { r, cy, at: (r2) => `M${f2(cx + (x0 - cx) * r2 / r)} ${f2(cy + (y0 - cy) * r2 / r)}A${f2(r2)} ${f2(r2)} 0 ${m[4]} 1 ${f2(cx + (x1 - cx) * r2 / r)} ${f2(cy + (y1 - cy) * r2 / r)}` };
 }
 function wire(svg, bg) {
   const links = [...svg.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => { const hit = /<path class="hit" d="([^"]+)"[^>]*?stroke-width="([\d.]+)"[^>]*\/>/.exec(m[2]), label = attr(m[1], 'aria-label') || ''; return { src: m[0], attrs: m[1], inner: m[2], hit: hit && { tag: hit[0], d: hit[1], w: +hit[2], arc: arcOf(hit[1]) }, meta: /^GenRank에서 |근거 보기$/.test(label) }; });
@@ -109,6 +109,7 @@ function wire(svg, bg) {
     if (l.hit?.arc && l.hit.w < TAP) {
       const { arc, w } = l.hit, prev = links[i - 1], next = links[i + 1], twin = (o) => (o?.meta && o.hit?.arc && Math.abs(o.hit.arc.r - arc.r) > 6 && Math.abs(o.hit.arc.r - arc.r) < 40 ? o.hit.arc.r : null);
       let lo = arc.r - TAP / 2, hi = arc.r + TAP / 2;                                   // a ring's own link: the same band, taller
+      if (arc.cy > hi - TAP && arc.cy < hi) { hi = arc.cy; lo = hi - TAP; }             // at the top of a slice the band would run off the page: it moves down by as much
       if (l.meta) {                                                                     // the small links under a name: its words stay above, so the band grows downward only
         hi = arc.r + w / 2; lo = hi - TAP;
         const below = l.meta && twin(next) != null && twin(next) < arc.r ? twin(next) : null, above = twin(prev) != null && twin(prev) > arc.r ? twin(prev) : null;
@@ -117,7 +118,7 @@ function wire(svg, bg) {
       }
       inner = inner.replace(l.hit.tag, HITP(arc.at((lo + hi) / 2), hi - lo));
     } else if (!l.hit && cap && +cap[3] < 54) inner += HITP(cap[1], 54);                 // a capsule: taller to the finger, as long as it looks
-    else if (!l.hit && !cap && runs.length) inner += HITP(poly(runs.map((r) => along(r, r.fs >= 26 ? -0.53 * r.fs : -0.1 * r.fs))), TAP);      // a large name: the band sits high, clear of the small links under it; small words: on their own line
+    else if (!l.hit && !cap && runs.length) { const lift = links[i + 1]?.meta ? -0.56 : -0.34; inner += HITP(poly(runs.map((r) => along(r, r.fs >= 26 ? lift * r.fs : -0.1 * r.fs))), TAP); }      // large words: the band is centred on them, or sits high when small links hang under a name; small words: on their own line
     // (2) the mark for the Tab key
     if (cap) lead = `<path class="fo" d="${cap[1]}" fill="none" stroke="${cap[2]}" stroke-width="${f2(+cap[3] + 9)}" stroke-linecap="round"/><path class="fo" d="${cap[1]}" fill="none" stroke="${bg || '#888'}" stroke-width="${f2(+cap[3] + 5)}" stroke-linecap="round"/>`;
     else if (runs.length) {
@@ -151,6 +152,7 @@ ${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n<meta name="twitt
 <link rel="preload" href="${root}fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/dg-serif-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>${fontCss(root)}${FACE_CSS}${CSS}html{background:${bg};color:${fg}}</style>
+<script src="${root}js/slide.js"></script>
 </head>
 <body>
 ${body}

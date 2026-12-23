@@ -236,10 +236,16 @@ async function hands(dev, d, browser) {
     const c1 = await centre('a[href$="/y/1991/"]'); await sleep(100); await press(c1.x, c1.y);
     await page.waitForURL(/\/y\/1991\/$/, { timeout: 3000, waitUntil: 'load' }); await sleep(150);
     const at = await page.evaluate(([x, y]) => { const a = document.elementFromPoint(x, y); return a ? a.tagName.toLowerCase() : 'nothing'; }, [p2.x, p2.y]);
-    const before = await page.evaluate(() => Math.round(performance.now())); await press(p2.x, p2.y); await sleep(60);
-    const seen = await page.evaluate(() => ({ events: window.__ev, slide: window.__slide ?? 'still running', now: Math.round(performance.now()) })).catch(() => null);      // null: the page was already on its way
+    const before = await page.evaluate(() => Math.round(performance.now())); await press(p2.x, p2.y);
+    // what is under the press from then on, every 100 ms, until the page leaves: shows when the new page starts to answer
+    const t0 = Date.now(), trail = []; let seen = null;
+    while (Date.now() - t0 < 1400) {
+      const s = await page.evaluate(([x, y]) => ({ at: (document.elementFromPoint(x, y)?.tagName || 'nothing').toLowerCase(), slide: window.__slide ?? null, vt: window.__vt ?? null, dir: document.documentElement.dataset.dir || null, ev: window.__ev, path: location.pathname }), [p2.x, p2.y]).catch(() => null);
+      if (!s || /\/y\/1992\/$/.test(s.path)) break;
+      seen = s; trail.push(`${Date.now() - t0} ms ${s.at}${s.dir ? ` dir=${s.dir}` : ''}${s.slide == null ? '' : ` slide over at ${s.slide}`}`); await sleep(100);
+    }
     const r = await arrive(/\/y\/1992\/$/, 1500); await ready(page);
-    return { pass: r.pass, got: `${r.got}; at the press (${before} ms into the page), the point where the link answers held: ${at}; what the page received: ${seen ? `${seen.events.join(', ') || 'nothing'}; slide ${seen.slide === 'still running' ? seen.slide : `over after ${seen.slide} ms`}` : 'it had already left'}` };
+    return { pass: r.pass, got: `${r.got}; at the press (${before} ms into the page), the point where the link answers held: ${at}; ${seen ? `the page was told of its slide: ${seen.vt}; it received: ${seen.ev.join(', ') || 'nothing'}; under the press afterwards: ${trail.join(', ')}` : 'the page had left before the first look'}` };
   });
   await step('1997, back button: 1998 again', async () => { await page.goto(BASE + '/y/1998/', { waitUntil: 'load' }); await ready(page); const c = await centre('a[href$="/y/1997/"]'); await press(c.x, c.y); await arrive(/\/y\/1997\/$/); await ready(page); await page.goBack({ waitUntil: 'load' }); await ready(page); return { pass: here() === '/y/1998/', got: here() }; });
   await step('1998, "names" capsule: the page moves to the names', async () => {
@@ -282,7 +288,7 @@ async function hands(dev, d, browser) {
     return { pass: resp.status() === 404 && r.pass, got: `status ${resp.status()}; ${r.got}` };
   });
   // the one address that is missing on purpose leaves one line in the console: that line is expected
-  out.push({ name: 'console errors and failed requests while trying', pass: !log.errors.filter((e) => !/status of 404/.test(e)).length && !log.failed.filter((f) => !/ 404$/.test(f)).length, got: log });
+  out.push({ name: 'console errors and failed requests while trying', pass: !log.errors.filter((e) => !/status of 404/.test(e)).length && !log.failed.filter((f) => !/ 404$/.test(f) && !(/ABORTED/.test(f) && /\.(svg|png|jpe?g|woff2|js|css|ics)\b/.test(f))).length, got: log });      // a picture or font dropped because the page was left in a hurry is not a fault; a page dropped is
   await ctx.close(); save();
 }
 

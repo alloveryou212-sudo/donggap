@@ -56,48 +56,6 @@ if (yi) {
   const saved = store.get('dg-year'); if (/^\d{4}$/.test(saved || '') && +saved <= Y1) { last = saved; show(saved); setGo(saved); }
 }
 
-// ---------- crossing rings: the new page slides in from the side of the tree it lies on (browsers with view transitions)
-// A slide that cannot run (the next address is a picture or a calendar file, or the browser gives up) rejects its promises: nobody is
-// waiting for them, so they are answered here and nothing lands in the console.
-const yearOf = (url) => { const m = /\/y\/(\d{4})\//.exec(url || ''); return m ? +m[1] : null; };
-const quiet = (vt) => { for (const k of ['ready', 'finished', 'updateCallbackDone']) vt[k]?.catch(() => {}); };
-addEventListener('pagereveal', (e) => {
-  if (!e.viewTransition) return;
-  quiet(e.viewTransition);
-  const from = yearOf(self.navigation?.activation?.from?.url), to = yearOf(location.href);
-  if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
-  // While the slide runs, Chromium and WebKit let nothing on the new page be pressed: a press lands on the page itself and would be lost.
-  // People hop from ring to ring quickly. So the first touch ends the slide, and a press that fell on the page itself goes to the link under it.
-  const vt = e.viewTransition, root = (t) => t === document.documentElement || t === document.body || t === document, pt = (ev) => (ev.changedTouches ? ev.changedTouches[0] : ev);
-  let down = null, held = null, over = false, given = false;
-  const give = (n = 0) => {
-    const el = document.elementFromPoint(held[0], held[1]);
-    if (root(el) && n < 12) { requestAnimationFrame(() => give(n + 1)); return; }      // the page under the slide answers a frame or two after the slide ends
-    const a = el?.closest?.('a[href]');
-    if (a && !a.getAttribute('target')) go2(new URL(a.getAttribute('href'), location.href).href);      // links that open another site wait for a press of their own
-  };
-  const onDown = (ev) => { const p = pt(ev); if (!p || !root(ev.target)) return; down = [p.clientX, p.clientY, ev.timeStamp]; if (!over) vt.skipTransition(); };
-  const onUp = (ev) => {
-    const p = pt(ev); if (given || !p || !root(ev.target)) return;
-    if (down ? Math.hypot(p.clientX - down[0], p.clientY - down[1]) > 12 || ev.timeStamp - down[2] > 700 : ev.type !== 'click') return;      // a drag or a long hold is not a press
-    given = true; held = [p.clientX, p.clientY]; if (over) give();
-  };
-  const DOWN = ['pointerdown', 'touchstart'], UP = ['pointerup', 'touchend', 'click'];      // engines differ in which of these still reaches the page under a slide
-  for (const t of DOWN) addEventListener(t, onDown, { capture: true, passive: true }); for (const t of UP) addEventListener(t, onUp, true);
-  vt.finished.catch(() => {}).finally(() => {
-    over = true; delete document.documentElement.dataset.dir; if (held) give();
-    setTimeout(() => { for (const t of DOWN) removeEventListener(t, onDown, true); for (const t of UP) removeEventListener(t, onUp, true); }, 900);      // a press begun under the slide may end after it
-  });
-});
-addEventListener('pageswap', (e) => {
-  if (!e.viewTransition) return;
-  quiet(e.viewTransition);
-  const next = e.activation?.entry?.url || '';
-  if (!/\/(?:index\.html)?(?:[?#].*)?$/.test(next)) { e.viewTransition.skipTransition(); return; }      // not a page of the site: nothing to slide to
-  const from = yearOf(location.href), to = yearOf(next);
-  if (from != null && to != null && from !== to) document.documentElement.dataset.dir = to < from ? 'down' : 'up';
-});
-
 // ---------- the card: where the device can share a picture, share it; elsewhere the link simply opens the picture
 // The picture is fetched ahead, because a phone only lets a page open the share sheet straight from the tap.
 const cardLink = document.querySelector('a[href$="card.png"]');

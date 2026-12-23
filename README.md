@@ -79,6 +79,7 @@ npx serve dist                    # 또는 아무 정적 서버
 npm run preview                   # 사이트 전체를 한 쪽으로 묶은 미리보기 (preview/)
 npm test                          # 미리보기를 흉내 낸 화면에서 눌러 보는 시험: 해 입력, 모든 쪽의 모든 링크
 node scripts/dev/t_match.mjs      # 해 맞추기 규칙 시험 (가짜 Wikidata 응답으로, 망 없이)
+node scripts/dev/t_slide.cjs      # 나이테가 밀려 들어오는 사이에 누른 고리가 그대로 열리는지 (jsdom, 가짜 누름으로)
 node scripts/dev/video.mjs        # 시연 영상: 사이트를 그리는 같은 코드로 한 장씩 그려 ffmpeg로 묶음
 ```
 
