@@ -81,7 +81,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .acts details.fold{margin:.1em 0 .2em}.acts .cats{margin-top:.1em}
 .w .keep{display:flex;flex-wrap:wrap;gap:.5em;margin:1.15em 0 .75em}.rows .mt .t{line-height:1.6;padding:.2em 0 .34em}
 .facts{position:relative;list-style:none;margin:1.1em 0 0;padding:0}.facts li{position:relative;padding:.72em 0 .7em}.facts::before,.facts li::after{content:"";position:absolute;left:-100vmax;right:-100vmax;height:0;border-top:var(--ln) solid;pointer-events:none}.facts::before{top:0}.facts li::after{bottom:0}
-.kn .fr{margin:-.52em 0 1.02em;font-size:.8em;line-height:1.75}.kn .fr i{font-style:normal}.kn .fr a{display:inline;padding:0}.kn .fr a::before{top:-6px;bottom:-6px}.kn .fr b{font-size:1em;letter-spacing:-.01em;white-space:normal}
+.kn .fr{margin:-.52em 0 1.18em;font-size:.8em;line-height:1.75}.kn .fr i{font-style:normal}.kn .fr a{display:inline;padding:0}.kn .fr a::before{top:-6px;bottom:-6px}.kn .fr b{font-size:1em;letter-spacing:-.01em;white-space:normal}
 #mine .cap{display:block;width:fit-content;margin:.55em 0 0}
 @media (hover:hover){button.cap:hover{background:var(--f);color:var(--b);border-color:var(--f)}}
 @media (prefers-reduced-motion:reduce){#pick.go .nm,#pick.go .mt{animation:none}}`,
