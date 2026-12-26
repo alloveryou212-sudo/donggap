@@ -467,6 +467,25 @@ async function under(dev, d, browser) {
     return { pass: /기억해 두었습니다/.test(said) && !hidden && /1967년/.test(mine) && /1967년 나이테 열기/.test(mine) && field === '1967', got: { said, mine, field } };
   });
   if (empty.length) await step(`${empty[0]}, a ring with no name: says so and offers the nearest rings that hold names`, async () => { await open(`/y/${empty[0]}/`); await el('#next', `under-y${empty[0]}-empty.jpg`); const t = await text('#next'); return { pass: /이름이 없습니다/.test(t) && /가까운/.test(t) && !(await page.locator('#pick').count()), got: t.slice(0, 160) }; });
+  // pictures for the demo video (scripts/dev/video.mjs --shots): the things to do under 1998 as a visitor changes them, at three device pixels to a point
+  if (dev === 'iphone') await step('for the demo video: the block under 1998 as it is first shown, after two picks and as 1986 is typed', async () => {
+    const c3 = await browser.newContext({ ...d.ctx, deviceScaleFactor: 3 }), p3 = await c3.newPage();
+    try {
+      await p3.goto(BASE + '/y/1998/', { waitUntil: 'load', timeout: 30000 }); await ready(p3);
+      const next = p3.locator('#next'), dir = path.join(OUT, dev); fs.mkdirSync(dir, { recursive: true }); await next.scrollIntoViewIfNeeded(); await sleep(400);
+      const tx = async (sel) => ((await p3.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
+      const box = async (sel) => { const a = await next.boundingBox(), b = await p3.locator(sel).first().boundingBox(); return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height }; };
+      const v = { scale: 3, h: [], names: [], typed: ['1', '19', '198', '1986'] };
+      const snap = async () => { fs.writeFileSync(path.join(dir, `vid-next-${v.h.length}.png`), await next.screenshot({ type: 'png' })); v.h.push((await next.boundingBox()).height); };
+      await snap(); v.names.push(await tx('#pick .nm')); v.pk = await box('#pk'); v.w = (await next.boundingBox()).width;
+      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.pk1 = await box('#pk');
+      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.ci = await box('#ci');
+      const f = p3.locator('#ci');
+      for (const part of v.typed) { await f.fill(''); await f.pressSequentially(part, { delay: 40 }); await sleep(350); await snap(); }
+      v.co = await tx('#co'); fs.writeFileSync(path.join(dir, 'vid.json'), JSON.stringify(v));
+      return { pass: v.names[0] !== v.names[1] && v.names[1] !== v.names[2] && /1986년생이 12해 먼저/.test(v.co) && v.h.length === 7, got: { names: v.names, h: v.h } };
+    } finally { await c3.close(); }
+  });
   // a week in which names came and went
   const weekFile = path.resolve('out/site-week.json');
   if (fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {
