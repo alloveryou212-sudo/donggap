@@ -118,7 +118,7 @@ function findScreen(x, typed) {
     y += 24; text('1개를 찾았습니다.', '11.5px PreSemiBold', 0, P, y);
     y += 16; rule(y);
     y += 38; text(FIND_NAME.n, '25px PreBlack', -1, P, y);
-    y += 22; text(`${FIND_NAME.y}년 · ${FIND_NAME.k}`, '12px PreSemiBold', 0, P, y);
+    y += 22; text(`${FIND_NAME.y}년 · ${FIND_NAME.k} · GenRank에서 보기 ↗`, '12px PreSemiBold', 0, P, y);
     y += 16; rule(y);
   }
   y += 56; text('해로 찾기', '19px PreBlack', -0.6, P, y);
