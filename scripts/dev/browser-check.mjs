@@ -318,10 +318,10 @@ async function hands(dev, d, browser) {
     await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);
     const c = await centre('#fi'); await press(c.x, c.y); await sleep(200); await type('스타크', 90);
     await page.waitForSelector('#fr li a.nm', { timeout: 5000 }); await sleep(200);
-    const got = await page.evaluate(() => ({ results: document.querySelectorAll('#fr li').length, first: document.querySelector('#fr li a.nm')?.textContent, says: document.querySelector('#fs')?.textContent, index: performance.getEntriesByType('resource').filter((e) => /names\.js/.test(e.name)).map((e) => Math.round(e.transferSize / 1024) + ' KB')[0] ?? null }));
+    const got = await page.evaluate(() => ({ results: document.querySelectorAll('#fr li').length, first: document.querySelector('#fr li a.nm')?.textContent, gr: document.querySelector('#fr li .mt a.x')?.getAttribute('href') ?? null, says: document.querySelector('#fs')?.textContent, index: performance.getEntriesByType('resource').filter((e) => /names\.js/.test(e.name)).map((e) => Math.round(e.transferSize / 1024) + ' KB')[0] ?? null }));
     await shoot(page, path.join(OUT, dev, 'find-typed.jpg'));
     const r = await follow('#fr li a.nm', /\/n\/[^/]+\/$/);
-    return { pass: got.results > 0 && r.pass, got: { ...got, opened: r.got } };
+    return { pass: got.results > 0 && r.pass && /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(got.gr || ''), got: { ...got, opened: r.got } };
   });
   await step('이름 찾기: a year offers its ring', async () => {
     await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);

@@ -1,10 +1,13 @@
 // The demo video. Every frame is drawn by the code that draws the site's screens (src/core), from the same data/site.json:
 // the pages are rendered once at phone size, and the video scrolls, taps and changes pages the way a visitor would.
 // Parts of the site that are plain HTML lists (the rest of a full ring, a name's own page) are not in it.
-// usage: node scripts/dev/video.mjs [out.mp4] [--year 1998] [--url https://…] [--still 12.5]
+// The block of things to do under a year's names is HTML that a script changes, so it is shown from pictures a real browser took of it
+// (scripts/dev/browser-check.mjs writes vid.json and vid-next-*.png on the iPhone run): --shots <that folder>. Without them the video leaves the block out.
+// usage: node scripts/dev/video.mjs [out.mp4] [--year 1998] [--url https://…] [--shots dir] [--still 12.5]
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { loadImage } from '@napi-rs/canvas';
 import { measureCtx, ROOT, createCanvas } from '../lib/env.mjs';
 import { createKit, W, H, M, T, TX, NUM, css, arcLine } from '../../src/core/kit.js';
 import { gz, INK, BONE } from '../../src/core/ganzhi.js';
@@ -22,7 +25,10 @@ const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8'))
 const Y1 = S.bark || +S.week.start.slice(0, 4), model = buildModel({ names: S.names, week: S.week, Y1, undated: S.undated_count });
 const L = createKit(model), Home = createHome(L), Yr = createYear(L), Ray = createRay(L), Reading = createReading(L), Kind = createKind(L), Card = createCard(L);
 measureCtx();
-const YEAR = +opt('year', 1998), URL_TEXT = opt('url', ''), STILL = opt('still', null);
+const YEAR = +opt('year', 1998), URL_TEXT = opt('url', ''), STILL = opt('still', null), SHOTS = opt('shots', null);
+// the block under the names, as a browser drew it: first shown, after one pick, after two, then as a year is typed into the field
+const NX = SHOTS && YEAR === 1998 && fs.existsSync(path.join(SHOTS, 'vid.json')) ? JSON.parse(fs.readFileSync(path.join(SHOTS, 'vid.json'), 'utf8')) : null;
+const NXI = NX ? await Promise.all(NX.h.map((_, i) => loadImage(path.join(SHOTS, `vid-next-${i}.png`)))) : [];
 
 // ---------- the frame: a phone screen and a line of caption under it
 const VW = 1080, VH = 1920, FPS = 30, SC = 1.9, SW = Math.round(W * SC), SH = Math.round(H * SC), PX = Math.round((VW - SW) / 2), PY = 62, RAD = 46;
@@ -44,10 +50,11 @@ function page(parts) {      // parts: [(ctx) => height in pt]
   return { cv, h: total, tops, hs };
 }
 const homePage = (digits) => { let G; const p = page([(x) => { G = Home.drawHome(x, U, digits); return H; }, (x) => Reading.drawReading(x, U).h]); p.G = G; return p; };
-function yearPage(y) {
+function yearPage(y, shot) {
   let G, Gn, lay, k = L.cnt(y);
   const parts = [(x) => { G = Yr.drawHero(x, y, UY); return H; }];
   if (k) parts.push((x) => { lay = Yr.layoutNames(x, y, UY); const r = Yr.drawNames(x, y, UY); Gn = r.G; return r.h; });
+  if (k && shot) parts.push((x) => { const h = shot.height * W / shot.width; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(shot, 0, 0, W, h); return h; });
   parts.push((x) => Ray.drawRay(x, y, UY).h);
   const p = page(parts); p.G = G; p.Gn = Gn; p.lay = lay; p.year = y; p.bg = gz(y).pal.bg; p.fg = gz(y).pal.fg;
   // where the controls under the names are, in page coordinates
@@ -127,7 +134,7 @@ const kindPage = (kind) => page([(x) => Kind.drawKind(x, kind, U).h, (x) => kind
 
 console.log(`drawing the pages: ${model.total} names, year ${YEAR} holds ${L.cnt(YEAR)}`);
 const HOMES = ['', '1', '19', '199', '1998'].map((d, i) => homePage(String(YEAR).slice(0, i)));
-const PY0 = yearPage(YEAR), PY1 = yearPage(YEAR - 1), PY2 = yearPage(YEAR - 2);
+const PYN = NXI.map((img) => yearPage(YEAR, img)), PY0 = PYN[0] || yearPage(YEAR), PYL = PYN[PYN.length - 1] || PY0, PY1 = yearPage(YEAR - 1), PY2 = yearPage(YEAR - 2);
 const KIND = model.kinds.find((k) => k.k === '영화') || model.kinds[0], PK = kindPage(KIND);
 const CARD = (() => { const s = SH / CH, c = createCanvas(Math.round(CW * s), SH), x = c.getContext('2d'); x.scale(s, s); Card.drawCard(x, YEAR, URL_TEXT ? { site: URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, '') } : {}); return c; })();
 // the last frame: this year's ring across the whole picture
@@ -149,14 +156,18 @@ const END = (() => {
 
 // ---------- the script. Times in seconds.
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lerp = (a, b, t) => a + (b - a) * t, span = (t, a, b) => (t - a) / (b - a);
-const names0 = PY0.tops[1] ?? 0, ray0 = PY0.tops[PY0.tops.length - 1], maxScroll = (p) => Math.max(0, p.h - H);
+const ray0 = PYL.tops[PYL.tops.length - 1], maxScroll = (p) => Math.max(0, p.h - H);
+const next0 = NX ? PY0.tops[2] : null, namesEnd = NX ? next0 : ray0;      // where the names part ends: at the block of things to do, or at the ray
+// the block's own scene, in seconds after the names: scroll to it, two picks, a year typed into the field
+const NS = { scroll: 1.6, pk1: 2.6, pk2: 4.0, ci: 5.4, type: 5.85, step: 0.36, end: 9.2 }, D = NX ? 12.4 + NS.end + 0.55 - 13.9 : 0;
 const goTap = { x: 299, y: HOMES[0].G.yAt(HOMES[0].G.rApex(315), 299) };
-const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: 13.35, ray: 13.9, rayEnd: 18.0, back: 18.4, tapDown1: 19.3, slide1: 19.55, tapDown2: 21.3, slide2: 21.55, toRead: 23.3, read: 23.7, readEnd: 27.6, toKind: 28.0, kindEnd: 31.6, toFind: 32.0, findType: 32.9, findEnd: 36.0, toCard: 36.4, cardEnd: 39.6, toEnd: 40.0, end: 43.4 };
+const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: NX ? 12.4 + NS.end : 13.35, ray: 13.9 + D, rayEnd: 18.0 + D, back: 18.4 + D, tapDown1: 19.3 + D, slide1: 19.55 + D, tapDown2: 21.3 + D, slide2: 21.55 + D, toRead: 23.3 + D, read: 23.7 + D, readEnd: 27.6 + D, toKind: 28.0 + D, kindEnd: 31.6 + D, toFind: 32.0 + D, findType: 32.9 + D, findEnd: 36.0 + D, toCard: 36.4 + D, cardEnd: 39.6 + D, toEnd: 40.0 + D, end: 43.4 + D };
 const CAPTIONS = [
   [0.2, T_.toYear, '몇 년생인지 넣으면'],
   [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열립니다'],
   [T_.scroll + 0.9, T_.scroll + 3.6, '같은 나이테에 선 이름이 동갑'],
-  [T_.scroll + 3.9, T_.tapRay, '이름과 순위는 GenRank.com API의 이번 주 응답'],
+  [T_.scroll + 3.9, NX ? T_.names + 0.4 : T_.tapRay, '이름과 순위는 GenRank.com API의 이번 주 응답'],
+  ...(NX ? [[T_.names + 0.9, T_.names + NS.ci - 0.4, '생일 전날 밤, 동갑 하나를 뽑아 카드에'], [T_.names + NS.ci - 0.1, T_.toRay, '다른 해를 넣으면 몇 해 차이인지, 띠동갑인지']] : []),
   [T_.ray, T_.rayEnd, '열두 해 건너 띠동갑, 예순 해 건너 환갑'],
   [T_.back + 0.3, T_.toRead, '아래 나이테를 누르면 한 해씩 안쪽으로'],
   [T_.read, T_.readEnd, 'AI의 추천에도 나이가 있습니다'],
@@ -172,12 +183,25 @@ function screenAt(t) {
   if (t < T_.toYear) { const n = t < T_.type ? 0 : Math.min(4, 1 + Math.floor((t - T_.type) / 0.36)); return { layers: [lay(HOMES[n])], tap: tap(goTap, 0, T_.tapGo, true) }; }
   if (t < T_.hero) return { layers: fade(lay(HOMES[4]), lay(PY0), span(t, T_.toYear, T_.hero)) };
   if (t < T_.scroll) return { layers: [lay(PY0)], tap: tap(PY0.namesLink, 0, T_.scroll - 0.3) };
-  const endNames = Math.max(0, ray0 - H);      // the controls sit at the bottom of the names part
+  const endNames = Math.max(0, namesEnd - H);      // the controls sit at the bottom of the names part
   if (t < T_.names) return { layers: [lay(PY0, lerp(0, endNames, ease(span(t, T_.scroll, T_.names))))] };
-  if (t < T_.toRay) return { layers: [lay(PY0, endNames)], tap: PY0.ctrl.ray ? tap(PY0.ctrl.ray, endNames, T_.tapRay) : null };
-  if (t < T_.ray) return { layers: [lay(PY0, lerp(endNames, ray0, ease(span(t, T_.toRay, T_.ray))))] };
-  if (t < T_.rayEnd) return { layers: [lay(PY0, lerp(ray0, maxScroll(PY0), ease(span(t, T_.ray + 0.8, T_.rayEnd - 0.3))))] };
-  if (t < T_.back) return { layers: fade(lay(PY0, maxScroll(PY0)), lay(PY0, 0), span(t, T_.rayEnd, T_.back)) };
+  if (NX) {      // the things to do, right under the names: another name at each press, then another year beside this one
+    const sN = Math.max(0, next0 - 14), u = t - T_.names, at = (i) => lay(PYN[i], sN), mid = (b) => ({ x: b.x + b.w / 2, y: next0 + b.y + b.h / 2 });
+    const tp = tap(mid(NX.pk), sN, T_.names + NS.pk1) || tap(mid(NX.pk1), sN, T_.names + NS.pk2) || tap({ x: NX.ci.x + NX.ci.w / 2, y: next0 + NX.ci.y + NX.ci.h / 2 }, sN, T_.names + NS.ci);
+    if (u < NS.scroll) return { layers: [lay(PY0, lerp(endNames, sN, ease(span(u, 0, NS.scroll))))] };
+    if (u < NS.pk1 + 0.1) return { layers: [at(0)], tap: tp };
+    if (u < NS.pk1 + 0.32) return { layers: fade(at(0), at(1), span(u, NS.pk1 + 0.1, NS.pk1 + 0.32)), tap: tp };
+    if (u < NS.pk2 + 0.1) return { layers: [at(1)], tap: tp };
+    if (u < NS.pk2 + 0.32) return { layers: fade(at(1), at(2), span(u, NS.pk2 + 0.1, NS.pk2 + 0.32)), tap: tp };
+    if (u < NS.type) return { layers: [at(2)], tap: tp };
+    if (u < NS.end) return { layers: [at(3 + Math.min(NX.typed.length - 1, Math.floor((u - NS.type) / NS.step)))] };
+    if (t < T_.ray) return { layers: fade(at(PYN.length - 1), lay(PYL, ray0), span(t, T_.toRay, T_.ray)) };
+  } else {
+    if (t < T_.toRay) return { layers: [lay(PY0, endNames)], tap: PY0.ctrl.ray ? tap(PY0.ctrl.ray, endNames, T_.tapRay) : null };
+    if (t < T_.ray) return { layers: [lay(PY0, lerp(endNames, ray0, ease(span(t, T_.toRay, T_.ray))))] };
+  }
+  if (t < T_.rayEnd) return { layers: [lay(PYL, lerp(ray0, maxScroll(PYL), ease(span(t, T_.ray + 0.8, T_.rayEnd - 0.3))))] };
+  if (t < T_.back) return { layers: fade(lay(PYL, maxScroll(PYL)), lay(PY0, 0), span(t, T_.rayEnd, T_.back)) };
   const slide = (a, b, k) => { const e = ease(k); return [{ ...lay(a), dy: -e * SH }, { ...lay(b), dy: (1 - e) * SH }]; };
   if (t < T_.slide1) return { layers: [lay(PY0)], tap: tap(PY0.down, 0, T_.tapDown1, gz(YEAR - 1).pal.fg === INK) };
   if (t < T_.slide1 + 0.5) return { layers: slide(PY0, PY1, span(t, T_.slide1, T_.slide1 + 0.5)) };

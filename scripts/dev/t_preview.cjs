@@ -66,6 +66,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300);
     const n = view.querySelectorAll('#fr li').length, first = view.querySelector('#fr li a.nm');
     ok('이름 찾기: a typed name is found', n > 0 && /스타크/.test(first?.textContent || ''), `${n} results, first ${first?.textContent}; ${view.querySelector('#fs')?.textContent}`);
+    { const gr = view.querySelector('#fr li .mt a.x')?.getAttribute('href') || ''; ok('이름 찾기: a found name has its GenRank page', /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(gr), gr.slice(0, 80)); }
     fi.value = 'zzzzqqq'; fi.dispatchEvent(new w.Event('input')); await sleep(300); ok('이름 찾기: a name that is not on the tree says so', view.querySelectorAll('#fr li').length === 0 && /없습니다/.test(view.querySelector('#fs')?.textContent || ''));
     fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300); await click(view.querySelector('#fr li a.nm')); await sleep(80); ok('이름 찾기: a result opens its name page', /^n\//.test(PV.at()) && !!one, PV.at()); }
   // under a year's names: another name of the ring, another year set beside this one, the year kept, and the first screen saying so

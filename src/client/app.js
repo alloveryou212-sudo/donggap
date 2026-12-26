@@ -106,11 +106,11 @@ const find = () => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   let ix = null, loading = null, timer = 0;
   const load = () => loading || (loading = new Promise((res, rej) => {
-    self.DG_IX = (text) => { ix = text.split('\n').map((l) => { const [n, id, y, k] = l.split('\t'); return { n, id: id || slug(n), y: +y, k: kinds[+k] || '', key: norm(n) }; }); res(ix); };
+    self.DG_IX = (text) => { ix = text.split('\n').map((l) => { const [n, id, y, k, g] = l.split('\t'), at = id || slug(n); return { n, id: at, gr: g || at, y: +y, k: kinds[+k] || '', key: norm(n) }; }); res(ix); };
     const s = document.createElement('script'); s.async = true; s.src = fq.dataset.ix; s.onerror = () => { loading = null; s.remove(); rej(new Error('load')); }; document.head.appendChild(s);
   }));
   const yearOf = (y) => (y < 0 ? `${say.bce}${-y}${say.born}` : `${y}${say.born}`);
-  const item = (href, name, meta) => { const li = el('li'), a = el('a', 'nm', name); a.setAttribute('href', href); li.append(a); if (meta) { const m = el('span', 'mt'); m.append(el('span', '', meta)); li.append(m); } return li; };
+  const item = (href, name, meta, gr) => { const li = el('li'), a = el('a', 'nm', name); a.setAttribute('href', href); li.append(a); if (meta) { const m = el('span', 'mt'), s = el('span', '', meta); if (gr && say.gr && fq.dataset.src) { const x = el('a', 'x', say.gr); x.setAttribute('href', `${fq.dataset.src}/e/${encodeURIComponent(gr)}`); x.target = '_blank'; x.rel = 'noopener'; s.append(' · ', x); } m.append(s); li.append(m); } return li; };      // a name found: its year and kind, and its page at GenRank
   const render = () => {
     const raw = input.value.trim(), q = norm(raw); list.textContent = '';
     if (!q) { out.textContent = ''; return; }
@@ -120,7 +120,7 @@ const find = () => {
     const exact = [], head = [], rest = [];
     for (const x of ix) { const at = x.key.indexOf(q); if (at < 0) continue; (x.key === q ? exact : at === 0 ? head : rest).push(x); }
     const hits = [...exact, ...head, ...rest];
-    for (const x of hits.slice(0, MAX)) rowsOut.push(item(`../n/${x.id}/`, x.n, `${yearOf(x.y)} · ${x.k}`));
+    for (const x of hits.slice(0, MAX)) rowsOut.push(item(`../n/${x.id}/`, x.n, `${yearOf(x.y)} · ${x.k}`, x.gr));
     list.append(...rowsOut);
     out.textContent = hits.length ? `${hits.length.toLocaleString('en-US')}${hits.length > MAX ? say.more : say.some}` : rowsOut.length ? '' : say.none;
   };

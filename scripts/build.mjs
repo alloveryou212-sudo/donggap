@@ -236,7 +236,7 @@ function homePage() {
   // beside each kind: its best-ranked name this week (among equals, the one from the kind's fullest GenRank category), with the page on GenRank that the rank comes from
   const catSize = {}; for (const x of model.names) catSize[x.catKey || x.cat] = (catSize[x.catKey || x.cat] || 0) + 1;
   const frontOf = (k) => model.names.filter((x) => x.k === k.k).sort((p, q) => p.r - q.r || catSize[q.catKey || q.cat] - catSize[p.catKey || p.cat] || byGanada(p, q))[0];
-  const front = (k) => { const x = frontOf(k); return `<p class="fr"><a href="${root}n/${x.id}/"><b>${nameHtml(x.n)}</b></a> <a href="${x.y >= model.Y0 ? `${root}y/${x.y}/` : `${root}pith/`}">${numY(x.y)}년</a> ${esc(x.b)} · <a class="x" href="${esc(grName(x))}" target="_blank" rel="noopener">AI 추천 ${esc(x.cat)} <span class="n">${x.r}</span>위</a></p>`; };
+  const front = (k) => { const x = frontOf(k); return `<p class="fr"><a href="${root}n/${x.id}/"><b>${nameHtml(x.n)}</b></a> <a href="${x.y >= model.Y0 ? `${root}y/${x.y}/` : `${root}pith/`}">${numY(x.y)}년</a> ${esc(x.b)} · <a class="x" href="${esc(grName(x))}" target="_blank" rel="noopener">AI 추천 ${esc(x.cat)} <span class="e"><span class="n">${x.r}</span>위</span></a></p>`; };
   const kinds = doc(`<h2>${KINDS_N}의 중간 나이테</h2><p class="small">갈래마다 이름의 절반은 이 해까지, 절반은 이 해부터 태어났습니다. 어린 갈래부터 적고, 갈래마다 이번 주 AI 추천 순위가 가장 앞선 이름을 곁에 두었습니다.</p><ol class="kn">${young.map((k) => `<li><a href="${root}k/${k.key}/"><b>${esc(k.k)}</b><span>중간 해 <span class="n">${k.median}</span>년 · 이름 <span class="n">${N(k.count)}</span>개</span></a>${front(k)}</li>`).join('')}</ol>`, { id: 'kinds' });
   // what only this tree shows: three findings, each with the page that holds its evidence
   const oldK = young[young.length - 1], newK = young[0], thick = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).reduce((m, y) => (L.cnt(y) > L.cnt(m) ? y : m), model.Y0), eldest = model.old[0] || model.names.reduce((m, x) => (x.y < m.y ? x : m));
@@ -379,15 +379,15 @@ function aboutPage() {
 function findPage() {
   const root = '../', g0 = gz(Y1), kinds = model.kinds.map((k) => k.k);
   const slug = (n) => n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');      // most addresses are the name itself, written this way: those are left out of the file (src/client/app.js has the same line)
-  const ix = model.names.slice().sort((p, q) => p.r - q.r || byGanada(p, q)).map((x) => { const n = x.n.replace(/[\t\n]/g, ' '); return [n, slug(n) === x.id ? '' : x.id, x.y, kinds.indexOf(x.k)].join('\t'); }).join('\n');
+  const ix = model.names.slice().sort((p, q) => p.r - q.r || byGanada(p, q)).map((x) => { const n = x.n.replace(/[\t\n]/g, ' '); return [n, slug(n) === x.id ? '' : x.id, x.y, kinds.indexOf(x.k), x.slug && x.slug !== x.id ? x.slug : ''].join('\t').replace(/\t+$/, ''); }).join('\n');      // the fifth: its GenRank address, where that is not the name's address here
   write('find/names.js', `self.DG_IX&&DG_IX(${JSON.stringify(ix)});\n`);
   const eg = (model.names.filter((x) => x.r === 1 && /^[가-힣 ]+$/.test(x.n) && x.n.length <= 6).sort((p, q) => (p.k === '영화' ? 0 : 1) - (q.k === '영화' ? 0 : 1) || byGanada(p, q))[0] || model.names[0]).n;
   // what the script says while someone types: kept in the page so the words are set in the page's own letters
-  const say = { none: '찾는 이름이 나무에 없습니다. 태어난 해를 찾지 못했거나 이번 주에 추천되지 않은 이름입니다.', some: '개를 찾았습니다.', more: '개를 찾았습니다. 앞선 서른 개만 적었습니다.', wait: '이름을 불러오는 중입니다.', fail: '이름을 불러오지 못했습니다. 잠시 뒤 다시 넣어 주십시오.', ring: '년 나이테 열기', pith: '고갱이 열기', born: '년', bce: '기원전 ' };
+  const say = { none: '찾는 이름이 나무에 없습니다. 태어난 해를 찾지 못했거나 이번 주에 추천되지 않은 이름입니다.', some: '개를 찾았습니다.', more: '개를 찾았습니다. 앞선 서른 개만 적었습니다.', wait: '이름을 불러오는 중입니다.', fail: '이름을 불러오지 못했습니다. 잠시 뒤 다시 넣어 주십시오.', ring: '년 나이테 열기', pith: '고갱이 열기', born: '년', bce: '기원전 ', gr: 'GenRank에서 보기' };
   for (const v of Object.values(say)) use('ps', v); for (const k of kinds) use('ps', k); use('pk', `예: ${eg}`);
   const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
 <h1>이름 찾기</h1><p class="lead">이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 <span class="n">${N(model.total)}</span>개가 나무에 서 있습니다. 이름을 넣으면 그 이름이 선 나이테를 찾아 줍니다.</p>
-<form id="fq" role="search" action="./" data-ix="names.js" data-kinds="${esc(kinds.join('|'))}" data-say="${esc(JSON.stringify(say))}" data-y0="${model.Y0}" data-y1="${Y1}"><label for="fi">이름 또는 태어난 해</label><input id="fi" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="예: ${esc(eg)}"><output id="fs" for="fi" aria-live="polite"></output></form>
+<form id="fq" role="search" action="./" data-ix="names.js" data-src="${SRC}" data-kinds="${esc(kinds.join('|'))}" data-say="${esc(JSON.stringify(say))}" data-y0="${model.Y0}" data-y1="${Y1}"><label for="fi">이름 또는 태어난 해</label><input id="fi" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="예: ${esc(eg)}"><output id="fs" for="fi" aria-live="polite"></output></form>
 <ol class="rows" id="fr"></ol>
 <noscript><p>이름 찾기는 스크립트가 켜져 있어야 합니다. 아래에서 해나 갈래를 골라 주십시오.</p></noscript>
 <h2>해로 찾기</h2>${yearIndex(root, null)}
