@@ -1,0 +1,5710 @@
+{
+ "focus": {
+  "desk1440": [
+   {
+    "name": "home-field",
+    "sel": "input.yi-input",
+    "box": [
+     488,
+     338,
+     254,
+     136
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 0px",
+    "mark": null,
+    "tabindex": null,
+    "yi": "yi on ghost"
+   },
+   {
+    "name": "home-capsule",
+    "sel": "#go",
+    "box": [
+     787,
+     387,
+     101,
+     39
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0.852601,
+    "tabindex": null,
+    "yi": "yi"
+   },
+   {
+    "name": "home-source",
+    "sel": "#home a[target=\"_blank\"]",
+    "box": [
+     729,
+     93,
+     209,
+     42
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0,
+    "tabindex": null,
+    "yi": "yi"
+   },
+   {
+    "name": "home-kind-ring",
+    "sel": "#read a[href*=\"/k/\"]",
+    "box": [
+     537,
+     423,
+     171,
+     54
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0,
+    "tabindex": null,
+    "yi": "yi"
+   },
+   {
+    "name": "home-kinds-list",
+    "sel": "#kinds .kn a",
+    "box": [
+     502,
+     416,
+     436,
+     67
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": "yi"
+   },
+   {
+    "name": "home-footer",
+    "sel": ".foot .sn a",
+    "box": [
+     570,
+     564,
+     79,
+     39
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": "yi"
+   },
+   {
+    "name": "y1998-ring-up",
+    "sel": "#ring a[href$=\"/y/1999/\"]",
+    "box": [
+     520,
+     47,
+     97,
+     32
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0.938016,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-names-capsule",
+    "sel": "#ring a[href=\"#names\"]",
+    "box": [
+     501,
+     421,
+     148,
+     59
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-name",
+    "sel": "#names a[href*=\"/n/\"]",
+    "box": [
+     501,
+     422,
+     77,
+     57
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0.852466,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-rank",
+    "sel": "#names a[aria-label^=\"GenRank\"]",
+    "box": [
+     500,
+     437,
+     104,
+     26
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0.852117,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-card-capsule",
+    "sel": "#names a[href$=\"card.png\"]",
+    "box": [
+     580,
+     432,
+     65,
+     36
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-rest-name",
+    "sel": "#rest .nm",
+    "box": [
+     502,
+     431,
+     77,
+     38
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-rest-rank",
+    "sel": "#rest .mt a",
+    "box": [
+     502,
+     434,
+     209,
+     31
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-ddi-ring",
+    "sel": "#ddi a[href*=\"/y/1986/\"]",
+    "box": [
+     533,
+     417,
+     160,
+     67
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 3px",
+    "mark": 0,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-rest-kind",
+    "sel": "#rest .k",
+    "box": [
+     502,
+     440,
+     24,
+     22
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-footer-ring",
+    "sel": ".foot .rn a",
+    "box": [
+     502,
+     507,
+     120,
+     39
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-footer",
+    "sel": ".foot .sn a",
+    "box": [
+     502,
+     563,
+     49,
+     39
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "y1998-year-index",
+    "sel": ".foot summary",
+    "box": [
+     502,
+     656,
+     101,
+     43
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "about-link",
+    "sel": "#text p a",
+    "box": [
+     606,
+     439,
+     138,
+     23
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "about-brand",
+    "sel": ".bar a",
+    "box": [
+     502,
+     518,
+     120,
+     29
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "kind-category",
+    "sel": ".cats a",
+    "box": [
+     502,
+     441,
+     75,
+     19
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "kind-chip",
+    "sel": ".kc a",
+    "box": [
+     502,
+     430,
+     104,
+     39
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "kind-year-heading",
+    "sel": ".yh a",
+    "box": [
+     502,
+     438,
+     131,
+     24
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "kind-name",
+    "sel": "#list .nm",
+    "box": [
+     502,
+     431,
+     135,
+     38
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "find-field",
+    "sel": "#fi",
+    "box": [
+     502,
+     289,
+     436,
+     53
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "none 0px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   },
+   {
+    "name": "find-year",
+    "sel": ".yx a",
+    "box": [
+     502,
+     432,
+     41,
+     36
+    ],
+    "focused": true,
+    "visible": true,
+    "outline": "solid 2px",
+    "mark": null,
+    "tabindex": null,
+    "yi": null
+   }
+  ]
+ },
+ "reach": {
+  "iphone": {
+   "/": {
+    "capsule": {
+     "n": 1,
+     "least": 55,
+     "middle": 55,
+     "most": 55
+    },
+    "source (drawn)": {
+     "n": 1,
+     "least": 48,
+     "middle": 48,
+     "most": 48
+    },
+    "kind ring": {
+     "n": 5,
+     "least": 48,
+     "middle": 51,
+     "most": 53
+    },
+    "kinds list": {
+     "n": 14,
+     "least": 27,
+     "middle": 27,
+     "most": 45
+    },
+    "footer link": {
+     "n": 5,
+     "least": 32,
+     "middle": 32,
+     "most": 32
+    },
+    "footer text link": {
+     "n": 2,
+     "least": 0,
+     "middle": 43,
+     "most": 43
+    }
+   },
+   "/y/1998/": {
+    "ring link": {
+     "n": 1,
+     "least": 42,
+     "middle": 42,
+     "most": 42
+    },
+    "brand (drawn)": {
+     "n": 1,
+     "least": 49,
+     "middle": 49,
+     "most": 49
+    },
+    "name (drawn)": {
+     "n": 12,
+     "least": 44,
+     "middle": 47,
+     "most": 76
+    },
+    "rank (drawn)": {
+     "n": 12,
+     "least": 24,
+     "middle": 49,
+     "most": 50
+    },
+    "source (drawn)": {
+     "n": 12,
+     "least": 36,
+     "middle": 48,
+     "most": 48
+    },
+    "capsule": {
+     "n": 1,
+     "least": 56,
+     "middle": 56,
+     "most": 56
+    },
+    "kind (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    },
+    "name (list)": {
+     "n": 14,
+     "least": 36,
+     "middle": 36,
+     "most": 36
+    },
+    "rank (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    },
+    "source (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    },
+    "ring capsule (footer)": {
+     "n": 2,
+     "least": 56,
+     "middle": 56,
+     "most": 56
+    },
+    "footer link": {
+     "n": 6,
+     "least": 31,
+     "middle": 32,
+     "most": 32
+    }
+   },
+   "/pith/": {
+    "brand (bar)": {
+     "n": 1,
+     "least": 38,
+     "middle": 38,
+     "most": 38
+    },
+    "kind (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    },
+    "name (list)": {
+     "n": 14,
+     "least": 36,
+     "middle": 36,
+     "most": 36
+    },
+    "rank (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    },
+    "source (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    }
+   },
+   "/k/film/": {
+    "category": {
+     "n": 11,
+     "least": 29,
+     "middle": 29,
+     "most": 29
+    },
+    "chip": {
+     "n": 9,
+     "least": 39,
+     "middle": 40,
+     "most": 40
+    },
+    "year heading": {
+     "n": 14,
+     "least": 46,
+     "middle": 46,
+     "most": 46
+    },
+    "name (list)": {
+     "n": 14,
+     "least": 36,
+     "middle": 36,
+     "most": 66
+    },
+    "rank (list)": {
+     "n": 14,
+     "least": 26,
+     "middle": 26,
+     "most": 26
+    }
+   },
+   "/find/": {
+    "year (index)": {
+     "n": 14,
+     "least": 38,
+     "middle": 38,
+     "most": 38
+    },
+    "chip": {
+     "n": 10,
+     "least": 39,
+     "middle": 40,
+     "most": 40
+    },
+    "footer link": {
+     "n": 5,
+     "least": 31,
+     "middle": 32,
+     "most": 32
+    }
+   }
+  }
+ },
+ "when": "2026-12-26T08:44:28.730Z",
+ "address": "https://alloveryou212-sudo.github.io/donggap",
+ "commit": "fc55e3f802002c6711801348a0d50306c1f8d846",
+ "run": "51923272379",
+ "names": 4041,
+ "emptyYears": [
+  1900
+ ],
+ "browsers": {
+  "iphone": "webkit 27.2, 390x844 @2, touch",
+  "desk1440": "chromium 161.0.8219.4, 1440x900 @1"
+ },
+ "pages": {
+  "iphone": {
+   "404": {
+    "addr": "/y/2031/",
+    "errors": [
+     "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "failed": [
+     "/y/2031/ 404"
+    ],
+    "shots": {
+     "404.jpg": 143,
+     "404-full.jpg": 143
+    },
+    "status": 404,
+    "ms": 395,
+    "requests": 0,
+    "bytes": 0,
+    "title": "아직 자라지 않은 나이테 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     844
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     456
+    ],
+    "doc": [
+     0,
+     457,
+     390,
+     346
+    ],
+    "foot": [
+     0,
+     456,
+     390,
+     347
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 1,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 0,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 140,
+    "smallLinks": 4,
+    "smallSample": [
+     {
+      "l": "同甲 동갑내기",
+      "w": 98,
+      "h": 23
+     },
+     {
+      "l": "갈래",
+      "w": 23,
+      "h": 31
+     },
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 188,
+      "h": 15
+     },
+     {
+      "l": "GenRank.com",
+      "w": 81,
+      "h": 15
+     }
+    ],
+    "load": 171,
+    "dcl": 171,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "home": {
+    "addr": "/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "home.jpg": 362,
+     "home-full.jpg": 558,
+     "home-read.jpg": 294,
+     "home-kinds.jpg": 147,
+     "home-end.jpg": 136
+    },
+    "status": 200,
+    "ms": 1105,
+    "requests": 0,
+    "bytes": 0,
+    "title": "동갑내기 同甲: AI가 추천한 영화·책·사람·앱을 태어난 해의 나이테에",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     4082
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 2,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     1740,
+     390,
+     1003
+    ],
+    "foot": [
+     0,
+     3735,
+     390,
+     347
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 4,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": 345,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": [
+      15,
+      278,
+      191,
+      96
+     ],
+     "go": [
+      246,
+      310,
+      107,
+      35
+     ],
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 326,
+    "smallLinks": 53,
+    "smallSample": [
+     {
+      "l": "1900년 경자년 나이테: 이름 없음",
+      "w": 31,
+      "h": 16
+     },
+     {
+      "l": "1901년 신축년 나이테: 이름 2개",
+      "w": 33,
+      "h": 17
+     },
+     {
+      "l": "1902년 임인년 나이테: 이름 4개",
+      "w": 36,
+      "h": 18
+     },
+     {
+      "l": "1903년 계묘년 나이테: 이름 3개",
+      "w": 39,
+      "h": 19
+     },
+     {
+      "l": "1904년 갑진년 나이테: 이름 4개",
+      "w": 42,
+      "h": 21
+     },
+     {
+      "l": "1905년 을사년 나이테: 이름 3개",
+      "w": 45,
+      "h": 22
+     }
+    ],
+    "load": 536,
+    "dcl": 454,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1998": {
+    "addr": "/y/1998/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1998.jpg": 209,
+     "y1998-full.jpg": 671,
+     "y1998-names.jpg": 173,
+     "y1998-rest.jpg": 114,
+     "y1998-ddi.jpg": 286,
+     "y1998-end.jpg": 195
+    },
+    "status": 200,
+    "ms": 575,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1998년생 호랑이띠와 동갑인 이름 40개: 무인년 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     8423
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     2612,
+     390,
+     965
+    ],
+    "foot": [
+     0,
+     8030,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 660,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      19,
+      518,
+      351,
+      142
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 344,
+    "smallLinks": 94,
+    "smallSample": [
+     {
+      "l": "출처: GenRank.com",
+      "w": 168,
+      "h": 23
+     },
+     {
+      "l": "1998년 동갑 생일 달력 받기",
+      "w": 50,
+      "h": 18
+     },
+     {
+      "l": "운동선수 및 스포츠 인물",
+      "w": 133,
+      "h": 15
+     },
+     {
+      "l": "검색 엔진",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "일본 영화",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "채용 플랫폼",
+      "w": 71,
+      "h": 15
+     }
+    ],
+    "load": 297,
+    "dcl": 297,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 7000
+   },
+   "y2015": {
+    "addr": "/y/2015/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y2015.jpg": 177,
+     "y2015-full.jpg": 608,
+     "y2015-names.jpg": 165,
+     "y2015-rest.jpg": 112,
+     "y2015-ddi.jpg": 289,
+     "y2015-end.jpg": 208
+    },
+    "status": 200,
+    "ms": 535,
+    "requests": 0,
+    "bytes": 0,
+    "title": "2015년생 양띠와 동갑인 이름 147개: 을미년 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     21484
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     2588,
+     390,
+     934
+    ],
+    "foot": [
+     0,
+     21091,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 655,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      19,
+      517,
+      351,
+      138
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 833,
+    "smallLinks": 371,
+    "smallSample": [
+     {
+      "l": "출처: GenRank.com",
+      "w": 168,
+      "h": 22
+     },
+     {
+      "l": "2015년 동갑 생일 달력 받기",
+      "w": 49,
+      "h": 18
+     },
+     {
+      "l": "라이브 스트리밍 플랫폼",
+      "w": 130,
+      "h": 15
+     },
+     {
+      "l": "비즈니스 인텔리전스(BI) 도구",
+      "w": 163,
+      "h": 15
+     },
+     {
+      "l": "고객 지원 및 헬프데스크 소프트웨어",
+      "w": 193,
+      "h": 15
+     },
+     {
+      "l": "데이터베이스",
+      "w": 79,
+      "h": 15
+     }
+    ],
+    "load": 281,
+    "dcl": 281,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 7000
+   },
+   "y1984": {
+    "addr": "/y/1984/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1984.jpg": 191,
+     "y1984-full.jpg": 668,
+     "y1984-names.jpg": 170,
+     "y1984-ddi.jpg": 277,
+     "y1984-end.jpg": 183
+    },
+    "status": 200,
+    "ms": 427,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1984년생 쥐띠와 동갑인 이름 20개: 갑자년 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     5922
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     2588,
+     390,
+     934
+    ],
+    "foot": [
+     0,
+     5530,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 659,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      66,
+      514,
+      260,
+      145
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 252,
+    "smallLinks": 41,
+    "smallSample": [
+     {
+      "l": "출처: GenRank.com",
+      "w": 168,
+      "h": 23
+     },
+     {
+      "l": "1984년 동갑 생일 달력 받기",
+      "w": 50,
+      "h": 18
+     },
+     {
+      "l": "인도 음악 아티스트",
+      "w": 108,
+      "h": 15
+     },
+     {
+      "l": "기업인 및 창업가",
+      "w": 97,
+      "h": 15
+     },
+     {
+      "l": "독립 영화",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "라틴 음악 아티스트",
+      "w": 108,
+      "h": 15
+     }
+    ],
+    "load": 166,
+    "dcl": 165,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1905-old": {
+    "addr": "/y/1905/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1905-old.jpg": 128,
+     "y1905-old-full.jpg": 491,
+     "y1905-old-names.jpg": 149,
+     "y1905-old-ddi.jpg": 277,
+     "y1905-old-end.jpg": 206
+    },
+    "status": 200,
+    "ms": 388,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1905년생 뱀띠와 동갑인 이름 3개: 을사년 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     3880
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     1792,
+     390,
+     982
+    ],
+    "foot": [
+     0,
+     3487,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 650,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      100,
+      514,
+      192,
+      136
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 179,
+    "smallLinks": 10,
+    "smallSample": [
+     {
+      "l": "1905년생의 띠동갑과 환갑 보기",
+      "w": 71,
+      "h": 21
+     },
+     {
+      "l": "1905년 동갑 생일 달력 받기",
+      "w": 51,
+      "h": 18
+     },
+     {
+      "l": "1905년생 카드 저장",
+      "w": 50,
+      "h": 18
+     },
+     {
+      "l": "교육 기관",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "비영리 및 NGO",
+      "w": 91,
+      "h": 15
+     },
+     {
+      "l": "정치인 및 공직자",
+      "w": 97,
+      "h": 15
+     }
+    ],
+    "load": 151,
+    "dcl": 151,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1900-empty": {
+    "addr": "/y/1900/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1900-empty.jpg": 114,
+     "y1900-empty-full.jpg": 498,
+     "y1900-empty-ddi.jpg": 264,
+     "y1900-empty-end.jpg": 191
+    },
+    "status": 200,
+    "ms": 490,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1900년 경자년, 흰 쥐의 해 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     2390
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 2,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     844,
+     390,
+     441
+    ],
+    "foot": [
+     0,
+     1998,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 157,
+    "smallLinks": 4,
+    "smallSample": [
+     {
+      "l": "同甲 동갑내기",
+      "w": 98,
+      "h": 23
+     },
+     {
+      "l": "갈래",
+      "w": 23,
+      "h": 31
+     },
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 188,
+      "h": 15
+     },
+     {
+      "l": "GenRank.com",
+      "w": 81,
+      "h": 15
+     }
+    ],
+    "load": 261,
+    "dcl": 261,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y2026-bark": {
+    "addr": "/y/2026/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y2026-bark.jpg": 151,
+     "y2026-bark-full.jpg": 545,
+     "y2026-bark-names.jpg": 168,
+     "y2026-bark-end.jpg": 209
+    },
+    "status": 200,
+    "ms": 559,
+    "requests": 0,
+    "bytes": 0,
+    "title": "2026년생 말띠와 동갑인 이름 57개: 병오년 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     10537
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "doc": [
+     0,
+     2652,
+     390,
+     934
+    ],
+    "foot": [
+     0,
+     10144,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 644,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      19,
+      517,
+      351,
+      128
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 397,
+    "smallLinks": 118,
+    "smallSample": [
+     {
+      "l": "출처: GenRank.com",
+      "w": 168,
+      "h": 21
+     },
+     {
+      "l": "2026년 동갑 생일 달력 받기",
+      "w": 49,
+      "h": 17
+     },
+     {
+      "l": "K-드라마",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "인디 게임",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "콘솔 게임",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "할리우드",
+      "w": 57,
+      "h": 15
+     }
+    ],
+    "load": 263,
+    "dcl": 262,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 7000
+   },
+   "pith": {
+    "addr": "/pith/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "pith.jpg": 112,
+     "pith-full.jpg": 554,
+     "pith-list.jpg": 106,
+     "pith-end.jpg": 106
+    },
+    "status": 200,
+    "ms": 370,
+    "requests": 0,
+    "bytes": 0,
+    "title": "고갱이: 1899년과 그 전에 태어난 이름 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     18851
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     650
+    ],
+    "doc": [
+     0,
+     650,
+     390,
+     17809
+    ],
+    "foot": [
+     0,
+     18459,
+     390,
+     393
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 709,
+    "smallLinks": 290,
+    "smallSample": [
+     {
+      "l": "고갱이에 선 이름 142개 보기",
+      "w": 63,
+      "h": 19
+     },
+     {
+      "l": "1900년 나이테로",
+      "w": 98,
+      "h": 23
+     },
+     {
+      "l": "사람",
+      "w": 20,
+      "h": 17
+     },
+     {
+      "l": "근거 위키백과",
+      "w": 76,
+      "h": 14
+     },
+     {
+      "l": "사람",
+      "w": 20,
+      "h": 17
+     },
+     {
+      "l": "근거 Wikidata",
+      "w": 83,
+      "h": 14
+     }
+    ],
+    "load": 157,
+    "dcl": 157,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 7000
+   },
+   "k-film": {
+    "addr": "/k/film/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "k-film.jpg": 330,
+     "k-film-full.jpg": 654,
+     "k-film-about-kind.jpg": 145,
+     "k-film-list.jpg": 118,
+     "k-film-end.jpg": 116
+    },
+    "status": 200,
+    "ms": 599,
+    "requests": 0,
+    "bytes": 0,
+    "title": "영화의 나이: 이름의 절반은 2008년 이후에 태어났습니다 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     48832
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     758
+    ],
+    "doc": [
+     0,
+     758,
+     390,
+     610
+    ],
+    "foot": [
+     0,
+     48485,
+     390,
+     347
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 1471,
+    "smallLinks": 510,
+    "smallSample": [
+     {
+      "l": "한국 영화",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "중국 영화",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "할리우드",
+      "w": 57,
+      "h": 15
+     },
+     {
+      "l": "애니메이션 영화",
+      "w": 93,
+      "h": 15
+     },
+     {
+      "l": "일본 영화",
+      "w": 60,
+      "h": 15
+     },
+     {
+      "l": "볼리우드",
+      "w": 57,
+      "h": 15
+     }
+    ],
+    "load": 306,
+    "dcl": 306,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 7000
+   },
+   "find": {
+    "addr": "/find/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "find.jpg": 208,
+     "find-full.jpg": 296,
+     "find-end.jpg": 190
+    },
+    "status": 200,
+    "ms": 353,
+    "requests": 0,
+    "bytes": 0,
+    "title": "이름 찾기: AI가 추천한 이름 4,041개 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     1384
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 unloaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 0,
+    "firstSvg": null,
+    "doc": [
+     0,
+     0,
+     390,
+     1085
+    ],
+    "foot": [
+     0,
+     1085,
+     390,
+     299
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": null,
+     "docs": 2,
+     "worstEdgeGap": null,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      20,
+      67,
+      350,
+      41
+     ]
+    },
+    "links": 146,
+    "smallLinks": 5,
+    "smallSample": [
+     {
+      "l": "同甲 동갑내기",
+      "w": 98,
+      "h": 23
+     },
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 188,
+      "h": 15
+     },
+     {
+      "l": "同甲 동갑내기",
+      "w": 98,
+      "h": 23
+     },
+     {
+      "l": "갈래",
+      "w": 23,
+      "h": 31
+     },
+     {
+      "l": "GenRank.com",
+      "w": 81,
+      "h": 15
+     }
+    ],
+    "load": 172,
+    "dcl": 168,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "n-app": {
+    "addr": "/n/당근/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "n-app.jpg": 145,
+     "n-app-full.jpg": 376,
+     "n-app-end.jpg": 132
+    },
+    "status": 200,
+    "ms": 333,
+    "requests": 0,
+    "bytes": 0,
+    "title": "당근: 2015년생, 을미년 양띠 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     2531
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     566
+    ],
+    "doc": [
+     0,
+     566,
+     390,
+     1621
+    ],
+    "foot": [
+     0,
+     2187,
+     390,
+     345
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 67,
+    "smallLinks": 28,
+    "smallSample": [
+     {
+      "l": "소프트웨어",
+      "w": 50,
+      "h": 17
+     },
+     {
+      "l": "근거 zdnet.co.kr",
+      "w": 97,
+      "h": 14
+     },
+     {
+      "l": "소프트웨어",
+      "w": 50,
+      "h": 17
+     },
+     {
+      "l": "근거 dealsite.co.kr",
+      "w": 109,
+      "h": 14
+     },
+     {
+      "l": "채널",
+      "w": 20,
+      "h": 17
+     },
+     {
+      "l": "근거 tenasia.co.kr",
+      "w": 106,
+      "h": 14
+     }
+    ],
+    "load": 106,
+    "dcl": 106,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "n-bce": {
+    "addr": "/n/붓다/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "n-bce.jpg": 100,
+     "n-bce-full.jpg": 328,
+     "n-bce-end.jpg": 113
+    },
+    "status": 200,
+    "ms": 393,
+    "requests": 0,
+    "bytes": 0,
+    "title": "붓다: 기원전 563년 무렵 출생 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     2667
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     702
+    ],
+    "doc": [
+     0,
+     702,
+     390,
+     1621
+    ],
+    "foot": [
+     0,
+     2323,
+     390,
+     345
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 65,
+    "smallLinks": 30,
+    "smallSample": [
+     {
+      "l": "고갱이로",
+      "w": 48,
+      "h": 18
+     },
+     {
+      "l": "같은 고갱이에 선 이름 141개 보기",
+      "w": 61,
+      "h": 19
+     },
+     {
+      "l": "사람",
+      "w": 20,
+      "h": 17
+     },
+     {
+      "l": "근거 위키백과",
+      "w": 76,
+      "h": 14
+     },
+     {
+      "l": "회사와 단체",
+      "w": 52,
+      "h": 17
+     },
+     {
+      "l": "근거 Wikidata",
+      "w": 83,
+      "h": 14
+     }
+    ],
+    "load": 159,
+    "dcl": 159,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "about": {
+    "addr": "/about/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "about.jpg": 182,
+     "about-full.jpg": 565,
+     "about-end.jpg": 152
+    },
+    "status": 200,
+    "ms": 412,
+    "requests": 0,
+    "bytes": 0,
+    "title": "만든 방법: 무엇을 어떻게 세웠나 | 동갑내기",
+    "inner": [
+     390,
+     844
+    ],
+    "scroll": [
+     390,
+     4447
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     0,
+     0,
+     390,
+     582
+    ],
+    "doc": [
+     0,
+     582,
+     390,
+     3518
+    ],
+    "foot": [
+     0,
+     4100,
+     390,
+     347
+    ],
+    "cols": {
+     "cap": "560px",
+     "svg": [
+      0,
+      390
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "14.9994px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 844
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 145,
+    "smallLinks": 10,
+    "smallSample": [
+     {
+      "l": "첫 화면",
+      "w": 39,
+      "h": 21
+     },
+     {
+      "l": "GenRank.com",
+      "w": 110,
+      "h": 18
+     },
+     {
+      "l": "Wikidata",
+      "w": 74,
+      "h": 18
+     },
+     {
+      "l": "위키백과",
+      "w": 65,
+      "h": 18
+     },
+     {
+      "l": "GitHub 이슈",
+      "w": 91,
+      "h": 18
+     },
+     {
+      "l": "GitHub 저장소",
+      "w": 104,
+      "h": 18
+     }
+    ],
+    "load": 161,
+    "dcl": 161,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "card1998": {
+    "addr": "/y/1998/card.png",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "card1998.jpg": 59
+    },
+    "status": 200,
+    "ms": 371,
+    "requests": 0,
+    "bytes": 0
+   }
+  },
+  "desk1440": {
+   "404": {
+    "addr": "/y/2031/",
+    "errors": [
+     "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "failed": [
+     "/y/2031/ 404"
+    ],
+    "shots": {
+     "404.jpg": 133,
+     "404-full.jpg": 138
+    },
+    "status": 404,
+    "ms": 228,
+    "requests": 0,
+    "bytes": 0,
+    "title": "아직 자라지 않은 나이테 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     975
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     568
+    ],
+    "doc": [
+     477,
+     569,
+     486,
+     406
+    ],
+    "foot": [
+     0,
+     568,
+     1440,
+     407
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 1,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 0,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 140,
+    "smallLinks": 2,
+    "smallSample": [
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 230,
+      "h": 19
+     },
+     {
+      "l": "GenRank.com",
+      "w": 104,
+      "h": 19
+     }
+    ],
+    "load": 54,
+    "dcl": 47,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "home": {
+    "addr": "/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "home.jpg": 266,
+     "home-full.jpg": 529,
+     "home-read.jpg": 201,
+     "home-kinds.jpg": 84,
+     "home-end.jpg": 73
+    },
+    "status": 200,
+    "ms": 295,
+    "requests": 0,
+    "bytes": 0,
+    "title": "동갑내기 同甲: AI가 추천한 영화·책·사람·앱을 태어난 해의 나이테에",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     5061
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 2,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     2168,
+     486,
+     1250
+    ],
+    "foot": [
+     0,
+     4654,
+     1440,
+     407
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 4,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": 430,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": [
+      496,
+      346,
+      238,
+      120
+     ],
+     "go": [
+      783,
+      387,
+      133,
+      43
+     ],
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 326,
+    "smallLinks": 40,
+    "smallSample": [
+     {
+      "l": "1900년 경자년 나이테: 이름 없음",
+      "w": 39,
+      "h": 19
+     },
+     {
+      "l": "1901년 신축년 나이테: 이름 2개",
+      "w": 42,
+      "h": 21
+     },
+     {
+      "l": "1902년 임인년 나이테: 이름 4개",
+      "w": 45,
+      "h": 23
+     },
+     {
+      "l": "젤다의 전설: 브레스 오브 더 와일드",
+      "w": 199,
+      "h": 18
+     },
+     {
+      "l": "2017년",
+      "w": 35,
+      "h": 18
+     },
+     {
+      "l": "AI 추천 콘솔 게임 1위",
+      "w": 137,
+      "h": 18
+     }
+    ],
+    "load": 107,
+    "dcl": 106,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1998": {
+    "addr": "/y/1998/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1998.jpg": 150,
+     "y1998-full.jpg": 707,
+     "y1998-names.jpg": 147,
+     "y1998-rest.jpg": 69,
+     "y1998-ddi.jpg": 267,
+     "y1998-end.jpg": 128
+    },
+    "status": 200,
+    "ms": 254,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1998년생 호랑이띠와 동갑인 이름 40개: 무인년 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     10467
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     3255,
+     486,
+     1196
+    ],
+    "foot": [
+     0,
+     10004,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 823,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      500,
+      646,
+      438,
+      178
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 344,
+    "smallLinks": 91,
+    "smallSample": [
+     {
+      "l": "1998년 동갑 생일 달력 받기",
+      "w": 62,
+      "h": 22
+     },
+     {
+      "l": "운동선수 및 스포츠 인물",
+      "w": 167,
+      "h": 19
+     },
+     {
+      "l": "검색 엔진",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "일본 영화",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "채용 플랫폼",
+      "w": 89,
+      "h": 19
+     },
+     {
+      "l": "힙합 및 랩 아티스트",
+      "w": 139,
+      "h": 19
+     }
+    ],
+    "load": 86,
+    "dcl": 80,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y2015": {
+    "addr": "/y/2015/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y2015.jpg": 134,
+     "y2015-full.jpg": 625,
+     "y2015-names.jpg": 140,
+     "y2015-rest.jpg": 67,
+     "y2015-ddi.jpg": 258,
+     "y2015-end.jpg": 143
+    },
+    "status": 200,
+    "ms": 386,
+    "requests": 0,
+    "bytes": 0,
+    "title": "2015년생 양띠와 동갑인 이름 147개: 을미년 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     26752
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     3225,
+     486,
+     1158
+    ],
+    "foot": [
+     0,
+     26289,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 816,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      500,
+      644,
+      438,
+      172
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 833,
+    "smallLinks": 368,
+    "smallSample": [
+     {
+      "l": "2015년 동갑 생일 달력 받기",
+      "w": 62,
+      "h": 22
+     },
+     {
+      "l": "라이브 스트리밍 플랫폼",
+      "w": 163,
+      "h": 19
+     },
+     {
+      "l": "비즈니스 인텔리전스(BI) 도구",
+      "w": 203,
+      "h": 19
+     },
+     {
+      "l": "고객 지원 및 헬프데스크 소프트웨어",
+      "w": 241,
+      "h": 19
+     },
+     {
+      "l": "데이터베이스",
+      "w": 99,
+      "h": 19
+     },
+     {
+      "l": "볼리우드",
+      "w": 71,
+      "h": 19
+     }
+    ],
+    "load": 214,
+    "dcl": 191,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 12000
+   },
+   "y1984": {
+    "addr": "/y/1984/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1984.jpg": 137,
+     "y1984-full.jpg": 559,
+     "y1984-names.jpg": 145,
+     "y1984-ddi.jpg": 269,
+     "y1984-end.jpg": 118
+    },
+    "status": 200,
+    "ms": 285,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1984년생 쥐띠와 동갑인 이름 20개: 갑자년 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     7349
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     3225,
+     486,
+     1158
+    ],
+    "foot": [
+     0,
+     6886,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 821,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      559,
+      640,
+      324,
+      180
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 252,
+    "smallLinks": 38,
+    "smallSample": [
+     {
+      "l": "1984년 동갑 생일 달력 받기",
+      "w": 62,
+      "h": 22
+     },
+     {
+      "l": "인도 음악 아티스트",
+      "w": 135,
+      "h": 19
+     },
+     {
+      "l": "기업인 및 창업가",
+      "w": 121,
+      "h": 19
+     },
+     {
+      "l": "독립 영화",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "라틴 음악 아티스트",
+      "w": 135,
+      "h": 19
+     },
+     {
+      "l": "만화 및 라이트노벨",
+      "w": 135,
+      "h": 19
+     }
+    ],
+    "load": 121,
+    "dcl": 74,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1905-old": {
+    "addr": "/y/1905/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1905-old.jpg": 135,
+     "y1905-old-full.jpg": 487,
+     "y1905-old-names.jpg": 159,
+     "y1905-old-ddi.jpg": 310,
+     "y1905-old-end.jpg": 175
+    },
+    "status": 200,
+    "ms": 490,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1905년생 뱀띠와 동갑인 이름 3개: 을사년 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     4803
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     2233,
+     486,
+     1218
+    ],
+    "foot": [
+     0,
+     4340,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 809,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      601,
+      640,
+      239,
+      169
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 179,
+    "smallLinks": 7,
+    "smallSample": [
+     {
+      "l": "1905년 동갑 생일 달력 받기",
+      "w": 64,
+      "h": 22
+     },
+     {
+      "l": "1905년생 카드 저장",
+      "w": 64,
+      "h": 22
+     },
+     {
+      "l": "교육 기관",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "비영리 및 NGO",
+      "w": 114,
+      "h": 19
+     },
+     {
+      "l": "정치인 및 공직자",
+      "w": 121,
+      "h": 19
+     },
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 230,
+      "h": 19
+     }
+    ],
+    "load": 343,
+    "dcl": 307,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y1900-empty": {
+    "addr": "/y/1900/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y1900-empty.jpg": 132,
+     "y1900-empty-full.jpg": 534,
+     "y1900-empty-ddi.jpg": 310,
+     "y1900-empty-end.jpg": 170
+    },
+    "status": 200,
+    "ms": 221,
+    "requests": 0,
+    "bytes": 0,
+    "title": "1900년 경자년, 흰 쥐의 해 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     2952
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 2,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     1052,
+     486,
+     549
+    ],
+    "foot": [
+     0,
+     2489,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 157,
+    "smallLinks": 2,
+    "smallSample": [
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 230,
+      "h": 19
+     },
+     {
+      "l": "GenRank.com",
+      "w": 104,
+      "h": 19
+     }
+    ],
+    "load": 61,
+    "dcl": 28,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "y2026-bark": {
+    "addr": "/y/2026/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "y2026-bark.jpg": 127,
+     "y2026-bark-full.jpg": 620,
+     "y2026-bark-names.jpg": 142,
+     "y2026-bark-end.jpg": 152
+    },
+    "status": 200,
+    "ms": 308,
+    "requests": 0,
+    "bytes": 0,
+    "title": "2026년생 말띠와 동갑인 이름 57개: 병오년 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     13102
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 3,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     1052
+    ],
+    "doc": [
+     477,
+     3305,
+     486,
+     1158
+    ],
+    "foot": [
+     0,
+     12639,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": 803,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": [
+      501,
+      644,
+      437,
+      159
+     ],
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 397,
+    "smallLinks": 115,
+    "smallSample": [
+     {
+      "l": "2026년 동갑 생일 달력 받기",
+      "w": 61,
+      "h": 21
+     },
+     {
+      "l": "K-드라마",
+      "w": 74,
+      "h": 19
+     },
+     {
+      "l": "인디 게임",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "콘솔 게임",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "할리우드",
+      "w": 71,
+      "h": 19
+     },
+     {
+      "l": "애니메이션 영화",
+      "w": 117,
+      "h": 19
+     }
+    ],
+    "load": 120,
+    "dcl": 113,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 12000
+   },
+   "pith": {
+    "addr": "/pith/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "pith.jpg": 134,
+     "pith-full.jpg": 559,
+     "pith-list.jpg": 65,
+     "pith-end.jpg": 66
+    },
+    "status": 200,
+    "ms": 235,
+    "requests": 0,
+    "bytes": 0,
+    "title": "고갱이: 1899년과 그 전에 태어난 이름 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     23477
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     810
+    ],
+    "doc": [
+     477,
+     810,
+     486,
+     22204
+    ],
+    "foot": [
+     0,
+     23014,
+     1440,
+     463
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 709,
+    "smallLinks": 287,
+    "smallSample": [
+     {
+      "l": "고갱이에 선 이름 142개 보기",
+      "w": 78,
+      "h": 23
+     },
+     {
+      "l": "사람",
+      "w": 24,
+      "h": 22
+     },
+     {
+      "l": "근거 위키백과",
+      "w": 95,
+      "h": 18
+     },
+     {
+      "l": "사람",
+      "w": 24,
+      "h": 22
+     },
+     {
+      "l": "근거 Wikidata",
+      "w": 109,
+      "h": 18
+     },
+     {
+      "l": "사람",
+      "w": 24,
+      "h": 22
+     }
+    ],
+    "load": 72,
+    "dcl": 33,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 12000
+   },
+   "k-film": {
+    "addr": "/k/film/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "k-film.jpg": 224,
+     "k-film-full.jpg": 646,
+     "k-film-about-kind.jpg": 84,
+     "k-film-list.jpg": 77,
+     "k-film-end.jpg": 72
+    },
+    "status": 200,
+    "ms": 497,
+    "requests": 0,
+    "bytes": 0,
+    "title": "영화의 나이: 이름의 절반은 2008년 이후에 태어났습니다 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     60835
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     945
+    ],
+    "doc": [
+     477,
+     945,
+     486,
+     760
+    ],
+    "foot": [
+     0,
+     60429,
+     1440,
+     407
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 3,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 1471,
+    "smallLinks": 423,
+    "smallSample": [
+     {
+      "l": "한국 영화",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "중국 영화",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "할리우드",
+      "w": 71,
+      "h": 19
+     },
+     {
+      "l": "애니메이션 영화",
+      "w": 117,
+      "h": 19
+     },
+     {
+      "l": "일본 영화",
+      "w": 75,
+      "h": 19
+     },
+     {
+      "l": "볼리우드",
+      "w": 71,
+      "h": 19
+     }
+    ],
+    "load": 337,
+    "dcl": 263,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    },
+    "fullCutAt": 12000
+   },
+   "find": {
+    "addr": "/find/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "find.jpg": 97,
+     "find-full.jpg": 169,
+     "find-end.jpg": 88
+    },
+    "status": 200,
+    "ms": 205,
+    "requests": 0,
+    "bytes": 0,
+    "title": "이름 찾기: AI가 추천한 이름 4,041개 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     1699
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 unloaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 0,
+    "firstSvg": null,
+    "doc": [
+     477,
+     0,
+     486,
+     1352
+    ],
+    "foot": [
+     0,
+     1352,
+     1440,
+     347
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": null,
+     "docs": 2,
+     "worstEdgeGap": null,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      502,
+      84,
+      436,
+      51
+     ]
+    },
+    "links": 146,
+    "smallLinks": 2,
+    "smallSample": [
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 230,
+      "h": 19
+     },
+     {
+      "l": "GenRank.com",
+      "w": 104,
+      "h": 19
+     }
+    ],
+    "load": 53,
+    "dcl": 31,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "n-app": {
+    "addr": "/n/당근/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "n-app.jpg": 138,
+     "n-app-full.jpg": 304,
+     "n-app-end.jpg": 75
+    },
+    "status": 200,
+    "ms": 243,
+    "requests": 0,
+    "bytes": 0,
+    "title": "당근: 2015년생, 을미년 양띠 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     3129
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     705
+    ],
+    "doc": [
+     477,
+     705,
+     486,
+     2021
+    ],
+    "foot": [
+     0,
+     2726,
+     1440,
+     403
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 67,
+    "smallLinks": 26,
+    "smallSample": [
+     {
+      "l": "소프트웨어",
+      "w": 60,
+      "h": 22
+     },
+     {
+      "l": "근거 zdnet.co.kr",
+      "w": 126,
+      "h": 18
+     },
+     {
+      "l": "소프트웨어",
+      "w": 60,
+      "h": 22
+     },
+     {
+      "l": "근거 dealsite.co.kr",
+      "w": 143,
+      "h": 18
+     },
+     {
+      "l": "채널",
+      "w": 24,
+      "h": 22
+     },
+     {
+      "l": "근거 tenasia.co.kr",
+      "w": 138,
+      "h": 18
+     }
+    ],
+    "load": 87,
+    "dcl": 61,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "n-bce": {
+    "addr": "/n/붓다/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "n-bce.jpg": 121,
+     "n-bce-full.jpg": 290,
+     "n-bce-end.jpg": 69
+    },
+    "status": 200,
+    "ms": 316,
+    "requests": 0,
+    "bytes": 0,
+    "title": "붓다: 기원전 563년 무렵 출생 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     3299
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     875
+    ],
+    "doc": [
+     477,
+     875,
+     486,
+     2021
+    ],
+    "foot": [
+     0,
+     2896,
+     1440,
+     403
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 65,
+    "smallLinks": 28,
+    "smallSample": [
+     {
+      "l": "고갱이로",
+      "w": 60,
+      "h": 22
+     },
+     {
+      "l": "같은 고갱이에 선 이름 141개 보기",
+      "w": 77,
+      "h": 23
+     },
+     {
+      "l": "사람",
+      "w": 24,
+      "h": 22
+     },
+     {
+      "l": "근거 위키백과",
+      "w": 95,
+      "h": 18
+     },
+     {
+      "l": "회사와 단체",
+      "w": 63,
+      "h": 22
+     },
+     {
+      "l": "근거 Wikidata",
+      "w": 109,
+      "h": 18
+     }
+    ],
+    "load": 159,
+    "dcl": 133,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "about": {
+    "addr": "/about/",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "about.jpg": 144,
+     "about-full.jpg": 502,
+     "about-end.jpg": 81
+    },
+    "status": 200,
+    "ms": 326,
+    "requests": 0,
+    "bytes": 0,
+    "title": "만든 방법: 무엇을 어떻게 세웠나 | 동갑내기",
+    "inner": [
+     1440,
+     900
+    ],
+    "scroll": [
+     1440,
+     5457
+    ],
+    "sideways": false,
+    "fonts": [
+     "DG Gothic 900 loaded",
+     "DG Gothic 700 loaded",
+     "DG Gothic 600 loaded",
+     "DG Serif 900 loaded",
+     "DG Digits 900 loaded",
+     "DG Digits 800 loaded"
+    ],
+    "fontsOk": {
+     "gothic": true,
+     "serif": true,
+     "digits": true
+    },
+    "screens": 1,
+    "firstSvg": [
+     477,
+     0,
+     486,
+     725
+    ],
+    "doc": [
+     477,
+     725,
+     486,
+     4325
+    ],
+    "foot": [
+     0,
+     5051,
+     1440,
+     407
+    ],
+    "cols": {
+     "cap": "clamp(420px,54vh,760px)",
+     "svg": [
+      477,
+      486
+     ],
+     "docs": 2,
+     "worstEdgeGap": 0,
+     "base": "18.6916px"
+    },
+    "heads": {
+     "h1": 1,
+     "main": 1,
+     "ld": 1,
+     "listsInMain": true
+    },
+    "aboveFold": {
+     "go": null,
+     "toNames": null,
+     "fold": 900
+    },
+    "fold": {
+     "yi": null,
+     "go": null,
+     "toNames": null,
+     "h1": [
+      -1,
+      -1,
+      1,
+      1
+     ]
+    },
+    "links": 145,
+    "smallLinks": 7,
+    "smallSample": [
+     {
+      "l": "GenRank.com",
+      "w": 138,
+      "h": 23
+     },
+     {
+      "l": "Wikidata",
+      "w": 93,
+      "h": 23
+     },
+     {
+      "l": "위키백과",
+      "w": 81,
+      "h": 23
+     },
+     {
+      "l": "GitHub 이슈",
+      "w": 114,
+      "h": 23
+     },
+     {
+      "l": "GitHub 저장소",
+      "w": 130,
+      "h": 23
+     },
+     {
+      "l": "고갱이: 1899년과 그 전에 태어난 이름",
+      "w": 230,
+      "h": 19
+     }
+    ],
+    "load": 149,
+    "dcl": 109,
+    "can": {
+     "viewTransition": true,
+     "share": "undefined",
+     "canShare": "undefined"
+    }
+   },
+   "card1998": {
+    "addr": "/y/1998/card.png",
+    "errors": [],
+    "failed": [],
+    "shots": {
+     "card1998.jpg": 91
+    },
+    "status": 200,
+    "ms": 401,
+    "requests": 0,
+    "bytes": 0
+   }
+  }
+ },
+ "checks": {
+  "iphone": [
+   {
+    "name": "home opens and the script lays the field over the digits",
+    "pass": true,
+    "got": {
+     "digits": [
+      15,
+      278,
+      191,
+      96
+     ],
+     "field": [
+      7,
+      270,
+      207,
+      112
+     ],
+     "covers": true
+    },
+    "ms": 522
+   },
+   {
+    "name": "first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "hint": "visible",
+     "boxes": 4,
+     "boxInTurn": 0,
+     "active": "yi-input",
+     "yi": "yi on ghost",
+     "go": "./y/1998/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 670
+   },
+   {
+    "name": "pressing the digits puts the caret in the field",
+    "pass": true,
+    "got": {
+     "hitAtCentre": "input.yi-input, 0% of its box answers",
+     "active": "yi-input",
+     "yi": "yi on ghost",
+     "go": "./y/1998/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 336
+   },
+   {
+    "name": "two keys, 1 and 9: the digits follow",
+    "pass": true,
+    "got": {
+     "digits": "19",
+     "active": "yi-input",
+     "yi": "yi on",
+     "go": "./y/1998/",
+     "goOff": true,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 374
+   },
+   {
+    "name": "1984: the fourth key opens the ring of 1984",
+    "pass": true,
+    "got": "/y/1984/ after 467 ms",
+    "ms": 770
+   },
+   {
+    "name": "back to the first screen: it remembers 1984",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "digits": "1984",
+     "active": "BODY",
+     "yi": "yi",
+     "go": "./y/1984/",
+     "goOff": false,
+     "note": null,
+     "ask": "",
+     "fromBfcache": false,
+     "stored": "1984"
+    },
+    "ms": 674
+   },
+   {
+    "name": "2031, a year that has not grown: stays, and says so",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "note": "2031년은 아직 자라지 않았습니다",
+     "classAtOnce": "yi on bad",
+     "digitsAfterReset": "2031",
+     "noteAfter1s": "2031년은 아직 자라지 않았습니다",
+     "noteAfter4s": null,
+     "askAfter4s": ""
+    },
+    "ms": 4570
+   },
+   {
+    "name": "1850, before the first ring: opens the pith",
+    "pass": true,
+    "got": "/pith/ after 249 ms",
+    "ms": 1091
+   },
+   {
+    "name": "back, type 19 and leave the field: the digits come back",
+    "pass": true,
+    "got": {
+     "before": "1850",
+     "mid": "19",
+     "after": "1850",
+     "active": "BODY",
+     "yi": "yi",
+     "go": "./pith/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 1485
+   },
+   {
+    "name": "the capsule beside the digits opens the ring it names",
+    "pass": true,
+    "got": "/pith/ after 221 ms; capsule 107x35, centre hits path.hit, 100% of its box answers",
+    "ms": 812
+   },
+   {
+    "name": "1998, link to the next ring: 1999",
+    "pass": true,
+    "got": "/y/1999/ after 243 ms by a press inside its box; link box 829x106, its centre hits div#ring.screen, 9% of its box answers; slide between pages: yes, over 270 ms after the page loaded",
+    "ms": 1264
+   },
+   {
+    "name": "1999, link to the ring before: 1998",
+    "pass": true,
+    "got": "/y/1998/ after 83 ms by a press inside its box; link box 242x36, its centre hits path.hit, 97% of its box answers; slide between pages: yes, over 282 ms after the page loaded",
+    "ms": 637
+   },
+   {
+    "name": "1998, link to the ring before: 1997",
+    "pass": true,
+    "got": "/y/1997/ after 138 ms by a press inside its box; link box 238x36, its centre hits path.hit, 97% of its box answers; slide between pages: yes, over 302 ms after the page loaded",
+    "ms": 702
+   },
+   {
+    "name": "two rings in a row, the second press 150 ms after the new page loaded",
+    "pass": true,
+    "got": "/y/1992/ after 1 ms; at the press (275 ms into the page), the point where the link answers held: html; the page was told of its slide: true; it received: pointerdown on HTML at 281, touchstart on HTML at 282, pointerup on path at 315, touchend on HTML at 315, mousedown on path at 317, mouseup on path at 317, click on path at 317; under the press afterwards: 3 ms path slide over at 228, 104 ms path slide over at 228",
+    "ms": 1673
+   },
+   {
+    "name": "1997, back button: 1998 again",
+    "pass": true,
+    "got": "/y/1998/",
+    "ms": 1247
+   },
+   {
+    "name": "1998, \"names\" capsule: the page moves to the names",
+    "pass": true,
+    "got": {
+     "hash": "#names",
+     "y": 844,
+     "top": 0,
+     "link": "351x142",
+     "hits": "path.hit, 91% of its box answers"
+    },
+    "ms": 1291
+   },
+   {
+    "name": "1998, link to 띠동갑·환갑",
+    "pass": true,
+    "got": {
+     "hash": "#ddi",
+     "top": 0,
+     "link": "68x33",
+     "hits": "path.hit, 100% of its box answers"
+    },
+    "ms": 1093
+   },
+   {
+    "name": "1998, a name opens its own page and Back returns",
+    "pass": true,
+    "got": "/n/구글/ after 249 ms; back at /y/1998/#ddi; link 61x46, centre hits path.hit, 83% of its box answers",
+    "ms": 1448
+   },
+   {
+    "name": "1998, the card link",
+    "pass": true,
+    "got": {
+     "at": "/y/1998/",
+     "share": "undefined",
+     "canShare": "undefined",
+     "saved": "동갑내기-1998.png",
+     "link": "51x29",
+     "hits": "path.hit, 100% of its box answers"
+    },
+    "ms": 2822
+   },
+   {
+    "name": "1998, the birthday calendar file",
+    "pass": true,
+    "got": {
+     "status": 200,
+     "type": "text/calendar",
+     "events": 21,
+     "bytes": 9082,
+     "longestLine": 75
+    },
+    "ms": 141
+   },
+   {
+    "name": "foot of a page: the link to the about page",
+    "pass": true,
+    "got": "/about/ after 198 ms; link 50x31",
+    "ms": 554
+   },
+   {
+    "name": "first screen, the list of ten kinds under the reading slice: a kind opens its page",
+    "pass": true,
+    "got": "ten kinds listed; /k/software/ after 356 ms by a press inside its box; link box 350x54, its centre hits a, 89% of its box answers; slide between pages: yes, over 443 ms after the page loaded",
+    "ms": 1378
+   },
+   {
+    "name": "a kind page: its GenRank categories, its sibling kinds, and a year heading that stays while its names scroll",
+    "pass": true,
+    "got": {
+     "cats": 11,
+     "siblings": 9,
+     "here": 1,
+     "groups": 79,
+     "headingTop": 0,
+     "position": "sticky",
+     "band": "rgb(240, 67, 30)",
+     "selfLinks": 0
+    },
+    "ms": 450
+   },
+   {
+    "name": "이름 찾기: a typed name is found and opens its page",
+    "pass": true,
+    "got": {
+     "results": 1,
+     "first": "스타크래프트",
+     "gr": "https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8",
+     "says": "1개를 찾았습니다.",
+     "index": "58 KB",
+     "opened": "/n/스타크래프트/ after 131 ms by a press inside its box; link box 124x31, its centre hits a.nm, 100% of its box answers; slide between pages: yes, over 277 ms after the page loaded"
+    },
+    "ms": 1691
+   },
+   {
+    "name": "이름 찾기: a year offers its ring",
+    "pass": true,
+    "got": {
+     "first": "../y/1998/"
+    },
+    "ms": 902
+   },
+   {
+    "name": "foot of a page: the year index opens and leads to a ring",
+    "pass": true,
+    "got": {
+     "open": true,
+     "years": 126,
+     "current": "1998",
+     "selfLinks": 0,
+     "opened": "/y/1964/ after 179 ms by a press inside its box; link box 33x29, its centre hits a, 100% of its box answers; slide between pages: yes, over 319 ms after the page loaded"
+    },
+    "ms": 1493
+   },
+   {
+    "name": "a missing address answers with the 404 page, and its link leads home",
+    "pass": true,
+    "got": "status 404; / after 91 ms",
+    "ms": 402
+   },
+   {
+    "name": "console errors and failed requests while trying",
+    "pass": true,
+    "got": {
+     "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "failed": [
+      "/y/2031/ 404"
+     ]
+    }
+   },
+   {
+    "name": "first page: each kind has its front name with its GenRank page, and nothing is kept yet",
+    "pass": true,
+    "got": {
+     "deep": 10,
+     "kinds": 10,
+     "mineHidden": true
+    }
+   },
+   {
+    "name": "1998: under the names, the things to do",
+    "pass": true
+   },
+   {
+    "name": "다른 동갑 뽑기 puts another name of the ring there, with its GenRank page",
+    "pass": true,
+    "got": [
+     "The Legend of Zelda: Ocarina of Time",
+     "헌터×헌터",
+     "스타크래프트",
+     "https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8",
+     "../../n/스타크래프트/"
+    ]
+   },
+   {
+    "name": "견주기 1938: sixty years on, 환갑",
+    "pass": true,
+    "got": "1938년생이 60해 먼저 태어났습니다. 1938년생이 환갑을 맞은 해에 1998년생이 태어났습니다. 1938년 나이테에는 이름이 6개 섰습니다.1938년 나이테 열기"
+   },
+   {
+    "name": "견주기 1986: twelve years, 띠동갑",
+    "pass": true,
+    "got": "1986년생이 12해 먼저 태어났습니다. 띠동갑입니다. 둘 다 호랑이띠입니다. 1986년 나이테에는 이름이 27개 섰습니다.1986년 나이테 열기"
+   },
+   {
+    "name": "견주기 2010: born later",
+    "pass": true,
+    "got": "2010년생이 12해 나중에 태어났습니다. 띠동갑입니다. 둘 다 호랑이띠입니다. 2010년 나이테에는 이름이 88개 섰습니다.2010년 나이테 열기"
+   },
+   {
+    "name": "견주기 1998: the same ring",
+    "pass": true,
+    "got": "같은 나이테입니다. 둘은 동갑입니다."
+   },
+   {
+    "name": "견주기 2031: a year the tree has not grown says what can be typed",
+    "pass": true,
+    "got": "1900년부터 2026년까지 넣을 수 있습니다."
+   },
+   {
+    "name": "견주기 19: half a year puts the first line back",
+    "pass": true,
+    "got": "견줄 사람이 몇 년생인지 넣으면 두 나이테가 몇 해 떨어져 있는지 알려 드립니다."
+   },
+   {
+    "name": "견주기 1967, then its capsule: the other ring opens",
+    "pass": true
+   },
+   {
+    "name": "이 해 기억해 두기 keeps 1967, and the first page opens on it and says so",
+    "pass": true,
+    "got": {
+     "said": "이 해를 기억해 두었습니다",
+     "mine": "기억해 둔 해는 1967년입니다. 1967년 나이테 열기",
+     "field": "1967"
+    }
+   },
+   {
+    "name": "1900, a ring with no name: says so and offers the nearest rings that hold names",
+    "pass": true,
+    "got": "이 나이테에는 이름이 없습니다1900년에 태어나 이번 주에 AI가 추천한 이름을 찾지 못했습니다. 태어난 해를 찾지 못한 이름 2,990개는 어느 나이테에도 서지 못했습니다.가까운 1901년 나이테 · 이름 2개이름 찾기 이 나이테의 이번 주12월 20일 주가 이 나무의 첫 측정이라 아"
+   },
+   {
+    "name": "for the demo video: the block under 1998 as it is first shown, after two picks and as 1986 is typed",
+    "pass": true,
+    "got": {
+     "names": [
+      "The Legend of Zelda: Ocarina of Time",
+      "헌터×헌터",
+      "키리쿠와 마녀"
+     ],
+     "h": [
+      964.5,
+      934,
+      934,
+      933.984375,
+      933.984375,
+      933.984375,
+      975.078125
+     ]
+    }
+   },
+   {
+    "name": "the pages above ran without a script error or a failed request",
+    "pass": true
+   }
+  ],
+  "desk1440": [
+   {
+    "name": "home opens and the script lays the field over the digits",
+    "pass": true,
+    "got": {
+     "digits": [
+      496,
+      346,
+      238,
+      120
+     ],
+     "field": [
+      488,
+      338,
+      254,
+      136
+     ],
+     "covers": true
+    },
+    "ms": 312
+   },
+   {
+    "name": "first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "hint": "visible",
+     "boxes": 4,
+     "boxInTurn": 0,
+     "active": "yi-input",
+     "yi": "yi on ghost",
+     "go": "./y/1998/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 649
+   },
+   {
+    "name": "pressing the digits puts the caret in the field",
+    "pass": true,
+    "got": {
+     "hitAtCentre": "input.yi-input, 0% of its box answers",
+     "active": "yi-input",
+     "yi": "yi on ghost",
+     "go": "./y/1998/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 280
+   },
+   {
+    "name": "two keys, 1 and 9: the digits follow",
+    "pass": true,
+    "got": {
+     "digits": "19",
+     "active": "yi-input",
+     "yi": "yi on",
+     "go": "./y/1998/",
+     "goOff": true,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 316
+   },
+   {
+    "name": "1984: the fourth key opens the ring of 1984",
+    "pass": true,
+    "got": "/y/1984/ after 254 ms",
+    "ms": 539
+   },
+   {
+    "name": "back to the first screen: it remembers 1984",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "digits": "1984",
+     "active": "BODY",
+     "yi": "yi",
+     "go": "./y/1984/",
+     "goOff": false,
+     "note": null,
+     "ask": "",
+     "fromBfcache": false,
+     "stored": "1984"
+    },
+    "ms": 592
+   },
+   {
+    "name": "2031, a year that has not grown: stays, and says so",
+    "pass": true,
+    "got": {
+     "at": "/",
+     "note": "2031년은 아직 자라지 않았습니다",
+     "classAtOnce": "yi on bad",
+     "digitsAfterReset": "2031",
+     "noteAfter1s": "2031년은 아직 자라지 않았습니다",
+     "noteAfter4s": null,
+     "askAfter4s": ""
+    },
+    "ms": 4453
+   },
+   {
+    "name": "1850, before the first ring: opens the pith",
+    "pass": true,
+    "got": "/pith/ after 261 ms",
+    "ms": 1079
+   },
+   {
+    "name": "back, type 19 and leave the field: the digits come back",
+    "pass": true,
+    "got": {
+     "before": "1850",
+     "mid": "19",
+     "after": "1850",
+     "active": {},
+     "yi": "yi",
+     "go": "./pith/",
+     "goOff": false,
+     "note": null,
+     "ask": ""
+    },
+    "ms": 1363
+   },
+   {
+    "name": "2001 and Enter at once: Enter opens the ring without waiting",
+    "pass": true,
+    "got": "/y/2001/ after 167 ms",
+    "ms": 428
+   },
+   {
+    "name": "the capsule beside the digits opens the ring it names",
+    "pass": true,
+    "got": "/y/2001/ after 112 ms; capsule 133x43, centre hits path.hit, 100% of its box answers",
+    "ms": 412
+   },
+   {
+    "name": "1998, link to the next ring: 1999",
+    "pass": true,
+    "got": "/y/1999/ after 57 ms by a press inside its box; link box 1033x132, its centre hits div#ring.screen, 37% of its box answers; slide between pages: yes, over 317 ms after the page loaded",
+    "ms": 902
+   },
+   {
+    "name": "1999, link to the ring before: 1998",
+    "pass": true,
+    "got": "/y/1998/ after 57 ms by a press inside its box; link box 302x45, its centre hits path.hit, 97% of its box answers; slide between pages: yes, over 309 ms after the page loaded",
+    "ms": 632
+   },
+   {
+    "name": "1998, link to the ring before: 1997",
+    "pass": true,
+    "got": "/y/1997/ after 87 ms by a press inside its box; link box 297x45, its centre hits path.hit, 97% of its box answers; slide between pages: yes, over 305 ms after the page loaded",
+    "ms": 651
+   },
+   {
+    "name": "two rings in a row, the second press 150 ms after the new page loaded",
+    "pass": true,
+    "got": "/y/1992/ after 23 ms; at the press (203 ms into the page), the point where the link answers held: html; the page had left before the first look",
+    "ms": 1449
+   },
+   {
+    "name": "1997, back button: 1998 again",
+    "pass": true,
+    "got": "/y/1998/",
+    "ms": 1198
+   },
+   {
+    "name": "1998, \"names\" capsule: the page moves to the names",
+    "pass": true,
+    "got": {
+     "hash": "#names",
+     "y": 1052,
+     "top": 0,
+     "link": "438x178",
+     "hits": "path.hit, 91% of its box answers"
+    },
+    "ms": 1241
+   },
+   {
+    "name": "1998, link to 띠동갑·환갑",
+    "pass": true,
+    "got": {
+     "hash": "#ddi",
+     "top": 0,
+     "link": "85x40",
+     "hits": "path.hit, 100% of its box answers"
+    },
+    "ms": 1068
+   },
+   {
+    "name": "1998, a name opens its own page and Back returns",
+    "pass": true,
+    "got": "/n/구글/ after 63 ms; back at /y/1998/#ddi; link 77x57, centre hits path.hit, 83% of its box answers",
+    "ms": 1181
+   },
+   {
+    "name": "1998, the card link",
+    "pass": true,
+    "got": {
+     "at": "/y/1998/",
+     "share": "undefined",
+     "canShare": "undefined",
+     "saved": "동갑내기-1998.png",
+     "link": "65x36",
+     "hits": "path.hit, 100% of its box answers"
+    },
+    "ms": 2748
+   },
+   {
+    "name": "1998, the birthday calendar file",
+    "pass": true,
+    "got": {
+     "status": 200,
+     "type": "text/calendar",
+     "events": 21,
+     "bytes": 9082,
+     "longestLine": 75
+    },
+    "ms": 125
+   },
+   {
+    "name": "foot of a page: the link to the about page",
+    "pass": true,
+    "got": "/about/ after 49 ms; link 64x39",
+    "ms": 349
+   },
+   {
+    "name": "first screen, the list of ten kinds under the reading slice: a kind opens its page",
+    "pass": true,
+    "got": "ten kinds listed; /k/software/ after 437 ms by a press inside its box; link box 436x67, its centre hits a, 91% of its box answers; slide between pages: yes, over 313 ms after the page loaded",
+    "ms": 1187
+   },
+   {
+    "name": "a kind page: its GenRank categories, its sibling kinds, and a year heading that stays while its names scroll",
+    "pass": true,
+    "got": {
+     "cats": 11,
+     "siblings": 9,
+     "here": 1,
+     "groups": 79,
+     "headingTop": 0,
+     "position": "sticky",
+     "band": "rgb(240, 67, 30)",
+     "selfLinks": 0
+    },
+    "ms": 267
+   },
+   {
+    "name": "이름 찾기: a typed name is found and opens its page",
+    "pass": true,
+    "got": {
+     "results": 1,
+     "first": "스타크래프트",
+     "gr": "https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%81%AC%EB%9E%98%ED%94%84%ED%8A%B8",
+     "says": "1개를 찾았습니다.",
+     "index": "58 KB",
+     "opened": "/n/스타크래프트/ after 98 ms by a press inside its box; link box 155x38, its centre hits a.nm, 100% of its box answers; slide between pages: yes, over 352 ms after the page loaded"
+    },
+    "ms": 1585
+   },
+   {
+    "name": "이름 찾기: a year offers its ring",
+    "pass": true,
+    "got": {
+     "first": "../y/1998/"
+    },
+    "ms": 903
+   },
+   {
+    "name": "foot of a page: the year index opens and leads to a ring",
+    "pass": true,
+    "got": {
+     "open": true,
+     "years": 126,
+     "current": "1998",
+     "selfLinks": 0,
+     "opened": "/y/1964/ after 133 ms by a press inside its box; link box 41x36, its centre hits a, 100% of its box answers; slide between pages: yes, over 304 ms after the page loaded"
+    },
+    "ms": 1318
+   },
+   {
+    "name": "a missing address answers with the 404 page, and its link leads home",
+    "pass": true,
+    "got": "status 404; / after 100 ms",
+    "ms": 403
+   },
+   {
+    "name": "console errors and failed requests while trying",
+    "pass": true,
+    "got": {
+     "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+     ],
+     "failed": [
+      "/y/2031/ 404"
+     ]
+    }
+   },
+   {
+    "name": "first page: each kind has its front name with its GenRank page, and nothing is kept yet",
+    "pass": true,
+    "got": {
+     "deep": 10,
+     "kinds": 10,
+     "mineHidden": true
+    }
+   },
+   {
+    "name": "1998: under the names, the things to do",
+    "pass": true
+   },
+   {
+    "name": "다른 동갑 뽑기 puts another name of the ring there, with its GenRank page",
+    "pass": true,
+    "got": [
+     "The Legend of Zelda: Ocarina of Time",
+     "가리온",
+     "센트럴 스테이션",
+     "https://www.genrank.com/ko-kr/e/%EC%84%BC%ED%8A%B8%EB%9F%B4-%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98",
+     "../../n/센트럴-스테이션/"
+    ]
+   },
+   {
+    "name": "견주기 1938: sixty years on, 환갑",
+    "pass": true,
+    "got": "1938년생이 60해 먼저 태어났습니다. 1938년생이 환갑을 맞은 해에 1998년생이 태어났습니다. 1938년 나이테에는 이름이 6개 섰습니다.1938년 나이테 열기"
+   },
+   {
+    "name": "견주기 1986: twelve years, 띠동갑",
+    "pass": true,
+    "got": "1986년생이 12해 먼저 태어났습니다. 띠동갑입니다. 둘 다 호랑이띠입니다. 1986년 나이테에는 이름이 27개 섰습니다.1986년 나이테 열기"
+   },
+   {
+    "name": "견주기 2010: born later",
+    "pass": true,
+    "got": "2010년생이 12해 나중에 태어났습니다. 띠동갑입니다. 둘 다 호랑이띠입니다. 2010년 나이테에는 이름이 88개 섰습니다.2010년 나이테 열기"
+   },
+   {
+    "name": "견주기 1998: the same ring",
+    "pass": true,
+    "got": "같은 나이테입니다. 둘은 동갑입니다."
+   },
+   {
+    "name": "견주기 2031: a year the tree has not grown says what can be typed",
+    "pass": true,
+    "got": "1900년부터 2026년까지 넣을 수 있습니다."
+   },
+   {
+    "name": "견주기 19: half a year puts the first line back",
+    "pass": true,
+    "got": "견줄 사람이 몇 년생인지 넣으면 두 나이테가 몇 해 떨어져 있는지 알려 드립니다."
+   },
+   {
+    "name": "견주기 1967, then its capsule: the other ring opens",
+    "pass": true
+   },
+   {
+    "name": "이 해 기억해 두기 keeps 1967, and the first page opens on it and says so",
+    "pass": true,
+    "got": {
+     "said": "이 해를 기억해 두었습니다",
+     "mine": "기억해 둔 해는 1967년입니다. 1967년 나이테 열기",
+     "field": "1967"
+    }
+   },
+   {
+    "name": "1900, a ring with no name: says so and offers the nearest rings that hold names",
+    "pass": true,
+    "got": "이 나이테에는 이름이 없습니다1900년에 태어나 이번 주에 AI가 추천한 이름을 찾지 못했습니다. 태어난 해를 찾지 못한 이름 2,990개는 어느 나이테에도 서지 못했습니다.가까운 1901년 나이테 · 이름 2개이름 찾기 이 나이테의 이번 주12월 20일 주가 이 나무의 첫 측정이라 아"
+   },
+   {
+    "name": "the pages above ran without a script error or a failed request",
+    "pass": true
+   }
+  ]
+ },
+ "tabs": {
+  "desk1440": {
+   "home": [
+    {
+     "n": 1,
+     "tag": "input",
+     "cls": "yi-input",
+     "label": "태어난 해 네 자리. 네 자리를 넣으면 바로 열립니다",
+     "href": null,
+     "box": [
+      488,
+      338,
+      254,
+      136
+     ],
+     "outline": "none 0px rgba(0, 0, 0, 0)",
+     "yi": "yi on ghost"
+    },
+    {
+     "n": 2,
+     "tag": "a",
+     "cls": null,
+     "label": "1998년생의 나이테 보기",
+     "href": "./y/1998/",
+     "box": [
+      783,
+      387,
+      133,
+      43
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 3,
+     "tag": "a",
+     "cls": null,
+     "label": "2020년 경자년 나이테: 이름 131개",
+     "href": "./y/2020/",
+     "box": [
+      524,
+      519,
+      33,
+      28
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 4,
+     "tag": "a",
+     "cls": null,
+     "label": "2010년 경인년 나이테: 이름 88개",
+     "href": "./y/2010/",
+     "box": [
+      581,
+      660,
+      32,
+      28
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 5,
+     "tag": "a",
+     "cls": null,
+     "label": "2000년 경진년 나이테: 이름 56개",
+     "href": "./y/2000/",
+     "box": [
+      614,
+      741,
+      33,
+      28
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 6,
+     "tag": "a",
+     "cls": null,
+     "label": "1990년 경오년 나이테: 이름 27개",
+     "href": "./y/1990/",
+     "box": [
+      636,
+      748,
+      33,
+      27
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 7,
+     "tag": "a",
+     "cls": null,
+     "label": "1980년 경신년 나이테: 이름 15개",
+     "href": "./y/1980/",
+     "box": [
+      652,
+      749,
+      32,
+      27
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 8,
+     "tag": "a",
+     "cls": null,
+     "label": "1970년 경술년 나이테: 이름 18개",
+     "href": "./y/1970/",
+     "box": [
+      662,
+      750,
+      32,
+      26
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 9,
+     "tag": "a",
+     "cls": null,
+     "label": "1960년 경자년 나이테: 이름 16개",
+     "href": "./y/1960/",
+     "box": [
+      674,
+      750,
+      32,
+      25
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    },
+    {
+     "n": 10,
+     "tag": "a",
+     "cls": null,
+     "label": "2016년 병신년 나이테: 이름 153개",
+     "href": "./y/2016/",
+     "box": [
+      688,
+      414,
+      205,
+      48
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": "yi"
+    }
+   ],
+   "y1998": [
+    {
+     "n": 1,
+     "tag": "a",
+     "cls": null,
+     "label": "1999년 기묘년 나이테",
+     "href": "../../y/1999/",
+     "box": [
+      203,
+      47,
+      1033,
+      132
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 2,
+     "tag": "a",
+     "cls": null,
+     "label": "1997년 정축년 나이테",
+     "href": "../../y/1997/",
+     "box": [
+      572,
+      736,
+      297,
+      45
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 3,
+     "tag": "a",
+     "cls": null,
+     "label": "동갑내기 첫 화면",
+     "href": "../../",
+     "box": [
+      499,
+      92,
+      120,
+      44
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 4,
+     "tag": "a",
+     "cls": null,
+     "label": "출처: GenRank.com",
+     "href": "https://www.genrank.com/ko-kr",
+     "box": [
+      729,
+      93,
+      209,
+      39
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 5,
+     "tag": "a",
+     "cls": null,
+     "label": "1998년에 태어나 AI가 아직 추천하는 이름 40개 보기",
+     "href": "#names",
+     "box": [
+      500,
+      494,
+      438,
+      178
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 6,
+     "tag": "a",
+     "cls": null,
+     "label": "구글",
+     "href": "../../n/구글/",
+     "box": [
+      501,
+      429,
+      77,
+      57
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 7,
+     "tag": "a",
+     "cls": null,
+     "label": "GenRank에서 구글 보기: AI 추천 브랜드 2위",
+     "href": "https://www.genrank.com/ko-kr/e/%EA%B5%AC%EA%B8%80",
+     "box": [
+      500,
+      479,
+      124,
+      32
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 8,
+     "tag": "a",
+     "cls": null,
+     "label": "구글: 1998년 설립, 근거 보기",
+     "href": "https://www.wikidata.org/wiki/Q95",
+     "box": [
+      767,
+      475,
+      171,
+      36
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 9,
+     "tag": "a",
+     "cls": null,
+     "label": "라 우수르파도라",
+     "href": "../../n/라-우수르파도라/",
+     "box": [
+      500,
+      543,
+      258,
+      63
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    },
+    {
+     "n": 10,
+     "tag": "a",
+     "cls": null,
+     "label": "GenRank에서 라 우수르파도라 보기: AI 추천 텔레노벨라 7위",
+     "href": "https://www.genrank.com/ko-kr/e/%EB%9D%BC-%EC%9A%B0%EC%88%98%EB%A5%B4%ED%8C%8C%EB%8F%84%EB%9D%BC",
+     "box": [
+      500,
+      597,
+      149,
+      34
+     ],
+     "outline": "none 3px rgb(13, 12, 10)",
+     "yi": null
+    }
+   ]
+  }
+ },
+ "notes": [
+  "WebKit here is the Linux build with a phone-sized window and touch: close to iPhone Safari, but there is no on-screen keyboard and no iOS share sheet.",
+  "The runner has no Korean system font. Any Korean text that looks pixelled or boxed is text the web fonts did not cover."
+ ],
+ "anatomy": {
+  "desk1440": {
+   "1999, link down to 1998": {
+    "box": [
+     569,
+     842,
+     302,
+     45
+    ],
+    "scale": 1.246,
+    "parts": [
+     {
+      "tag": "text",
+      "cls": null,
+      "box": [
+       594,
+       842,
+       98,
+       41
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": null,
+      "box": [
+       581,
+       874,
+       10,
+       8
+      ],
+      "strokeWidth": "1.5",
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": null,
+      "box": [
+       788,
+       848,
+       57,
+       32
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "fo",
+      "box": [
+       601,
+       860,
+       234,
+       22
+      ],
+      "strokeWidth": "1.5",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "hit",
+      "box": [
+       569,
+       850,
+       302,
+       37
+      ],
+      "strokeWidth": "48",
+      "pointerEvents": "stroke"
+     }
+    ]
+   },
+   "1999, link up to 2000": {
+    "box": [
+     201,
+     47,
+     1038,
+     132
+    ],
+    "scale": 1.246,
+    "parts": [
+     {
+      "tag": "text",
+      "cls": null,
+      "box": [
+       520,
+       47,
+       98,
+       32
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": null,
+      "box": [
+       505,
+       68,
+       10,
+       7
+      ],
+      "strokeWidth": "1.5",
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": null,
+      "box": [
+       882,
+       55,
+       56,
+       26
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "fo",
+      "box": [
+       523,
+       66,
+       407,
+       15
+      ],
+      "strokeWidth": "1.5",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "hit",
+      "box": [
+       201,
+       52,
+       1038,
+       127
+      ],
+      "strokeWidth": "48",
+      "pointerEvents": "stroke"
+     }
+    ]
+   },
+   "1999, names capsule": {
+    "box": [
+     500,
+     645,
+     438,
+     178
+    ],
+    "scale": 1.246,
+    "parts": [
+     {
+      "tag": "text",
+      "cls": "ps",
+      "box": [
+       501,
+       645,
+       148,
+       59
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": "pk",
+      "box": [
+       500,
+       668,
+       241,
+       87
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": "n9",
+      "box": [
+       745,
+       660,
+       44,
+       58
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": "pk",
+      "box": [
+       784,
+       673,
+       35,
+       44
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": null,
+      "box": [
+       915,
+       718,
+       22,
+       29
+      ],
+      "strokeWidth": "2.4",
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": null,
+      "box": [
+       575,
+       774,
+       290,
+       50
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "fo",
+      "box": [
+       516,
+       707,
+       299,
+       47
+      ],
+      "strokeWidth": "2.4",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "hit",
+      "box": [
+       502,
+       735,
+       436,
+       58
+      ],
+      "strokeWidth": "130",
+      "pointerEvents": "stroke"
+     }
+    ]
+   },
+   "home, capsule": {
+    "box": [
+     783,
+     387,
+     133,
+     43
+    ],
+    "scale": 1.246,
+    "parts": [
+     {
+      "tag": "path",
+      "cls": "fo",
+      "box": [
+       783,
+       397,
+       133,
+       27
+      ],
+      "strokeWidth": "49",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "fo",
+      "box": [
+       783,
+       397,
+       133,
+       27
+      ],
+      "strokeWidth": "45",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": null,
+      "box": [
+       783,
+       397,
+       133,
+       27
+      ],
+      "strokeWidth": "40",
+      "pointerEvents": null
+     },
+     {
+      "tag": "text",
+      "cls": "pk",
+      "box": [
+       787,
+       387,
+       101,
+       39
+      ],
+      "strokeWidth": null,
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": null,
+      "box": [
+       893,
+       411,
+       21,
+       18
+      ],
+      "strokeWidth": "2",
+      "pointerEvents": null
+     },
+     {
+      "tag": "path",
+      "cls": "hit",
+      "box": [
+       783,
+       397,
+       133,
+       27
+      ],
+      "strokeWidth": "54",
+      "pointerEvents": "stroke"
+     }
+    ]
+   }
+  }
+ }
+}
