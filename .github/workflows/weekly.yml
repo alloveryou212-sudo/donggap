@@ -125,7 +125,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/site.json data/cache/years.json data/cache/wiki.json data/cache/wd-classes.json   # not what GenRank answered: .gitignore keeps that out
+          git add data/site.json data/week-seen.json data/cache/years.json data/cache/wiki.json data/cache/wd-classes.json   # not what GenRank answered: .gitignore keeps that out
+          if [ -f data/week-prev.json ]; then git add data/week-prev.json; fi   # the week before, once there has been one: what the pages compare this week with
           git diff --cached --quiet || git commit -m "data: week $(node -p "require('./data/cache/latest.json').week_start")"
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"   # the branch may have moved while this job ran; where both changed a data file, this run's reading is kept
           git push

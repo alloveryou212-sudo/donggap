@@ -588,10 +588,11 @@ function srcName(url) {
 // The kind follows what the thing is: a company in a list of people (포스코 among 기업인) is shown as a company, a group as music, a person in a list of books (한강) as a person.
 const kindBy = (k, b) => (k === '사람' ? (b === '설립' || b === '창단' ? '회사와 단체' : b === '결성' || b === '활동 시작' ? '음악' : b === '시작' ? '채널' : k) : b === '출생' && (k === '책' || k === '만화' || k === '채널') ? '사람' : k);
 const about = (y, flag) => (flag || y < 1000 ? { c: 1 } : {});      // a year before 1000 is a tradition or an estimate: shown with 무렵
+const short = (id) => String(id).replace(/-/g, '').slice(0, 12);      // a name's GenRank id, shortened: enough to tell this week's names from last week's, and it says nothing else
 const names = [], undated = [], why = {}, bySource = {}, differ = [];
 for (const e of list) {
   const top = e.cats[0], o = overrides[e.id] || overrides[e.slug], y = years[e.id], c = curated[e.id], n = readName(e.name);
-  const base = { n: n.shown, ...(n.shown !== e.name ? { full: e.name } : {}), r: top.rank, k: top.k, cat: top.name, catKey: top.key, slug: e.slug };
+  const base = { n: n.shown, ...(n.shown !== e.name ? { full: e.name } : {}), r: top.rank, k: top.k, cat: top.name, catKey: top.key, slug: e.slug, i: short(e.id) };
   const auto = y && !y.none && y.year != null, hand = c && Number.isInteger(c.year) && /^https?:\/\//.test(c.source || '');
   const handWins = hand && (c.prefer || !auto || !!y.wiki);      // a date on the Wikidata item first, then a year looked up on a page, then what an infobox gave
   if (auto && hand && Math.abs(c.year - y.year) > 1) differ.push(`${e.name}: ${y.year} ${y.b} (${y.wiki ? '위키백과' : 'Wikidata'} ${y.qid}) / ${c.year} ${c.b} (${srcName(c.source)}) [${handWins ? 'the latter' : 'the former'} is used]`);
@@ -611,14 +612,34 @@ let merged = 0;
   const byShown = new Map(); for (const x of names) (byShown.get(`${x.y} ${x.n}`) || byShown.set(`${x.y} ${x.n}`, []).get(`${x.y} ${x.n}`)).push(x);
   for (const g of byShown.values()) if (g.length > 1) for (const x of g) if (x.full) { x.n = x.full; delete x.full; }
 }
+// ---------- what changed since the week before
+// data/week-seen.json is this week as the tree saw it: every name GenRank ranked, as its shortened id (no name, no rank), and the names that stand on the tree.
+// When a new week takes over, last week's file becomes data/week-prev.json. From the two:
+//   new:  a name on the tree that GenRank did not rank the week before (a name that only now got its year is not new: it was ranked before)
+//   left: a name that stood on the tree the week before and that GenRank does not rank now
+const seenFile = path.join(ROOT_DIR, 'data/week-seen.json'), prevFile = path.join(ROOT_DIR, 'data/week-prev.json');
+{ const was = readJson(seenFile, null); if (was && was.week < start && was.complete) put(prevFile, JSON.stringify(was) + '\n'); }      // the first run of a new week: what stood there is last week's
+let since = null; const left = [];
+{
+  const prev = readJson(prevFile, null);
+  if (prev && prev.week < start && week.complete) {
+    const was = new Set(prev.seen.split(' ')), wasItem = new Set(prev.names.map((x) => x.qid).filter(Boolean)), now = new Set(list.map((e) => short(e.id))), nowItem = new Set(names.map((x) => x.qid).filter(Boolean));
+    for (const x of names) if (!was.has(x.i) && !(x.qid && wasItem.has(x.qid))) x.new = 1;      // the same thing under another name last week is not new either
+    for (const x of prev.names) if (!now.has(x.i) && !(x.qid && nowItem.has(x.qid))) left.push({ n: x.n, y: x.y, k: x.k, cat: x.cat, r: x.r, b: x.b, slug: x.slug, ...(x.c ? { c: 1 } : {}) });
+    left.sort((a, b) => a.r - b.r || a.n.localeCompare(b.n, 'ko'));
+    since = { start: prev.week, new: names.filter((x) => x.new).length, left: left.length };
+  }
+}
+put(seenFile, JSON.stringify({ week: start, complete: !!week.complete, seen: list.map((e) => short(e.id)).join(' '), names: names.map((x) => ({ n: x.n, y: x.y, k: x.k, cat: x.cat, r: x.r, b: x.b, slug: x.slug, i: x.i, ...(x.qid ? { qid: x.qid } : {}), ...(x.c ? { c: 1 } : {}) })) }) + '\n');
 const pending = list.filter((e) => !years[e.id]).length;
 for (const x of names) { bySource[x.from] = (bySource[x.from] || 0) + 1; delete x.from; }      // where the years on the tree come from, counted after the doubles are gone: wikidata, infobox (a Wikipedia article), page (looked up, with its page), hand
 // A floor: a tree that lost a third of its names since the last writing is a broken reading, not a new week. It is not written (pass --allow-small to write it all the same).
 const siteFile = path.join(ROOT_DIR, 'data/site.json'), before = readJson(siteFile, null), had = before?.names?.length || 0;
 if (had && names.length < had * 0.7 && !ALLOW_SMALL) { console.error(`::error::data/site.json was not written: ${names.length} names got a year, ${had} had one before. Look at the week in data/cache and at the matcher's log; pass --allow-small if this is right.`); process.exit(4); }
-const head = { week: wk, bark: new Date(Date.now() + 9 * 3600000).getUTCFullYear(), categories_read: Object.keys(week.categories).length, categories_complete: !!week.complete, names_read: list.length, same_thing_twice: merged, sources: bySource, undated_count: undated.length, undated_why: why, pending };
+const head = { week: wk, ...(since ? { since } : {}), bark: new Date(Date.now() + 9 * 3600000).getUTCFullYear(), categories_read: Object.keys(week.categories).length, categories_complete: !!week.complete, names_read: list.length, same_thing_twice: merged, sources: bySource, undated_count: undated.length, undated_why: why, pending };
 const rows = (a) => '[\n' + a.map((x) => JSON.stringify(x)).join(',\n') + '\n]';
-put(siteFile, '{\n' + Object.entries(head).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + ',\n"names":' + rows(names) + ',\n"undated":' + rows(undated.slice(0, 300)) + '\n}\n');
+put(siteFile, '{\n' + Object.entries(head).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + ',\n"names":' + rows(names) + (since ? ',\n"left":' + rows(left) : '') + ',\n"undated":' + rows(undated.slice(0, 300)) + '\n}\n');
 console.log(`site.json: ${names.length} names with a year${merged ? ` (${merged} more were the same thing under another name)` : ''}, ${undated.length} without (${Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'none'}); ${done} asked in this run with ${wdCalls} questions to Wikidata and ${wpCalls} to Wikipedia`);
+if (since) console.log(`since week ${since.start}: ${since.new} names are new on the tree, ${since.left} have left it`);
 console.log(`where the years come from: ${Object.entries(bySource).map(([k, v]) => `${k}: ${v}`).join('; ')}`);
 if (differ.length) console.log(`looked up by hand and found automatically, more than a year apart (${differ.length}):\n  ` + differ.join('\n  '));

@@ -68,6 +68,22 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     ok('이름 찾기: a typed name is found', n > 0 && /스타크/.test(first?.textContent || ''), `${n} results, first ${first?.textContent}; ${view.querySelector('#fs')?.textContent}`);
     fi.value = 'zzzzqqq'; fi.dispatchEvent(new w.Event('input')); await sleep(300); ok('이름 찾기: a name that is not on the tree says so', view.querySelectorAll('#fr li').length === 0 && /없습니다/.test(view.querySelector('#fs')?.textContent || ''));
     fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300); await click(view.querySelector('#fr li a.nm')); await sleep(80); ok('이름 찾기: a result opens its name page', /^n\//.test(PV.at()) && !!one, PV.at()); }
+  // under a year's names: another name of the ring, another year set beside this one, the year kept, and the first screen saying so
+  await PV.open('y/1998/'); {
+    const pick = view.querySelector('#pick'), pk = view.querySelector('#pk'), a0 = pick.querySelector('.nm').textContent;
+    ok('뽑기: the button shows once the script has looked at the page', !pk.hidden);
+    await click(pk); const a1 = pick.querySelector('.nm').textContent; await click(pk); const a2 = pick.querySelector('.nm').textContent;
+    ok('뽑기: another name each time, with its page here and its page on GenRank', a0 !== a1 && a1 !== a2 && /^\.\.\/\.\.\/n\//.test(pick.querySelector('.nm').getAttribute('href')) && /^https:\/\/www\.genrank\.com\/ko-kr\/[ec]\//.test(pick.querySelector('.mt a').getAttribute('href')), `${a0} > ${a1} > ${a2}`);
+    const ci = view.querySelector('#ci'), co = view.querySelector('#co'), cmp = (v) => { ci.value = v; ci.dispatchEvent(new w.Event('input')); return co.textContent.replace(/\s+/g, ' '); };
+    ok('견주기 1938: sixty years on, 환갑', /1938년생이 60해 먼저 태어났습니다/.test(cmp('1938')) && /환갑/.test(co.textContent), co.textContent);
+    ok('견주기 1986: twelve years, 띠동갑', /12해 먼저/.test(cmp('1986')) && /호랑이띠/.test(co.textContent), co.textContent);
+    ok('견주기 2031: says which years can be typed', /넣을 수 있습니다/.test(cmp('2031')), co.textContent);
+    ok('견주기 19: half a year puts the first line back', /몇 년생인지 넣으면/.test(cmp('19')));
+    cmp('1967'); await click(co.querySelector('a.cap')); ok('견주기: the capsule opens the other ring', shown() === '1967', shown());
+    const keep = view.querySelector('#keep'); await click(keep); ok('기억해 두기: the button says the year is kept', /기억해 두었습니다/.test(keep.textContent) && w.localStorage.getItem('dg-year') === '1967', keep.textContent);
+    await PV.open(''); const mine = d.getElementById('mine'); ok('the first screen opens on the kept year and says so', !mine.hidden && /1967년/.test(mine.textContent) && txt.textContent === '1967' && /y\/1967\/$/.test(mine.querySelector('a.cap')?.getAttribute('href') || ''), mine.textContent);
+    await click(mine.querySelector('a.cap')); ok('and its capsule opens that ring', shown() === '1967', shown()); await PV.open('');
+  }
   // 5. every page, every link
   const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about', 'find'];
   const data = JSON.parse(d.getElementById('pv-data').textContent); data.names.forEach((_, i) => keys.push('n' + i)); data.cards.forEach((y) => keys.push('c' + y));

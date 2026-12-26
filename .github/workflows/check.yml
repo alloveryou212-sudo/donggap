@@ -28,6 +28,8 @@ jobs:
       - run: python3 -m pip install fonttools brotli pillow   # pillow: the cards and link pictures are saved in 256 colours, a third of the weight
       - name: Build the site
         run: node scripts/build.mjs
+      - name: Build it once more from a made-up next week, to see the pages of a week in which names came and went
+        run: node scripts/dev/fake-week.mjs data/site.json out/site-week.json && node scripts/build.mjs --data out/site-week.json --out dist/_week --no-images
       - name: Get the browsers
         run: |
           npm i --no-save playwright@1   # only here: the site itself does not depend on it

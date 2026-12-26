@@ -1,7 +1,11 @@
-// The pages work without this file. It adds three things: typing your year on the first screen,
-// sharing the card as a picture, and finding a name on the 이름 찾기 page.
+// The pages work without this file. It adds: typing your year on the first screen, sharing the card as a picture,
+// finding a name on the 이름 찾기 page, and under a year's names drawing another name of the same age, setting another year beside this one and keeping the year.
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 const go2 = (href) => { if (self.DG_GO) self.DG_GO(href); else location.href = href; };      // DG_GO: a host page that shows the site inside one document
+// words with numbers in them: every run of digits is set in the digits' own face (.n), as the pages set them
+const fill = (el, text) => { el.textContent = ''; for (const part of String(text).split(/(\d[\d,]*)/)) { if (!part) continue; if (/^\d/.test(part)) { const n = document.createElement('span'); n.className = 'n'; n.textContent = part; el.append(n); } else el.append(part); } return el; };
+const tpl = (text, o) => text.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const digits = (v) => v.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/\D/g, '').slice(0, 4);
 const warm = (href) => { if (self.DG_WARM) return self.DG_WARM(href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); };
 
 // ---------- first screen: the four digits are a field
@@ -53,7 +57,7 @@ if (yi) {
     if (!v) { yi.classList.add('ghost'); show(last); setGo(last); mark(0); return; }
     unsay(); yi.classList.remove('ghost'); show(v); mark(v.length);
     if (v.length < 4) { go.classList.add('off'); return; }
-    if (setGo(v)) { last = v; example = false; hintOn(); store.set('dg-year', v); const href = go.getAttribute('href'); warm(href); timer = setTimeout(() => { input.blur(); go2(href); }, 320); }   // long enough to see the fourth digit land
+    if (setGo(v)) { last = v; example = false; hintOn(); store.set('dg-year', v); dispatchEvent(new Event('dg-year')); const href = go.getAttribute('href'); warm(href); timer = setTimeout(() => { input.blur(); go2(href); }, 320); }   // long enough to see the fourth digit land
     else { yi.classList.add('bad'); mark(0); say(v); input.value = ''; timer = setTimeout(() => { unsay(); reset(); if (document.activeElement === input) yi.classList.add('ghost'); }, LATE_MS); }      // the field is emptied at once, so the next key starts a new year; the refused digits and their line leave together
   });
   input.addEventListener('blur', () => { clearTimeout(timer); yi.classList.remove('on', 'ghost'); reset(); mark(-1); });
@@ -61,14 +65,15 @@ if (yi) {
   addEventListener('resize', place); addEventListener('pageshow', place); place(); document.fonts?.ready.then(place);
   // the capsule beside an example year asks for the visitor's own: it puts the cursor in the field (a remembered or typed year opens its ring)
   go.addEventListener('click', (e) => { if (example && !e.defaultPrevented && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); input.focus(); } });
-  const saved = store.get('dg-year'); if (/^\d{4}$/.test(saved || '') && +saved <= Y1) { last = saved; example = false; show(saved); setGo(saved); }
+  const recall = () => { const saved = store.get('dg-year'); if (/^\d{4}$/.test(saved || '') && +saved <= Y1 && document.activeElement !== input) { last = saved; example = false; show(saved); setGo(saved); hintOn(); } };      // a year typed before, or kept with the button under a year's names
+  recall(); addEventListener('dg-year', recall);
   hintOn();
 }
 
 // ---------- the card: where the device can share a picture, share it with the page's address; elsewhere the press saves the picture
 // The picture is fetched ahead, because a phone only lets a page open the share sheet straight from the tap: when the card's slice comes into view.
-const cardLink = document.querySelector('a[href$="card.png"]');
-if (cardLink) {
+// A year's page links its card twice (the capsule on the drawing, the row under the names): both share the same picture.
+for (const cardLink of document.querySelectorAll('a[href$="card.png"]')) {
   const year = document.querySelector('main')?.dataset.year || '', fname = `동갑내기-${year || '카드'}.png`, inFrame = !!self.DG_GO;      // inFrame: a host page shows the site inside one document and answers the link itself
   const save = () => cardLink.setAttribute('download', fname);
   if (inFrame) { /* the host shows the card on a page of its own */ }
@@ -126,3 +131,73 @@ const find = () => {
   const q0 = new URLSearchParams(location.search).get('q'); if (q0) { input.value = q0; ask(); }
 };
 find(); addEventListener('dg-page', find);
+
+// ---------- under a year's names: one name to start with, another year beside this one, the year kept
+// A host page that shows the site inside one document puts the page in after this script has run: each part looks again on 'dg-page'.
+const ring = () => {
+  // 다른 동갑 뽑기: another name of the ring, no name twice until all have had their turn
+  const pick = document.getElementById('pick'), pk = document.getElementById('pk');
+  if (pick && pk && pick.dataset.pick && !pick.dataset.on) {
+    pick.dataset.on = '1';
+    const D = JSON.parse(pick.dataset.pick), say = JSON.parse(pick.dataset.say), year = document.querySelector('main')?.dataset.year || '', lead = pick.querySelector('.k'), nm = pick.querySelector('.nm'), mt = pick.querySelector('.mt');
+    let cur = 0, bag = [];
+    const show = (i) => {
+      const [n, id, ki, b, cat, r, g] = D.names[i];
+      lead.textContent = tpl(say.lead, { v: D.kinds[ki][1] }); nm.textContent = n; nm.setAttribute('href', `../../n/${id}/`);
+      const when = fill(document.createElement('span'), tpl(say.born, { y: year, b })), a = fill(document.createElement('a'), tpl(say.rank, { c: cat, r }));
+      a.className = 'x'; a.href = D.src + g; a.target = '_blank'; a.rel = 'noopener'; mt.textContent = ''; mt.append(when, a);
+      pick.classList.remove('go'); void pick.offsetWidth; pick.classList.add('go');
+    };
+    pk.hidden = false;
+    pk.addEventListener('click', () => {
+      if (!bag.length) { bag = D.names.map((_, i) => i).filter((i) => i !== cur); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+      cur = bag.pop(); show(cur);
+    });
+  }
+  // 다른 해와 견주기: how far apart two rings are, whether they share an animal (띠동갑) or a whole name of the year (환갑), and what stands on the other ring
+  const cmp = document.getElementById('cmp');
+  if (cmp && !cmp.dataset.on) {
+    cmp.dataset.on = '1';
+    const input = document.getElementById('ci'), out = document.getElementById('co'), form = cmp.querySelector('form'), say = JSON.parse(cmp.dataset.say), A = +cmp.dataset.year, Y0 = +cmp.dataset.y0, Y1 = +cmp.dataset.y1, cnt = cmp.dataset.cnt.split(',').map(Number), animals = say.animals.split(' '), first = out.textContent;
+    const line = (text) => fill(document.createElement('span'), text);
+    const render = () => {
+      const v = digits(input.value); if (input.value !== v) input.value = v;
+      out.textContent = '';
+      if (v.length < 4) { out.textContent = first; return; }
+      const B = +v;
+      if (B < Y0 || B > Y1) { out.append(line(say.range)); return; }
+      const d = Math.abs(A - B), k = cnt[B - Y0], parts = [];
+      if (!d) parts.push(say.same);
+      else {
+        parts.push(tpl(B < A ? say.older : say.younger, { y: B, d }));
+        if (d === 60) parts.push(tpl(say.hwan, { o: Math.min(A, B), n: Math.max(A, B) })); else if (d % 12 === 0) parts.push(tpl(say.ddi, { a: animals[(((B - 4) % 12) + 12) % 12] }));
+        parts.push(tpl(k ? say.ring : say.none, { y: B, k }));
+      }
+      out.append(line(parts.join(' ')));
+      if (d) { const a = fill(document.createElement('a'), tpl(say.open, { y: B })); a.className = 'cap'; a.setAttribute('href', `../${B}/`); out.append(a); warm(`../${B}/`); }
+    };
+    input.addEventListener('input', render);
+    form.addEventListener('submit', (e) => { e.preventDefault(); render(); const a = out.querySelector('a.cap'); if (a) go2(a.getAttribute('href')); });
+  }
+  // 이 해 기억해 두기: the year the first screen opens on next time
+  const keep = document.getElementById('keep');
+  if (keep && !keep.dataset.on) {
+    keep.dataset.on = '1';
+    const say = JSON.parse(keep.dataset.say), y = keep.dataset.year, mark = () => { const on = store.get('dg-year') === y; keep.textContent = on ? say.kept : say.keep; keep.classList.toggle('on', on); keep.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    keep.hidden = false; mark();
+    keep.addEventListener('click', () => { store.set('dg-year', y); mark(); dispatchEvent(new Event('dg-year')); });
+  }
+};
+ring(); addEventListener('dg-page', ring);
+
+// ---------- first page: the year kept on this device, and what the week changed on its ring
+const mine = () => {
+  const el = document.getElementById('mine'); if (!el) return;
+  const y = store.get('dg-year') || '';
+  if (!/^\d{4}$/.test(y) || +y < +el.dataset.y0 || +y > +el.dataset.y1) { el.hidden = true; return; }
+  const say = JSON.parse(el.dataset.say), chg = JSON.parse(el.dataset.chg)[y], parts = [tpl(say.kept, { y })];
+  if (el.dataset.since === '1') parts.push(chg ? tpl(say.chg, { a: chg[0], b: chg[1] }) : say.same);
+  fill(el, parts.join(' '));
+  const a = fill(document.createElement('a'), tpl(say.open, { y })); a.className = 'cap'; a.setAttribute('href', `y/${y}/`); el.append(' ', a); el.hidden = false;
+};
+mine(); addEventListener('dg-year', mine); addEventListener('pageshow', mine);

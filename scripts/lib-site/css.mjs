@@ -69,9 +69,25 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 #fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.6em/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
 #fi:focus-visible{border-bottom-width:.2em;margin-bottom:-.08em}#fi::placeholder{color:inherit;opacity:.38}#fi::-webkit-search-cancel-button{-webkit-appearance:none}
 #fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:.833em}#fr:empty{display:none}`,
+    // what to do with a ring's names (a year's page) and what only this tree shows (the first page): rows like a list of names, with a button or a field in them
+    acts: `.w h3{font-weight:900;font-size:.867em;line-height:1.5;margin:1.7em 0 0}.w h3+.rows{margin-top:.5em}
+button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button.cap:focus-visible{outline:2px solid currentColor;outline-offset:3px}button.cap:active{background:var(--f);color:var(--b);border-color:var(--f)}
+.acts .nm.x::after{width:.42em;height:.42em;margin-left:.2em}
+#pick .cap{display:block;margin:.55em 0 .25em}#pick.go .nm,#pick.go .mt{animation:dg-pick .22s cubic-bezier(.2,.7,.2,1)}@keyframes dg-pick{from{opacity:0;transform:translateY(.35em)}}
+#cmp form{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em;margin:.02em 0 .1em}#cmp label{font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22}
+#ci{box-sizing:content-box;width:2.5em;margin:0;padding:0 .04em;border:0;border-bottom:.085em solid currentColor;border-radius:0;background:transparent;color:inherit;font:900 2.03em/1.05 "DG Digits","Arial Narrow","Roboto Condensed",sans-serif;letter-spacing:.01em;outline:0;-webkit-appearance:none;appearance:none}
+#ci::placeholder{color:inherit;opacity:.32}#ci:focus-visible{border-bottom-width:.14em;margin-bottom:-.055em}
+#co{display:block}#co .cap{display:block;width:fit-content;margin:.45em 0 .3em;font-size:1.084em;line-height:1.5}
+.acts details.fold{margin:.1em 0 .2em}.acts .cats{margin-top:.1em}
+.keep{display:flex;flex-wrap:wrap;gap:.5em;margin:1.1em 0 .7em}
+.facts{position:relative;list-style:none;margin:1.1em 0 0;padding:0}.facts li{position:relative;padding:.72em 0 .7em}.facts::before,.facts li::after{content:"";position:absolute;left:-100vmax;right:-100vmax;height:0;border-top:var(--ln) solid;pointer-events:none}.facts::before{top:0}.facts li::after{bottom:0}
+.kn .fr{margin:-.3em 0 .78em;font-size:.8em;line-height:1.75}.kn .fr a{display:inline;padding:0}.kn .fr a::before{top:-6px;bottom:-6px}.kn .fr b{font-size:1em;letter-spacing:-.01em;white-space:normal}
+#mine .cap{margin-left:.2em}
+@media (hover:hover){button.cap:hover{background:var(--f);color:var(--b);border-color:var(--f)}}
+@media (prefers-reduced-motion:reduce){#pick.go .nm,#pick.go .mt{animation:none}}`,
   };
   // a page carries the base and the parts it uses; the order below is the order the rules were written in
-  return (parts = Object.keys(P)) => ['base', 'rows', 'kinds', 'yx', 'find', 'home'].filter((k) => k === 'base' || parts.includes(k)).map((k) => P[k]).join('\n');
+  return (parts = Object.keys(P)) => ['base', 'rows', 'kinds', 'yx', 'find', 'acts', 'home'].filter((k) => k === 'base' || parts.includes(k)).map((k) => P[k]).join('\n');
 }
 // which face an HTML element's own words are set in: 900 (pk), 700 (pb) or 600 (ps). Follows the rules above; build.mjs uses it to cut each font to the letters it needs.
 export function faceOf(tag, attrs, parent) {

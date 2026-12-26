@@ -433,11 +433,62 @@ async function reach(dev, d, browser) {
   await ctx.close();
 }
 
+// ---------- the parts under the drawings: what to do with a ring's names, another year set beside it, the year kept, what a week changed
+// With a second build under /_week/ (scripts/dev/fake-week.mjs: a made-up next week), also the pages of a week in which names came and went.
+async function under(dev, d, browser) {
+  const out = report.checks[dev] = report.checks[dev] || [];
+  const step = async (name, fn) => { try { const r = await fn(); out.push({ name, pass: !!(r === true || r?.pass), ...(r && r !== true && 'got' in r ? { got: r.got } : {}) }); } catch (e) { out.push({ name, pass: false, error: String(e.message || e).split('\n')[0].slice(0, 200) }); } save(); };
+  const ctx = await browser.newContext(d.ctx), page = await ctx.newPage(), log = { errors: [], failed: [] }; watch(page, log);
+  const open = async (addr) => { await page.goto(BASE + encodeURI(addr), { waitUntil: 'load', timeout: 30000 }); await ready(page); };
+  const el = async (sel, file) => { const loc = page.locator(sel).first(); await loc.scrollIntoViewIfNeeded(); await sleep(200); let buf; for (const q of [82, 66, 50, 36]) { buf = await loc.screenshot({ type: 'jpeg', quality: q }); if (buf.length <= 600e3) break; } fs.mkdirSync(path.join(OUT, dev), { recursive: true }); fs.writeFileSync(path.join(OUT, dev, file), buf); };
+  const text = async (sel) => ((await page.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
+  await step('first page: each kind has its front name with its GenRank page, and nothing is kept yet', async () => {
+    await open('/'); await el('#kinds', 'under-home-kinds.jpg'); await el('#when', 'under-home-when.jpg'); await el('#back', 'under-home-back.jpg');
+    const got = await page.evaluate(() => ({ deep: document.querySelectorAll('#kinds a[href^="https://www.genrank.com/ko-kr/e/"],#kinds a[href^="https://www.genrank.com/ko-kr/c/"]').length, kinds: document.querySelectorAll('#kinds .kn>li').length, mineHidden: document.getElementById('mine').hidden }));
+    return { pass: got.deep === got.kinds && got.kinds >= 5 && got.mineHidden, got };
+  });
+  await step('1998: under the names, the things to do', async () => { await open('/y/1998/'); await el('#next', 'under-y1998-next.jpg'); return page.evaluate(() => !document.getElementById('pk').hidden && !document.getElementById('keep').hidden && document.querySelectorAll('#next .acts>li').length === 4); });
+  await step('다른 동갑 뽑기 puts another name of the ring there, with its GenRank page', async () => {
+    const a = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const b = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const c = await text('#pick .nm');
+    await el('#pick', 'under-y1998-pick.jpg'); const href = await page.locator('#pick .mt a').getAttribute('href'), page2 = await page.locator('#pick .nm').getAttribute('href');
+    return { pass: a !== b && b !== c && /^https:\/\/www\.genrank\.com\/ko-kr\/[ec]\//.test(href) && /^\.\.\/\.\.\/n\//.test(page2), got: [a, b, c, href, page2] };
+  });
+  const cmp = async (y) => { const f = page.locator('#ci'); await f.fill(''); await f.pressSequentially(String(y), { delay: 60 }); await sleep(300); return text('#co'); };
+  await step('견주기 1938: sixty years on, 환갑', async () => { const t = await cmp(1938); await el('#cmp', 'under-y1998-cmp-1938.jpg'); return { pass: /1938년생이 60해 먼저/.test(t) && /환갑/.test(t) && /1938년 나이테 열기/.test(t), got: t }; });
+  await step('견주기 1986: twelve years, 띠동갑', async () => { const t = await cmp(1986); await el('#cmp', 'under-y1998-cmp-1986.jpg'); return { pass: /1986년생이 12해 먼저/.test(t) && /호랑이띠/.test(t), got: t }; });
+  await step('견주기 2010: born later', async () => { const t = await cmp(2010); return { pass: /2010년생이 12해 나중에/.test(t) && /띠동갑/.test(t), got: t }; });
+  await step('견주기 1998: the same ring', async () => { const t = await cmp(1998); return { pass: /동갑입니다/.test(t) && !/나이테 열기/.test(t), got: t }; });
+  await step('견주기 2031: a year the tree has not grown says what can be typed', async () => { const t = await cmp(2031); await el('#cmp', 'under-y1998-cmp-2031.jpg'); return { pass: /넣을 수 있습니다/.test(t), got: t }; });
+  await step('견주기 19: half a year puts the first line back', async () => { const t = await cmp(19); return { pass: /몇 년생인지 넣으면/.test(t), got: t }; });
+  await step('견주기 1967, then its capsule: the other ring opens', async () => { await cmp(1967); await page.locator('#co a.cap').click(); await page.waitForURL(/\/y\/1967\/$/, { timeout: 8000 }); await ready(page); return true; });
+  await step('이 해 기억해 두기 keeps 1967, and the first page opens on it and says so', async () => {
+    await page.locator('#keep').scrollIntoViewIfNeeded(); await page.locator('#keep').click(); await sleep(250); const said = await text('#keep'); await el('#next .keep', 'under-y1967-keep.jpg');
+    await open('/'); const mine = await text('#mine'), field = await text('#yi text.n9'), hidden = await page.evaluate(() => document.getElementById('mine').hidden); await el('#back', 'under-home-back-kept.jpg'); await shoot(page, path.join(OUT, dev, 'under-home-kept.jpg'));
+    return { pass: /기억해 두었습니다/.test(said) && !hidden && /1967년/.test(mine) && /1967년 나이테 열기/.test(mine) && field === '1967', got: { said, mine, field } };
+  });
+  if (empty.length) await step(`${empty[0]}, a ring with no name: says so and offers the nearest rings that hold names`, async () => { await open(`/y/${empty[0]}/`); await el('#next', `under-y${empty[0]}-empty.jpg`); const t = await text('#next'); return { pass: /이름이 없습니다/.test(t) && /가까운/.test(t) && !(await page.locator('#pick').count()), got: t.slice(0, 160) }; });
+  // a week in which names came and went
+  const weekFile = path.resolve('out/site-week.json');
+  if (fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {
+    const W = JSON.parse(fs.readFileSync(weekFile, 'utf8')), nw = {}, lf = {}; for (const x of W.names) if (x.new) nw[x.y] = (nw[x.y] || 0) + 1; for (const x of W.left) lf[x.y] = (lf[x.y] || 0) + 1;
+    const both = Object.keys(nw).filter((y) => lf[y] && +y >= 1950).sort((a, b) => (nw[a] + lf[a]) - (nw[b] + lf[b]))[0], quiet = Object.keys(Object.fromEntries(W.names.map((x) => [x.y, 1]))).find((y) => +y >= 1950 && !nw[y] && !lf[y]);
+    if (both) await step(`a changed week, ${both}: the ring names its ${nw[both]} new and ${lf[both]} left`, async () => { await open(`/_week/y/${both}/`); await el('#next', `under-week-y${both}.jpg`); const t = await text('#next'); return { pass: new RegExp(`새로 선 이름 ${nw[both]}개, 빠진 이름 ${lf[both]}개`).test(t) && (await page.locator('#next h3').count()) === 2, got: t.slice(t.indexOf('이 나이테의 이번 주'), t.indexOf('이 나이테의 이번 주') + 200) }; });
+    if (quiet) await step(`a changed week, ${quiet}: a ring where nothing changed says so`, async () => { await open(`/_week/y/${quiet}/`); await el('#next', `under-week-y${quiet}-same.jpg`); const t = await text('#next'); return { pass: /달라진 이름이 없습니다/.test(t), got: t.slice(t.indexOf('이 나이테의 이번 주'), t.indexOf('이 나이테의 이번 주') + 160) }; });
+    if (both) await step('a changed week: the first page counts the week and tells the kept ring what changed on it', async () => {
+      await open(`/_week/y/${both}/`); await page.locator('#keep').click(); await sleep(200); await open('/_week/'); await el('#back', 'under-week-home-back.jpg'); const t = await text('#back');
+      return { pass: new RegExp(`새로 선 이름은 ${W.since.new}개, 빠진 이름은 ${W.since.left}개`).test(t.replace(/,(\d)/g, '$1')) && new RegExp(`새로 선 이름 ${nw[both]}개, 빠진 이름 ${lf[both]}개`).test(t), got: t.slice(0, 330) };
+    });
+  }
+  out.push({ name: 'the pages above ran without a script error or a failed request', pass: !log.errors.length && !log.failed.length, ...(log.errors.length || log.failed.length ? { got: [...log.errors, ...log.failed].slice(0, 8) } : {}) }); save();
+  await ctx.close();
+}
+
 for (const [dev, d] of Object.entries(DEVICES)) {
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;
   console.log(`--- ${dev}: ${report.browsers[dev]}`);
   await pictures(dev, d, browser);
   if (d.hands) await hands(dev, d, browser);
+  if (d.hands || dev === 'se320') await under(dev, d, browser);
   if (dev === 'desk1440' || dev === 'ff1280') { await tabs(dev, d, browser); await focusLooks(dev, d, browser); }
   if (d.reach) await reach(dev, d, browser);
   await browser.close();
