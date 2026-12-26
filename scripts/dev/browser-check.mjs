@@ -479,6 +479,7 @@ async function under(dev, d, browser) {
       return { pass: new RegExp(`새로 선 이름은 ${W.since.new}개, 빠진 이름은 ${W.since.left}개`).test(t.replace(/,(\d)/g, '$1')) && new RegExp(`새로 선 이름 ${nw[both]}개, 빠진 이름 ${lf[both]}개`).test(t), got: t.slice(0, 330) };
     });
   }
+  log.failed = log.failed.filter((f) => !/^\/_week\/.*\.png /.test(f));      // the made-up week is built without its pictures
   out.push({ name: 'the pages above ran without a script error or a failed request', pass: !log.errors.length && !log.failed.length, ...(log.errors.length || log.failed.length ? { got: [...log.errors, ...log.failed].slice(0, 8) } : {}) }); save();
   await ctx.close();
 }
