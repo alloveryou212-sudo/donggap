@@ -6,6 +6,15 @@
 name: check
 on:
   workflow_dispatch:
+    inputs:
+      live:
+        description: 'Open the pages at this address (the public site) instead of the build made here'
+        required: false
+        default: ''
+      only:
+        description: 'Keep to these devices, e.g. iphone,se320'
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -35,6 +44,9 @@ jobs:
           npm i --no-save playwright@1   # only here: the site itself does not depend on it
           npx playwright install --with-deps chromium webkit firefox
       - name: Open the pages, take the pictures, try the year field
+        env:
+          LIVE_URL: ${{ inputs.live }}
+          ONLY: ${{ inputs.only }}
         run: node scripts/dev/browser-check.mjs dist out/shots
       - name: Keep the pictures on the branch `checks`
         if: always()

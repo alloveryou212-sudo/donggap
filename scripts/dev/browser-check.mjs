@@ -26,8 +26,10 @@ const server = http.createServer((req, res) => {
   res.writeHead(status, { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'content-length': body.length, 'cache-control': 'max-age=600' });
   res.end(body); served.push({ path: p, status, bytes: body.length });
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${server.address().port}`;
+// LIVE_URL=https://… opens the pages at that address instead (the public site, as visitors get it); ONLY=iphone,se320 keeps to those devices.
+const LIVE = (process.env.LIVE_URL || '').trim().replace(/\/+$/, ''), ONLY = (process.env.ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
+if (!LIVE) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const BASE = LIVE || `http://127.0.0.1:${server.address().port}`;
 
 // ---------- which pages: the ones every visitor meets, and the odd ones (a very old ring, a ring with no name, the bark, before the common era)
 const site = JSON.parse(fs.readFileSync(path.resolve('data/site.json'), 'utf8'));
@@ -61,7 +63,7 @@ if (DRY) { console.log(BASE, PAGES.map((p) => p.join(' ')).join('\n')); for (con
 const { chromium, webkit, firefox } = await import('playwright');
 const ENGINES = { chromium, webkit, firefox };
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-const report = { focus: {}, reach: {}, when: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, run: process.env.GITHUB_RUN_ID || null, names: site.names.length, emptyYears: empty, browsers: {}, pages: {}, checks: {}, tabs: {}, notes: [] };
+const report = { focus: {}, reach: {}, when: new Date().toISOString(), address: LIVE || 'the build, served from this machine', commit: process.env.GITHUB_SHA || null, run: process.env.GITHUB_RUN_ID || null, names: site.names.length, emptyYears: empty, browsers: {}, pages: {}, checks: {}, tabs: {}, notes: [] };
 const save = () => fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 
 // one picture, kept under about 600 KB where it can be: lower the quality before giving up
@@ -488,7 +490,7 @@ async function under(dev, d, browser) {
   });
   // a week in which names came and went
   const weekFile = path.resolve('out/site-week.json');
-  if (fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {
+  if (!LIVE && fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {      // the made-up week is never on the public site
     const W = JSON.parse(fs.readFileSync(weekFile, 'utf8')), nw = {}, lf = {}; for (const x of W.names) if (x.new) nw[x.y] = (nw[x.y] || 0) + 1; for (const x of W.left) lf[x.y] = (lf[x.y] || 0) + 1;
     const both = Object.keys(nw).filter((y) => lf[y] && +y >= 1950).sort((a, b) => (nw[a] + lf[a]) - (nw[b] + lf[b]))[0], quiet = Object.keys(Object.fromEntries(W.names.map((x) => [x.y, 1]))).find((y) => +y >= 1950 && !nw[y] && !lf[y]);
     if (both) await step(`a changed week, ${both}: the ring names its ${nw[both]} new and ${lf[both]} left`, async () => { await open(`/_week/y/${both}/`); await el('#next', `under-week-y${both}.jpg`); const t = await text('#next'); return { pass: new RegExp(`새로 선 이름 ${nw[both]}개, 빠진 이름 ${lf[both]}개`).test(t) && (await page.locator('#next h3').count()) === 2, got: t.slice(t.indexOf('이 나이테의 이번 주'), t.indexOf('이 나이테의 이번 주') + 200) }; });
@@ -504,6 +506,7 @@ async function under(dev, d, browser) {
 }
 
 for (const [dev, d] of Object.entries(DEVICES)) {
+  if (ONLY.length && !ONLY.includes(dev)) continue;
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;
   console.log(`--- ${dev}: ${report.browsers[dev]}`);
   await pictures(dev, d, browser);
@@ -515,7 +518,7 @@ for (const [dev, d] of Object.entries(DEVICES)) {
 }
 report.notes.push('WebKit here is the Linux build with a phone-sized window and touch: close to iPhone Safari, but there is no on-screen keyboard and no iOS share sheet.',
   'The runner has no Korean system font. Any Korean text that looks pixelled or boxed is text the web fonts did not cover.');
-save(); server.close();
+save(); if (!LIVE) server.close();
 const all = Object.values(report.checks).flat(), bad = all.filter((c) => !c.pass);
 console.log(`\n${all.length - bad.length} of ${all.length} checks passed; ${Object.values(report.pages).reduce((s, p) => s + Object.values(p).reduce((t, r) => t + Object.keys(r.shots).length, 0), 0)} page pictures in ${OUT}`);
 process.exit(0);
