@@ -29,7 +29,7 @@ const server = http.createServer((req, res) => {
 // LIVE_URL=https://… opens the pages at that address instead (the public site, as visitors get it); ONLY=iphone,se320 keeps to those devices.
 const LIVE = (process.env.LIVE_URL || '').trim().replace(/\/+$/, ''), ONLY = (process.env.ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
 if (!LIVE) await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const BASE = LIVE || `http://127.0.0.1:${server.address().port}`;
+const BASE = LIVE || `http://127.0.0.1:${server.address().port}`, BASE_PATH = new URL(BASE + '/').pathname.replace(/\/$/, '');      // '' on this machine, '/donggap' at the public address
 
 // ---------- which pages: the ones every visitor meets, and the odd ones (a very old ring, a ring with no name, the bark, before the common era)
 const site = JSON.parse(fs.readFileSync(path.resolve('data/site.json'), 'utf8'));
@@ -148,7 +148,7 @@ async function hands(dev, d, browser) {
     window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) addEventListener(t, (e) => { if (window.__ev.length < 24) window.__ev.push(`${t} on ${(e.target && e.target.tagName) || 'document'} at ${Math.round(performance.now())}`); }, true);      // what reaches the page, and when
   });
   const page = await ctx.newPage(); watch(page, log); page.setDefaultTimeout(8000);
-  const here = () => decodeURI(new URL(page.url()).pathname + new URL(page.url()).hash);
+  const here = () => { const u = new URL(page.url()); return decodeURI((u.pathname.startsWith(BASE_PATH) ? u.pathname.slice(BASE_PATH.length) || '/' : u.pathname) + u.hash); };      // the address within the site, wherever the site is served
   const press = async (x, y) => { if (d.mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
   const centre = async (sel) => page.evaluate((s) => {
     const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' });
@@ -341,7 +341,7 @@ async function hands(dev, d, browser) {
   });
   await step('a missing address answers with the 404 page, and its link leads home', async () => {
     const resp = await page.goto(BASE + `/y/${Y1 + 5}/`, { waitUntil: 'load' }); await ready(page);
-    const c = await centre('main a[href="/"]'); if (!c) return { pass: false, got: `status ${resp.status()}, no link home` }; await sleep(120); await press(c.x, c.y); const r = await arrive(/127\.0\.0\.1:\d+\/$/);
+    const c = await centre(`main a[href="/"], main a[href="${BASE}/"]`); if (!c) return { pass: false, got: `status ${resp.status()}, no link home` }; await sleep(120); await press(c.x, c.y); const r = await arrive(new RegExp('^' + (BASE + '/').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
     return { pass: resp.status() === 404 && r.pass, got: `status ${resp.status()}; ${r.got}` };
   });
   // the one address that is missing on purpose leaves one line in the console: that line is expected
