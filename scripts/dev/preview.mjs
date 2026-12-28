@@ -30,6 +30,7 @@ for (const k of kinds) hand(`k-${k}`, part(read(`k/${k}/index.html`)));
 for (let i = 0; i < names.length; i += PER) hand(`n-${i / PER}`, names.slice(i, i + PER).map((id) => part(read(`n/${id}/index.html`))));
 hand('pith', part(read('pith/index.html')));
 hand('about', part(read('about/index.html')));
+hand('found', part(read('found/index.html')));
 // 이름 찾기: its page, and the file of names its field asks for (beside the page files, where a script tag may load it)
 { const pg = part(read('find/index.html')); pg.h = pg.h.replace(' data-ix="names.js"', ' data-ix="p/find-names.js"'); hand('find', pg); fs.copyFileSync(path.join(dist, 'find/names.js'), path.join(out, 'p/find-names.js')); }
 

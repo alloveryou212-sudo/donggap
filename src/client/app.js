@@ -11,19 +11,21 @@ const digits = (v) => v.replace(/[０-９]/g, (d) => String.fromCharCode(d.charC
 const warm = (href) => { if (self.DG_WARM) return self.DG_WARM(href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); };
 
 // ---------- where a load stands, said on the page
-// box: an element with role="status". say: { wait, slow, fail, again }. run(job, done): job(again) returns a promise (again: this is a second try,
-// so a file that failed is asked for under a fresh address); done gets what it resolved to. Only the newest run of a box speaks.
+// box: an element with role="status". say: { wait, slow, fail, again }. run(job, done, failed): job(again) returns a promise (again: this is a second try,
+// so a file that failed is asked for under a fresh address); done gets what it resolved to; failed, if given, is told when the box says that it failed.
+// Only the newest run of a box speaks.
 const SLOW_MS = 3000, GIVE_UP_MS = 20000;
 const loader = (box, say) => {
   let turn = 0;
   const set = (state, text) => { box.dataset.state = state; box.textContent = text; box.hidden = !text; };
-  const run = (job, done) => {
+  const run = (job, done, failed) => {
     const my = ++turn; set('wait', say.wait);
     const slow = setTimeout(() => { if (my === turn && box.dataset.state === 'wait') set('slow', say.slow); }, SLOW_MS);      // three seconds without an answer: say that it is slow, keep waiting
     let quit; const late = new Promise((_, rej) => { quit = setTimeout(() => rej(new Error('timeout')), GIVE_UP_MS); });
     Promise.race([Promise.resolve().then(() => job(my > 1)), late]).then((v) => { clearTimeout(slow); clearTimeout(quit); if (my !== turn) return; set('done', ''); done(v); }, () => {
       clearTimeout(slow); clearTimeout(quit); if (my !== turn) return;
-      set('fail', say.fail + ' '); const b = document.createElement('button'); b.type = 'button'; b.className = 'cap again'; b.textContent = say.again; b.addEventListener('click', () => run(job, done)); box.append(b);
+      set('fail', say.fail + ' '); const b = document.createElement('button'); b.type = 'button'; b.className = 'cap again'; b.textContent = say.again; b.addEventListener('click', () => run(job, done, failed)); box.append(b);
+      if (failed) failed();
     });
   };
   return { run, note: (text) => { turn++; set('note', text); }, state: () => box.dataset.state || '' };
@@ -136,6 +138,9 @@ const cards = () => {
         if (canvas.parentNode !== box) { box.textContent = ''; box.append(canvas); } else { canvas.style.animation = 'none'; void canvas.offsetWidth; canvas.style.animation = ''; }
         if (!inFrame && !canShare(f)) send.textContent = say.save;
         fig.dataset.ready = p.n;
+      }, () => {      // the card could not be drawn: the frame holds the ring's static card meanwhile (the button opens the same picture)
+        if (my !== seq || canvas.parentNode === box || box.querySelector('img')) return;
+        const img = new Image(); img.alt = ''; img.onload = () => { if (!box.querySelector('canvas, img')) { box.textContent = ''; box.append(img); } }; img.src = send.getAttribute('href');
       });
     };
     const save = () => { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); st.note(say.saved); };

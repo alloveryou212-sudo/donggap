@@ -6,7 +6,7 @@ const DIR = path.resolve(process.argv[2] || 'preview'), html = fs.readFileSync(p
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fetched = [];
 // the page's own files, served from the folder; nothing else is reachable
-class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const rel = decodeURIComponent(url.slice(BASE.length).split('?')[0]);      // a second try asks under a fresh address (?again=...): the same file fetched.push(rel); const p = path.join(DIR, rel); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('404 ' + rel)); } }
+class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const rel = decodeURIComponent(url.slice(BASE.length).split('?')[0]) /* a second try asks under a fresh address (?again=...): the same file */; fetched.push(rel); const p = path.join(DIR, rel); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('404 ' + rel)); } }
 (async () => {
   const errs = [];
   const dom = new JSDOM(html, {
@@ -107,7 +107,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     await click(back); await sleep(100); ok('오늘 태어난 이름: 오늘로 comes back to today', /^오늘/.test(tdh.textContent) && back.hidden, tdh.textContent);
   }
   // 5. every page, every link
-  const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about', 'find'];
+  const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about', 'find', 'found'];
   const data = JSON.parse(d.getElementById('pv-data').textContent); data.names.forEach((_, i) => keys.push('n' + i)); data.cards.forEach((y) => keys.push('c' + y));
   let links = 0, inner = 0, ics = 0; const ext = new Map(), bad = [], idsOf = new Map();
   const ids = async (key) => { if (!idsOf.has(key)) { await PV.open(PV.pathOf(key)); idsOf.set(key, new Set([...(home.hidden ? view : home).querySelectorAll('[id]')].map((e) => e.id))); } return idsOf.get(key); };

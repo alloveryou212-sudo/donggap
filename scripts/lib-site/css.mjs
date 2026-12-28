@@ -8,7 +8,7 @@ export function siteCss({ PAL, BONE, INK }) {
   // a year's colour in the year index: the columns run 0..9, and the last digit of a year gives its stem (0,1 庚辛 · 2,3 壬癸 · 4,5 甲乙 · 6,7 丙丁 · 8,9 戊己)
   const stem = [PAL[3].bg, PAL[4].bg, PAL[0].bg, PAL[1].bg, PAL[2].bg].map((c, i) => `.yx>:nth-child(10n+${2 * i + 1}),.yx>:nth-child(10n+${2 * i + 2}){--c:${c}}`).join('');
   const P = {
-    base: `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}
+    base: `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}
 :root{--cap:560px;--ln:1.1px;--ne:${NE}}
 @media (min-width:900px){:root{--cap:clamp(420px,54vh,760px)}}
 .screen{position:relative;overflow:hidden}.screen svg{display:block;width:100%;max-width:var(--cap);margin:0 auto;overflow:visible;pointer-events:none}.screen svg a{pointer-events:auto}

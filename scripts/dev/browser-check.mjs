@@ -320,10 +320,10 @@ async function hands(dev, d, browser) {
     await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);
     const c = await centre('#fi'); await press(c.x, c.y); await sleep(200); await type('스타크', 90);
     await page.waitForSelector('#fr li a.nm', { timeout: 5000 }); await sleep(200);
-    const got = await page.evaluate(() => ({ results: document.querySelectorAll('#fr li').length, first: document.querySelector('#fr li a.nm')?.textContent, gr: document.querySelector('#fr li .mt a.x')?.getAttribute('href') ?? null, says: document.querySelector('#fs')?.textContent, index: performance.getEntriesByType('resource').filter((e) => /names\.js/.test(e.name)).map((e) => Math.round(e.transferSize / 1024) + ' KB')[0] ?? null }));
+    const got = await page.evaluate(() => ({ results: document.querySelectorAll('#fr li').length, first: document.querySelector('#fr li a.nm')?.textContent, gr: [...document.querySelectorAll('#fr li:first-child .mt a.x')].map((a) => a.getAttribute('href')), says: document.querySelector('#fs')?.textContent, index: performance.getEntriesByType('resource').filter((e) => /names\.js/.test(e.name)).map((e) => Math.round(e.transferSize / 1024) + ' KB')[0] ?? null }));
     await shoot(page, path.join(OUT, dev, 'find-typed.jpg'));
     const r = await follow('#fr li a.nm', /\/n\/[^/]+\/$/);
-    return { pass: got.results > 0 && r.pass && /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(got.gr || ''), got: { ...got, opened: r.got } };
+    return { pass: got.results > 0 && r.pass && got.gr.some((h) => /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(h)) && got.gr.some((h) => /^https:\/\/www\.genrank\.com\/ko-kr\/c\/.+/.test(h)), got: { ...got, opened: r.got } };      // a found name's rank links its category's list and its own page at GenRank
   });
   await step('이름 찾기: a year offers its ring', async () => {
     await page.goto(BASE + '/find/', { waitUntil: 'load' }); await ready(page);
@@ -447,12 +447,12 @@ async function under(dev, d, browser) {
   await step('first page: each kind has its front name with its GenRank page, and nothing is kept yet', async () => {
     await open('/'); await el('#kinds', 'under-home-kinds.jpg'); await el('#when', 'under-home-when.jpg'); await el('#back', 'under-home-back.jpg');
     const got = await page.evaluate(() => ({ deep: document.querySelectorAll('#kinds a[href^="https://www.genrank.com/ko-kr/e/"],#kinds a[href^="https://www.genrank.com/ko-kr/c/"]').length, kinds: document.querySelectorAll('#kinds .kn>li').length, mineHidden: document.getElementById('mine').hidden }));
-    return { pass: got.deep === got.kinds && got.kinds >= 5 && got.mineHidden, got };
+    return { pass: got.deep === 2 * got.kinds && got.kinds >= 5 && got.mineHidden, got };      // each front name's rank links two GenRank pages: its category's list and its own
   });
   await step('1998: under the names, the things to do', async () => { await open('/y/1998/'); await el('#next', 'under-y1998-next.jpg'); return page.evaluate(() => !document.getElementById('pk').hidden && !document.getElementById('keep').hidden && document.querySelectorAll('#next .acts>li').length === 3); });
   await step('다른 동갑 뽑기 puts another name of the ring there, with its GenRank page', async () => {
     const a = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const b = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const c = await text('#pick .nm');
-    await el('#pick', 'under-y1998-pick.jpg'); const href = await page.locator('#pick .mt a').getAttribute('href'), page2 = await page.locator('#pick .nm').getAttribute('href');
+    await el('#pick', 'under-y1998-pick.jpg'); const href = await page.locator('#pick .mt a').first().getAttribute('href'), page2 = await page.locator('#pick .nm').getAttribute('href');
     return { pass: a !== b && b !== c && /^https:\/\/www\.genrank\.com\/ko-kr\/[ec]\//.test(href) && /^\.\.\/\.\.\/n\//.test(page2), got: [a, b, c, href, page2] };
   });
   // the card under the pick: drawn on a canvas with the picked name, drawn again when another name is picked, and handed over as a picture

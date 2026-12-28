@@ -16,7 +16,7 @@
     if ((m = /^y\/(\d{4})\/card\.png$/.exec(path))) return D.cards.includes(+m[1]) ? 'c' + m[1] : null;
     if ((m = /^k\/([a-z0-9-]+)\/$/.exec(path))) return D.kinds.includes(m[1]) ? 'k-' + m[1] : null;
     if ((m = /^n\/([^/]+)\/$/.exec(path))) return nameIx.has(m[1]) ? 'n' + nameIx.get(m[1]) : null;
-    return path === 'pith/' || path === 'about/' || path === 'find/' ? path.slice(0, -1) : null;
+    return path === 'pith/' || path === 'about/' || path === 'find/' || path === 'found/' ? path.slice(0, -1) : null;
   };
   const pathOf = (key) => {
     let m;
@@ -24,7 +24,7 @@
     if ((m = /^([yc])(\d{4})$/.exec(key))) return m[1] === 'y' ? `y/${m[2]}/` : `y/${m[2]}/card.png`;
     if ((m = /^k-([a-z0-9-]+)$/.exec(key))) return `k/${m[1]}/`;
     if ((m = /^n(\d+)$/.exec(key))) return D.names[+m[1]] != null ? `n/${D.names[+m[1]]}/` : null;
-    return key === 'pith' || key === 'about' || key === 'find' ? key + '/' : null;
+    return key === 'pith' || key === 'about' || key === 'find' || key === 'found' ? key + '/' : null;
   };
   const resolve = (href) => {
     try { const u = new URL(href, `${ORIGIN}/${cur}`); return u.origin === ORIGIN ? { path: decodeURIComponent(u.pathname.slice(1)), hash: decodeURIComponent(u.hash.slice(1)) } : null; } catch { return null; }

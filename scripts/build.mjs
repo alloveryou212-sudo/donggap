@@ -15,7 +15,7 @@ import { createReading } from '../src/core/screens/reading.js';
 import { createKind } from '../src/core/screens/kind.js';
 import { createCard, CW, CH } from '../src/core/screens/card.js';
 import { createName } from '../src/core/screens/name.js';
-import { buildModel, byGanada } from '../src/core/model.js';
+import { buildModel, byGanada, lowerMedian } from '../src/core/model.js';
 import { gz, PAL, INK, BONE, numCount } from '../src/core/ganzhi.js';
 import { siteCss, faceOf } from './lib-site/css.mjs';
 
@@ -209,7 +209,7 @@ const sayAttr = (say) => { for (const v of Object.values(say)) use('ps', v); ret
 const yearIndex = (root, cur) => `<nav class="yx" aria-label="해 고르기">${'<i></i>'.repeat(model.Y0 % 10)}${Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => { const y = model.Y0 + i, z = L.cnt(y) ? '' : ' class="z"'; return y === cur ? `<span aria-current="page"${z}>${y}</span>` : `<a href="${root}y/${y}/"${z}>${y}</a>`; }).join('')}</nav><p><a href="${root}pith/">고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름</a></p>`;
 const KINDS_N = `${numCount(model.kinds.length)} 갈래`;      // 열 갈래
 const kindsNav = (root, cur) => `<nav aria-label="${KINDS_N}"><ul class="kc">${model.kinds.map((k) => (k === cur ? `<li><span aria-current="page">${esc(k.k)}</span></li>` : `<li><a href="${root}k/${k.key}/">${esc(k.k)}</a></li>`)).join('')}</ul></nav>`;
-const SITE_NAV = [['home', '첫 화면', ''], ['read', '나이테 읽기', '#read'], ['kinds', '갈래', '#kinds'], ['pith', `고갱이(${model.Y0}년 전)`, 'pith/'], ['find', '이름 찾기', 'find/'], ['about', '만든 방법', 'about/']];
+const SITE_NAV = [['home', '첫 화면', ''], ['read', '나이테 읽기', '#read'], ['kinds', '갈래', '#kinds'], ['pith', `고갱이(${model.Y0}년 전)`, 'pith/'], ['find', '이름 찾기', 'find/'], ['found', '발견', 'found/'], ['about', '만든 방법', 'about/']];
 // o.rings: [[words, year or null, address]] for the rings next to this page · o.cur: which entry of the site's own list this page is · o.index: carry the year index (o.year marks the ring the page is)
 function footer(root, o = {}) {
   const rings = (o.rings || []).map(([words, y, href]) => `<a class="cap" href="${href}">${words}${y != null ? ` <span class="n">${y}</span>` : ''}</a>`).join('');
@@ -244,6 +244,45 @@ function daysFile() {
   write('js/days.js', `self.DG_DAYS&&DG_DAYS(${JSON.stringify({ days, bs, cats: cats.map((c) => [catName[c], catKeyOf[c] || '']), src: SRC + '/' })});\n`);
 }
 
+// ---------- what only this tree shows: three findings counted from this week's names, each with the names behind it (found/)
+// 1. how old the first-ranked names are  2. how old the names are that AI began to recommend this week  3. how much room each kind leaves for names of the last three years
+const WORKS_K = new Set(['영화', '방송', '책', '만화', '게임', '음악']);
+const FOUND = (() => {
+  const inTree = model.names, firsts = inTree.filter((x) => x.r === 1), yMax = firsts.length ? Math.max(...firsts.map((x) => x.y)) : null;
+  const younger = yMax == null ? [] : inTree.filter((x) => x.y > yMax).sort((p, q) => p.r - q.r || q.y - p.y || byGanada(p, q));
+  const firstsUndated = (S.undated || []).filter((x) => x.r === 1);      // first-ranked names whose year was not found: they are left out of the count, and the page says so
+  const fresh = inTree.filter((x) => x.new), med = fresh.length ? lowerMedian(fresh.map((x) => x.y)) : null, RECENT = Y1 - 2;
+  const share = model.kinds.map((k) => { const all = inTree.filter((x) => x.k === k.k), late = all.filter((x) => x.y >= RECENT); return { k, n: all.length, late }; }).sort((p, q) => q.late.length / q.n - p.late.length / p.n || q.n - p.n);
+  // the kind with the least room: among kinds whose names are made things (a person cannot be three years old and recommended; a book can)
+  const lowest = share.filter((x) => x.n >= 50 && (WORKS_K.has(x.k.k) || x.k.k === '소프트웨어')).slice(-1)[0] || share[share.length - 1];
+  return { firsts, yMax, younger, firstsUndated, fresh, med, RECENT, share, lowest, thisYear: fresh.filter((x) => x.y === Y1), before2000: fresh.filter((x) => x.y < 2000) };
+})();
+const pct = (a, b) => (b ? (Math.round(1000 * a / b) / 10).toString() : '0');
+function foundPage() {
+  const root = '../', g0 = gz(Y1), F = FOUND, top = (list, n = 10) => list.slice(0, n);
+  const decade = (y) => (y < 1900 ? '1900년 전' : `${Math.floor(y / 10) * 10}년대`), byDec = new Map(); for (const x of F.fresh.slice().sort((p, q) => p.y - q.y)) byDec.set(decade(x.y), (byDec.get(decade(x.y)) || 0) + 1);
+  const lowest = F.lowest, highest = F.share[0];
+  const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
+<h1>이 나무에서만 보이는 것</h1><p class="lead">GenRank의 AI 추천 순위에 이름마다 태어난 해를 붙이면 순위만으로는 보이지 않던 것이 보입니다. ${WEEK}에 나무에 선 이름 <span class="n">${N(model.total)}</span>개로 센 세 가지와, 그 숫자를 이루는 이름들입니다. 주마다 다시 셉니다.</p>
+${F.yMax != null ? `<h2 id="first">분야 <span class="n">1</span>위 <span class="n">${N(F.firsts.length)}</span>개 가운데 <span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름은 <span class="n">0</span>개</h2>
+<p>GenRank 분야에서 AI 추천 <span class="n">1</span>위에 올랐고 태어난 해를 찾은 이름은 <span class="n">${N(F.firsts.length)}</span>개입니다. 그 가운데 가장 어린 이름이 <span class="n">${F.yMax}</span>년생입니다.${F.younger.length ? ` <span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름도 나무에 <span class="n">${N(F.younger.length)}</span>개 섰지만, 가장 앞선 자리가 <span class="n">${F.younger[0].r}</span>위입니다.` : ''}${Y1 - F.yMax >= 2 ? ` 이번 주 AI의 첫손가락에 꼽힌 이름은 모두 적어도 ${numCount(Y1 - F.yMax)} 해를 묵었습니다.` : ''}${F.firstsUndated.length ? ` 태어난 해를 찾지 못한 <span class="n">1</span>위 이름 <span class="n">${N(F.firstsUndated.length)}</span>개(${F.firstsUndated.map((x) => esc(x.n)).join(', ')})는 이 셈에서 뺐습니다.` : ''}</p>
+<h3>가장 어린 <span class="n">1</span>위 이름</h3>${rows(root, top(F.firsts.slice().sort((p, q) => q.y - p.y || byGanada(p, q))))}
+${F.younger.length ? `<h3><span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름 가운데 순위가 가장 앞선 이름</h3>${rows(root, top(F.younger))}` : ''}` : ''}
+${F.fresh.length ? `<h2 id="new">이번 주에 새로 추천된 이름 <span class="n">${N(F.fresh.length)}</span>개 가운데 올해 태어난 이름은 <span class="n">${N(F.thisYear.length)}</span>개</h2>
+<p>${PREV_WEEK}에는 GenRank 순위에 없다가 이번 주에 새로 선 이름이 <span class="n">${N(F.fresh.length)}</span>개입니다. 새로 추천된 이름이 새로 태어난 이름은 아닙니다. 절반은 <span class="n">${F.med}</span>년까지 태어났고, <span class="n">${N(F.before2000.length)}</span>개(<span class="n">${pct(F.before2000.length, F.fresh.length)}</span>%)는 <span class="n">2000</span>년이 되기 전에 태어났습니다. 올해 <span class="n">${Y1}</span>년에 태어난 이름은 <span class="n">${N(F.thisYear.length)}</span>개입니다. 태어난 해를 찾은 이름만 셌습니다. 갓 나온 이름일수록 공개 자료에 해가 아직 없어 이 셈에서 빠졌을 수 있습니다.</p>
+<h3>새로 선 이름이 태어난 때</h3><ul class="cats">${[...byDec].map(([d, n]) => `<li>${d.replace(/(\d+)/, '<span class="n">$1</span>')} <span class="n">${N(n)}</span></li>`).join('')}</ul>
+${F.thisYear.length ? `<h3>올해 태어나 이번 주에 새로 선 이름</h3>${rows(root, F.thisYear.slice().sort((p, q) => p.r - q.r || byGanada(p, q)))}` : ''}
+<h3>새로 선 이름 가운데 가장 오래된 이름</h3>${rows(root, top(F.fresh.slice().sort((p, q) => p.y - q.y || byGanada(p, q)), 5), { year: 'link' })}` : ''}
+<h2 id="recent">최근 세 해에 태어난 이름의 몫: ${esc(highest.k.k)} <span class="n">${pct(highest.late.length, highest.n)}</span>%, ${esc(lowest.k.k)} <span class="n">${pct(lowest.late.length, lowest.n)}</span>%</h2>
+<p><span class="n">${F.RECENT}</span>년부터 <span class="n">${Y1}</span>년 사이에 태어난 이름이 갈래마다 얼마나 되는지 셌습니다. AI가 추천하는 ${esc(lowest.k.k)} <span class="n">${N(lowest.n)}</span>개 가운데 최근 세 해에 태어난 것은 <span class="n">${N(lowest.late.length)}</span>개이고, ${esc(highest.k.k)}에서는 <span class="n">${N(highest.n)}</span>개 가운데 <span class="n">${N(highest.late.length)}</span>개입니다. 새 이름이 설 자리는 갈래마다 다릅니다. 여기에서도 태어난 해를 찾은 이름만 셌고, 갓 나온 이름은 해를 찾지 못해 빠졌을 수 있습니다.</p>
+<ul class="cats">${F.share.map((x) => `<li><a href="${root}k/${x.k.key}/">${esc(x.k.k)}</a> <span class="n">${N(x.late.length)}</span>/<span class="n">${N(x.n)}</span> · <span class="n">${pct(x.late.length, x.n)}</span>%</li>`).join('')}</ul>
+${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>${rows(root, top(lowest.late.slice().sort((p, q) => p.r - q.r || byGanada(p, q))), { kind: false })}` : ''}
+<p class="small" style="margin-top:1.6em">세는 법: 나무에 선 이름은 GenRank ${WEEK} 순위에 오른 이름 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 이름입니다. 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 숫자에도 들어 있지 않습니다. 순위는 AI가 답에서 추천한 순위이며 품질이나 판매 순위가 아닙니다.</p>`;
+  const title = `이 나무에서만 보이는 것: AI 추천 1위 ${N(F.firsts.length)}개의 나이 | 동갑내기`, desc = `AI 추천 순위에 태어난 해를 붙여 센 세 가지. 분야 1위 ${N(F.firsts.length)}개 가운데 ${F.yMax + 1}년 이후에 태어난 이름은 0개, 이번 주에 새로 추천된 ${N(F.fresh.length)}개 가운데 올해 태어난 이름은 ${N(F.thisYear.length)}개. ${DESC_TAIL}`;
+  const body = `<main data-page="이 나무에서만 보이는 것">\n${doc(inner, { cls: 'find', style: 'padding-top:1.25em' })}\n</main>\n${footer(root, { cur: 'found' })}`;
+  write('found/index.html', page({ root, pathname: 'found/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이 나무에서만 보이는 것', 'found/']])) }));
+}
+
 // ---------- pages
 const DESC_TAIL = `출처: GenRank.com, ${WEEK}.`;
 function homePage() {
@@ -261,9 +300,11 @@ function homePage() {
   // what only this tree shows: three findings, each with the page that holds its evidence
   const oldK = young[young.length - 1], newK = young[0], thick = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).reduce((m, y) => (L.cnt(y) > L.cnt(m) ? y : m), model.Y0), eldest = model.old[0] || model.names.reduce((m, x) => (x.y < m.y ? x : m));
   const hwan = Y1 - 60, gh = gz(Y1);      // 환갑: sixty years on, a year's 간지 comes round again
-  const found = doc(`<h2>이 나무에서만 보이는 것</h2><ul class="facts">
-<li>AI가 추천하는 <a href="${root}k/${oldK.key}/">${esc(oldK.k)}</a>의 절반은 <span class="n">${oldK.median}</span>년까지 태어났고, <a href="${root}k/${newK.key}/">${esc(newK.k)}</a>의 절반은 <span class="n">${newK.median}</span>년부터 태어났습니다. 두 갈래의 중간 나이테는 <span class="n">${newK.median - oldK.median}</span>테 떨어져 있습니다.</li>
-<li>가장 두꺼운 나이테는 <a href="${root}y/${thick}/"><span class="n">${thick}</span>년</a>입니다. 그해에 태어난 이름 <span class="n">${N(L.cnt(thick))}</span>개를 AI가 이번 주에도 추천했습니다.</li>
+  const FD = FOUND, lowK = FD.lowest, highK = FD.share[0];
+  const found = doc(`<h2>이 나무에서만 보이는 것</h2><p class="small">순위에 태어난 해를 붙여서 센 숫자입니다. 태어난 해를 찾은 이름만 셌고, 숫자마다 그 숫자를 이루는 이름들을 볼 수 있습니다.</p><ul class="facts">
+${FD.yMax != null ? `<li><b>AI 추천 <span class="n">1</span>위 <span class="n">${N(FD.firsts.length)}</span>개 가운데 <span class="n">${FD.yMax + 1}</span>년 이후에 태어난 이름은 <span class="n">0</span>개입니다.</b> ${FD.younger.length ? `그 뒤에 태어난 이름 <span class="n">${N(FD.younger.length)}</span>개는 <span class="n">${FD.younger[0].r}</span>위(<a href="${root}n/${FD.younger[0].id}/">${esc(FD.younger[0].n)}</a>)가 가장 앞선 자리입니다. ` : ''}<a href="${root}found/#first">가장 어린 <span class="n">1</span>위 이름 보기</a></li>` : ''}
+${FD.fresh.length ? `<li><b>이번 주에 새로 추천된 이름 <span class="n">${N(FD.fresh.length)}</span>개 가운데 올해 태어난 이름은 <span class="n">${N(FD.thisYear.length)}</span>개입니다.</b> 절반은 <span class="n">${FD.med}</span>년까지 태어났습니다. 새로 추천된 이름이 새 이름은 아닙니다. <a href="${root}found/#new">새로 선 이름의 나이 보기</a></li>` : ''}
+<li><b>AI가 추천하는 ${esc(lowK.k.k)} <span class="n">${N(lowK.n)}</span>개 가운데 최근 세 해에 태어난 것은 <span class="n">${N(lowK.late.length)}</span>개입니다.</b> ${esc(highK.k.k)}에서는 <span class="n">${N(highK.n)}</span>개 가운데 <span class="n">${N(highK.late.length)}</span>개(<span class="n">${pct(highK.late.length, highK.n)}</span>%)입니다. <a href="${root}found/#recent">갈래마다 견주어 보기</a></li>
 <li><a href="${root}pith/"><span class="n">${model.Y0}</span>년보다 먼저</a> 태어나고도 이번 주에 추천된 이름이 <span class="n">${N(model.old.length)}</span>개입니다. 가장 오래된 이름은 <a href="${root}n/${eldest.id}/">${esc(eldest.n)}</a>(${esc(whenText(eldest))})입니다.</li>
 </ul>
 <h2>생일 전날 밤에 엽니다</h2><p>축하 카드를 쓰는 사람이, 생일인 사람이 몇 년생인지 넣습니다. 그 사람과 동갑인 영화나 책, 앱이 나오면 하나를 골라 카드에 담아 보냅니다. 환갑도 같습니다. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해입니다.</p><p class="keep"><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
@@ -579,7 +620,7 @@ homePage();
 for (let y = model.Y0; y <= Y1; y++) yearPage(y);
 for (const kind of model.kinds) kindPage(kind);
 for (const it of model.names) namePage(it);
-pithPage(); aboutPage(); findPage(); notFound();
+pithPage(); aboutPage(); findPage(); foundPage(); notFound();
 if (!has('no-images')) images();
 for (const f of fs.readdirSync(path.join(ROOT, 'src/client'))) write(`js/${f}`, fs.readFileSync(path.join(ROOT, 'src/client', f)));
 write('js/card.js', cardBundle());
