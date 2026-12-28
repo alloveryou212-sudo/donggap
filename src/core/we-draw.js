@@ -14,14 +14,21 @@ export const swatch = (y) => { const g = gz(y); return g.e === 4 ? { bg: '#00000
 // A ghost is a ring opened for a name, not for a person (today's name): narrower, and drawn as an outline.
 export function ringsOf(o) {
   const { Y0, Y1, by, R } = o, pith = o.pith ?? R * 0.028, nat = (y) => 1 + (by[y - Y0] || 0) * 0.045, open = {}, ghost = {};
-  for (const p of o.people) if (p.y >= Y0 && p.y <= Y1) { open[p.y] = Math.max(open[p.y] || 0, p.w ?? 1); ghost[p.y] = (ghost[p.y] ?? true) && !!p.ghost; }
+  const probe = {};
+  for (const p of o.people) if (p.y >= Y0 && p.y <= Y1) { open[p.y] = Math.max(open[p.y] || 0, p.w ?? 1); ghost[p.y] = (ghost[p.y] ?? true) && !!p.ghost; probe[p.y] = (probe[p.y] ?? true) && !!p.probe; }
   const ys = Object.keys(open), years = ys.reduce((a, y) => a + (ghost[y] ? 0.6 : 1), 0), band = o.band ?? Math.max(15, Math.min(27, (R - pith - 64) / Math.max(1, years))), thin = Math.max(11.5, band * 0.6);
   let all = 0; for (let y = Y0; y <= Y1; y++) all += nat(y);
   const k0 = (R - pith) / all, wide = {}; let taken = 0, rest = 0;
   for (let y = Y0; y <= Y1; y++) { if (open[y]) { wide[y] = nat(y) * k0 + ((ghost[y] ? thin : band) - nat(y) * k0) * open[y]; taken += wide[y]; } else rest += nat(y); }
   const k = (R - pith - taken) / rest, top = {}, bot = {}; let r = pith;
   for (let y = Y0; y <= Y1; y++) { bot[y] = r; r += wide[y] ?? nat(y) * k; top[y] = r; }
-  return { top, bot, open, ghost, band, pith, mid: (y) => (top[y] + bot[y]) / 2 };
+  return { top, bot, open, ghost, probe, band, pith, mid: (y) => (top[y] + bot[y]) / 2 };
+}
+// which year's ring lies at radius r from the pith (null outside the bark)
+export function yearAt(G, r, Y0, Y1, R) {
+  if (r > R) return null; if (r <= G.top[Y0]) return Y0;
+  let a = Y0, b = Y1; while (a < b) { const m = (a + b) >> 1; if (G.top[m] < r) a = m + 1; else b = m; }
+  return a;
 }
 
 // the arm of a record player: its needle rests on the newest ring. P: pivot (below the tree, to the right), L: its length, r: the ring's radius, t: 0 away .. 1 on the ring
@@ -43,7 +50,9 @@ function arm(ctx, o, r, t) {
   ctx.restore();
 }
 
-// o: { W, H, cx, cy, R, Y0, Y1, by, people: [{ who, y, w, names }], colour: 0..1, armOn: 0..1, sheen: angle or null, pivot, armLen, text: false leaves the names off (the fonts have not come yet) }
+// o: { W, H, cx, cy, R, Y0, Y1, by, people: [{ who, y, w, names }], colour: 0..1, armOn: 0..1, sheen: angle or null, pivot, armLen, text: false leaves the names off (the fonts have not come yet),
+//      armYear: the ring the needle rests on (a fraction lies between two rings), hot: { y, a } the ring under a finger, lit in its colour }
+// A person with probe: true is the ring the needle was set down on: a dark band between two lines in the ring's colour, with the year and its names.
 export function drawWe(ctx, o) {
   const { cx, cy, R, Y0, Y1 } = o, G = ringsOf(o), col = Math.max(0, Math.min(1, o.colour || 0));
   ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, o.W, o.H);
@@ -70,15 +79,27 @@ export function drawWe(ctx, o) {
   }
   ctx.globalAlpha = 1;
   for (const y of opened) {
-    if (G.ghost[y]) {      // today's name: a dark ring between two dotted lines
+    if (G.ghost[y]) {      // today's name: a dark ring between two dotted lines. The needle's ring: the same dark ring between two lines in its own colour
+      const s = swatch(y), mine = G.probe[y];
       ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = '#050505'; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
-      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, G.open[y])); if (ctx.setLineDash) ctx.setLineDash([2.2, 3]);
-      for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.lineWidth = 0.9; ctx.stroke(); }
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, G.open[y])); if (!mine && ctx.setLineDash) ctx.setLineDash([2.2, 3]);
+      for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = mine && !s.rim ? s.bg : BONE; ctx.lineWidth = mine ? 1.5 : 0.9; ctx.stroke(); }
       ctx.restore(); continue;
     }
     const s = swatch(y);
     ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.bg; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
     if (s.rim) for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = s.rim; ctx.lineWidth = 0.7; ctx.stroke(); }
+  }
+  // the ring under a finger: lit in its own colour while the needle passes
+  if (o.hot && o.hot.a > 0.01 && G.top[o.hot.y] != null) {
+    const y = o.hot.y, s = swatch(y), h = G.top[y] - G.bot[y], c = s.rim ? BONE : s.bg, a = Math.min(1, o.hot.a);
+    ctx.save();
+    if (G.open[y]) for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = a; ctx.lineWidth = 1.5; ctx.stroke(); }
+    else {
+      for (const [more, al] of [[20, 0.1], [10, 0.16], [4, 0.3]]) { ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = c; ctx.globalAlpha = al * a; ctx.lineWidth = h + more; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = c; ctx.globalAlpha = a; ctx.lineWidth = Math.max(h, 1.7); ctx.stroke();
+    }
+    ctx.restore();
   }
   // light lying across the record
   if (o.sheen != null && ctx.createConicGradient) {
@@ -92,6 +113,13 @@ export function drawWe(ctx, o) {
   const byYear = new Map(); for (const p of o.people) { if (!G.open[p.y]) continue; if (p.ghost && !G.ghost[p.y]) continue; const e = byYear.get(p.y) || { who: [], names: p.names, w: 0 }; if (p.who && !e.who.includes(p.who)) e.who.push(p.who); e.w = Math.max(e.w, p.w ?? 1); if (p.names) e.names = p.names; byYear.set(p.y, e); }
   if (o.text !== false) for (const [y, e] of byYear) {
     const s = swatch(y), g = gz(y), h = G.top[y] - G.bot[y]; if (h < 9) continue;
+    if (G.ghost[y] && G.probe[y]) {      // 1994 甲戌  중경삼림 · 프렌즈
+      const q = Math.min(11, h * 0.68), cap = q * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.1), nm = e.names || [];
+      const run = (n) => [[String(y), `${q + 3}px N9`, 0.2], [' ', `${q * 0.5}px PreBlack`, 0], [g.stem + g.branch, `${q - 1}px SerifBlack`, 0.3], ...(n ? [['   ', `${q * 0.7}px PreBlack`, 0], [nm.slice(0, n).join(' · '), `${q * 0.92}px PreBlack`, -q * 0.03]] : [])];
+      let segs = run(Math.min(2, nm.length)); if (runWidth(ctx, segs) > room) segs = run(Math.min(1, nm.length)); if (runWidth(ctx, segs) > room) segs = run(0);
+      if (runWidth(ctx, segs) <= room) { ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (e.w - 0.55) / 0.45)); arcRun(ctx, segs, cx, cy, rb, 0, BONE, { phi: -runWidth(ctx, segs) / (2 * rb) }); ctx.restore(); }
+      continue;
+    }
     if (G.ghost[y]) {      // 오늘의 이름 · 갯마을 차차차 2021
       let q = Math.min(10.5, h * 0.66); const cap = q * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.1), nm = (e.names || [''])[0];
       const run = (v, withName) => [[o.todayWord || '오늘의 이름', `${v * 0.8}px PreBlack`, 0], ...(withName ? [['  ', `${v * 0.7}px PreBlack`, 0], [nm, `${v}px PreBlack`, -v * 0.03]] : []), ['  ', `${v * 0.7}px PreBlack`, 0], [String(y), `${v + 3}px N9`, 0.2]];
@@ -107,7 +135,10 @@ export function drawWe(ctx, o) {
     arcRun(ctx, segs, cx, cy, rb, 0, s.fg, { phi: -runWidth(ctx, segs) / (2 * rb) });
     ctx.restore();
   }
-  if (o.pivot && o.armOn > 0.004 && o.armYear != null && G.top[o.armYear] != null) arm(ctx, o, G.mid(o.armYear), o.armOn);
+  if (o.pivot && o.armOn > 0.004 && o.armYear != null) {
+    const ya = Math.max(Y0, Math.min(Y1, Math.floor(o.armYear))), yb = Math.min(Y1, ya + 1), f = Math.max(0, Math.min(1, o.armYear - ya));
+    arm(ctx, o, G.mid(ya) + (G.mid(yb) - G.mid(ya)) * f, o.armOn);
+  }
   return G;
 }
 // the canvas the pages use. On a phone: 390 wide like every slice, the tree a little wider than its window.

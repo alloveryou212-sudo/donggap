@@ -68,7 +68,8 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
     find: `.find h1{font-size:2.27em;margin:.75em 0 .25em}#fq{margin:1.1em 0 .2em}#fq label{display:block;font-weight:900;font-size:.8em;margin-bottom:.2em}
 #fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.6em/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
 #fi:focus-visible{border-bottom-width:.2em;margin-bottom:-.08em}#fi::placeholder{color:inherit;opacity:.38}#fi::-webkit-search-cancel-button{-webkit-appearance:none}
-#fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:.833em}#fr:empty{display:none}`,
+#fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:.833em}#fr:empty{display:none}
+.yrs{list-style:none;margin:.7em 0 0;padding:0;border-top:var(--ln) solid}.yrs li{padding:.5em 0 .46em;border-bottom:var(--ln) solid;line-height:1.75}.yrs .yr{display:inline-block;min-width:5.6em;text-decoration:none}.yrs .yr b{font-weight:900}.yrs .kd{font-size:.8em;opacity:.78;text-decoration:none}`,
     // what to do with a ring's names (a year's page) and what only this tree shows (the first page): rows like a list of names, with a button or a field in them
     acts: `.w h3{font-weight:900;font-size:.867em;line-height:1.5;margin:1.7em 0 0}.w h3+.rows{margin-top:.5em}
 button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button.cap:focus-visible{outline:2px solid currentColor;outline-offset:3px}button.cap:active{background:var(--f);color:var(--b);border-color:var(--f)}
@@ -97,11 +98,12 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we .w{padding-top:1.05em;padding-bottom:.55em}
 .we-b{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0 0 1.45em;font-size:.8em}.we-b b{font-weight:900;font-size:1.17em}.we-b a{text-decoration:none;opacity:.82}
 .we h2{font-size:2.35em;line-height:1.1;letter-spacing:-.055em;margin:0 0 .28em}
-.we #wes{margin:0;min-height:3.3em;opacity:.86}
+.we #wes{margin:0;min-height:3.3em;opacity:.86}.we #wes .pl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.we #wes a{text-underline-offset:.16em}
 .we-cv{position:relative;width:100%;max-width:var(--cap);margin:0 auto;aspect-ratio:390/500;overflow:hidden}
 .we-cv>*{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.we-cv canvas{visibility:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}.we.on .we-cv canvas{visibility:visible}.we.on .we-still{display:none}
+.we-cv canvas{visibility:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;outline:0}.we-cv canvas:focus-visible{outline:2px solid #F2EEE4;outline-offset:-6px}.we.on .we-cv canvas{visibility:visible}.we.on .we-still{display:none}
 .we .we-sheet .w{padding-top:.85em;padding-bottom:2.3em}
+.we .we-probe{margin:.1em 0 1.05em}.we .we-hint{margin:0 0 1.15em;opacity:.72}
 #weq{display:block;font-weight:900;font-size:1.267em;letter-spacing:-.03em;line-height:1.3;margin:0 0 .5em}
 .we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.36em;margin:0 0 .5em}.we-chips .cap{padding-left:.82em;padding-right:.82em}
 .we-chips .cap[aria-pressed=true]{background:var(--f);color:var(--b);border-color:var(--f)}
@@ -125,6 +127,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-qh{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0 0 .45em;font-size:.8em}.we-qh b{font-weight:900}
 .we-qn{margin:0 0 .6em}.we-qn .nm{display:block;font-weight:900;font-size:1.6em;letter-spacing:-.04em;line-height:1.25;text-wrap:balance}.we-qn span{font-size:.867em}
 #wqo{margin:0 0 .6em}#wqo .cap:disabled{cursor:default;opacity:1}#wqo .cap:disabled:not(.on){background:none;color:inherit;border-color:currentColor;opacity:.5}#wqo .cap.off{text-decoration:line-through;text-decoration-thickness:.09em}
+.we-odd .nm a{text-decoration:none}.we-odd .we-qh a{text-decoration:none}.we-odd .keep{margin:.75em 0 .2em}
 .we-quiz .st{margin:.1em 0 .1em;font-size:.933em;line-height:1.6}.we-quiz .keep{margin:.7em 0 .7em}.we-quiz .small{margin:0;opacity:.8}
 #wex h3{font-weight:900;font-size:1em;margin:1.7em 0 0}.we.on #wex{display:none}
 .w .we-priv{margin:1.6em 0 0;opacity:.72}.we .st{font-weight:900}

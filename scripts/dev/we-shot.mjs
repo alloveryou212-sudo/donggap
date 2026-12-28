@@ -14,6 +14,13 @@ const states = {
   half: { people: [{ ...fam[2], w: 0.5 }], colour: 0.5, sheen: 1.4, armOn: 0.5, armYear: 1984 },
   one: { people: [fam[2]], colour: 0, sheen: 2.2, armOn: 1, armYear: 1984 },
   five: { people: fam, colour: 0, sheen: 3, armOn: 1, armYear: 2016 },
+  // the needle: passing over 1994 with a finger, set down on 1994 (its ring open), set down beside a family, and on the tree in its colours
+  hot: { people: fam, colour: 0, sheen: 3, armOn: 1, armYear: 1994, hot: { y: 1994, a: 1 } },
+  hotBlack: { people: fam, colour: 0, sheen: 3, armOn: 1, armYear: 1973, hot: { y: 1973, a: 1 } },
+  probe: { people: [...fam, { who: '', y: 1994, w: 1, ghost: true, probe: true, names: ['중경삼림', '프렌즈'] }], colour: 0, sheen: 3, armOn: 1, armYear: 1994 },
+  probeBlack: { people: [...fam, { who: '', y: 1972, w: 1, ghost: true, probe: true, names: ['대부', '유재석'] }], colour: 0, sheen: 3, armOn: 1, armYear: 1972 },
+  probeAlone: { people: [{ who: '', y: 1997, w: 1, ghost: true, probe: true, names: ['넷플릭스', '원피스'] }], colour: 1, sheen: 0.6, armOn: 1, armYear: 1997 },
+  hotAlone: { people: [], colour: 1, sheen: 0.6, armOn: 1, armYear: 1950, hot: { y: 1950, a: 1 } },
   eight: { people: [...fam, { who: '할머니', y: 1932, w: 1 }, { who: '동생', y: 1988, w: 1 }, { who: '친구', y: 1992, w: 1 }, { who: '조카', y: 2021, w: 1 }], colour: 0, armOn: 1, armYear: 2021 },
 };
 for (const [vn, V] of [['', WE_VIEW], ['-wide', WE_WIDE]]) for (const [name, st] of Object.entries(states)) {

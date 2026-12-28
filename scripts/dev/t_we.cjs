@@ -75,12 +75,30 @@ async function open(hash = '', store = {}, opt = {}) {
   { const P = await open('#we=%3Cb%3E.1984-x.1700-..-%EC%95%84.20a6-' + 'a.1990-'.repeat(12)); ok('a broken or stuffed link is cut down to what a tree can hold', P.state().people.length <= 8 && P.state().people.every((p) => p.y >= 1900 && p.y <= 2026 && !/[<>]/.test(p.who)), JSON.stringify(P.state().people)); P.w.close(); }
   // 10. reduced motion: the example stands at once
   { const P = await open('', {}, { still: true }); await sleep(120); ok('reduced motion: the example stands without moving', P.state().mode === 'ex' && P.state().people.length === 5); P.w.close(); }
+  // 10b. the needle: set down on a ring it reads that year; the ring can be opened, made somebody's, or left
+  { const P = await open('', { 'dg-we': '%EB%82%98.1984' });
+    ok('first HTML: the canvas is the needle (a slider over the years) and a line says the tree can be touched', P.$('#we canvas').getAttribute('role') === 'slider' && P.$('#we canvas').getAttribute('tabindex') === '0' && /짚거나 쓸어/.test(P.text('#wei')) && P.shown('#wei') && !P.shown('#wep'), P.text('#wei'));
+    P.w.DG_WE.read(1994); const s = P.state();
+    ok('needle on 1994: the heading reads the year and its animal, the line under it how many names were born then and the first of them', s.probe === 1994 && P.text('#weh') === '1994년, 푸른 개의 해' && /^갑술년 개띠 · 이 해에 태어난 이름 \d+개.+외 \d+개$/.test(P.text('#wes')) && !!P.d.querySelector('#wes a[href^="./n/"]') && P.$('#we').dataset.read === '1994', `${P.text('#weh')} / ${P.text('#wes')}`);
+    ok('needle on 1994: the ring can be opened or made the next person\'s, and the hint steps aside', P.shown('#wep') && P.$('#wepo').getAttribute('href') === './y/1994/' && P.text('#wepo') === '1994년 나이테 열기' && P.text('[data-act="stand"]') === '이 해에 엄마 세우기' && !P.shown('#wei'), P.text('#wep'));
+    ok('needle on 1994: the canvas says where it rests, in words', /^1994년 갑술년 개띠, 이 해에 태어난 이름 \d+개$/.test(P.$('#we canvas').getAttribute('aria-valuetext')) && P.$('#we canvas').getAttribute('aria-valuenow') === '1994', P.$('#we canvas').getAttribute('aria-valuetext'));
+    await P.click(P.d.querySelector('[data-who="짝"]')); ok('another role: the button follows', P.text('[data-act="stand"]') === '이 해에 짝 세우기', P.text('[data-act="stand"]'));
+    P.$('#we canvas').dispatchEvent(new P.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); await sleep(20);
+    ok('→ on the canvas: the needle moves one ring out', P.state().probe === 1995 && /^1995년, /.test(P.text('#weh')), P.text('#weh'));
+    P.$('#we canvas').dispatchEvent(new P.w.KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true })); await sleep(20);
+    ok('PageDown: ten rings in', P.state().probe === 1985, String(P.state().probe));
+    await P.click('[data-act="stand"]');
+    ok('세우기: 짝 stands on that ring, the needle stops reading, and the tree is kept', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1985 }]) && P.state().probe === null && P.text('#weh') === '우리 나이테' && !P.shown('#wep') && P.shown('#wei') && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%A7%9D.1985', JSON.stringify(P.state()));
+    let empty = 0; for (let y = 1900; y <= 2026 && !empty; y++) { P.w.DG_WE.read(y); if (!/이 해에 태어난 이름/.test(P.text('#wes'))) empty = y; }
+    ok('a ring without a name: the needle says so', !empty || /띠이 나이테에는 아직 이름이 없습니다$/.test(P.text('#wes').replace(/ /g, '').replace('띠이나이테에는아직이름이없습니다', '띠이 나이테에는 아직 이름이 없습니다')), `${empty}: ${P.text('#wes')}`);
+    await P.click('[data-act="lift"]'); ok('바늘 올리기: the heading is the tree\'s again', P.state().probe === null && P.text('#weh') === '우리 나이테' && !P.shown('#wep'), P.text('#weh'));
+    P.w.DG_WE.read(2000); P.$('#we canvas').dispatchEvent(new P.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(20); ok('Esc lifts the needle too', P.state().probe === null); }
   // 11. 하루 한 문제
   { const P = await open('', { 'dg-we': '%EB%82%98.1984-%EC%A7%9D.1988' }); const q0 = P.state().quiz, opts = [...P.d.querySelectorAll('#wqo [data-y]')];
     ok('today\'s question stands with a name and four years, one of them its own', !!q0 && opts.length === 4 && q0.opts.includes(q0.y) && q0.done === null && P.text('#wqn') === q0.n && new Set(q0.opts).size === 4, JSON.stringify(q0));
     ok('before an answer: no result yet, and the line says what to do', !P.shown('#wqr') && /네 해 가운데 하나/.test(P.text('#wqs')));
     const wrong = opts.find((b) => +b.dataset.y !== q0.y); await P.click(wrong); const q1 = P.state().quiz, kept = JSON.parse(P.w.localStorage.getItem('dg-q'));
-    ok('a wrong year: it says so with the right one, tells whose ring is nearest, and keeps the answer', q1.done === +wrong.dataset.y && /^아깝습니다\. \d{4}년(에 태어났습니다| .+입니다)\. 우리 나무/.test(P.text('#wqr')) && kept.p === +wrong.dataset.y && kept.s === 1, P.text('#wqr'));
+    ok('a wrong year: it says so with the right one, tells whose ring is nearest, and keeps the answer', q1.done === +wrong.dataset.y && /^아깝습니다\. \d{4}년에 [^.]+니다\. ([^.]+ 동갑입니다\. )?우리 나무/.test(P.text('#wqr')) && kept.p === +wrong.dataset.y && kept.s === 1, P.text('#wqr'));
     ok('after the answer: the years no longer take a press, the right one is marked, and there are two things to open', [...P.d.querySelectorAll('#wqo [data-y]')].every((b) => b.disabled) && P.d.querySelector('#wqo .on').dataset.y === String(q0.y) && P.d.querySelectorAll('#wqa a').length === 2 && !!P.d.querySelector(`#wqa a[href="./y/${q0.y}/"]`) && fs.existsSync(path.join(DIR, decodeURIComponent(P.d.querySelector('#wqa a').getAttribute('href')), 'index.html')), P.text('#wqa'));
     ok('first day: the line says a new name comes tomorrow', /^내일 새 이름이 옵니다\.$/.test(P.text('#wqs')), P.text('#wqs'));
     await P.click(opts[0]); ok('a second press changes nothing', P.state().quiz.done === +wrong.dataset.y); P.w.close(); }

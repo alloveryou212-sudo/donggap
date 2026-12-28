@@ -5,6 +5,7 @@ export const tpl = (text, o) => text.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const closed = (w) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 !== 0 : /[013678]$/.test(w); };      // ends in a consonant: 짝과, 엄마와
 export const wa = (w) => w + (closed(w) ? '과' : '와');
 export const eun = (w) => w + (closed(w) ? '은' : '는');
+export const ga = (w) => w + (closed(w) ? '이' : '가');
 // people: [{ who, y }]; say: the sentences; by: names on each ring from Y0 on; now: this year. Returns [[weight, year, year, sentence]]: the three closest ties, then how far the tree's ends stand apart.
 export function findsOf(people, say, by, Y0, now) {
   const out = [];
@@ -42,4 +43,17 @@ export function quizOf(date, list, Y1) {
 export function nearest(people, year) {
   let best = null; for (const p of people) { const d = year - p.y; if (!best || Math.abs(d) < Math.abs(best.d)) best = { who: p.who, y: p.y, d }; }
   return best;
+}
+// 뜻밖의 동갑: other names on the quiz list born the same year as today's name, one of each other kind first (a film beside a person, not two films)
+export function matesOf(list, q, max = 2) {
+  const same = list.filter((x) => x[2] === q.y && x[1] !== q.id), out = [], kinds = new Set([q.k]);
+  for (const x of same) if (!kinds.has(x[3])) { kinds.add(x[3]); out.push(x); }
+  for (const x of same) if (out.length < max && !out.includes(x) && x[3] !== q.k) out.push(x);
+  return out.slice(0, max).map((x) => x[0]);
+}
+// 오늘의 뜻밖의 동갑: one ring a day where first-ranked names of different kinds stand together. list: [[year, [name, id, kind], [name, id, kind]], ..]
+export function oddOf(date, list) {
+  if (!list || !list.length) return null;
+  const [yy, mm, dd] = date.split('-').map(Number), dayNo = Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000);
+  const [y, a, b] = list[((dayNo % list.length) + list.length) % list.length]; return { y, a, b };
 }
