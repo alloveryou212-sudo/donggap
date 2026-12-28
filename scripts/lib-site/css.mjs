@@ -28,7 +28,8 @@ main,.foot{overflow:hidden}@supports (overflow:clip){main,.foot{overflow:visible
 .w p{margin:0 0 .8em}.w .lead{font-size:1.033em}.w .small{font-size:max(.833em,12px)}
 .bar{display:flex;justify-content:space-between;align-items:baseline;gap:.8em;font-size:max(.8em,12px)}.bar a{text-decoration:none}.bar b{font-weight:900;font-size:1.17em}.bar .mk{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.17em;margin-right:.4em}
 .cap,.kc>li>a,.kc>li>span{display:inline-block;box-sizing:border-box;min-height:2.3em;padding:.36em 1em .4em;border:var(--ln) solid;border-radius:99em;font-weight:900;font-size:.867em;line-height:1.5;text-decoration:none;white-space:nowrap}
-.cap::before,.kc>li>a::before{top:-8px;bottom:-8px}.kc [aria-current],.cap.on{background:var(--f);color:var(--b);border-color:var(--f)}
+.cap::before,.kc>li>a::before{top:-8px;bottom:-8px}
+button.cap{position:relative}button.cap::before{content:"";position:absolute;left:0;right:0}.kc [aria-current],.cap.on{background:var(--f);color:var(--b);border-color:var(--f)}
 details.fold{margin:1.1em 0 0}details.fold>summary{cursor:pointer;width:fit-content;font-weight:900;font-size:.9em;padding:.9em 0}details.fold>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 .foot{border-top:var(--ln) solid}.foot .w{padding-top:1.25em;padding-bottom:2.4em}.foot .bar{margin-bottom:1.15em}
 .rn{display:flex;flex-wrap:wrap;gap:.5em;margin:0 0 .95em}
