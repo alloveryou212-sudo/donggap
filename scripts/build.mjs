@@ -17,7 +17,7 @@ import { createCard, CW, CH } from '../src/core/screens/card.js';
 import { createName } from '../src/core/screens/name.js';
 import { buildModel, byGanada, lowerMedian } from '../src/core/model.js';
 import { gz, PAL, INK, BONE, numCount, STEMS, BRANCHES, STEMS_KO, BRANCHES_KO, ANIMALS, ELEMENTS } from '../src/core/ganzhi.js';
-import { ringsOf, swatch, WE_VIEW, NIGHT } from '../src/core/we-draw.js';
+import { ringsOf, swatch, drawWe, WE_VIEW, WE_WIDE, NIGHT } from '../src/core/we-draw.js';
 import { findsOf, quizOf, oddOf, wa, ga } from '../src/core/we-finds.js';
 import { siteCss, faceOf } from './lib-site/css.mjs';
 
@@ -140,7 +140,9 @@ function wire(svg, bg) {
 // The brand, the source and the neighbouring rings are drawn again at the top of every slice. For the Tab key and for a screen reader each is one stop, the first.
 function oneStop(body) { const seen = new Set(); return body.replace(/<a (href="[^"]*" aria-label="[^"]*")/g, (m, k) => (seen.has(k) ? `<a tabindex="-1" aria-hidden="true" ${k}` : (seen.add(k), m))); }
 const abs = (p) => (SITE ? SITE + encodeURI(p) : null);      // a page's full address, once the site has one
+const PAGES = [];      // every page as it was written: its address, title, description and link picture (the about page and the pages report read it)
 function page({ root, pathname, title, desc, bg, fg, body, og, css = [], ld = null, noindex = false, head = '', theme = null }) {
+  PAGES.push({ pathname, title, desc, og, noindex });
   body = oneStop(body);
   const canonical = noindex ? null : abs(pathname), ogUrl = og ? (SITE ? SITE + og : root + og) : null;
   return `<!DOCTYPE html>
@@ -158,6 +160,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-co
 <meta property="og:description" content="${esc(desc)}">
 ${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(title)}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n` : ''}<link rel="icon" href="${root}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
+<link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preload" href="${root}fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/dg-serif-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}fonts/dg-digits-900.woff2" as="font" type="font/woff2" crossorigin>
@@ -265,7 +268,7 @@ const FOUND = (() => {
   const mates = [...byRing].filter(([, xs]) => new Set(xs.map((x) => x.k)).size >= 2).sort((p, q) => p[0] - q[0]).map(([y, xs]) => ({ y, names: xs.slice().sort((p, q) => kindNo(p.k) - kindNo(q.k) || byGanada(p, q)) }));
   const shortFirst = (p, q) => [...p.n].length - [...q.n].length || kindNo(p.k) - kindNo(q.k) || byGanada(p, q);
   const works = (m) => m.names.filter((x) => WORKS_K.has(x.k) && hanShort(x)).sort(shortFirst), person = (m) => m.names.find((x) => x.k === '사람' && hanShort(x));
-  const pairOf = (m) => { const w = works(m), p = person(m), other = w.find((x) => x.k !== (w[0] || {}).k) || m.names.find((x) => x !== w[0] && x.k !== (w[0] || m.names[0]).k && hanShort(x)) || m.names.find((x) => x.k !== (w[0] || m.names[0]).k); const a = w[0] || m.names[0]; return [a, p && p !== a ? p : other || m.names.find((x) => x !== a)]; };      // the two names of a ring that are said first
+  const pairOf = (m) => { const w = works(m), p = person(m), other = w.find((x) => x.k !== (w[0] || {}).k) || m.names.slice().sort(shortFirst).find((x) => x !== w[0] && x.k !== (w[0] || m.names[0]).k && hanShort(x)) || m.names.find((x) => x.k !== (w[0] || m.names[0]).k); const a = w[0] || m.names[0]; return [a, p && p !== a ? p : other || m.names.find((x) => x !== a)]; };      // the two names of a ring that are said first
   const withPerson = mates.find((m) => works(m).length && person(m)) || null, twoWorks = mates.find((m) => m !== withPerson && new Set(works(m).map((x) => x.k)).size >= 2) || null;
   const kindsOn = (m) => new Set(m.names.map((x) => x.k)).size, mixed = mates.slice().sort((p, q) => kindsOn(q) - kindsOn(p) || q.names.length - p.names.length || q.y - p.y)[0] || null;      // the ring where the most kinds meet
   // 5. the twelve animals: how many names each holds, and its best-ranked names
@@ -304,7 +307,7 @@ ${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>$
 <p class="small" style="margin-top:1.6em">세는 법: 나무에 선 이름은 GenRank ${WEEK} 순위에 오른 이름 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 이름입니다. 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 숫자에도 들어 있지 않습니다. 순위는 AI가 답에서 추천한 순위이며 품질이나 판매 순위가 아닙니다.</p>`;
   const title = `이 나무에서만 보이는 것: AI 추천 1위 ${N(F.firsts.length)}개의 나이 | 동갑내기`, desc = `AI 추천 순위에 태어난 해를 붙여 센 다섯 가지. ${F.mates.length ? `갈래가 다른 1위끼리 동갑인 해가 ${N(F.mates.length)}해, ` : ''}분야 1위 ${N(F.firsts.length)}개 가운데 ${F.yMax + 1}년 이후에 태어난 이름은 0개, 이번 주에 새로 추천된 ${N(F.fresh.length)}개 가운데 올해 태어난 이름은 ${N(F.thisYear.length)}개. ${DESC_TAIL}`;
   const body = `<main data-page="이 나무에서만 보이는 것">\n${doc(inner, { cls: 'find', style: 'padding-top:1.25em' })}\n</main>\n${footer(root, { cur: 'found' })}`;
-  write('found/index.html', page({ root, pathname: 'found/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이 나무에서만 보이는 것', 'found/']])) }));
+  write('found/index.html', page({ root, pathname: 'found/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'found/og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이 나무에서만 보이는 것', 'found/']])) }));
 }
 
 // ---------- 우리 나이테: the first block of the first page. One tree at night; a visitor puts people on it, one year each (src/core/we-app.js).
@@ -356,7 +359,7 @@ function weBlock(root, chg) {
   for (const [n, , , k, b] of quiz) { use('pk', n); use('ps', k + b); }
   // 오늘의 뜻밖의 동갑: the rings where first-ranked names of different kinds meet, with the two names each one says first
   // The days walk along the rings whose two names are both written in 한글 and short enough to be said (대부 · 유재석); with too few of those, along all of them.
-  const sayable = (x) => /^[가-힣0-9 ]+$/.test(x.n) && [...x.n].length <= 10, pairs = FOUND.mates.map((m) => [m.y, ...FOUND.pairOf(m)]), good = pairs.filter(([, a, b]) => sayable(a) && sayable(b));
+  const sayable = (x) => /^[가-힣0-9 ]+$/.test(x.n) && [...x.n].length <= 10, pairs = FOUND.mates.map((m) => [m.y, ...FOUND.pairOf(m)]), told = (x) => WORKS_K.has(x.k) || x.k === '사람', good = pairs.filter(([, a, b]) => sayable(a) && sayable(b) && (told(a) || told(b)));      // and one of the two is a film, show, book, comic, game, act or person
   const odd = (good.length >= 5 ? good : pairs).map(([y, a, b]) => [y, [a.n, a.id, a.k], [b.n, b.id, b.k]]);
   for (const [, a, b] of odd) { use('pk', a[0] + b[0]); use('ps', a[0] + b[0] + a[2] + b[2]); }
   WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, mates: FOUND.mates.length, site: SITE_HOST || arg('share-site', '') };      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
@@ -409,7 +412,7 @@ function homePage() {
   const root = './', U = { ...urls(root), kinds: '#kinds' }, g = gz(Y1);
   const a = new SvgCtx(mc); Home.drawHome(a, U);
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
-  const title = '동갑내기 同甲: AI가 추천한 영화·책·사람·앱을 태어난 해의 나이테에', desc = `이번 주에 AI가 추천한 이름 가운데 태어난 해를 찾은 ${N(model.total)}개를 나이테에 세웠습니다. 같은 나이테에 선 이름이 동갑입니다. 몇 년생인지 넣으면 나와 동갑인 영화, 책, 사람, 앱이 나옵니다. 생일 전날 밤, 생일인 사람과 동갑인 이름을 골라 카드에 담아 보냅니다. ${DESC_TAIL}`;
+  const title = '동갑내기 同甲: AI가 추천한 영화·책·사람·앱을 태어난 해의 나이테에', desc = `식구와 친구를 태어난 해의 나이테에 세우면, 이번 주에 AI가 추천한 이름 ${N(model.total)}개 가운데 누가 우리와 동갑인지 보입니다. 나무를 짚으면 바늘이 그 해에 태어난 영화, 책, 사람, 앱을 읽어 주고, 날마다 한 문제와 뜻밖의 동갑이 바뀝니다. 생일 전날 밤에는 동갑인 이름을 카드에 담아 보냅니다. ${DESC_TAIL}`;
   const young = [...model.kinds].sort((p, q) => q.median - p.median || q.count - p.count);
   const chg = {}; if (SINCE) { for (const x of model.names) if (x.new && x.y >= model.Y0) (chg[x.y] = chg[x.y] || [0, 0])[0]++; for (const x of LEFT) if (x.y >= model.Y0 && x.y <= Y1) (chg[x.y] = chg[x.y] || [0, 0])[1]++; }      // on each ring: names new this week, names that left
   // beside each kind: its best-ranked name this week (among equals, the one from the kind's fullest GenRank category), with the page on GenRank that the rank comes from
@@ -590,11 +593,24 @@ function aboutPage() {
     nWd: N(wd), nBox: N(box), nPage: N(opened.length), nPageWiki: N(wiki), circa: N(model.names.filter((x) => x.c).length),
     issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주십시오. 근거를 확인해 고치겠습니다.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주십시오.',
     repo: REPO ? `<p>코드와 자료는 <a class="x" href="${esc(REPO)}" target="_blank" rel="noopener">GitHub 저장소</a>에 있습니다.</p>` : '',
+    ...(() => {      // the pages of this site, as they were written: how many of each kind, and one of each with its title and link picture
+      const P = (at) => PAGES.find((x) => x.pathname === at), kind0 = model.kinds[0], nm = model.names.filter((x) => x.r === 1 && x.y >= model.Y0 && WORKS_K.has(x.k)).sort((p, q) => [...p.n].length - [...q.n].length || byGanada(p, q))[0] || model.names[0];
+      const exY = model.namesOf[1998] ? 1998 : Y1, emptyY = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).find((y) => !L.cnt(y));
+      const row = (at, words, n) => { const x = P(at); return x ? `<li><a href="${root}${at}">${esc(words)}</a>${n ? ` <span class="n">${N(n)}</span>쪽` : ''}<span class="tt">${esc(x.title)}</span></li>` : ''; };
+      const pic = (at, alt) => { const x = P(at); return x && x.og && !has('no-images') ? `<figure><img src="${root}${x.og}" width="1200" height="630" loading="lazy" decoding="async" alt="${esc(alt)}"><figcaption>${esc(alt)}</figcaption></figure>` : ''; };
+      return {
+        pages: N(PAGES.filter((x) => !x.noindex).length + 1), titles: N(new Set(PAGES.map((x) => x.title)).size), pics: N(new Set(PAGES.filter((x) => x.og).map((x) => x.og)).size + 1),
+        pgList: [row('', '첫 화면 /', 0), row(`y/${exY}/`, `해마다 /y/${exY}/`, Y1 - model.Y0 + 1), row(`k/${kind0.key}/`, `갈래마다 /k/${kind0.key}/`, model.kinds.length), row(`n/${nm.id}/`, `이름마다 /n/${nm.id}/`, model.names.length), row('found/', '발견 /found/', 0), row('find/', '이름 찾기 /find/', 0), row('pith/', '고갱이 /pith/', 0)].join(''),
+        pgPics: [pic('', '첫 화면의 공유 그림'), pic(`y/${exY}/`, `${exY}년 나이테의 공유 그림`), pic(`k/${kind0.key}/`, `${kind0.k} 갈래의 공유 그림`), pic('found/', '발견 쪽의 공유 그림')].join(''),
+        emptyRing: emptyY ? `<a id="er" href="${root}y/${emptyY}/"><span class="n">${emptyY}</span>년 나이테</a>처럼 이름이 없는 나이테는 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.` : '이름이 없는 나이테가 생기면 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.',
+        sitemap: SITE ? ` 모든 주소는 <a href="${root}sitemap.xml">sitemap.xml</a>에 있습니다.` : '',
+      };
+    })(),
   };
   const src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => vals[k] ?? '');
   const title = '만든 방법: 무엇을 어떻게 세웠나 | 동갑내기', desc = '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테의 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.';
   const body = `<main data-page="만든 방법">\n${h1('만든 방법: 동갑내기는 무엇을 어떻게 세웠나')}${slice(hero.ctx.toString(), hero.h, '만든 방법: 나이테 한 테가 말하는 것', 'about', g0.pal.bg)}${band(BONE, INK, doc(src, { id: 'text' }))}\n</main>\n${footer(root, { cur: 'about', index: true })}`;
-  write('about/index.html', page({ root, pathname: 'about/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['yx'], ld: ldOf(crumbs([['동갑내기', ''], ['만든 방법', 'about/']]), { '@type': 'AboutPage', name: title, description: desc, inLanguage: 'ko', isBasedOn: SRC, ...(SITE ? { url: abs('about/'), isPartOf: { '@id': SITE + '#site' } } : {}) }) }));
+  write('about/index.html', page({ root, pathname: 'about/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['yx', 'about'], ld: ldOf(crumbs([['동갑내기', ''], ['만든 방법', 'about/']]), { '@type': 'AboutPage', name: title, description: desc, inLanguage: 'ko', isBasedOn: SRC, ...(SITE ? { url: abs('about/'), isPartOf: { '@id': SITE + '#site' } } : {}) }) }));
 }
 // 이름 찾기: one field over every name on the tree, the year index, the ten kinds. The names come in one small file, fetched when the field is first touched.
 function findPage() {
@@ -690,7 +706,31 @@ function linkPicture(svg, want, bg, draw, lead, until) {
   keptArrows++; return paint(windowOn(svg, want, lead, until, true));
 }
 function images() {
-  { const a = new SvgCtx(mc); Home.drawHome(a, {}); write('og.png', linkPicture(a.toString(), 440, gz(Y1).pal.bg, (ctx) => Home.drawHome(ctx, {}), 16)); }
+  // the first page's link picture: the night tree with the example family on it, the needle on the newest ring, and what the page is in three lines
+  write('og.png', png(1200, 630, 1, (ctx) => {
+    const V = WE_WIDE, k = 630 / V.H;
+    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, 1200, 630);
+    ctx.save(); ctx.translate(1200 - V.W * k + 34, 0); ctx.scale(k, k);
+    drawWe(ctx, { ...V, Y0: WE_DATA.Y0, Y1: WE_DATA.Y1, by: WE_DATA.by, people: WE_EX.map(([who, y]) => ({ who, y, w: 1, names: (WE_DATA.top[y] || []).slice(0, 2).map((t) => t[0]) })), colour: 0, armOn: 1, armYear: WE_EX[WE_EX.length - 1][1], sheen: 3 });
+    ctx.restore();
+    const g = ctx.createLinearGradient(520, 0, 640, 0); g.addColorStop(0, NIGHT); g.addColorStop(1, 'rgba(11,10,9,0)'); ctx.fillStyle = g; ctx.fillRect(520, 0, 120, 630); ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, 520, 630);
+    ctx.fillStyle = BONE; ctx.textBaseline = 'alphabetic';
+    ctx.font = '34px "Pretendard 900"'; ctx.fillText('동갑내기', 64, 96); const bw = ctx.measureText('동갑내기').width; ctx.font = '36px "Noto Serif KR 900"'; ctx.fillText('同甲', 64 + bw + 12, 97);
+    ctx.font = '104px "Pretendard 900"'; ctx.fillText('우리', 60, 300); ctx.fillText('나이테', 60, 414);
+    ctx.font = '30px "Pretendard 600"'; ctx.globalAlpha = 0.9; ctx.fillText('식구와 친구를 한 나무에', 64, 488); ctx.fillText(`AI가 추천한 이름 ${N(model.total)}개와 함께`, 64, 530);
+    ctx.font = '22px "Pretendard 600"'; ctx.globalAlpha = 0.7; ctx.fillText(`출처: GenRank.com · ${WEEK}`, 64, 584); ctx.globalAlpha = 1;
+  }));
+  // found/: the count that only this tree shows, with the names behind it
+  if (FOUND.mates.length) write('found/og.png', png(1200, 630, 1, (ctx) => {
+    const g0 = gz(Y1), m = FOUND.withPerson || FOUND.mates[0], [a, b] = FOUND.pairOf(m);
+    ctx.fillStyle = g0.pal.bg; ctx.fillRect(0, 0, 1200, 630); ctx.fillStyle = g0.pal.fg; ctx.textBaseline = 'alphabetic';
+    ctx.font = '34px "Pretendard 900"'; ctx.fillText('동갑내기', 64, 96); const bw = ctx.measureText('동갑내기').width; ctx.font = '36px "Noto Serif KR 900"'; ctx.fillText('同甲', 64 + bw + 12, 97);
+    ctx.font = '300px "Sofia Sans Extra Condensed 900"'; const num = String(FOUND.mates.length); ctx.fillText(num, 52, 400); const nw = ctx.measureText(num).width;
+    ctx.font = '120px "Pretendard 900"'; ctx.fillText('해', 52 + nw + 14, 396);
+    ctx.font = '50px "Pretendard 900"'; ctx.fillText('갈래가 다른 AI 추천 1위끼리 동갑', 64, 478);
+    ctx.font = '34px "Pretendard 600"'; ctx.fillText(`${m.y}년 나이테: ${a.n} · ${b.n}`, 64, 536);
+    ctx.font = '22px "Pretendard 600"'; ctx.globalAlpha = 0.75; ctx.fillText(`출처: GenRank.com · ${WEEK}`, 64, 588); ctx.globalAlpha = 1;
+  }));
   for (const kind of model.kinds) { const a = new SvgCtx(mc); Kind.drawKind(a, kind, {}); write(`k/${kind.key}/og.png`, linkPicture(a.toString(), 400, gz(Y1).pal.bg, (ctx) => Kind.drawKind(ctx, kind, {}), 16)); }
   for (let y = model.Y0; y <= Y1; y++) {
     const a = new SvgCtx(mc); Yr.drawHero(a, y, {});
@@ -749,13 +789,17 @@ homePage();
 for (let y = model.Y0; y <= Y1; y++) yearPage(y);
 for (const kind of model.kinds) kindPage(kind);
 for (const it of model.names) namePage(it);
-pithPage(); aboutPage(); findPage(); foundPage(); notFound();
+pithPage(); findPage(); foundPage(); aboutPage(); notFound();
 if (!has('no-images')) images();
 for (const f of fs.readdirSync(path.join(ROOT, 'src/client'))) write(`js/${f}`, fs.readFileSync(path.join(ROOT, 'src/client', f)));
 write('js/card.js', cardBundle());
 write('js/we.js', weBundle());
 daysFile();
 for (let y = model.Y0; y <= Y1; y++) { const P = pickOf(y); write(`y/${y}/pick.js`, `self.DG_PICK&&DG_PICK(${JSON.stringify(P ? P.data : { year: y, k: 0, names: [] })});\n`); }      // what the first page asks for when it shows this ring
+// the mark as an app's icon (the five rings on bone, with room round them for a round mask), and the manifest that lets a phone keep the site on its home screen
+{ const mark = (size) => png(size, size, 1, (ctx) => { const k = size / 180 * 0.86, c = size / 2; ctx.fillStyle = BONE; ctx.fillRect(0, 0, size, size); for (const [r, col] of [[72, PAL[1].bg], [58, PAL[0].bg], [45, PAL[2].bg], [31, PAL[3].bg], [16, PAL[4].bg]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(c, c, r * k, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = PAL[4].bg; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(c, c, 31 * k, 0, Math.PI * 2); ctx.stroke(); });
+  write('icon-192.png', mark(192)); write('icon-512.png', mark(512));
+  write('manifest.webmanifest', JSON.stringify({ name: '동갑내기 同甲', short_name: '동갑내기', description: 'AI가 추천한 이름을 태어난 해의 나이테에 세웁니다. 출처: GenRank.com', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: NIGHT, theme_color: NIGHT, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }) + '\n'); }
 write('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${RINGS}</svg>`);
 write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}sitemap.xml\n` : ''}`);
 if (SITE) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.filter((f) => f.endsWith('index.html')).map((f) => `<url><loc>${esc(SITE + encodeURI(f.replace(/index\.html$/, '')))}</loc><lastmod>${model.week.start}</lastmod></url>`).join('\n')}\n</urlset>\n`);

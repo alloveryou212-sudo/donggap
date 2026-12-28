@@ -715,7 +715,72 @@ async function tree(dev, d, browser) {
     const got = await page.evaluate(() => ({ res: document.querySelector('#wqr').textContent, next: document.querySelector('#wqs').textContent, links: [...document.querySelectorAll('#wqa a')].map((a) => a.getAttribute('href')), marked: document.querySelector('#wqo .on') && document.querySelector('#wqo .on').dataset.y, off: document.querySelectorAll('#wqo [data-y]:disabled').length }));
     fs.writeFileSync(path.join(OUT, dev, 'we-7-question-answered.jpg'), await box.screenshot({ type: 'jpeg', quality: 82 })); await page.evaluate(() => scrollTo(0, 0)); await sleep(200); await pic('we-7-tree-with-todays-name.jpg');
     await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); const q1 = (await state()).quiz;
-    return { pass: q0.opts.length === 4 && /^아깝습니다\. \d{4}년(에 태어났습니다| .+입니다)\. 우리 나무/.test(got.res) && got.marked === String(q0.y) && got.off === 4 && got.links.length === 2 && q1.done !== null && q1.days === 1, got: { name: q0.n, opts: q0.opts, ...got, afterReload: q1 } };
+    return { pass: q0.opts.length === 4 && /^아깝습니다\. \d{4}년에 [^.]+니다\. ([^.]+ 동갑입니다\. )?우리 나무/.test(got.res) && got.marked === String(q0.y) && got.off === 4 && got.links.length === 2 && q1.done !== null && q1.days === 1, got: { name: q0.n, opts: q0.opts, ...got, afterReload: q1 } };
+  });
+  // ---------- the needle: a finger (or the pointer) on the tree moves it, and it reads the ring it rests on
+  const ringPoint = (y, deg = 90) => page.evaluate(([yy, a]) => { const g = self.DG_WE.ring(yy), b = document.querySelector('#we canvas').getBoundingClientRect(), k = b.width / g.W; return { x: b.left + (g.cx + g.r * Math.cos(a * Math.PI / 180)) * k, y: b.top + (g.cy + g.r * Math.sin(a * Math.PI / 180)) * k, inView: b.top >= 0 && b.bottom <= innerHeight + 1 }; }, [y, deg]);
+  await step('바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens', async () => {
+    await page.evaluate(() => { localStorage.setItem('dg-we', ['나.1984', '짝.1988', '엄마.1960'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-')); });
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await page.evaluate(() => scrollTo(0, 0)); await sleep(300);
+    const hint = await page.evaluate(() => ({ text: document.querySelector('#wei').textContent, shown: !document.querySelector('#wei').hidden, role: document.querySelector('#we canvas').getAttribute('role'), touch: getComputedStyle(document.querySelector('#we canvas')).touchAction }));
+    const at = await ringPoint(1994); if (d.mobile) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y); await sleep(1200);
+    const s = await state(), got = await page.evaluate(() => ({ head: document.querySelector('#weh').textContent, line: document.querySelector('#wes').textContent, row: !document.querySelector('#wep').hidden, open: document.querySelector('#wepo').getAttribute('href'), stand: document.querySelector('[data-act="stand"]').textContent, hint: !document.querySelector('#wei').hidden, value: document.querySelector('#we canvas').getAttribute('aria-valuetext'), sideways: document.documentElement.scrollWidth > innerWidth }));
+    await pic('we-8-needle.jpg');
+    return { pass: hint.shown && hint.role === 'slider' && hint.touch === 'pan-y' && s.probe != null && Math.abs(s.probe - 1994) <= 1 && new RegExp(`^${s.probe}년, `).test(got.head) && /이 해에 태어난 이름 \d+개/.test(got.line) && got.row && new RegExp(`/y/${s.probe}/$`).test(got.open) && /^이 해에 아빠 세우기$/.test(got.stand) && !got.hint && !got.sideways, got: { hint, probe: s.probe, ...got, tapInView: at.inView } };
+  });
+  await step('바늘: dragging across the rings moves it with the pointer, and letting go sets it down there', async () => {
+    const a = await ringPoint(1950), b = await ringPoint(2005); await page.mouse.move(a.x, a.y); await page.mouse.down(); await sleep(120); const h1 = (await state()).hot, head1 = await text('#weh');
+    await page.mouse.move(b.x, b.y, { steps: 12 }); await sleep(160); const h2 = (await state()).hot, head2 = await text('#weh'); await pic('we-8-needle-moving.jpg'); await page.mouse.up(); await sleep(900); const s = await state();
+    return { pass: h1 != null && Math.abs(h1 - 1950) <= 1 && h2 != null && Math.abs(h2 - 2005) <= 1 && new RegExp(`^${h1}년, `).test(head1) && new RegExp(`^${h2}년, `).test(head2) && s.hot === null && s.probe === h2 && Math.abs(s.arm - h2) < 1.5, got: { h1, head1, h2, head2, probe: s.probe, arm: s.arm } };
+  });
+  await step('바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person\'s', async () => {
+    await page.locator('#we canvas').focus(); const p0 = (await state()).probe; await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('PageDown'); await sleep(200); const p1 = (await state()).probe;
+    const b = page.locator('#we [data-act="stand"]'); await b.scrollIntoViewIfNeeded(); if (d.mobile) await b.tap(); else await b.click(); await sleep(1500); const s = await state(), head = await text('#weh');
+    await page.evaluate(() => scrollTo(0, 0)); await sleep(200); await pic('we-8-needle-stood.jpg');
+    return { pass: p1 === p0 - 8 && s.people.length === 4 && s.people[3].who === '아빠' && s.people[3].y === p1 && s.probe === null && head === '우리 나이테', got: { p0, p1, people: s.people, head } };
+  });
+  await step('뜻밖의 동갑: today\'s pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it', async () => {
+    const odd = (await state()).odd, box = page.locator('#weo'); await box.scrollIntoViewIfNeeded(); await sleep(200); fs.writeFileSync(path.join(OUT, dev, 'we-9-odd.jpg'), await box.screenshot({ type: 'jpeg', quality: 82 }));
+    const words = await text('#weo'); const b = page.locator('#we [data-act="odd"]'); if (d.mobile) await b.tap(); else await b.click(); await sleep(1700);
+    const s = await state(), got = await page.evaluate(() => { const c = document.querySelector('#we canvas').getBoundingClientRect(); return { head: document.querySelector('#weh').textContent, line: document.querySelector('#wes').textContent, canvasInView: c.top >= -2 && c.bottom <= innerHeight + 2, links: [...document.querySelectorAll('#weo a')].map((a) => a.getAttribute('href')) }; });
+    await pic('we-9-odd-on-tree.jpg');
+    return { pass: !!odd && words.includes(odd.a) && words.includes(odd.b) && /갈래가 다른 AI 추천 1위끼리 동갑인 해는 모두 \d+해입니다/.test(words) && s.probe === odd.y && new RegExp(`^${odd.y}년, `).test(got.head) && got.line.includes(odd.a) && got.line.includes(odd.b) && got.links.some((h) => /found\/#mates$/.test(h)), got: { odd, words, ...got } };
+  });
+  // ---------- what a phone shows: the smallest letters, the smallest things to press, nothing sideways, and the home-screen manifest
+  await step('휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await sleep(300);
+    const got = await page.evaluate(async () => {
+      const seen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+      let minFont = 1e9, minText = ''; const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) { const t = n.nodeValue.trim(); if (!t) continue; const el = n.parentElement; if (!el || el.closest('svg, script, style, noscript, [hidden]') || !seen(el)) continue; const f = parseFloat(getComputedStyle(el).fontSize); if (f < minFont) { minFont = f; minText = t.slice(0, 30); } }
+      const base = parseFloat(getComputedStyle(document.querySelector('.we .w')).fontSize);
+      const press = [...document.querySelectorAll('.cap, #wey, #wen, summary')].filter(seen).map((el) => { const r = el.getBoundingClientRect(), pad = el.classList.contains('cap') ? 10 : 0; return { h: Math.round((r.height + pad) * 10) / 10, w: Math.round(r.width), t: (el.textContent || el.id).trim().slice(0, 16) }; }).sort((a, b) => a.h - b.h);
+      const man = document.querySelector('link[rel="manifest"]'); let manifest = null; if (man) { try { const j = await (await fetch(man.href)).json(); manifest = { display: j.display, icons: j.icons.length, name: j.name }; } catch (e) { manifest = { error: String(e) }; } }
+      return { width: innerWidth, base, minFont, minText, pressed: press.length, smallestPress: press.slice(0, 3), sideways: document.documentElement.scrollWidth > innerWidth, viewport: document.querySelector('meta[name="viewport"]').content, manifest, theme: document.querySelector('meta[name="theme-color"]').content };
+    });
+    return { pass: got.minFont >= 11.5 && got.smallestPress.length > 0 && got.smallestPress[0].h >= 40 && !got.sideways && got.manifest && got.manifest.display === 'standalone' && got.manifest.icons === 2, got };
+  });
+  // ---------- every kind of page opens at its own address, with a title, a description and a link picture of its own
+  await step('주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture', async () => {
+    const name = await page.evaluate(() => { const a = document.querySelector('a[href^="./n/"]'); return a ? a.getAttribute('href').replace(/^\.\//, '') : null; });
+    const kind = await page.evaluate(() => { const a = document.querySelector('a[href^="./k/"]'); return a ? a.getAttribute('href').replace(/^\.\//, '') : null; });
+    const list = ['y/1998/', kind, name, 'found/', 'find/?q=' + encodeURIComponent('기생충'), 'about/'], seen = [];
+    for (const at of list) { const res = await page.goto(BASE + '/' + at, { waitUntil: 'load', timeout: 30000 }); seen.push(await page.evaluate(([at, status]) => ({ at, status, title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content || '', og: (document.querySelector('meta[property="og:image"]') || {}).content || '', h1: (document.querySelector('h1') || {}).textContent || '' }), [at, res ? res.status() : 0])); }
+    const ogOk = []; for (const x of seen) { const u = new URL(x.og, BASE + '/' + x.at).href, r = await page.request.get(u); ogOk.push(r.status()); }
+    const titles = new Set(seen.map((x) => x.title)), descs = new Set(seen.map((x) => x.desc)), ogs = new Set(seen.map((x) => x.og.replace(/^(\.\.\/)+|^\.\//, '').replace(/^https?:\/\/[^/]+\/(donggap\/)?/, '')));
+    return { pass: seen.every((x) => x.status === 200 && x.title && x.desc.length > 40 && x.og) && titles.size === seen.length && descs.size === seen.length && ogs.size >= 4 && ogOk.every((c) => c === 200), got: { pages: seen.map((x) => ({ at: decodeURIComponent(x.at), status: x.status, title: x.title, og: x.og.split('/').slice(-3).join('/') })), distinctTitles: titles.size, distinctDescriptions: descs.size, distinctPictures: ogs.size, pictureStatus: ogOk } };
+  });
+  await step('빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words', async () => {
+    await page.goto(BASE + '/about/', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+    const about = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.pg li')].map((li) => li.textContent.trim().slice(0, 70)), pics: [...document.querySelectorAll('.pgp img')].length, ring: (document.querySelector('#er') || {}).href || null }));
+    const sec = page.locator('#pages'); await sec.scrollIntoViewIfNeeded(); await sleep(500); await pic('about-pages.jpg');
+    const picsLoaded = await page.evaluate(async () => { const im = [...document.querySelectorAll('.pgp img')]; for (const i of im) { i.loading = 'eager'; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 6000); }); } return im.map((i) => i.naturalWidth); });
+    let ring = null; if (about.ring) { await page.goto(about.ring, { waitUntil: 'load', timeout: 30000 }); await ready(page); ring = await page.evaluate(() => ({ at: location.pathname, says: /이 나이테에는 이름이 없습니다/.test(document.body.textContent), near: [...document.querySelectorAll('a[href*="/y/"]')].length })); await pic('empty-ring.jpg'); }
+    await page.goto(BASE + '/find/?q=' + encodeURIComponent('없는이름'), { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => /없습니다|찾았습니다/.test((document.querySelector('#fs') || {}).textContent || ''), null, { timeout: 9000 }).catch(() => {}); const find = await text('#fs'); await pic('empty-find.jpg');
+    const lost = await page.goto(BASE + '/y/1800/', { waitUntil: 'load', timeout: 30000 }).catch(() => null), lostSays = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' ').slice(0, 400));
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 });
+    const emptyY = ring ? +ring.at.match(/y\/(\d+)\//)[1] : null; let needle = null; if (emptyY) { await page.evaluate((y) => self.DG_WE.read(y), emptyY); await sleep(200); needle = await text('#wes'); }
+    return { pass: about.rows.length >= 6 && about.pics === 4 && picsLoaded.every((w) => w === 1200) && (!ring || (ring.says && ring.near > 0)) && /찾는 이름이 나무에 없습니다/.test(find) && (!needle || /이 나이테에는 아직 이름이 없습니다/.test(needle)) && (LIVE ? (lost && lost.status() === 404 && /아직 자라지 않은 나이테/.test(lostSays)) : true), got: { about: about.rows, picsLoaded, ring, find, needle, lost: lost ? lost.status() : null, lostSays: lostSays.slice(0, 80) } };
   });
   out.push({ name: '우리 나이테: the steps above ran without a script error or a failed request', pass: !log.errors.length && !log.failed.length, ...(log.errors.length || log.failed.length ? { got: [...log.errors, ...log.failed].slice(0, 8) } : {}) }); save();
   await ctx.close();
@@ -727,6 +792,7 @@ if (ONLY.includes('video')) {      // ONLY=video: nothing but the pictures the d
   const step = async (name, fn) => { try { const r = await fn(); out.push({ name, pass: !!(r === true || r?.pass), ...(r && r !== true && 'got' in r ? { got: r.got } : {}) }); } catch (e) { out.push({ name, pass: false, error: String(e.message || e).split('\n')[0].slice(0, 300) }); } save(); };
   await videoNext(dev, d, browser, step); await videoTree(dev, d, browser, step); await browser.close();
 }
+for (const d of Object.values(DEVICES)) d.ctx = { timezoneId: 'Asia/Seoul', locale: 'ko-KR', ...d.ctx };      // the site speaks of today in Korean time, and so do its visitors
 for (const [dev, d] of Object.entries(DEVICES)) {
   if (ONLY.length && !ONLY.includes(dev)) continue;
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;

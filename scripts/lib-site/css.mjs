@@ -93,6 +93,8 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 @media (hover:hover){button.cap:hover{background:var(--f);color:var(--b);border-color:var(--f)}}
 @media (prefers-reduced-motion:reduce){#pick.go .nm,#pick.go .mt,#npick.go .nm,#npick.go .mt,.cardf .cv canvas{animation:none}}`,
     // 우리 나이테: the night block that opens the first page. The page's own colour starts under it (body), and the browser's edge above it is night (html).
+    about: `.pg{list-style:none;margin:.8em 0 0;padding:0;border-top:var(--ln) solid}.pg li{padding:.5em 0 .46em;border-bottom:var(--ln) solid;line-height:1.6}.pg a{font-weight:900}.pg .tt{display:block;font-size:.867em;opacity:.86}
+.pgp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em .8em;margin:1.1em 0 0}.pgp figure{margin:0}.pgp img{display:block;width:100%;height:auto;border-radius:.35em}.pgp figcaption{margin:.35em 0 0;font-size:.8em;line-height:1.4;opacity:.86}`,
     we: `html:root{background:#0B0A09}body{background:var(--b)}
 .we{background:#0B0A09;color:#F2EEE4;--b:#0B0A09;--f:#F2EEE4}
 .we .w{padding-top:1.05em;padding-bottom:.55em}
@@ -119,9 +121,9 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-list{list-style:none;margin:1em 0 0;padding:0;border-top:var(--ln) solid rgba(242,238,228,.36)}
 .we-list li{padding:.7em 0 .66em;border-bottom:var(--ln) solid rgba(242,238,228,.36)}
 .we-list .k{display:flex;align-items:center;gap:.45em;font-weight:900;font-size:.8em;line-height:1.5}
-.we-list .ln{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3em .8em;margin:.05em 0 .1em}
+.we-list li{display:grid;grid-template-columns:minmax(0,1fr)}.we-list .ln{display:contents}.we-list .k{order:1}.we-list .nm{order:2;margin:.05em 0 .1em}.we-list .mt{order:3}
 .we-list .nm{font-weight:900;font-size:1.4em;letter-spacing:-.04em;line-height:1.3}
-.we-list .ac{display:flex;flex-wrap:wrap;gap:.4em}
+.we-list .ac{order:4;display:flex;flex-wrap:wrap;gap:.4em;margin:.5em 0 .05em}
 .we-list .mt{display:block;font-size:.8em;line-height:1.8;opacity:.92}
 .we-quiz{margin:1.5em 0 0;padding:.95em 0 0;border-top:var(--ln) solid rgba(242,238,228,.36)}
 .we-qh{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0 0 .45em;font-size:.8em}.we-qh b{font-weight:900}
