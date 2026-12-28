@@ -542,25 +542,7 @@ async function under(dev, d, browser) {
     return { pass: seen.some((x) => /^wait\|이름을 불러오는 중/.test(x)) && seen.some((x) => /^slow\|/.test(x)) && seen.some((x) => /^fail\|.*불러오지 못했습니다.*다시 불러오기/.test(x)) && found > 0 && /없습니다/.test(none), got: { seen, found, none } };
   });
   if (empty.length) await step(`${empty[0]}, a ring with no name: says so and offers the nearest rings that hold names`, async () => { await open(`/y/${empty[0]}/`); await el('#next', `under-y${empty[0]}-empty.jpg`); const t = await text('#next'); return { pass: /이름이 없습니다/.test(t) && /가까운/.test(t) && !(await page.locator('#pick').count()), got: t.slice(0, 160) }; });
-  // pictures for the demo video (scripts/dev/video.mjs --shots): the things to do under 1998 as a visitor changes them, at three device pixels to a point
-  if (dev === 'iphone') await step('for the demo video: the block under 1998 as it is first shown, after two picks and as 1986 is typed', async () => {
-    const c3 = await browser.newContext({ ...d.ctx, deviceScaleFactor: 3 }), p3 = await c3.newPage();
-    try {
-      await p3.goto(BASE + '/y/1998/', { waitUntil: 'load', timeout: 30000 }); await ready(p3);
-      const next = p3.locator('#next'), dir = path.join(OUT, dev); fs.mkdirSync(dir, { recursive: true }); await next.scrollIntoViewIfNeeded(); await sleep(400);
-      const tx = async (sel) => ((await p3.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
-      const box = async (sel) => { const a = await next.boundingBox(), b = await p3.locator(sel).first().boundingBox(); return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height }; };
-      const v = { scale: 3, h: [], names: [], typed: ['1', '19', '198', '1986'] };
-      const snap = async () => { fs.writeFileSync(path.join(dir, `vid-next-${v.h.length}.png`), await next.screenshot({ type: 'png' })); v.h.push((await next.boundingBox()).height); };
-      await snap(); v.names.push(await tx('#pick .nm')); v.pk = await box('#pk'); v.w = (await next.boundingBox()).width;
-      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.pk1 = await box('#pk');
-      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.ci = await box('#ci');
-      const f = p3.locator('#ci');
-      for (const part of v.typed) { await f.fill(''); await f.pressSequentially(part, { delay: 40 }); await sleep(350); await snap(); }
-      v.co = await tx('#co'); fs.writeFileSync(path.join(dir, 'vid.json'), JSON.stringify(v));
-      return { pass: v.names[0] !== v.names[1] && v.names[1] !== v.names[2] && /1986년생이 12해 먼저/.test(v.co) && v.h.length === 7, got: { names: v.names, h: v.h } };
-    } finally { await c3.close(); }
-  });
+  if (dev === 'iphone') await videoNext(dev, d, browser, step);
   // a week in which names came and went
   const weekFile = path.resolve('out/site-week.json');
   if (!LIVE && fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {      // the made-up week is never on the public site
@@ -579,6 +561,91 @@ async function under(dev, d, browser) {
 }
 
 // ---------- 우리 나이테: the tree that opens the first page. Each step starts from the state the one before left, in one context with empty storage.
+// pictures for the demo video (scripts/dev/video.mjs --shots): the things to do under 1998 as a visitor changes them, at three device pixels to a point
+async function videoNext(dev, d, browser, step) {
+  await step('for the demo video: the block under 1998 as it is first shown, after two picks and as 1986 is typed', async () => {
+    const c3 = await browser.newContext({ ...d.ctx, deviceScaleFactor: 3 }), p3 = await c3.newPage();
+    try {
+      await p3.goto(BASE + '/y/1998/', { waitUntil: 'load', timeout: 30000 }); await ready(p3);
+      const next = p3.locator('#next'), dir = path.join(OUT, dev); fs.mkdirSync(dir, { recursive: true }); await next.scrollIntoViewIfNeeded(); await sleep(400);
+      const tx = async (sel) => ((await p3.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
+      const box = async (sel) => { const a = await next.boundingBox(), b = await p3.locator(sel).first().boundingBox(); return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height }; };
+      const v = { scale: 3, h: [], names: [], typed: ['1', '19', '198', '1986'] };
+      const snap = async () => { fs.writeFileSync(path.join(dir, `vid-next-${v.h.length}.png`), await next.screenshot({ type: 'png' })); v.h.push((await next.boundingBox()).height); };
+      await snap(); v.names.push(await tx('#pick .nm')); v.pk = await box('#pk'); v.w = (await next.boundingBox()).width;
+      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.pk1 = await box('#pk');
+      await p3.locator('#pk').click(); await sleep(450); await snap(); v.names.push(await tx('#pick .nm')); v.ci = await box('#ci');
+      const f = p3.locator('#ci');
+      for (const part of v.typed) { await f.fill(''); await f.pressSequentially(part, { delay: 40 }); await sleep(350); await snap(); }
+      v.co = await tx('#co'); fs.writeFileSync(path.join(dir, 'vid.json'), JSON.stringify(v));
+      return { pass: v.names[0] !== v.names[1] && v.names[1] !== v.names[2] && /1986년생이 12해 먼저/.test(v.co) && v.h.length === 7, got: { names: v.names, h: v.h } };
+    } finally { await c3.close(); }
+  });
+}
+// Pictures for the demo video (scripts/dev/video.mjs --shots), iPhone size at three device pixels to a point: 우리 나이테 as a visitor puts four people on the tree,
+// answers the day's question, sends the link, and as the link opens on another phone. The canvas is not pictured: the video draws it with the page's own drawing code
+// (src/core/we-draw.js). The page's day is moved to VID_DAY, in Seoul's time, so that the day's question is the one of the day the video is dated.
+const VID_FAMILY = [['나', 1998], ['엄마', 1974], ['아빠', 1966], ['할머니', 1938]], VID_DAY = '2026-12-29T12:00:00+09:00';
+async function videoTree(dev, d, browser, step) {
+  await step('for the demo video: 우리 나이테 as four people are put on the tree, the day\'s question is answered, the link is sent and opens on another phone', async () => {
+    const off = Date.parse(VID_DAY) - Date.now(), dir = path.join(OUT, dev); fs.mkdirSync(dir, { recursive: true });
+    const mk = async () => { const c = await browser.newContext({ ...d.ctx, deviceScaleFactor: 3, timezoneId: 'Asia/Seoul' }); await c.addInitScript((o) => { const D0 = Date; self.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + o); } static now() { return D0.now() + o; } }; }, off); return c; };
+    const c3 = await mk(), p = await c3.newPage(), v = { scale: 3, day: VID_DAY.slice(0, 10), family: VID_FAMILY, top: {}, sheet: {}, form: [], box: {} };
+    try {
+      const open = async (url) => { await p.goto(url, { waitUntil: 'load', timeout: 30000 }); await p.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await p.evaluate(() => document.fonts.ready.then(() => true)); };
+      const state = () => p.evaluate(() => self.DG_WE.state());
+      const rect = (sel) => p.evaluate((q) => { const a = document.querySelector('#we .we-sheet').getBoundingClientRect(), e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { x: +(b.left - a.left).toFixed(1), y: +(b.top - a.top).toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; }, sel);
+      const hOf = (sel) => p.evaluate((q) => +document.querySelector(q).getBoundingClientRect().height.toFixed(2), sel);
+      // a state the page rests in: its words above the tree, and everything under the tree
+      const keep = async (key) => {
+        await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); scrollTo(0, 0); }); await sleep(250);
+        fs.writeFileSync(path.join(dir, `vid-we-top-${key}.png`), await p.locator('#we .we-top').screenshot({ type: 'png' })); v.top[key] = await hOf('#we .we-top');
+        fs.writeFileSync(path.join(dir, `vid-we-sheet-${key}.png`), await p.locator('#we .we-sheet').screenshot({ type: 'png' })); v.sheet[key] = { h: await hOf('#we .we-sheet'), form: await rect('#wef') };
+      };
+      // the form alone, as something is typed into it
+      const form = async (at, what) => { await sleep(260); const name = `vid-we-form-${v.form.length}.png`; fs.writeFileSync(path.join(dir, name), await p.locator('#wef').screenshot({ type: 'png' })); v.form.push({ at, what, file: name, h: await hOf('#wef'), ask: (await p.locator('#weq').textContent() || '').trim() }); };
+      const tap = async (sel) => { const e = p.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await e.tap(); };
+      const year = async (at, y, pre = '') => { await tap('#wey'); const ds = String(y); for (let i = 0; i < 4; i++) { await p.keyboard.type(ds[i], { delay: 30 }); if (i < 3) await form(at, pre + ds.slice(0, i + 1)); } await sleep(3000); };
+
+      // the first screen as it is before anything happens: a tree emptied on purpose shows the same page and plays no example
+      await p.addInitScript(() => { try { if (!sessionStorage.getItem('vid0')) { sessionStorage.setItem('vid0', '1'); localStorage.setItem('dg-we', '0'); } } catch { /* no storage */ } });
+      await open(BASE + '/'); await sleep(600); await keep('first'); v.cv = await p.evaluate(() => { const a = document.querySelector('#we').getBoundingClientRect(), b = document.querySelector('#we canvas').getBoundingClientRect(); return { y: +(b.top - a.top).toFixed(2), w: +b.width.toFixed(2), h: +b.height.toFixed(2) }; });
+      // a first visit: the example family comes on
+      await p.evaluate(() => localStorage.removeItem('dg-we')); await open(BASE + '/');
+      await p.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(2600); v.example = (await state()).people; await keep('ex');
+      // 나, 엄마, 아빠 by the roles the page offers; 할머니 by a role typed in
+      await year('ex', VID_FAMILY[0][1]); await keep('p1'); v.box.wey = await rect('#wey');
+      await year('p1', VID_FAMILY[1][1]); await keep('p2');
+      await year('p2', VID_FAMILY[2][1]); await keep('p3'); v.box.other = await rect('#wef [data-other]');
+      await tap('#wef [data-other]'); await form('p3', 'role:'); v.box.wen = await rect('#wen');
+      { const who = VID_FAMILY[3][0]; for (let i = 0; i < who.length; i++) { await p.keyboard.insertText(who[i]); await form('p3', 'role:' + who.slice(0, i + 1)); } }
+      v.box.weyRole = await rect('#wey'); await year('p3', VID_FAMILY[3][1], 'role:' + VID_FAMILY[3][0] + ' '); await keep('p4');
+      v.people = (await state()).people; v.finds = await p.evaluate(() => [...document.querySelectorAll('#wed li')].map((x) => x.textContent)); v.week = await p.evaluate(() => { const e = document.querySelector('#wew'); return e.hidden ? '' : e.textContent; });
+      v.box.wq = await rect('#wq'); v.box.finds = await rect('#wed'); v.box.list = await rect('#wel'); v.box.acts = await rect('#wek'); v.box.share = await rect('#we [data-act="share"]'); v.box.open = await rect('#wel li a.cap');
+      // the day's question, answered right
+      v.quiz = (await state()).quiz; v.box.pick = await rect(`#wqo [data-y="${v.quiz.y}"]`);
+      await tap(`#wqo [data-y="${v.quiz.y}"]`); await sleep(1800); await keep('q'); v.answer = await p.evaluate(() => ({ res: document.querySelector('#wqr').textContent, next: document.querySelector('#wqs').textContent }));
+      v.boxQ = { finds: await rect('#wed'), list: await rect('#wel'), acts: await rect('#wek'), share: await rect('#we [data-act="share"]'), open: await rect('#wel li a.cap'), wq: await rect('#wq') };
+      await p.evaluate(() => scrollTo(0, 0)); await sleep(300); fs.writeFileSync(path.join(dir, 'vid-we-canvas-q.jpg'), await p.locator('#we canvas').screenshot({ type: 'jpeg', quality: 86 }));      // to hold the video's own drawing of the tree against
+      // 보내기: a phone opens its share sheet, which no picture can show; here the link is taken as copied, and the page says so
+      await p.evaluate(() => { for (const [k, val] of [['share', undefined], ['clipboard', { writeText: () => Promise.resolve() }]]) { try { Object.defineProperty(navigator, k, { value: val, configurable: true }); } catch { /* left as it is */ } } });
+      await tap('#we [data-act="share"]'); await sleep(400); v.told = await p.evaluate(() => { const e = document.querySelector('#wem'); return e.hidden ? '' : e.textContent; }); v.hash = await p.evaluate(() => decodeURIComponent(location.hash)); await keep('share'); v.boxS = { told: await rect('#wem'), acts: await rect('#wek') };
+      // the link on another phone
+      const c4 = await mk(), p4 = await c4.newPage();
+      try {
+        await p4.goto(BASE + '/#we=' + VID_FAMILY.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'), { waitUntil: 'load', timeout: 30000 }); await p4.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await p4.evaluate(() => document.fonts.ready.then(() => true)); await sleep(700);
+        const hh = (q) => p4.evaluate((s) => +document.querySelector(s).getBoundingClientRect().height.toFixed(2), q);
+        fs.writeFileSync(path.join(dir, 'vid-we-top-got.png'), await p4.locator('#we .we-top').screenshot({ type: 'png' })); v.top.got = await hh('#we .we-top');
+        fs.writeFileSync(path.join(dir, 'vid-we-sheet-got.png'), await p4.locator('#we .we-sheet').screenshot({ type: 'png' })); v.sheet.got = { h: await hh('#we .we-sheet') };
+        v.got = await p4.evaluate(() => ({ mode: self.DG_WE.state().mode, banner: document.querySelector('#webt').textContent, kept: localStorage.getItem('dg-we') }));
+      } finally { await c4.close(); }
+      fs.writeFileSync(path.join(dir, 'vid-we.json'), JSON.stringify(v));
+      const want = JSON.stringify(VID_FAMILY.map(([who, y]) => ({ who, y })));
+      return { pass: JSON.stringify(v.people) === want && v.example.length === 5 && v.finds.some((x) => /환갑/.test(x)) && v.finds.some((x) => /예순 해 차이/.test(x)) && v.finds.some((x) => /띠동갑/.test(x)) && /^맞았습니다/.test(v.answer.res) && /복사했습니다/.test(v.told) && v.got.mode === 'got' && /4명/.test(v.got.banner) && v.got.kept === null && v.form.length === 16, got: { people: v.people, finds: v.finds, quiz: v.quiz, answer: v.answer, told: v.told, hash: v.hash, got: v.got, forms: v.form.map((f) => `${f.at} ${f.what} ${f.h} ${f.ask}`), tops: v.top, sheets: Object.fromEntries(Object.entries(v.sheet).map(([k, x]) => [k, x.h])), cv: v.cv } };
+    } finally { await c3.close(); }
+  });
+}
+
 async function tree(dev, d, browser) {
   const out = report.checks[dev] = report.checks[dev] || [];
   const step = async (name, fn) => { try { const r = await fn(); out.push({ name, pass: !!(r === true || r?.pass), ...(r && r !== true && 'got' in r ? { got: r.got } : {}) }); } catch (e) { out.push({ name, pass: false, error: String(e.message || e).split('\n')[0].slice(0, 200) }); } save(); };
@@ -654,6 +721,12 @@ async function tree(dev, d, browser) {
   await ctx.close();
 }
 
+if (ONLY.includes('video')) {      // ONLY=video: nothing but the pictures the demo video is made of
+  const dev = 'iphone', d = DEVICES[dev], browser = await ENGINES[d.browser].launch(), out = report.checks[dev] = [];
+  report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @3, touch`;
+  const step = async (name, fn) => { try { const r = await fn(); out.push({ name, pass: !!(r === true || r?.pass), ...(r && r !== true && 'got' in r ? { got: r.got } : {}) }); } catch (e) { out.push({ name, pass: false, error: String(e.message || e).split('\n')[0].slice(0, 300) }); } save(); };
+  await videoNext(dev, d, browser, step); await videoTree(dev, d, browser, step); await browser.close();
+}
 for (const [dev, d] of Object.entries(DEVICES)) {
   if (ONLY.length && !ONLY.includes(dev)) continue;
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;
