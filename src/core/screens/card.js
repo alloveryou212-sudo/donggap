@@ -32,6 +32,24 @@ export function createCard(L) {
     const r315 = G.rApex(315), dRule = mode === 'flat' ? Math.sqrt(Math.max(0, 16 * r315 - 64)) : CW / 2;
     arcLine(ctx, G, 315, CW / 2 - dRule, CW / 2 + dRule, fg, 1.1);
     const yHead = mode === 'flat' ? 338 : 336;
+    // o.pick: one name of the ring, chosen on the year's page ({ n, b, cat, r }). The card then carries that name, large, with what it is and where it ranks,
+    // in place of the ring's first three. Drawn in the browser on a canvas (src/client/app.js), with the same code that draws the static card.
+    if (o.pick && list.length) {
+      const p = o.pick, room = CW - 2 * CM - 8, w = (px) => runWidth(ctx, [[p.n, `${px}px PreBlack`, -0.042 * px]]), size = [30, 26, 22].find((px) => w(px) <= room);
+      setL([TX('같은 나이테에서 고른 동갑', 11.5, 'Bold', -0.2)], yHead);
+      let y;
+      if (size) { setL([[p.n, `${size}px PreBlack`, -0.042 * size]], 375); y = 398; }
+      else { const fit = (s) => { let c = Array.from(s); while (c.length > 3 && runWidth(ctx, [[c.join(''), '20px PreBlack', -0.8]]) > room) c = [...c.slice(0, -2), '…']; return c.join(''); }, [a, b = ''] = two(p.n); setL([[fit(a), '20px PreBlack', -0.8]], 364); if (b) setL([[fit(b), '20px PreBlack', -0.8]], 387); y = b ? 408 : 386; }
+      setL([NUM(year, 14), TX(`년 ${p.b}`, 12, 'Bold', -0.2)], y);
+      const rank = [TX(`AI 추천 ${p.cat} `, 11.5, 'SemiBold', -0.2), NUM(p.r, 14), TX('위', 11.5, 'SemiBold', -0.2)];
+      if (runWidth(ctx, rank) <= room) setL(rank, y + 16); else setL([TX('AI 추천 ', 11.5, 'SemiBold', -0.2), NUM(p.r, 14), TX('위', 11.5, 'SemiBold', -0.2)], y + 16);
+      if (list.length > 1) setL([TX('같은 나이테에 ', 12.5, 'Bold'), NUM(list.length - 1, 15), TX('개 더', 12.5, 'Bold')], y + 42);
+      setC([['동갑이니까, 위아래 없이.', '13.5px PreBlack', -0.4]], 484);
+      setC([TX('출처: GenRank.com  ·  태어난 해: Wikidata, 위키백과 등')], 503);
+      const at = o.site ? String(o.site).replace(/^https?:\/\//, '').replace(/\/$/, '') : '', where = !at ? null : new RegExp(`/y/${year}$`).test(at) ? at : `${at}/y/${year}`;
+      if (where && runWidth(ctx, [TX(where, 11.5, 'Black', 0)]) <= CW - 2 * CM) setC([TX(where, 11.5, 'Black', 0)], 520);
+      return;
+    }
     if (!list.length) {      // an empty ring says so the way its page does: the small line, then the sentence's end in the size a name would have
       setL([TX('이 해에 태어나 AI가 아직 추천하는', 11.5, 'Bold', -0.2)], yHead);
       setL([['이름이 없습니다.', '26px PreBlack', -1.1]], 369);

@@ -449,11 +449,51 @@ async function under(dev, d, browser) {
     const got = await page.evaluate(() => ({ deep: document.querySelectorAll('#kinds a[href^="https://www.genrank.com/ko-kr/e/"],#kinds a[href^="https://www.genrank.com/ko-kr/c/"]').length, kinds: document.querySelectorAll('#kinds .kn>li').length, mineHidden: document.getElementById('mine').hidden }));
     return { pass: got.deep === got.kinds && got.kinds >= 5 && got.mineHidden, got };
   });
-  await step('1998: under the names, the things to do', async () => { await open('/y/1998/'); await el('#next', 'under-y1998-next.jpg'); return page.evaluate(() => !document.getElementById('pk').hidden && !document.getElementById('keep').hidden && document.querySelectorAll('#next .acts>li').length === 4); });
+  await step('1998: under the names, the things to do', async () => { await open('/y/1998/'); await el('#next', 'under-y1998-next.jpg'); return page.evaluate(() => !document.getElementById('pk').hidden && !document.getElementById('keep').hidden && document.querySelectorAll('#next .acts>li').length === 3); });
   await step('다른 동갑 뽑기 puts another name of the ring there, with its GenRank page', async () => {
     const a = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const b = await text('#pick .nm'); await page.locator('#pk').click(); await sleep(400); const c = await text('#pick .nm');
     await el('#pick', 'under-y1998-pick.jpg'); const href = await page.locator('#pick .mt a').getAttribute('href'), page2 = await page.locator('#pick .nm').getAttribute('href');
     return { pass: a !== b && b !== c && /^https:\/\/www\.genrank\.com\/ko-kr\/[ec]\//.test(href) && /^\.\.\/\.\.\/n\//.test(page2), got: [a, b, c, href, page2] };
+  });
+  // the card under the pick: drawn on a canvas with the picked name, drawn again when another name is picked, and handed over as a picture
+  const cardOf = (sel) => page.evaluate((q) => { const f = document.querySelector(q), c = f?.querySelector('canvas'), st = f?.querySelector('.st'); if (!f) return null; let ink = null; try { const x = c?.getContext('2d'); if (x) { const px = (u, v) => [...x.getImageData(Math.round(c.width * u), Math.round(c.height * v), 1, 1).data].join(','); ink = [px(0.5, 0.05), px(0.5, 0.5), px(0.5, 0.95)]; } } catch { ink = 'unreadable'; } return { ready: f.dataset.ready || null, size: c ? `${c.width}x${c.height}` : null, shown: c ? Math.round(c.getBoundingClientRect().width) : 0, state: st?.dataset.state || '', says: (st?.textContent || '').trim(), send: f.querySelector('[data-send]')?.textContent, ink }; }, sel);
+  const cardReady = (sel, name) => page.waitForFunction(([q, n]) => { const f = document.querySelector(q); return f && f.dataset.ready && (!n || f.dataset.ready === n); }, [sel, name || ''], { timeout: 12000 });
+  await step('카드: the picked name is on the card under it, and another pick draws the card again', async () => {
+    await page.locator('#pick .cardf').scrollIntoViewIfNeeded(); const a = await text('#pick .nm'); await cardReady('#pick .cardf', a); const c1 = await cardOf('#pick .cardf'); await el('#pick', 'card-y1998-pick.jpg');
+    await page.locator('#pk').click(); await sleep(300); const b = await text('#pick .nm'); await cardReady('#pick .cardf', b); await sleep(350); const c2 = await cardOf('#pick .cardf'); await el('#pick', 'card-y1998-pick-2.jpg'); await el('#pick .cv', 'card-y1998-canvas.jpg');
+    return { pass: a !== b && c1.ready === a && c2.ready === b && c2.size === '1080x1920' && c2.shown > 100 && c2.state === 'done' && Array.isArray(c2.ink) && new Set(c2.ink).size > 1, got: { a, b, c1, c2 } };
+  });
+  await step('카드: the button hands the picture over (a saved file where the browser cannot share a file)', async () => {
+    const c = await cardOf('#pick .cardf'); if (!/저장/.test(c.send || '')) return { pass: /보내기/.test(c.send || ''), got: { shares: true, send: c.send } };      // a browser that shares files: the share sheet cannot be pressed from here
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.locator('#pick [data-send]').click()]); const to = path.join(OUT, dev, 'card-picked.png'); await dl.saveAs(to); await sleep(200);
+    const after = await cardOf('#pick .cardf');
+    return { pass: fs.statSync(to).size > 20000 && /\.png$/.test(dl.suggestedFilename()) && /저장했습니다/.test(after.says), got: { file: dl.suggestedFilename(), bytes: fs.statSync(to).size, says: after.says } };
+  });
+  // where a load stands: the card's drawing code is held back four seconds (the frame says it is slow, then draws), then refused once (the frame says so and the button tries again)
+  await step('상태: a card whose code comes slowly says so after three seconds, then draws', async () => {
+    const p2 = await ctx.newPage(); let held = 0;
+    await p2.route('**/js/card.js*', async (r) => { held++; await sleep(4200); await r.continue(); });
+    await p2.goto(BASE + '/y/1998/', { waitUntil: 'load', timeout: 30000 }); await p2.locator('#pick .cardf').scrollIntoViewIfNeeded();
+    const seen = []; const t0 = Date.now(); while (Date.now() - t0 < 9000) { const st = await p2.evaluate(() => { const b = document.querySelector('#pick .cardf .st'); return `${b.dataset.state || ''}|${b.hidden ? '' : b.textContent.trim()}`; }); if (seen[seen.length - 1] !== st) { seen.push(st); if (/^slow/.test(st)) { const buf = await p2.locator('#pick').screenshot({ type: 'jpeg', quality: 80 }); fs.writeFileSync(path.join(OUT, dev, 'state-card-slow.jpg'), buf); } } if (/^done/.test(st)) break; await sleep(150); }
+    const ready = await p2.evaluate(() => document.querySelector('#pick .cardf').dataset.ready || null); await p2.close();
+    return { pass: held >= 1 && seen.some((x) => /^wait\|카드를 그리는 중/.test(x)) && seen.some((x) => /^slow\|카드가 느리게/.test(x)) && /^done/.test(seen[seen.length - 1]) && !!ready, got: seen };
+  });
+  await step('상태: a card whose code does not come says so, and 다시 그리기 draws it', async () => {
+    const p2 = await ctx.newPage(); let n = 0;
+    await p2.route('**/js/card.js*', async (r) => { n++; if (n === 1) await r.abort(); else await r.continue(); });
+    await p2.goto(BASE + '/y/1998/', { waitUntil: 'load', timeout: 30000 }); await p2.locator('#pick .cardf').scrollIntoViewIfNeeded();
+    await p2.waitForFunction(() => document.querySelector('#pick .cardf .st').dataset.state === 'fail', null, { timeout: 8000 });
+    const said = await p2.evaluate(() => document.querySelector('#pick .cardf .st').textContent.trim()); fs.writeFileSync(path.join(OUT, dev, 'state-card-fail.jpg'), await p2.locator('#pick').screenshot({ type: 'jpeg', quality: 80 }));
+    const still = await p2.evaluate(() => document.querySelector('#pick [data-send]').getAttribute('href'));
+    await p2.locator('#pick .st button.again').click(); await p2.waitForFunction(() => !!document.querySelector('#pick .cardf').dataset.ready, null, { timeout: 12000 });
+    const end = await p2.evaluate(() => document.querySelector('#pick .cardf .st').dataset.state); await p2.close();
+    return { pass: /그리지 못했습니다/.test(said) && /다시 그리기/.test(said) && /card\.png$/.test(still) && end === 'done' && n >= 2, got: { said, still, end, asked: n } };
+  });
+  await step('a name\'s own page carries its card', async () => {
+    const href = await page.evaluate(() => document.querySelector('#pick .nm').getAttribute('href')), name = await text('#pick .nm');
+    await page.goto(new URL(href, page.url()).href, { waitUntil: 'load', timeout: 30000 }); await ready(page); await page.locator('#mates .cardf').scrollIntoViewIfNeeded(); await cardReady('#mates .cardf', name); await sleep(350); await el('#mates .cardf', 'card-name-page.jpg');
+    const c = await cardOf('#mates .cardf'); await open('/y/1998/');
+    return { pass: c.ready === name && c.state === 'done' && c.size === '1080x1920', got: { name, c } };
   });
   const cmp = async (y) => { const f = page.locator('#ci'); await f.fill(''); await f.pressSequentially(String(y), { delay: 60 }); await sleep(300); return text('#co'); };
   await step('견주기 1938: sixty years on, 환갑', async () => { const t = await cmp(1938); await el('#cmp', 'under-y1998-cmp-1938.jpg'); return { pass: /1938년생이 60해 먼저/.test(t) && /환갑/.test(t) && /1938년 나이테 열기/.test(t), got: t }; });
@@ -467,6 +507,39 @@ async function under(dev, d, browser) {
     await page.locator('#keep').scrollIntoViewIfNeeded(); await page.locator('#keep').click(); await sleep(250); const said = await text('#keep'); await el('#next .keep', 'under-y1967-keep.jpg');
     await open('/'); const mine = await text('#mine'), field = await text('#yi text.n9'), hidden = await page.evaluate(() => document.getElementById('mine').hidden); await el('#back', 'under-home-back-kept.jpg'); await shoot(page, path.join(OUT, dev, 'under-home-kept.jpg'));
     return { pass: /기억해 두었습니다/.test(said) && !hidden && /1967년/.test(mine) && /1967년 나이테 열기/.test(mine) && field === '1967', got: { said, mine, field } };
+  });
+  // the first page, under the first screen: the kept ring in place of the example ring, and the names born today with the days either side
+  await step('first page: the kept ring (1967) stands under the first screen with its pick and its card', async () => {
+    await page.waitForFunction(() => /1967년생이라면/.test(document.getElementById('nwh').textContent), null, { timeout: 8000 }); await page.locator('#npick .cardf').scrollIntoViewIfNeeded(); const name = await text('#npick .nm'); await cardReady('#npick .cardf', name); await sleep(350);
+    await el('#now', 'home-now-kept.jpg'); const c = await cardOf('#npick .cardf'), line = await text('#nwl'), to = await page.locator('#nwo').getAttribute('href');
+    const a = name; if (!(await page.locator('#npk').isHidden())) { await page.locator('#npk').click(); await sleep(300); }
+    const b = await text('#npick .nm');
+    return { pass: c.ready === name && /기억해 둔 1967년/.test(line) && /y\/1967\/$/.test(to) && (a !== b || await page.locator('#npk').isHidden()), got: { name, b, line, to, c } };
+  });
+  await step('first page: the names born today, then the next day and back', async () => {
+    await el('#today', 'home-today.jpg'); const h0 = await text('#tdh'), n0 = await page.locator('#tdr li').count();
+    await page.locator('#tdb [data-step="1"]').click(); await page.waitForFunction((h) => document.getElementById('tdh').textContent.replace(/\s+/g, ' ').trim() !== h, h0, { timeout: 8000 }); await sleep(200);
+    const h1 = await text('#tdh'), n1 = await page.locator('#tdr li').count(), more = await text('#tdm'); await el('#today', 'home-today-next.jpg');
+    const links = await page.evaluate(() => { const li = document.querySelector('#tdr li'); return li ? { name: li.querySelector('.nm').getAttribute('href'), ring: li.querySelector('.mt > span:last-child a').getAttribute('href'), gr: [...li.querySelectorAll('.gr a')].map((a) => a.getAttribute('href')) } : null; });
+    await page.locator('#tdb [data-step="0"]').click(); await sleep(200); const h2 = await text('#tdh');
+    return { pass: /^오늘/.test(h0) && !/^오늘/.test(h1) && h2 === h0 && (!links || (/^(\.\/)?n\//.test(links.name) && /^(\.\/)?y\/\d{4}\/$/.test(links.ring) && links.gr.some((h) => /\/ko-kr\/c\//.test(h)) && links.gr.some((h) => /\/ko-kr\/e\//.test(h)))), got: { h0, n0, h1, n1, more, links } };
+  });
+  await step('상태: the days file held back says it is slow, and refused it says so with 다시 불러오기', async () => {
+    const p2 = await ctx.newPage(); let n = 0;
+    await p2.route('**/js/days.js*', async (r) => { n++; if (n === 1) { await sleep(3600); await r.abort(); } else await r.continue(); });
+    await p2.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await p2.locator('#tdb').scrollIntoViewIfNeeded(); await p2.locator('#tdb [data-step="1"]').click();
+    const seen = []; const t0 = Date.now(); while (Date.now() - t0 < 9000) { const st = await p2.evaluate(() => { const b = document.getElementById('tds'); return `${b.dataset.state || ''}|${b.hidden ? '' : b.textContent.trim()}`; }); if (seen[seen.length - 1] !== st) { seen.push(st); if (/^(slow|fail)/.test(st)) fs.writeFileSync(path.join(OUT, dev, `state-days-${st.slice(0, 4)}.jpg`), await p2.locator('#today').screenshot({ type: 'jpeg', quality: 80 })); } if (/^fail/.test(st)) break; await sleep(150); }
+    await p2.locator('#tds button.again').click(); await p2.waitForFunction(() => document.getElementById('tds').dataset.state === 'done', null, { timeout: 8000 }); const h = ((await p2.locator('#tdh').textContent()) || '').trim(); await p2.close();
+    return { pass: seen.some((x) => /^wait\|그날 태어난 이름을 불러오는 중/.test(x)) && seen.some((x) => /^slow\|/.test(x)) && seen.some((x) => /^fail\|.*불러오지 못했습니다.*다시 불러오기/.test(x)) && !/^오늘/.test(h), got: { seen, h } };
+  });
+  await step('상태: 이름 찾기 whose names come slowly says so, and refused says so with 다시 불러오기', async () => {
+    const p2 = await ctx.newPage(); let n = 0;
+    await p2.route('**/find/names.js*', async (r) => { n++; if (n === 1) { await sleep(3600); await r.abort(); } else await r.continue(); });
+    await p2.goto(BASE + '/find/', { waitUntil: 'load', timeout: 30000 }); await p2.locator('#fi').click(); await p2.locator('#fi').pressSequentially('스타', { delay: 60 });
+    const seen = []; const t0 = Date.now(); while (Date.now() - t0 < 9000) { const st = await p2.evaluate(() => { const b = document.getElementById('fl'); return `${b.dataset.state || ''}|${b.hidden ? '' : b.textContent.trim()}`; }); if (seen[seen.length - 1] !== st) { seen.push(st); if (/^(slow|fail)/.test(st)) fs.writeFileSync(path.join(OUT, dev, `state-find-${st.slice(0, 4)}.jpg`), await p2.screenshot({ type: 'jpeg', quality: 70 })); } if (/^fail/.test(st)) break; await sleep(150); }
+    await p2.locator('#fl button.again').click(); await p2.waitForSelector('#fr li a.nm', { timeout: 8000 }); const found = await p2.locator('#fr li').count();
+    await p2.locator('#fi').fill('zzzzqqq'); await sleep(400); const none = ((await p2.locator('#fs').textContent()) || '').trim(); fs.writeFileSync(path.join(OUT, dev, 'state-find-none.jpg'), await p2.screenshot({ type: 'jpeg', quality: 70 })); await p2.close();
+    return { pass: seen.some((x) => /^wait\|이름을 불러오는 중/.test(x)) && seen.some((x) => /^slow\|/.test(x)) && seen.some((x) => /^fail\|.*불러오지 못했습니다.*다시 불러오기/.test(x)) && found > 0 && /없습니다/.test(none), got: { seen, found, none } };
   });
   if (empty.length) await step(`${empty[0]}, a ring with no name: says so and offers the nearest rings that hold names`, async () => { await open(`/y/${empty[0]}/`); await el('#next', `under-y${empty[0]}-empty.jpg`); const t = await text('#next'); return { pass: /이름이 없습니다/.test(t) && /가까운/.test(t) && !(await page.locator('#pick').count()), got: t.slice(0, 160) }; });
   // pictures for the demo video (scripts/dev/video.mjs --shots): the things to do under 1998 as a visitor changes them, at three device pixels to a point

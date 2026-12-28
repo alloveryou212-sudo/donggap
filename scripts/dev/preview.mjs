@@ -12,7 +12,8 @@ const read = (p) => fs.readFileSync(path.join(dist, p), 'utf8');
 const part = (html) => {
   const t = /<title>([^<]*)<\/title>/.exec(html)[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
   const c = /html\{background:(#[0-9A-Fa-f]{6});color:(#[0-9A-Fa-f]{6})[^}]*\}<\/style>/.exec(html);
-  const h = /<body>\n(.*)\n<script type="module"[^>]*><\/script>\n<\/body>/s.exec(html)[1];
+  // files a page's script asks for stand beside the preview's one document: the card's drawing code, the days, every ring's pick in one file
+  const h = /<body>\n(.*)\n<script type="module"[^>]*><\/script>\n<\/body>/s.exec(html)[1].replace(/ data-js="[^"]*js\/card\.js"/g, ' data-js="card.js"').replace(' data-src="y/{y}/pick.js"', ' data-src="p/picks.js"').replace(' data-src="js/days.js"', ' data-src="days.js"');
   return { t, bg: c[1], fg: c[2], h };
 };
 fs.rmSync(out, { recursive: true, force: true });
@@ -68,6 +69,8 @@ ${home.h}
 put('index.html', page);
 put('shell.js', fs.readFileSync(path.join(HERE, 'preview-shell.js')));
 put('app.js', read('js/app.js'));
+put('card.js', read('js/card.js')); put('days.js', read('js/days.js'));
+put('p/picks.js', years.map((y) => read(`y/${y}/pick.js`)).join(''));      // each line hands one ring's pick over; the first page keeps them all
 for (const f of fs.readdirSync(path.join(dist, 'fonts'))) if (f.endsWith('.woff2')) fs.copyFileSync(path.join(dist, 'fonts', f), path.join(out, 'fonts', f));
 // the cards, lighter: flat colours keep well in a 256-colour picture
 if (cards.length) execFileSync('python3', ['-c', `

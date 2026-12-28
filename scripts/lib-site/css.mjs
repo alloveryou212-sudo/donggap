@@ -52,7 +52,7 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 .rows .k{display:block;width:fit-content;font-weight:900;font-size:.767em;line-height:1.5}
 .rows .nm{display:block;width:fit-content;max-width:100%;font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22;margin:.06em 0 .12em;text-wrap:balance}.rows .nm i{font-style:normal;display:inline-block}
 .rows .mt{display:block;font-size:.8em;line-height:2.1}.rows .mt>*{display:block;width:fit-content}
-.rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}.rows .mt span a::before{top:-4px;bottom:-7px}`,
+.rows .k::before{top:-9px;bottom:0}.rows .nm::before{top:-2px;bottom:-2px}.rows .mt a::before{top:1px;bottom:1px}.rows .mt span a::before{top:-4px;bottom:-7px}.rows .mt .gr a::before{top:-1px;bottom:-1px}.rows .mt .gr a+a{margin-left:.15em}`,
     kinds: `.yg{margin:0}.yg .rows{margin-top:0}.yg .rows::before{display:none}.yg+.yg{margin-top:1.2em}
 .yh{position:relative;position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:.8em;margin:0;padding:.42em 0 .4em;font-size:.867em;font-weight:900;line-height:1.5;color:var(--yf);background:var(--yb);border-bottom:var(--ln) solid var(--f)}
 .yh::before,.yh::after{content:"";position:absolute;top:0;bottom:calc(0px - var(--ln));width:100vmax;background:var(--yb);border-bottom:var(--ln) solid var(--f)}.yh::before{right:100%}.yh::after{left:100%}
@@ -73,7 +73,13 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
     acts: `.w h3{font-weight:900;font-size:.867em;line-height:1.5;margin:1.7em 0 0}.w h3+.rows{margin-top:.5em}
 button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button.cap:focus-visible{outline:2px solid currentColor;outline-offset:3px}button.cap:active{background:var(--f);color:var(--b);border-color:var(--f)}
 .acts .nm.x::after{width:.42em;height:.42em;margin-left:.2em}
-#pick .cap{display:block;margin:.55em 0 .25em}#pick.go .nm,#pick.go .mt{animation:dg-pick .22s cubic-bezier(.2,.7,.2,1)}@keyframes dg-pick{from{opacity:0;transform:translateY(.35em)}}
+#pick .cap,#npick .cap{display:block;margin:.55em 0 .25em}
+.cardf{display:grid;grid-template-columns:min(46%,12em) minmax(0,1fr);gap:0 1.15em;align-items:end;margin:.95em 0 .55em}
+.cardf .cv{position:relative;aspect-ratio:9/16;background:var(--cb);color:var(--cf);border-radius:.55em;overflow:hidden;outline:var(--ln) solid var(--f);box-shadow:.32em .32em 0 var(--f);cursor:pointer}
+.cardf .cv canvas,.cardf .cv img{display:block;width:100%;height:100%}.cardf .cv canvas{animation:dg-card .28s cubic-bezier(.2,.7,.2,1)}@keyframes dg-card{from{opacity:0;transform:scale(.97)}}
+.cardf .ca{min-width:0;padding-bottom:.1em}.cardf .t{margin:0;font-size:.8em;line-height:1.55}.cardf .cb{margin:.2em 0 0}.cardf .cap,#pick .cardf .cap,#npick .cardf .cap{display:block;width:fit-content;max-width:100%;margin:.5em 0 0;white-space:normal}
+.st{margin:.6em 0 0;font-size:.8em;line-height:1.55}.st .again{display:block;width:fit-content;margin:.45em 0 0;font-size:1.084em}
+#mates .cardf{margin-bottom:1.7em}#pick.go .nm,#pick.go .mt,#npick.go .nm,#npick.go .mt{animation:dg-pick .22s cubic-bezier(.2,.7,.2,1)}@keyframes dg-pick{from{opacity:0;transform:translateY(.35em)}}
 #cmp form{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em;margin:.02em 0 .1em}#cmp label{font-weight:900;font-size:1.667em;letter-spacing:-.04em;line-height:1.22}
 #ci{box-sizing:content-box;width:1.86em;margin:0;padding:0 .03em;border:0;border-bottom:.07em solid currentColor;border-radius:0;background:transparent;color:inherit;font:900 2.03em/1.05 "DG Digits","Arial Narrow","Roboto Condensed",sans-serif;letter-spacing:.01em;outline:0;-webkit-appearance:none;appearance:none}
 #ci::placeholder{color:inherit;opacity:.32}#ci:focus-visible{border-bottom-width:.125em;margin-bottom:-.055em}
@@ -84,7 +90,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .kn .fr{margin:-.52em 0 1.18em;font-size:.8em;line-height:1.75}.kn .fr i{font-style:normal}.kn .fr a{display:inline;padding:0}.kn .fr a::before{top:-6px;bottom:-6px}.kn .fr b{font-size:1em;letter-spacing:-.01em;white-space:normal}.kn .fr a.x::after{content:none}.kn .fr .e{white-space:nowrap}.kn .fr .e::after{content:"";display:inline-block;width:.58em;height:.58em;margin-left:.32em;background:currentColor;-webkit-mask:var(--ne) center/contain no-repeat;mask:var(--ne) center/contain no-repeat}
 #mine .cap{display:block;width:fit-content;margin:.55em 0 0}
 @media (hover:hover){button.cap:hover{background:var(--f);color:var(--b);border-color:var(--f)}}
-@media (prefers-reduced-motion:reduce){#pick.go .nm,#pick.go .mt{animation:none}}`,
+@media (prefers-reduced-motion:reduce){#pick.go .nm,#pick.go .mt,#npick.go .nm,#npick.go .mt,.cardf .cv canvas{animation:none}}`,
   };
   // a page carries the base and the parts it uses; the order below is the order the rules were written in
   return (parts = Object.keys(P)) => ['base', 'rows', 'kinds', 'yx', 'find', 'acts', 'home'].filter((k) => k === 'base' || parts.includes(k)).map((k) => P[k]).join('\n');

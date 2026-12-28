@@ -6,7 +6,7 @@ const DIR = path.resolve(process.argv[2] || 'preview'), html = fs.readFileSync(p
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fetched = [];
 // the page's own files, served from the folder; nothing else is reachable
-class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const rel = decodeURIComponent(url.slice(BASE.length)); fetched.push(rel); const p = path.join(DIR, rel); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('404 ' + rel)); } }
+class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const rel = decodeURIComponent(url.slice(BASE.length).split('?')[0]);      // a second try asks under a fresh address (?again=...): the same file fetched.push(rel); const p = path.join(DIR, rel); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('404 ' + rel)); } }
 (async () => {
   const errs = [];
   const dom = new JSDOM(html, {
@@ -66,7 +66,8 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300);
     const n = view.querySelectorAll('#fr li').length, first = view.querySelector('#fr li a.nm');
     ok('이름 찾기: a typed name is found', n > 0 && /스타크/.test(first?.textContent || ''), `${n} results, first ${first?.textContent}; ${view.querySelector('#fs')?.textContent}`);
-    { const gr = view.querySelector('#fr li .mt a.x')?.getAttribute('href') || ''; ok('이름 찾기: a found name has its GenRank page', /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(gr), gr.slice(0, 80)); }
+    { const gr = [...view.querySelectorAll('#fr li:first-child .mt a.x')].map((a) => a.getAttribute('href') || ''); ok('이름 찾기: a found name has its GenRank page and its category page there', gr.some((h) => /^https:\/\/www\.genrank\.com\/ko-kr\/e\/.+/.test(h)) && gr.some((h) => /^https:\/\/www\.genrank\.com\/ko-kr\/c\/.+/.test(h)), gr.join(' ').slice(0, 160)); }
+    ok('이름 찾기: the line under the field is quiet once the names are in', view.querySelector('#fl').hidden && view.querySelector('#fl').dataset.state === 'done', view.querySelector('#fl').dataset.state);
     fi.value = 'zzzzqqq'; fi.dispatchEvent(new w.Event('input')); await sleep(300); ok('이름 찾기: a name that is not on the tree says so', view.querySelectorAll('#fr li').length === 0 && /없습니다/.test(view.querySelector('#fs')?.textContent || ''));
     fi.value = '스타크'; fi.dispatchEvent(new w.Event('input')); await sleep(300); await click(view.querySelector('#fr li a.nm')); await sleep(80); ok('이름 찾기: a result opens its name page', /^n\//.test(PV.at()) && !!one, PV.at()); }
   // under a year's names: another name of the ring, another year set beside this one, the year kept, and the first screen saying so
@@ -75,6 +76,11 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     ok('뽑기: the button shows once the script has looked at the page', !pk.hidden);
     await click(pk); const a1 = pick.querySelector('.nm').textContent; await click(pk); const a2 = pick.querySelector('.nm').textContent;
     ok('뽑기: another name each time, with its page here and its page on GenRank', a0 !== a1 && a1 !== a2 && /^\.\.\/\.\.\/n\//.test(pick.querySelector('.nm').getAttribute('href')) && /^https:\/\/www\.genrank\.com\/ko-kr\/[ec]\//.test(pick.querySelector('.mt a').getAttribute('href')), `${a0} > ${a1} > ${a2}`);
+    // the card under the pick: this DOM has no canvas, so the card cannot be drawn. The frame says so and offers to try again, and its button still opens the ring's static card
+    { const fig = pick.querySelector('.cardf'), st = fig.querySelector('.st'); await sleep(200);
+      ok('카드: a card that cannot be drawn says so, with a button that tries again', st.dataset.state === 'fail' && !st.hidden && /그리지 못했습니다/.test(st.textContent) && /다시 그리기/.test(st.querySelector('button.again')?.textContent || ''), `${st.dataset.state}: ${st.textContent}`);
+      await click(st.querySelector('button.again')); await sleep(120); ok('카드: the button tries again (and says so again when it fails again)', st.dataset.state === 'fail' && !!st.querySelector('button.again'), st.dataset.state);
+      ok('카드: the pick names both of its GenRank pages', /\/ko-kr\/c\//.test(pick.querySelector('.mt .gr a')?.getAttribute('href') || '') && /\/ko-kr\/[ec]\//.test(pick.querySelectorAll('.mt .gr a')[1]?.getAttribute('href') || '')); }
     const ci = view.querySelector('#ci'), co = view.querySelector('#co'), cmp = (v) => { ci.value = v; ci.dispatchEvent(new w.Event('input')); return co.textContent.replace(/\s+/g, ' '); };
     ok('견주기 1938: sixty years on, 환갑', /1938년생이 60해 먼저 태어났습니다/.test(cmp('1938')) && /환갑/.test(co.textContent), co.textContent);
     ok('견주기 1986: twelve years, 띠동갑', /12해 먼저/.test(cmp('1986')) && /호랑이띠/.test(co.textContent), co.textContent);
@@ -84,6 +90,21 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     const keep = view.querySelector('#keep'); await click(keep); ok('기억해 두기: the button says the year is kept', /기억해 두었습니다/.test(keep.textContent) && w.localStorage.getItem('dg-year') === '1967', keep.textContent);
     await PV.open(''); const mine = d.getElementById('mine'); ok('the first screen opens on the kept year and says so', !mine.hidden && /1967년/.test(mine.textContent) && txt.textContent === '1967' && /y\/1967\/$/.test(mine.querySelector('a.cap')?.getAttribute('href') || ''), mine.textContent);
     await click(mine.querySelector('a.cap')); ok('and its capsule opens that ring', shown() === '1967', shown()); await PV.open('');
+    // under the first screen: the kept ring takes the example ring's place (its names come from a file), with its own pick and its own way in
+    await sleep(400); const np = d.getElementById('npick'), nwh = d.getElementById('nwh'), nwo = d.getElementById('nwo'), want = JSON.parse(fs.readFileSync(path.join(DIR, 'p/picks.js'), 'utf8').split('\n').find((l) => l.includes('"year":1967')).replace(/^self\.DG_PICK&&DG_PICK\(|\);$/g, ''));
+    ok('first page: the kept ring stands under the first screen', /1967년생이라면/.test(nwh.textContent) && np.querySelector('.nm').textContent === want.names[0][0] && /y\/1967\/$/.test(nwo.getAttribute('href')) && /기억해 둔 1967년/.test(d.getElementById('nwl').textContent) && d.getElementById('nws').hidden, `${nwh.textContent} | ${np.querySelector('.nm').textContent} | ${d.getElementById('nwl').textContent}`);
+    if (want.names.length > 1) { const a0 = np.querySelector('.nm').textContent; await click(d.getElementById('npk')); ok('first page: 다른 동갑 뽑기 draws another name of that ring', np.querySelector('.nm').textContent !== a0 && want.names.some((x) => x[0] === np.querySelector('.nm').textContent), `${a0} > ${np.querySelector('.nm').textContent}`); }
+    // the names born today, and the day's buttons: the file of every day fails once, says so, and comes on the second try
+    const tdh = d.getElementById('tdh'), tds = d.getElementById('tds'), next = d.querySelector('#tdb [data-step="1"]'), back = d.querySelector('#tdb [data-step="0"]'), h0 = tdh.textContent;
+    ok('first page: the day buttons show once the script has looked', !next.hidden && back.hidden, `next hidden=${next.hidden}`);
+    if (h0 === d.getElementById('tdh').textContent && tds.dataset.state !== 'done') {      // the test runs on the day of the build: nothing has been fetched yet
+      fs.renameSync(path.join(DIR, 'days.js'), path.join(DIR, 'days.js.off')); await click(next); await sleep(300); fs.renameSync(path.join(DIR, 'days.js.off'), path.join(DIR, 'days.js'));
+      ok('오늘 태어난 이름: a file that does not come says so, with a button that tries again', tds.dataset.state === 'fail' && /불러오지 못했습니다/.test(tds.textContent) && !!tds.querySelector('button.again'), `${tds.dataset.state}: ${tds.textContent}`);
+      await click(tds.querySelector('button.again')); await sleep(300);
+    } else { await click(next); await sleep(300); }
+    ok('오늘 태어난 이름: the next day comes, with its own heading', tds.dataset.state === 'done' && tds.hidden && tdh.textContent !== h0 && !/^오늘/.test(tdh.textContent) && !back.hidden, `${tds.dataset.state}: ${h0} > ${tdh.textContent}`);
+    { const li = d.querySelector('#tdr li'); ok('오늘 태어난 이름: a name of that day has its page, its ring and both GenRank pages', !li || (/^(\.\/)?n\//.test(li.querySelector('.nm').getAttribute('href')) && /^(\.\/)?y\/\d{4}\/$/.test(li.querySelector('.mt > span:last-child a').getAttribute('href')) && /\/ko-kr\/[ce]\//.test(li.querySelector('.gr a')?.getAttribute('href') || '')), li ? li.textContent.slice(0, 80) : d.getElementById('tdm').textContent); }
+    await click(back); await sleep(100); ok('오늘 태어난 이름: 오늘로 comes back to today', /^오늘/.test(tdh.textContent) && back.hidden, tdh.textContent);
   }
   // 5. every page, every link
   const keys = ['home', ...Array.from({ length: 127 }, (_, i) => 'y' + (1900 + i)), ...fs.readdirSync(path.join(DIR, 'p')).filter((f) => /^k-/.test(f)).map((f) => f.replace('.js', '')), 'pith', 'about', 'find'];
