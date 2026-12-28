@@ -640,6 +640,16 @@ async function tree(dev, d, browser) {
     await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await sleep(500); await pic('we-6-eight.jpg'); const s = await state();
     return { pass: s.people.length === 8 && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), got: s.people.length };
   });
+  await step('하루 한 문제: today\'s name with four years; a pick answers it, the name stands on the tree as a dotted ring, and the answer is still there after a reload', async () => {
+    await page.evaluate(() => { localStorage.setItem('dg-we', ['나.1984', '짝.1988', '엄마.1960'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-')); localStorage.removeItem('dg-q'); });
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); const q0 = (await state()).quiz;
+    const box = page.locator('#wq'); await box.scrollIntoViewIfNeeded(); await sleep(200); fs.writeFileSync(path.join(OUT, dev, 'we-7-question.jpg'), await box.screenshot({ type: 'jpeg', quality: 82 }));
+    const b = page.locator(`#wqo [data-y="${q0.opts.find((y) => y !== q0.y)}"]`); if (d.mobile) await b.tap(); else await b.click(); await sleep(1600);
+    const got = await page.evaluate(() => ({ res: document.querySelector('#wqr').textContent, next: document.querySelector('#wqs').textContent, links: [...document.querySelectorAll('#wqa a')].map((a) => a.getAttribute('href')), marked: document.querySelector('#wqo .on') && document.querySelector('#wqo .on').dataset.y, off: document.querySelectorAll('#wqo [data-y]:disabled').length }));
+    fs.writeFileSync(path.join(OUT, dev, 'we-7-question-answered.jpg'), await box.screenshot({ type: 'jpeg', quality: 82 })); await page.evaluate(() => scrollTo(0, 0)); await sleep(200); await pic('we-7-tree-with-todays-name.jpg');
+    await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); const q1 = (await state()).quiz;
+    return { pass: q0.opts.length === 4 && /^아깝습니다\. \d{4}년(에 태어났습니다| .+입니다)\. 우리 나무/.test(got.res) && got.marked === String(q0.y) && got.off === 4 && got.links.length === 2 && q1.done !== null && q1.days === 1, got: { name: q0.n, opts: q0.opts, ...got, afterReload: q1 } };
+  });
   out.push({ name: '우리 나이테: the steps above ran without a script error or a failed request', pass: !log.errors.length && !log.failed.length, ...(log.errors.length || log.failed.length ? { got: [...log.errors, ...log.failed].slice(0, 8) } : {}) }); save();
   await ctx.close();
 }

@@ -10,17 +10,18 @@ const TAU = Math.PI * 2, dim = (a) => `rgba(242,238,228,${a})`;
 // 壬癸 is black: on the dark wood its band is pure black between two pale rims
 export const swatch = (y) => { const g = gz(y); return g.e === 4 ? { bg: '#000000', fg: BONE, rim: dim(0.9) } : { bg: g.pal.bg, fg: g.pal.fg, rim: null }; };
 
-// where every ring lies: o = { Y0, Y1, by: names per year, R, people: [{ y, w }] } (w: 0 closed .. 1 open)
+// where every ring lies: o = { Y0, Y1, by: names per year, R, people: [{ y, w, ghost }] } (w: 0 closed .. 1 open).
+// A ghost is a ring opened for a name, not for a person (today's name): narrower, and drawn as an outline.
 export function ringsOf(o) {
-  const { Y0, Y1, by, R } = o, pith = o.pith ?? R * 0.028, nat = (y) => 1 + (by[y - Y0] || 0) * 0.045, open = {};
-  for (const p of o.people) if (p.y >= Y0 && p.y <= Y1) open[p.y] = Math.max(open[p.y] || 0, p.w ?? 1);
-  const years = Object.keys(open).length, band = o.band ?? Math.max(15, Math.min(27, (R - pith - 64) / Math.max(1, years)));
+  const { Y0, Y1, by, R } = o, pith = o.pith ?? R * 0.028, nat = (y) => 1 + (by[y - Y0] || 0) * 0.045, open = {}, ghost = {};
+  for (const p of o.people) if (p.y >= Y0 && p.y <= Y1) { open[p.y] = Math.max(open[p.y] || 0, p.w ?? 1); ghost[p.y] = (ghost[p.y] ?? true) && !!p.ghost; }
+  const ys = Object.keys(open), years = ys.reduce((a, y) => a + (ghost[y] ? 0.6 : 1), 0), band = o.band ?? Math.max(15, Math.min(27, (R - pith - 64) / Math.max(1, years))), thin = Math.max(11.5, band * 0.6);
   let all = 0; for (let y = Y0; y <= Y1; y++) all += nat(y);
   const k0 = (R - pith) / all, wide = {}; let taken = 0, rest = 0;
-  for (let y = Y0; y <= Y1; y++) { if (open[y]) { wide[y] = nat(y) * k0 + (band - nat(y) * k0) * open[y]; taken += wide[y]; } else rest += nat(y); }
+  for (let y = Y0; y <= Y1; y++) { if (open[y]) { wide[y] = nat(y) * k0 + ((ghost[y] ? thin : band) - nat(y) * k0) * open[y]; taken += wide[y]; } else rest += nat(y); }
   const k = (R - pith - taken) / rest, top = {}, bot = {}; let r = pith;
   for (let y = Y0; y <= Y1; y++) { bot[y] = r; r += wide[y] ?? nat(y) * k; top[y] = r; }
-  return { top, bot, open, band, pith, mid: (y) => (top[y] + bot[y]) / 2 };
+  return { top, bot, open, ghost, band, pith, mid: (y) => (top[y] + bot[y]) / 2 };
 }
 
 // the arm of a record player: its needle rests on the newest ring. P: pivot (below the tree, to the right), L: its length, r: the ring's radius, t: 0 away .. 1 on the ring
@@ -63,11 +64,18 @@ export function drawWe(ctx, o) {
   // the opened rings: first the light each one throws on the wood around it, then the rings themselves
   const opened = Object.keys(G.open).map(Number);
   for (const y of opened) {
+    if (G.ghost[y]) continue;
     const s = swatch(y), h = G.top[y] - G.bot[y], lit = Math.max(0, Math.min(1, G.open[y])) * (1 - col); if (lit <= 0.01) continue;
     for (const [more, al] of [[26, 0.05], [15, 0.08], [7, 0.12]]) { ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.rim ? BONE : s.bg; ctx.globalAlpha = al * lit * (s.rim ? 0.6 : 1); ctx.lineWidth = h + more; ctx.stroke(); }
   }
   ctx.globalAlpha = 1;
   for (const y of opened) {
+    if (G.ghost[y]) {      // today's name: a dark ring between two dotted lines
+      ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = '#050505'; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, G.open[y])); if (ctx.setLineDash) ctx.setLineDash([2.2, 3]);
+      for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.lineWidth = 0.9; ctx.stroke(); }
+      ctx.restore(); continue;
+    }
     const s = swatch(y);
     ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.bg; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
     if (s.rim) for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = s.rim; ctx.lineWidth = 0.7; ctx.stroke(); }
@@ -81,10 +89,16 @@ export function drawWe(ctx, o) {
   ctx.beginPath(); ctx.arc(cx, cy, G.pith, 0, TAU); ctx.fillStyle = BONE; ctx.fill();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle = dim(0.9); ctx.lineWidth = 1.1; ctx.stroke();
   // who stands on each opened ring
-  const byYear = new Map(); for (const p of o.people) { if (!G.open[p.y]) continue; const e = byYear.get(p.y) || { who: [], names: p.names, w: 0 }; if (!e.who.includes(p.who)) e.who.push(p.who); e.w = Math.max(e.w, p.w ?? 1); if (p.names) e.names = p.names; byYear.set(p.y, e); }
+  const byYear = new Map(); for (const p of o.people) { if (!G.open[p.y]) continue; if (p.ghost && !G.ghost[p.y]) continue; const e = byYear.get(p.y) || { who: [], names: p.names, w: 0 }; if (p.who && !e.who.includes(p.who)) e.who.push(p.who); e.w = Math.max(e.w, p.w ?? 1); if (p.names) e.names = p.names; byYear.set(p.y, e); }
   if (o.text !== false) for (const [y, e] of byYear) {
     const s = swatch(y), g = gz(y), h = G.top[y] - G.bot[y]; if (h < 9) continue;
-    const sz = Math.min(15.5, h * 0.56), cap = sz * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.36);      // the names keep to the top of the ring: 78 degrees to each side at most
+    if (G.ghost[y]) {      // 오늘의 이름 · 갯마을 차차차 2021
+      let q = Math.min(10.5, h * 0.66); const cap = q * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.1), nm = (e.names || [''])[0];
+      const run = (v, withName) => [[o.todayWord || '오늘의 이름', `${v * 0.8}px PreBlack`, 0], ...(withName ? [['  ', `${v * 0.7}px PreBlack`, 0], [nm, `${v}px PreBlack`, -v * 0.03]] : []), ['  ', `${v * 0.7}px PreBlack`, 0], [String(y), `${v + 3}px N9`, 0.2]];
+      let segs = run(q, true); if (runWidth(ctx, segs) > room) segs = run(q, false);
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (e.w - 0.55) / 0.45)); arcRun(ctx, segs, cx, cy, rb, 0, BONE, { phi: -runWidth(ctx, segs) / (2 * rb) }); ctx.restore(); continue;
+    }
+    const sz = Math.min(15.5, h * 0.56), cap = sz * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.1);      // the names keep to the top of the ring: 63 degrees to each side at most
     const who = (q) => [[e.who.join(' · '), `${q}px PreBlack`, -q * 0.045], ['  ', `${q * 0.8}px PreBlack`, 0], [String(y), `${q + 4}px N9`, 0.2], [' ', `${q * 0.5}px PreBlack`, 0], [g.stem + g.branch, `${q - 2}px SerifBlack`, 0.3]];
     const more = (q, n) => (e.names && e.names.length ? [['    동갑 ', `${q * 0.68}px PreBlack`, 0], [e.names.slice(0, n).join(' · '), `${q * 0.84}px PreBlack`, -q * 0.03]] : []);
     let segs = [...who(sz), ...more(sz, 2)]; if (runWidth(ctx, segs) > room) segs = [...who(sz), ...more(sz, 1)]; if (runWidth(ctx, segs) > room) segs = who(sz);      // two names of the same age, or one, or none

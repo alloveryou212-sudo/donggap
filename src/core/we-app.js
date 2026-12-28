@@ -3,9 +3,9 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, tpl, eun } from './we-finds.js';
+import { findsOf, quizOf, nearest, tpl, eun, wa } from './we-finds.js';
 
-const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, site }
+const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], site }
 const MAX = 8;
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* private mode */ } } };
 // words with numbers or 한자 in them: digits go in the digits' face (.n), 한자 in the serif (.hj), as the pages set them
@@ -23,7 +23,7 @@ function mount(el) {
   const head = q('#weh'), sub = q('#wes'), week = q('#wew'), banner = q('#web'), bannerText = q('#webt'), ask = q('#weq'), form = q('#wef'), yIn = q('#wey'), nIn = q('#wen'), status = q('#wer');
   const list = q('#wel'), finds = q('#wed'), acts = q('#wek'), told = q('#wem'), chips = [...el.querySelectorAll('[data-who]')], ROLES = chips.map((c) => c.dataset.who), other = q('[data-other]');
   const still = !!(self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let people = [], mode = '', pick = null, colour = 1, armOn = 0, sheen = 0.6, spin = 0, raf = 0, last = 0, queue = [], inked = false;
+  let people = [], mode = '', pick = null, colour = 1, armOn = 0, sheen = 0.6, spin = 0, raf = 0, last = 0, queue = [], inked = false, quiz = null, done = null, gw = 0;
   // who the next year is for: the chip the visitor pressed, or the first role nobody on the tree has yet
   const mine = () => (mode === 'ex' ? [] : people);
   const role = () => clean(nIn.value) || pick || (mine().length ? ROLES.find((r) => !people.some((p) => p.who === r)) || ROLES[ROLES.length - 1] : say.me);
@@ -35,13 +35,16 @@ function mount(el) {
     const dpr = Math.min(3, self.devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(w * V.H / V.W * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     ctx.setTransform(W / V.W, 0, 0, W / V.W, 0, 0);
-    drawWe(ctx, { ...V, Y0: D.Y0, Y1: D.Y1, by: D.by, text: inked, people: people.map((p) => ({ who: p.who, y: p.y, w: p.w, names: (D.top[p.y] || []).slice(0, 2).map((t) => t[0]) })), colour, armOn, armYear: people.length ? people[people.length - 1].y : null, sheen });
+    const on = people.map((p) => ({ who: p.who, y: p.y, w: p.w, names: (D.top[p.y] || []).slice(0, 2).map((t) => t[0]) }));
+    if (quiz && gw > 0.004 && people.length && !people.some((p) => p.y === quiz.y)) on.push({ who: '', y: quiz.y, w: gw, ghost: true, names: [quiz.n] });      // today's name, once answered: a dotted ring of its own
+    drawWe(ctx, { ...V, Y0: D.Y0, Y1: D.Y1, by: D.by, text: inked, people: on, colour, armOn, armYear: people.length ? people[people.length - 1].y : null, sheen, todayWord: say.qring });
   };
   const frame = (now) => {
     raf = 0; const dt = Math.min(64, now - (last || now)); last = now; let busy = false;
     const ease = (v, to, tau) => { if (still) return to; const n = v + (to - v) * (1 - Math.exp(-dt / tau)); if (Math.abs(to - n) < 0.002) return to; busy = true; return n; };
     colour = ease(colour, people.length ? 0 : 1, 420); armOn = ease(armOn, people.length ? 1 : 0, 520);
     for (const p of people) p.w = ease(p.w, 1, 360);
+    gw = ease(gw, done ? 1 : 0, 360);
     if (spin > 0 && !still) { spin -= dt; sheen += dt * 0.0019 * Math.min(1, spin / 900 + 0.2); busy = true; }
     paint(); if (busy) kick(); else last = 0;
   };
@@ -124,6 +127,32 @@ function mount(el) {
   });
   if (cv) cv.addEventListener('click', () => yIn.focus());
 
+  // ---------- 하루 한 문제: one name a day; which of four years is it of? The answer is kept on this device, with how many days in a row.
+  const qBox = q('#wq'), qName = q('#wqn'), qKind = q('#wqk'), qDate = q('#wqd'), qOpts = q('#wqo'), qRes = q('#wqr'), qActs = q('#wqa'), qNext = q('#wqs');
+  const day = (add = 0) => { const t = new Date(); t.setDate(t.getDate() + add); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  const readQ = () => { try { const v = JSON.parse(store.get('dg-q') || 'null'); return v && typeof v.d === 'string' ? v : null; } catch { return null; } };
+  const drawQuiz = () => {
+    if (!qBox || !D.quiz || !D.quiz.length) return;
+    const today = day(), kept = readQ(); quiz = quizOf(today, D.quiz, D.Y1);
+    done = kept && kept.d === today && quiz.opts.includes(kept.p) ? kept : null;
+    qBox.dataset.day = today; qName.textContent = quiz.n; fill(qKind, tpl(say.qk, { k: quiz.k })); fill(qDate, tpl(say.qd, { m: +today.slice(5, 7), d: +today.slice(8) }));
+    qOpts.textContent = '';
+    for (const y of quiz.opts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cap'; b.dataset.y = y; fill(b, `${y}년`); if (done) { b.disabled = true; if (y === quiz.y) b.classList.add('on'); else if (y === done.p) b.classList.add('off'); } qOpts.append(b); }
+    if (!done) { qRes.hidden = true; qActs.hidden = true; fill(qNext, kept && kept.d === day(-1) && kept.s ? tpl(say.qgo, { s: kept.s }) : say.qnew); return; }
+    const near = nearest(mine(), quiz.y), rel = !near ? say.qnone : near.d === 0 ? tpl(say.qsame, { who: wa(near.who) }) : tpl(near.d > 0 ? say.qlater : say.qearlier, { who: near.who, d: Math.abs(near.d) });
+    fill(qRes, `${done.p === quiz.y ? say.qright : say.qwrong} ${tpl(quiz.b === say.qbornWord ? say.qborn : say.qans, { y: quiz.y, b: quiz.b })} ${rel}`); qRes.hidden = false;
+    qActs.textContent = '';
+    const a1 = document.createElement('a'); a1.className = 'cap'; a1.setAttribute('href', `${root}n/${quiz.id}/`); a1.textContent = say.qname;
+    const a2 = fill(document.createElement('a'), tpl(say.openAll, { y: quiz.y })); a2.className = 'cap'; a2.setAttribute('href', `${root}y/${quiz.y}/`);
+    qActs.append(a1, a2); qActs.hidden = false;
+    fill(qNext, tpl(done.s > 1 ? say.qrun : say.qfirst, { s: done.s }));
+  };
+  if (qOpts) qOpts.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-y]'); if (!b || done || !quiz) return;
+    const kept = readQ(), s0 = kept && kept.d === day(-1) ? (kept.s || 0) + 1 : 1;
+    store.set('dg-q', JSON.stringify({ d: day(), p: +b.dataset.y, s: s0 })); drawQuiz(); spin = 2000; kick();
+  });
+
   // ---------- where the tree comes from: the link, this device, or the year kept earlier
   const load = () => {
     const got = fromHash(), raw = store.get('dg-we'), mine0 = parse(raw), kept = raw === '0' ? 0 : +(store.get('dg-year') || 0);
@@ -137,6 +166,8 @@ function mount(el) {
   };
   el.classList.add('on');
   const fresh = load();
+  drawQuiz(); gw = done ? 1 : 0;
+  addEventListener('visibilitychange', () => { if (!document.hidden && qBox && qBox.dataset.day !== day()) { drawQuiz(); kick(); } });      // a page left open overnight asks the new day's question
   addEventListener('hashchange', () => { if (fromHash().length) load(); });
   addEventListener('resize', paint);
   // a canvas does not wait for a font: the names are written once the page's faces have come (or have failed to)
@@ -146,7 +177,7 @@ function mount(el) {
   // a first visit: the tree stands in its colours for a moment, then the example comes on ring by ring (unless the visitor is already typing)
   if (fresh) setTimeout(() => { if (!people.length && !mode && document.activeElement !== yIn && !yIn.value) example(); }, still ? 0 : 1300);
   el.dgWePaint = paint;
-  self.DG_WE = { state: () => ({ people: people.map((p) => ({ who: p.who, y: p.y })), mode, inked }) };      // for the checks
+  self.DG_WE = { state: () => ({ people: people.map((p) => ({ who: p.who, y: p.y })), mode, inked, quiz: quiz ? { n: quiz.n, y: quiz.y, opts: quiz.opts, done: done ? done.p : null, days: done ? done.s : 0 } : null }) };      // for the checks
 }
 const boot = () => { const el = document.getElementById('we'); if (!el || !D) return; if (el.dgWe) { if (el.dgWePaint) el.dgWePaint(); } else mount(el); };      // a page that comes back into view is painted again: its width may have changed while it was away
 boot(); addEventListener('dg-page', boot);

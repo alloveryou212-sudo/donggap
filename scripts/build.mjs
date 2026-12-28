@@ -18,7 +18,7 @@ import { createName } from '../src/core/screens/name.js';
 import { buildModel, byGanada, lowerMedian } from '../src/core/model.js';
 import { gz, PAL, INK, BONE, numCount, STEMS, BRANCHES, STEMS_KO, BRANCHES_KO, ANIMALS, ELEMENTS } from '../src/core/ganzhi.js';
 import { ringsOf, swatch, WE_VIEW, NIGHT } from '../src/core/we-draw.js';
-import { findsOf } from '../src/core/we-finds.js';
+import { findsOf, quizOf } from '../src/core/we-finds.js';
 import { siteCss, faceOf } from './lib-site/css.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -235,6 +235,7 @@ const DAYS = {}; for (const x of model.names) if (/^\d\d-\d\d$/.test(x.d || '') 
 for (const d of Object.keys(DAYS)) DAYS[d].sort((p, q) => p.r - q.r || byGanada(p, q));
 const DAYS_N = Object.values(DAYS).reduce((a, l) => a + l.length, 0), DAY_ROWS = 5;
 const KST_NOW = new Date(Date.now() + 9 * 3600000), TODAY = `${String(KST_NOW.getUTCMonth() + 1).padStart(2, '0')}-${String(KST_NOW.getUTCDate()).padStart(2, '0')}`, THIS_YEAR = KST_NOW.getUTCFullYear();      // the day the build runs, Korean time: the nightly build keeps it current, and the script corrects it where the visitor's day differs
+const TODAY_ISO = `${THIS_YEAR}-${TODAY}`;
 const sayDay = { today: '오늘 {m}월 {d}일에 태어난 이름', other: '{m}월 {d}일에 태어난 이름', none: '{m}월 {d}일에 태어난 이름은 아직 나무에 없습니다. 전날이나 다음 날을 눌러 보십시오.', more: '이날 태어난 이름은 모두 {n}개입니다. AI 추천 순위가 앞선 다섯 이름을 적었습니다.', all: '이날 태어난 이름은 {n}개입니다.', lead: '{y}년 {b} · {a}번째 생일', born: '{y}년 {b} · 올해 태어남', ring: '{y}년 나이테 · 이름 {k}개', wait: '그날 태어난 이름을 불러오는 중입니다.', slow: '이름이 느리게 오고 있습니다. 조금만 기다려 주십시오.', fail: '그날 태어난 이름을 불러오지 못했습니다.', again: '다시 불러오기', rec: 'AI 추천 ', rank: '{r}위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
 const dayRow = (root, x) => `<li><span class="k">${numY(x.y)}년 ${esc(x.b)} · ${THIS_YEAR > x.y ? `<span class="n">${THIS_YEAR - x.y}</span>번째 생일` : '올해 태어남'}</span><a class="nm" href="${root}n/${x.id}/">${nameHtml(x.n)}</a><span class="mt">${rankHtml(x)}<span><a href="${root}y/${x.y}/"><span class="n">${x.y}</span>년 나이테 · 이름 <span class="n">${N(L.cnt(x.y))}</span>개</a></span></span></li>`;
 function daysFile() {
@@ -306,15 +307,27 @@ const WE_SAY = {
   full: '한 나무에는 {n}명까지 설 수 있습니다. 한 명을 내리면 다시 올릴 수 있습니다.', need: '태어난 해 네 자리를 넣어 주십시오.', old: '이 나무는 {y0}년부터 자랍니다. 그보다 앞선 해는 넣을 수 없습니다.', young: '{y1}년까지 넣을 수 있습니다. 그 뒤의 나이테는 아직 자라지 않았습니다.',
   shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠습니다.', copied: '링크를 복사했습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', sent: '보냈습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', link: '이 주소를 복사해 보내십시오. {url}',
   alt: '밤의 나무 한 그루. 켜진 나이테: {list}', alt0: '다섯 색 나이테로 선 나무 한 그루',
+  // 하루 한 문제
+  qk: '{k} · 몇 년생일까요?', qd: '{m}월 {d}일', qring: '오늘의 이름', qname: '이 이름 보기',
+  qnew: '네 해 가운데 하나를 고르십시오. 날마다 새 이름이 하나씩 놓입니다.', qgo: '어제까지 {s}일을 이어서 풀었습니다. 오늘도 고르면 이어집니다.',
+  qright: '맞았습니다.', qwrong: '아깝습니다.', qans: '{y}년 {b}입니다.', qborn: '{y}년에 태어났습니다.', qbornWord: '출생',
+  qsame: '우리 나무의 {who} 동갑입니다.', qlater: '우리 나무에서는 {who}의 나이테와 가장 가깝습니다. {d}해 나중입니다.', qearlier: '우리 나무에서는 {who}의 나이테와 가장 가깝습니다. {d}해 먼저입니다.', qnone: '나무에 사람을 올리면 누구의 나이테와 가까운지도 알려 드립니다.',
+  qfirst: '내일 새 이름이 옵니다.', qrun: '{s}일째 이어서 풀었습니다. 내일 새 이름이 옵니다.',
 };
 let WE_DATA = null;
 function weBlock(root, chg) {
   const V = WE_VIEW, Y0 = model.Y0, by = Array.from({ length: Y1 - Y0 + 1 }, (_, i) => L.cnt(Y0 + i)), r2 = (v) => +v.toFixed(2);
   // on each ring's band: two of its best-ranked names that are short enough to be written there (works before people, as on the cards)
   const top = {}; for (let y = Y0; y <= Y1; y++) { const P = pickOf(y); if (!P) continue; const short = P.pool.slice(0, 12).filter((x) => [...x.n].length <= 12).slice(0, 2); top[y] = (short.length ? short : P.pool.slice(0, 1)).map((x) => [x.n, x.id]); }
-  WE_DATA = { Y0, Y1, by, top, chg, site: SITE_HOST };
+  // 하루 한 문제: names at the top of this week's ranks. Films, shows, books, comics, games, music and people down to rank 3; companies, software and channels
+  // only at rank 1 with a name written in 한글. The order is shuffled by each name's id, so it stays put from week to week and the days walk along it.
+  const hashOf = (t) => { let h = 2166136261; for (const ch of String(t)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  const CULTURE = new Set(['영화', '방송', '책', '만화', '게임', '음악', '사람']);
+  const quiz = model.names.filter((x) => x.y >= 1930 && x.y <= Y1 && [...x.n].length <= 14 && (CULTURE.has(x.k) ? x.r <= 3 : x.r === 1 && /^[가-힣0-9 ]+$/.test(x.n))).sort((p, q) => hashOf(p.id) - hashOf(q.id) || (p.id < q.id ? -1 : 1)).map((x) => [x.n, x.id, x.y, x.k, x.b]);
+  for (const [n, , , k, b] of quiz) { use('pk', n); use('ps', k + b); }
+  WE_DATA = { Y0, Y1, by, top, chg, quiz, site: SITE_HOST };
   // the faces the script and the canvas write in
-  use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑'].join(''));
+  use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll].join(''));
   use('ps', [ANIMALS.join(''), ELEMENTS.map((e) => e.color).join(''), STEMS_KO, BRANCHES_KO, WE_ROLES.join(''), '와과은는,호칭'].join(''));
   use('sb', STEMS + BRANCHES); use('n9', '0123456789,');
   // the tree in its colours, before the script paints the canvas (and for a reader without scripts)
@@ -330,9 +343,15 @@ function weBlock(root, chg) {
   const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><p class="small" id="wes">${WE_SAY.s0}</p>`, { cls: 'we-top' });
   const sheet = doc(`<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="keep">이 기기에 간직하기</button><button type="button" class="cap" data-act="new">내 나무 새로 만들기</button></span></p>
 <form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
-<p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other hidden>직접 쓰기</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
+<p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other aria-label="호칭 직접 쓰기" hidden>직접</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
 <p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p></form>
 <p class="st" id="wer" role="status" aria-live="polite" hidden></p>
+${(() => { const Q = quizOf(TODAY_ISO, quiz, Y1); return Q ? `<div class="we-quiz" id="wq" data-day="${TODAY_ISO}"><p class="we-qh"><b>오늘의 한 문제</b><span id="wqd">${marked(WE_SAY.qd.replace('{m}', +TODAY_ISO.slice(5, 7)).replace('{d}', +TODAY_ISO.slice(8)))}</span></p>
+<p class="we-qn"><b class="nm" id="wqn">${esc(Q.n)}</b><span id="wqk">${esc(WE_SAY.qk.replace('{k}', Q.k))}</span></p>
+<p class="we-chips" id="wqo">${Q.opts.map((y) => `<button type="button" class="cap" data-y="${y}"><span class="n">${y}</span>년</button>`).join('')}</p>
+<p class="st" id="wqr" role="status" aria-live="polite" hidden></p>
+<p class="keep" id="wqa" hidden></p>
+<p class="small" id="wqs">${WE_SAY.qnew}</p></div>` : ''; })()}
 <p class="we-wk" id="wew" hidden></p>
 <ul class="we-finds" id="wed" hidden></ul>
 <ol class="we-list" id="wel" hidden></ol>

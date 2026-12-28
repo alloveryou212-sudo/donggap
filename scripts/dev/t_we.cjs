@@ -75,5 +75,21 @@ async function open(hash = '', store = {}, opt = {}) {
   { const P = await open('#we=%3Cb%3E.1984-x.1700-..-%EC%95%84.20a6-' + 'a.1990-'.repeat(12)); ok('a broken or stuffed link is cut down to what a tree can hold', P.state().people.length <= 8 && P.state().people.every((p) => p.y >= 1900 && p.y <= 2026 && !/[<>]/.test(p.who)), JSON.stringify(P.state().people)); P.w.close(); }
   // 10. reduced motion: the example stands at once
   { const P = await open('', {}, { still: true }); await sleep(120); ok('reduced motion: the example stands without moving', P.state().mode === 'ex' && P.state().people.length === 5); P.w.close(); }
+  // 11. 하루 한 문제
+  { const P = await open('', { 'dg-we': '%EB%82%98.1984-%EC%A7%9D.1988' }); const q0 = P.state().quiz, opts = [...P.d.querySelectorAll('#wqo [data-y]')];
+    ok('today\'s question stands with a name and four years, one of them its own', !!q0 && opts.length === 4 && q0.opts.includes(q0.y) && q0.done === null && P.text('#wqn') === q0.n && new Set(q0.opts).size === 4, JSON.stringify(q0));
+    ok('before an answer: no result yet, and the line says what to do', !P.shown('#wqr') && /네 해 가운데 하나/.test(P.text('#wqs')));
+    const wrong = opts.find((b) => +b.dataset.y !== q0.y); await P.click(wrong); const q1 = P.state().quiz, kept = JSON.parse(P.w.localStorage.getItem('dg-q'));
+    ok('a wrong year: it says so with the right one, tells whose ring is nearest, and keeps the answer', q1.done === +wrong.dataset.y && /^아깝습니다\. \d{4}년(에 태어났습니다| .+입니다)\. 우리 나무/.test(P.text('#wqr')) && kept.p === +wrong.dataset.y && kept.s === 1, P.text('#wqr'));
+    ok('after the answer: the years no longer take a press, the right one is marked, and there are two things to open', [...P.d.querySelectorAll('#wqo [data-y]')].every((b) => b.disabled) && P.d.querySelector('#wqo .on').dataset.y === String(q0.y) && P.d.querySelectorAll('#wqa a').length === 2 && !!P.d.querySelector(`#wqa a[href="./y/${q0.y}/"]`) && fs.existsSync(path.join(DIR, decodeURIComponent(P.d.querySelector('#wqa a').getAttribute('href')), 'index.html')), P.text('#wqa'));
+    ok('first day: the line says a new name comes tomorrow', /^내일 새 이름이 옵니다\.$/.test(P.text('#wqs')), P.text('#wqs'));
+    await P.click(opts[0]); ok('a second press changes nothing', P.state().quiz.done === +wrong.dataset.y); P.w.close(); }
+  { const t = new Date(), iso = (add) => { const x = new Date(t); x.setDate(x.getDate() + add); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    const P = await open('', { 'dg-q': JSON.stringify({ d: iso(-1), p: 1990, s: 3 }) }); ok('answered yesterday (3 days running): today is open and the line says the run goes on', P.state().quiz.done === null && /어제까지 3일을 이어서/.test(P.text('#wqs')), P.text('#wqs'));
+    const right = [...P.d.querySelectorAll('#wqo [data-y]')].find((b) => +b.dataset.y === P.state().quiz.y); await P.click(right);
+    ok('the right year: 맞았습니다, the run is 4 days, and with nobody on the tree it says how to get more', /^맞았습니다\./.test(P.text('#wqr')) && /나무에 사람을 올리면/.test(P.text('#wqr')) && /^4일째 이어서 풀었습니다/.test(P.text('#wqs')) && JSON.parse(P.w.localStorage.getItem('dg-q')).s === 4, `${P.text('#wqr')} / ${P.text('#wqs')}`); P.w.close();
+    const Q = await open('', { 'dg-q': JSON.stringify({ d: iso(-3), p: 1990, s: 9 }) }); ok('a run broken by a missed day starts again', !/이어서/.test(Q.text('#wqs'))); await Q.click(Q.d.querySelector('#wqo [data-y]')); ok('and counts from one', JSON.parse(Q.w.localStorage.getItem('dg-q')).s === 1); Q.w.close();
+    const R = await open('', { 'dg-q': '{broken' }); ok('a spoiled record is ignored', R.state().quiz.done === null); R.w.close(); }
+  { const dom = new JSDOM(html), d = dom.window.document; ok('first HTML: the question of the build\'s day stands in words, with four years', !!d.querySelector('#wqn').textContent && d.querySelectorAll('#wqo [data-y]').length === 4, d.querySelector('#wq').textContent.replace(/\s+/g, ' ').slice(0, 90)); }
   console.log(errs.length ? `\n${errs.length} problem(s):\n` + errs.join('\n') : '\nall ok'); process.exit(errs.length ? 1 : 0);
 })();

@@ -23,3 +23,23 @@ export function findsOf(people, say, by, Y0, now) {
   }
   return res;
 }
+
+// 하루 한 문제: one name a day, the same for everyone on that day, with three other years beside its own.
+// date: 'YYYY-MM-DD'; list: [[name, id, year, kind, born-word], ..] in a fixed, shuffled order (the days walk along it, so no name returns
+// until the list has gone round); Y1: the newest ring. Returns { n, id, y, k, b, opts: four years, ascending }.
+export function quizOf(date, list, Y1) {
+  if (!list.length) return null;
+  const [yy, mm, dd] = date.split('-').map(Number), dayNo = Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000);
+  const [n, id, y, k, b] = list[((dayNo % list.length) + list.length) % list.length], opts = [y];
+  let s = 2166136261; for (const ch of date) { s ^= ch.charCodeAt(0); s = Math.imul(s, 16777619) >>> 0; }      // the other three years follow from the date as well
+  const next = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
+  const steps = [-21, -13, -8, -5, -3, 3, 5, 8, 13, 21];
+  for (let guard = 0; opts.length < 4 && guard < 200; guard++) { const v = y + steps[next() % steps.length]; if (v >= 1900 && v <= Y1 && !opts.includes(v)) opts.push(v); }
+  for (let v = y - 1; opts.length < 4 && v >= 1900; v--) if (!opts.includes(v)) opts.push(v);      // a year so near an end of the tree that the steps ran out
+  return { n, id, y, k, b, opts: opts.sort((p, q) => p - q) };
+}
+// which of the people on the tree a year stands nearest to: { who, y, d } with d > 0 when the year is later than the person's
+export function nearest(people, year) {
+  let best = null; for (const p of people) { const d = year - p.y; if (!best || Math.abs(d) < Math.abs(best.d)) best = { who: p.who, y: p.y, d }; }
+  return best;
+}

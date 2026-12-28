@@ -121,11 +121,16 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-list .nm{font-weight:900;font-size:1.4em;letter-spacing:-.04em;line-height:1.3}
 .we-list .ac{display:flex;flex-wrap:wrap;gap:.4em}
 .we-list .mt{display:block;font-size:.8em;line-height:1.8;opacity:.92}
+.we-quiz{margin:1.5em 0 0;padding:.95em 0 0;border-top:var(--ln) solid rgba(242,238,228,.36)}
+.we-qh{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0 0 .45em;font-size:.8em}.we-qh b{font-weight:900}
+.we-qn{margin:0 0 .6em}.we-qn .nm{display:block;font-weight:900;font-size:1.6em;letter-spacing:-.04em;line-height:1.25;text-wrap:balance}.we-qn span{font-size:.867em}
+#wqo{margin:0 0 .6em}#wqo .cap:disabled{cursor:default;opacity:1}#wqo .cap:disabled:not(.on){background:none;color:inherit;border-color:currentColor;opacity:.5}#wqo .cap.off{text-decoration:line-through;text-decoration-thickness:.09em}
+.we-quiz .st{margin:.1em 0 .1em;font-size:.933em;line-height:1.6}.we-quiz .keep{margin:.7em 0 .7em}.we-quiz .small{margin:0;opacity:.8}
 #wex h3{font-weight:900;font-size:1em;margin:1.7em 0 0}.we.on #wex{display:none}
 .w .we-priv{margin:1.6em 0 0;opacity:.72}.we .st{font-weight:900}
 .we{overflow:hidden}@supports (overflow:clip){.we{overflow:visible;overflow-x:clip}}
 @media (min-width:561px){.we-cv{overflow:visible}.we-cv>.we-still{overflow:visible}.we-cv>canvas{left:-14.103%;width:128.205%}}
-@media (min-width:1000px){.we{display:grid;grid-template-columns:var(--cap) minmax(0,calc(var(--cap)*1.5));justify-content:center;column-gap:3vw;align-items:start}
+@media (min-width:1000px){.we{display:grid;grid-template-columns:var(--cap) minmax(0,calc(var(--cap)*1.5));grid-template-rows:auto 1fr;justify-content:center;column-gap:3vw;align-items:start}
 .we>.we-top{grid-column:1;grid-row:1;margin:0}.we>.we-sheet{grid-column:1;grid-row:2;margin:0}.we .we-top .w{padding-top:2.6em}
 .we>.we-cv{grid-column:2;grid-row:1/3;position:sticky;top:3vh;margin:3vh 0;max-width:none;aspect-ratio:1/1}.we-cv>canvas{left:0;width:100%}}`,
   };
