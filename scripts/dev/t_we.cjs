@@ -25,7 +25,7 @@ async function open(hash = '', store = {}, opt = {}) {
   { const P = await open(); ok('first visit: the page asks its question and the tree is empty at first', P.text('#weh') === '몇 년생이세요?' && P.state().people.length === 0 && P.$('#we').classList.contains('on'));
     await sleep(1300 + 5 * 460 + 300); const s = P.state();
     ok('first visit: the example family comes on, five rings', s.mode === 'ex' && s.people.length === 5, JSON.stringify(s.people));
-    ok('example: the headline still asks, a line says it is an example, and nothing is kept', P.text('#weh') === '몇 년생이세요?' && /보기로 다섯 식구/.test(P.text('#webt')) && P.w.localStorage.getItem('dg-we') === null && P.w.localStorage.getItem('dg-year') === null, P.text('#webt'));
+    ok('example: the headline still asks, the line under it says it is an example, no box is put in the way, and nothing is kept', P.text('#weh') === '몇 년생이세요?' && /보기로 다섯 식구/.test(P.text('#wes')) && !P.shown('#web') && P.w.localStorage.getItem('dg-we') === null && P.w.localStorage.getItem('dg-year') === null, P.text('#wes'));
     ok('example: its rows have no 내리기, and the tree says something about the family', P.rows().length === 5 && !P.d.querySelector('#wel [data-rm]') && P.finds().length >= 2, P.finds().join(' | '));
     console.log('     rows: ' + P.rows().join('\n           '));
     // 2. the visitor's own year: the example gives way
@@ -42,8 +42,9 @@ async function open(hash = '', store = {}, opt = {}) {
     ok('엄마 1960 and 나 1984: 띠동갑, 24 years, 쥐띠', P.finds().some((x) => /엄마는 띠동갑입니다\. 24해 차이, 같은 쥐띠입니다\./.test(x)), P.finds().join(' | '));
     ok('the ends of the tree: rings and names between them', P.finds().some((x) => /^엄마와 짝 사이에는 나이테 27개가 있고, 그 사이에 태어난 이름이 [\d,]+개입니다\.$/.test(x)), P.finds().join(' | '));
     ok('headline with three people', P.text('#weh') === '우리 나이테' && /3명/.test(P.text('#wes')), P.text('#wes'));
+    await P.click('[data-other]'); ok('직접 쓰기 puts a field in its place', P.shown('#wen') && !P.shown('[data-other]'));
     P.$('#wen').value = '할머니'; P.$('#wen').dispatchEvent(new P.w.Event('input', { bubbles: true })); ok('a typed role changes the question', P.text('#weq') === '할머니는 몇 년생이에요?', P.text('#weq'));
-    await P.type('1966'); ok('할머니 1966: 환갑 this year is told first among the ties', P.state().people.length === 4 && P.finds().some((x) => /올해 2026년은 할머니의 환갑입니다/.test(x)), P.finds().join(' | '));
+    await P.type('1966'); ok('할머니 1966: 환갑 this year is told first among the ties, and the role field gives its place back', P.state().people.length === 4 && P.state().people[3].who === '할머니' && P.finds().some((x) => /올해 2026년은 할머니의 환갑입니다/.test(x)) && !P.shown('#wen') && P.shown('[data-other]'), P.finds().join(' | '));
     await P.type('1984'); ok('a second 1984 (아빠 by default): 동갑', P.finds().some((x) => /나와 아빠는 동갑입니다/.test(x)), P.finds().join(' | '));
     // 4. years the tree does not have
     await P.type('1850'); ok('1850 is refused with a reason', P.shown('#wer') && /1900년부터/.test(P.text('#wer')) && P.state().people.length === 5, P.text('#wer'));

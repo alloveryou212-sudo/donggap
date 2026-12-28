@@ -84,10 +84,10 @@ export function drawWe(ctx, o) {
   const byYear = new Map(); for (const p of o.people) { if (!G.open[p.y]) continue; const e = byYear.get(p.y) || { who: [], names: p.names, w: 0 }; if (!e.who.includes(p.who)) e.who.push(p.who); e.w = Math.max(e.w, p.w ?? 1); if (p.names) e.names = p.names; byYear.set(p.y, e); }
   if (o.text !== false) for (const [y, e] of byYear) {
     const s = swatch(y), g = gz(y), h = G.top[y] - G.bot[y]; if (h < 9) continue;
-    const sz = Math.min(15.5, h * 0.56), cap = sz * 0.73, rb = G.bot[y] + (h - cap) / 2, room = 2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6;
+    const sz = Math.min(15.5, h * 0.56), cap = sz * 0.73, rb = G.bot[y] + (h - cap) / 2, room = Math.min(2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6, 2 * rb * 1.36);      // the names keep to the top of the ring: 78 degrees to each side at most
     const who = (q) => [[e.who.join(' · '), `${q}px PreBlack`, -q * 0.045], ['  ', `${q * 0.8}px PreBlack`, 0], [String(y), `${q + 4}px N9`, 0.2], [' ', `${q * 0.5}px PreBlack`, 0], [g.stem + g.branch, `${q - 2}px SerifBlack`, 0.3]];
-    const more = (q) => (e.names && e.names.length ? [['    동갑 ', `${q * 0.68}px PreBlack`, 0], [e.names.join(' · '), `${q * 0.84}px PreBlack`, -q * 0.03]] : []);
-    let segs = [...who(sz), ...more(sz)]; if (runWidth(ctx, segs) > room) segs = who(sz);
+    const more = (q, n) => (e.names && e.names.length ? [['    동갑 ', `${q * 0.68}px PreBlack`, 0], [e.names.slice(0, n).join(' · '), `${q * 0.84}px PreBlack`, -q * 0.03]] : []);
+    let segs = [...who(sz), ...more(sz, 2)]; if (runWidth(ctx, segs) > room) segs = [...who(sz), ...more(sz, 1)]; if (runWidth(ctx, segs) > room) segs = who(sz);      // two names of the same age, or one, or none
     let q = sz; while (runWidth(ctx, segs) > room && q > 8) { q -= 1; segs = who(q); }
     ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (e.w - 0.55) / 0.45));
     arcRun(ctx, segs, cx, cy, rb, 0, s.fg, { phi: -runWidth(ctx, segs) / (2 * rb) });
@@ -96,5 +96,7 @@ export function drawWe(ctx, o) {
   if (o.pivot && o.armOn > 0.004 && o.armYear != null && G.top[o.armYear] != null) arm(ctx, o, G.mid(o.armYear), o.armOn);
   return G;
 }
-// the canvas the pages use: 390 wide like every slice, the tree a little wider than its window
-export const WE_VIEW = { W: 390, H: 500, cx: 195, cy: 252, R: 242, pivot: [367, 476], armLen: 270 };
+// the canvas the pages use. On a phone: 390 wide like every slice, the tree a little wider than its window.
+// On a wider screen: a square that holds the whole tree.
+export const WE_VIEW = { W: 390, H: 500, cx: 195, cy: 252, R: 242, pivot: [356, 474], armLen: 270 };
+export const WE_WIDE = { W: 500, H: 500, cx: 250, cy: 252, R: 242, pivot: [411, 474], armLen: 270 };

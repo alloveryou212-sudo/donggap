@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { initFonts, ROOT, createCanvas } from '../lib/env.mjs';
-import { drawWe, WE_VIEW } from '../../src/core/we-draw.js';
+import { drawWe, WE_VIEW, WE_WIDE } from '../../src/core/we-draw.js';
 initFonts();
 const OUT = process.argv[2] || 'out/we'; fs.mkdirSync(OUT, { recursive: true });
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8')), Y0 = 1900, Y1 = S.bark, by = Array.from({ length: Y1 - Y0 + 1 }, () => 0);
@@ -16,9 +16,9 @@ const states = {
   five: { people: fam, colour: 0, sheen: 3, armOn: 1, armYear: 2016 },
   eight: { people: [...fam, { who: '할머니', y: 1932, w: 1 }, { who: '동생', y: 1988, w: 1 }, { who: '친구', y: 1992, w: 1 }, { who: '조카', y: 2021, w: 1 }], colour: 0, armOn: 1, armYear: 2021 },
 };
-for (const [name, st] of Object.entries(states)) {
-  const sc = 2, c = createCanvas(WE_VIEW.W * sc, WE_VIEW.H * sc), ctx = c.getContext('2d'); ctx.scale(sc, sc);
-  drawWe(ctx, { ...WE_VIEW, Y0, Y1, by, ...st });
-  fs.writeFileSync(path.join(OUT, name + '.png'), c.toBuffer('image/png'));
+for (const [vn, V] of [['', WE_VIEW], ['-wide', WE_WIDE]]) for (const [name, st] of Object.entries(states)) {
+  const sc = 2, c = createCanvas(V.W * sc, V.H * sc), ctx = c.getContext('2d'); ctx.scale(sc, sc);
+  drawWe(ctx, { ...V, Y0, Y1, by, ...st });
+  fs.writeFileSync(path.join(OUT, name + vn + '.png'), c.toBuffer('image/png'));
 }
 console.log('ok', OUT);

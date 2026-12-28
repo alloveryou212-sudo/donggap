@@ -103,25 +103,31 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-cv canvas{visibility:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}.we.on .we-cv canvas{visibility:visible}.we.on .we-still{display:none}
 .we .we-sheet .w{padding-top:.85em;padding-bottom:2.3em}
 #weq{display:block;font-weight:900;font-size:1.267em;letter-spacing:-.03em;line-height:1.3;margin:0 0 .5em}
-.we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:0 0 .5em}
+.we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.36em;margin:0 0 .5em}.we-chips .cap{padding-left:.82em;padding-right:.82em}
 .we-chips .cap[aria-pressed=true]{background:var(--f);color:var(--b);border-color:var(--f)}
-.we-n{box-sizing:border-box;width:6.6em;min-height:2.3em;margin:0;padding:.3em .9em;border:var(--ln) dashed;border-radius:99em;background:transparent;color:inherit;font:inherit;font-size:max(16px,.867em);outline:0;-webkit-appearance:none;appearance:none}.we-n::placeholder{color:inherit;opacity:.5}.we-n:focus-visible{border-style:solid}
+.we-n{box-sizing:border-box;width:5.6em;min-height:2.3em;margin:0;padding:.3em .9em;border:var(--ln) dashed;border-radius:99em;background:transparent;color:inherit;font:inherit;font-size:max(16px,.867em);outline:0;-webkit-appearance:none;appearance:none}.we-n::placeholder{color:inherit;opacity:.5}.we-n:focus-visible{border-style:solid}
 .we-in{display:flex;align-items:flex-end;gap:.55em;margin:0}
 .we-y{box-sizing:border-box;width:2.35em;margin:0;padding:0;border:0;border-bottom:2px solid;border-radius:0;background:transparent;color:inherit;caret-color:currentColor;font:900 3.1em/1.05 "DG Digits","Arial Narrow","Roboto Condensed",sans-serif;letter-spacing:.02em;outline:0;-webkit-appearance:none;appearance:none}
 .we-y::placeholder{color:inherit;opacity:.26}.we-y:focus-visible{border-bottom-width:4px}
 .we-u{font-weight:900;font-size:1.2em;padding-bottom:.42em;margin-right:auto}.we-in .cap{margin-bottom:.35em}
 .we-ban{margin:0 0 1.05em;padding:.7em .95em .75em;border:var(--ln) solid;border-radius:.9em;font-size:.867em;line-height:1.55}.we-ban .keep{margin:.6em 0 .1em}
 .we-wk{margin:1.1em 0 0;font-weight:900;font-size:.867em}
-.we-finds{list-style:none;margin:1.1em 0 0;padding:0}.we-finds li{display:flex;align-items:baseline;gap:.3em;padding:.3em 0;line-height:1.5}.we-finds li span:last-child{margin-left:.3em}
+.we-finds{list-style:none;margin:1.1em 0 0;padding:0}.we-finds li{display:flex;align-items:baseline;gap:.3em;padding:.3em 0;line-height:1.5}.we-finds li>span{margin-left:.3em}
 .sw{display:inline-block;flex:none;width:.72em;height:.72em;border-radius:50%}.sw.rim{box-shadow:0 0 0 1px #F2EEE4}
 .we-list{list-style:none;margin:1em 0 0;padding:0;border-top:var(--ln) solid rgba(242,238,228,.36)}
-.we-list li{display:grid;grid-template-columns:1fr auto;column-gap:.8em;align-items:center;padding:.7em 0 .68em;border-bottom:var(--ln) solid rgba(242,238,228,.36)}
-.we-list .k{grid-column:1;display:flex;align-items:center;gap:.45em;font-weight:900;font-size:.8em;line-height:1.5}
-.we-list .nm{grid-column:1;font-weight:900;font-size:1.4em;letter-spacing:-.04em;line-height:1.3}
-.we-list .ac{grid-column:2;grid-row:1/3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4em}
-.we-list .mt{grid-column:1/-1;margin-top:.2em;font-size:.8em;line-height:1.8;opacity:.92}
+.we-list li{padding:.7em 0 .66em;border-bottom:var(--ln) solid rgba(242,238,228,.36)}
+.we-list .k{display:flex;align-items:center;gap:.45em;font-weight:900;font-size:.8em;line-height:1.5}
+.we-list .ln{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3em .8em;margin:.05em 0 .1em}
+.we-list .nm{font-weight:900;font-size:1.4em;letter-spacing:-.04em;line-height:1.3}
+.we-list .ac{display:flex;flex-wrap:wrap;gap:.4em}
+.we-list .mt{display:block;font-size:.8em;line-height:1.8;opacity:.92}
 #wex h3{font-weight:900;font-size:1em;margin:1.7em 0 0}.we.on #wex{display:none}
-.w .we-priv{margin:1.6em 0 0;opacity:.72}.we .st{font-weight:900}`,
+.w .we-priv{margin:1.6em 0 0;opacity:.72}.we .st{font-weight:900}
+.we{overflow:hidden}@supports (overflow:clip){.we{overflow:visible;overflow-x:clip}}
+@media (min-width:561px){.we-cv{overflow:visible}.we-cv>.we-still{overflow:visible}.we-cv>canvas{left:-14.103%;width:128.205%}}
+@media (min-width:1000px){.we{display:grid;grid-template-columns:var(--cap) minmax(0,calc(var(--cap)*1.5));justify-content:center;column-gap:3vw;align-items:start}
+.we>.we-top{grid-column:1;grid-row:1;margin:0}.we>.we-sheet{grid-column:1;grid-row:2;margin:0}.we .we-top .w{padding-top:2.6em}
+.we>.we-cv{grid-column:2;grid-row:1/3;position:sticky;top:3vh;margin:3vh 0;max-width:none;aspect-ratio:1/1}.we-cv>canvas{left:0;width:100%}}`,
   };
   // a page carries the base and the parts it uses; the order below is the order the rules were written in
   return (parts = Object.keys(P)) => ['base', 'rows', 'kinds', 'yx', 'find', 'acts', 'home', 'we'].filter((k) => k === 'base' || parts.includes(k)).map((k) => P[k]).join('\n');
