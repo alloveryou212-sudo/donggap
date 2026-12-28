@@ -3,7 +3,10 @@
 // Parts of the site that are plain HTML lists (the rest of a full ring, a name's own page) are not in it.
 // The block of things to do under a year's names is HTML that a script changes, so it is shown from pictures a real browser took of it
 // (scripts/dev/browser-check.mjs writes vid.json and vid-next-*.png on the iPhone run): --shots <that folder>. Without them the video leaves the block out.
-// usage: node scripts/dev/video.mjs [out.mp4] [--year 1998] [--url https://…] [--shots dir] [--still 12.5]
+// The video opens on 우리 나이테, the first block of the first page. Its words (the lines above the tree, and the form, the day's question, the lists under it)
+// are pictures from the same run (vid-we.json, vid-we-*.png); its tree is drawn here frame by frame by the page's own drawing code (src/core/we-draw.js),
+// with the page's own easing, from the data the built page carries (dist/js/we.js, or --we <file>). Without those pictures the video opens on the year field instead.
+// usage: node scripts/dev/video.mjs [out.mp4] [--year 1998] [--url https://…] [--shots dir] [--we dist/js/we.js] [--still 12.5]
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -18,6 +21,8 @@ import { createRay } from '../../src/core/screens/ray.js';
 import { createReading } from '../../src/core/screens/reading.js';
 import { createKind } from '../../src/core/screens/kind.js';
 import { createCard, CW, CH } from '../../src/core/screens/card.js';
+import { drawWe, WE_VIEW } from '../../src/core/we-draw.js';
+import { quizOf } from '../../src/core/we-finds.js';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const OUT = args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'out/donggap-demo.mp4');
@@ -29,6 +34,21 @@ const YEAR = +opt('year', 1998), URL_TEXT = opt('url', ''), STILL = opt('still',
 // the block under the names, as a browser drew it: first shown, after one pick, after two, then as a year is typed into the field
 const NX = SHOTS && YEAR === 1998 && fs.existsSync(path.join(SHOTS, 'vid.json')) ? JSON.parse(fs.readFileSync(path.join(SHOTS, 'vid.json'), 'utf8')) : null;
 const NXI = NX ? await Promise.all(NX.h.map((_, i) => loadImage(path.join(SHOTS, `vid-next-${i}.png`)))) : [];
+
+// 우리 나이테: what a browser pictured of it, and the data the built page carries
+const WEV = SHOTS && fs.existsSync(path.join(SHOTS, 'vid-we.json')) ? JSON.parse(fs.readFileSync(path.join(SHOTS, 'vid-we.json'), 'utf8')) : null;
+if (WEV && WEV.family[0][1] !== YEAR) throw new Error(`the tree's pictures open ${WEV.family[0][1]}, the video ${YEAR}`);
+const WED = WEV ? (() => {      // the object the build put in place of /*WE*/null
+  const src = fs.readFileSync(opt('we', path.join(ROOT, 'dist/js/we.js')), 'utf8'), i = src.indexOf('{"Y0":'); let d = 0, j = i, str = false;
+  for (; j < src.length; j++) { const c = src[j]; if (str) { if (c === '\\') j++; else if (c === '"') str = false; } else if (c === '"') str = true; else if (c === '{') d++; else if (c === '}') { d--; if (!d) break; } }
+  return JSON.parse(src.slice(i, j + 1));
+})() : null;
+const WEI = { top: {}, sheet: {}, form: [] };
+if (WEV) {
+  for (const k of Object.keys(WEV.top)) WEI.top[k] = await loadImage(path.join(SHOTS, `vid-we-top-${k}.png`));
+  for (const k of Object.keys(WEV.sheet)) WEI.sheet[k] = await loadImage(path.join(SHOTS, `vid-we-sheet-${k}.png`));
+  for (const f of WEV.form) WEI.form.push(await loadImage(path.join(SHOTS, f.file)));
+}
 
 // ---------- the frame: a phone screen and a line of caption under it
 const VW = 1080, VH = 1920, FPS = 30, SC = 1.9, SW = Math.round(W * SC), SH = Math.round(H * SC), PX = Math.round((VW - SW) / 2), PY = 62, RAD = 46;
@@ -134,7 +154,7 @@ const kindPage = (kind) => page([(x) => Kind.drawKind(x, kind, U).h, (x) => kind
 
 console.log(`drawing the pages: ${model.total} names, year ${YEAR} holds ${L.cnt(YEAR)}`);
 const HOMES = ['', '1', '19', '199', '1998'].map((d, i) => homePage(String(YEAR).slice(0, i)));
-const PYN = NXI.map((img) => yearPage(YEAR, img)), PY0 = PYN[0] || yearPage(YEAR), PYL = PYN[PYN.length - 1] || PY0, PY1 = yearPage(YEAR - 1), PY2 = yearPage(YEAR - 2);
+const PYN = NXI.map((img) => yearPage(YEAR, img)), PY0 = PYN[0] || yearPage(YEAR), PYL = PYN[PYN.length - 1] || PY0, PY1 = yearPage(YEAR - 1);
 const KIND = model.kinds.find((k) => k.k === '영화') || model.kinds[0], PK = kindPage(KIND);
 const CARD = (() => { const s = SH / CH, c = createCanvas(Math.round(CW * s), SH), x = c.getContext('2d'); x.scale(s, s); Card.drawCard(x, YEAR, URL_TEXT ? { site: URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, '') } : {}); return c; })();
 // the last frame: this year's ring across the whole picture
@@ -161,8 +181,8 @@ const next0 = NX ? PY0.tops[2] : null, namesEnd = NX ? next0 : ray0;      // whe
 // the block's own scene, in seconds after the names: scroll to it, two picks, a year typed into the field
 const NS = { scroll: 1.6, pk1: 2.6, pk2: 4.0, ci: 5.4, type: 5.85, step: 0.36, end: 9.2 }, D = NX ? 12.4 + NS.end + 0.55 - 13.9 : 0;
 const goTap = { x: 299, y: HOMES[0].G.yAt(HOMES[0].G.rApex(315), 299) };
-const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: NX ? 12.4 + NS.end : 13.35, ray: 13.9 + D, rayEnd: 18.0 + D, back: 18.4 + D, tapDown1: 19.3 + D, slide1: 19.55 + D, tapDown2: 21.3 + D, slide2: 21.55 + D, toRead: 23.3 + D, read: 23.7 + D, readEnd: 27.6 + D, toKind: 28.0 + D, kindEnd: 31.6 + D, toFind: 32.0 + D, findType: 32.9 + D, findEnd: 36.0 + D, toCard: 36.4 + D, cardEnd: 39.6 + D, toEnd: 40.0 + D, end: 43.4 + D };
-const CAPTIONS = [
+const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: NX ? 12.4 + NS.end : 13.35, ray: 13.9 + D, rayEnd: 18.0 + D, back: 18.4 + D, tapDown1: 19.3 + D, slide1: 19.55 + D, toRead: 21.3 + D, read: 21.7 + D, readEnd: 25.6 + D, toKind: 26.0 + D, kindEnd: 29.6 + D, toFind: 30.0 + D, findType: 30.9 + D, findEnd: 34.0 + D, toCard: 34.4 + D, cardEnd: 37.6 + D, toEnd: 38.0 + D, end: 41.4 + D };
+const CAPTIONS_YEAR = [
   [0.2, T_.toYear, '몇 년생인지 넣으면'],
   [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열립니다'],
   [T_.scroll + 0.9, T_.scroll + 3.6, '같은 나이테에 선 이름이 동갑'],
@@ -176,7 +196,7 @@ const CAPTIONS = [
   [T_.toCard + 0.4, T_.cardEnd, '내 나이테는 카드 한 장으로'],
 ];
 // what the screen shows at time t: a list of layers { cv, sy (scroll, pt), dy (px offset), alpha } and an optional tap { x, y (screen pt), k 0..1, dark }
-function screenAt(t) {
+function yearAt(t) {
   const lay = (p, sy = 0, o = {}) => ({ cv: p.cv, sy, ...o });
   const fade = (a, b, k) => [{ ...a, alpha: 1 }, { ...b, alpha: ease(k) }];
   const tap = (pt, sy, t0, dark = true) => (t >= t0 - 0.05 && t < t0 + 0.4 ? { x: pt.x, y: pt.y - sy, k: span(t, t0 - 0.05, t0 + 0.4), dark } : null);
@@ -205,11 +225,9 @@ function screenAt(t) {
   const slide = (a, b, k) => { const e = ease(k); return [{ ...lay(a), dy: -e * SH }, { ...lay(b), dy: (1 - e) * SH }]; };
   if (t < T_.slide1) return { layers: [lay(PY0)], tap: tap(PY0.down, 0, T_.tapDown1, gz(YEAR - 1).pal.fg === INK) };
   if (t < T_.slide1 + 0.5) return { layers: slide(PY0, PY1, span(t, T_.slide1, T_.slide1 + 0.5)) };
-  if (t < T_.slide2) return { layers: [lay(PY1)], tap: tap(PY1.down, 0, T_.tapDown2, gz(YEAR - 2).pal.fg === INK) };
-  if (t < T_.slide2 + 0.5) return { layers: slide(PY1, PY2, span(t, T_.slide2, T_.slide2 + 0.5)) };
-  if (t < T_.toRead) return { layers: [lay(PY2)] };
+  if (t < T_.toRead) return { layers: [lay(PY1)] };
   const read0 = HOMES[4].tops[1], readEnd = Math.min(maxScroll(HOMES[4]), read0 + 330);
-  if (t < T_.read) return { layers: fade(lay(PY2), lay(HOMES[4], read0), span(t, T_.toRead, T_.read)) };
+  if (t < T_.read) return { layers: fade(lay(PY1), lay(HOMES[4], read0), span(t, T_.toRead, T_.read)) };
   if (t < T_.readEnd) return { layers: [lay(HOMES[4], lerp(read0, readEnd, ease(span(t, T_.read + 0.9, T_.readEnd - 0.2))))] };
   const kEnd = Math.min(maxScroll(PK), 420);
   if (t < T_.toKind) return { layers: fade(lay(HOMES[4], readEnd), lay(PK, 0), span(t, T_.readEnd, T_.toKind)) };
@@ -223,9 +241,98 @@ function screenAt(t) {
   return { end: 1 };
 }
 
+// ---------- 우리 나이테: the video's first part
+const NIGHT = '#0B0A09';
+const WE = WEV ? (() => {
+  const cvY = WEV.cv.y, cvH = WEV.cv.h, shY = cvY + cvH;      // the tree's canvas and the sheet under it, in page points
+  const fam = WEV.family.map(([who, y]) => ({ who, y })), quiz = quizOf(WEV.day, WED.quiz, WED.Y1);
+  if (quiz.n !== WEV.quiz.n || quiz.y !== WEV.quiz.y) throw new Error(`the day's question is ${quiz.n} here and ${WEV.quiz.n} in the pictures: build dist from the data the pictures were taken of`);
+  // times, in seconds. A year is typed as a tap on the field and four digits; the fourth puts the ring on, as the page does.
+  const digits = (s) => [0.36, 0.68, 1.0, 1.32].map((d) => s + d);
+  const t = { ex: 1.3, exStep: 0.46, p1: 4.2, p2: 7.8, p3: 9.9, role: 12.0, letters: [12.45, 12.75, 13.05], p4: 13.5, toFinds: 16.8, finds: 18.0, toQuiz: 21.4, quiz: 22.3, pick: 23.0, toTree: 25.3, tree: 26.1, toShare: 27.9, share: 29.1, send: 29.5, toGot: 31.2, got: 31.6, toBack: 34.2, back: 34.6, open: 35.1, toYear: 35.4, end: 35.75 };
+  const d1 = digits(t.p1), d2 = digits(t.p2), d3 = digits(t.p3), d4 = digits(t.p4);
+  // where the page is scrolled to: the finds under the day's question; the question with the lower half of the tree; the buttons under the list; the list
+  const B = WEV.box, Q = WEV.boxQ, bottom = (key) => shY + WEV.sheet[key].h - H;
+  const sy = { finds: Math.min(bottom('p4'), shY + B.wq.y + B.wq.h - 27), quiz: Math.max(0, shY + Q.wq.y + Q.wq.h + 24 - H), share: Math.min(bottom('q'), shY + Q.acts.y - 560), list: shY + Q.open.y - 330 };
+  // the page's own easing (frame() in src/core/we-app.js), stepped once per frame of the video
+  const events = [...WEV.example.map((p, k) => ({ t: t.ex + k * t.exStep, push: p, spin: 2200 })), { t: d1[3], clear: true, push: fam[0], spin: 2600 }, { t: d2[3], push: fam[1], spin: 2600 }, { t: d3[3], push: fam[2], spin: 2600 }, { t: d4[3], push: fam[3], spin: 2600 }, { t: t.pick, done: true, spin: 2000 }];
+  const sim = (() => {
+    const dt = 1000 / FPS, out = []; let people = [], colour = 1, armOn = 0, sheen = 0.6, spin = 1800, gw = 0, done = false, k = 0;
+    const ease = (v, to, tau) => { const n = v + (to - v) * (1 - Math.exp(-dt / tau)); return Math.abs(to - n) < 0.002 ? to : n; };
+    for (let f = 0; f <= Math.ceil(t.end * FPS); f++) {
+      while (k < events.length && events[k].t <= f / FPS + 1e-9) { const e = events[k++]; if (e.clear) people = []; if (e.push) { if (!people.length) colour = 1; people.push({ ...e.push, w: 0 }); } if (e.done) done = true; spin = e.spin; }
+      colour = ease(colour, people.length ? 0 : 1, 420); armOn = ease(armOn, people.length ? 1 : 0, 520); for (const p of people) p.w = ease(p.w, 1, 360); gw = ease(gw, done ? 1 : 0, 360);
+      if (spin > 0) { spin -= dt; sheen += dt * 0.0019 * Math.min(1, spin / 900 + 0.2); }
+      out.push({ people: people.map((p) => ({ ...p })), colour, armOn, sheen, gw });
+    }
+    return out;
+  })();
+  const there = { people: fam.map((p) => ({ ...p, w: 1 })), colour: 0, armOn: 1, sheen: 0.6, gw: 0 };      // the tree as the other phone opens it
+  // which pictures stand at a time: the lines above the tree and the sheet under it change when a ring is put on; the form changes as it is typed in
+  const key = (x) => (x < t.ex ? 'first' : x < d1[3] ? 'ex' : x < d2[3] ? 'p1' : x < d3[3] ? 'p2' : x < d4[3] ? 'p3' : x < t.pick ? 'p4' : x < t.send ? 'q' : 'share');
+  const typed = [[d1[0], 0], [d1[1], 1], [d1[2], 2], [d1[3], null], [d2[0], 3], [d2[1], 4], [d2[2], 5], [d2[3], null], [d3[0], 6], [d3[1], 7], [d3[2], 8], [d3[3], null], [t.role + 0.08, 9], [t.letters[0], 10], [t.letters[1], 11], [t.letters[2], 12], [d4[0], 13], [d4[1], 14], [d4[2], 15], [d4[3], null]];
+  const form = (x) => { let f = null; for (const [at, i] of typed) if (x >= at) f = i; return f; };
+  const mid = (b) => ({ x: b.x + b.w / 2, y: shY + b.y + b.h / 2 });
+  const taps = [[t.p1, mid(B.wey), 0], [t.p2, mid(B.wey), 0], [t.p3, mid(B.wey), 0], [t.role, mid(B.other), 0], [t.p4, mid(B.weyRole), 0], [t.pick, mid(B.pick), sy.quiz], [t.send, mid(Q.share), sy.share], [t.open, mid(Q.open), sy.list]];
+  return { cvY, cvH, shY, t, sy, sim, there, key, form, taps, quiz, d: [d1, d2, d3, d4] };
+})() : null;
+function treeAt(t) {
+  const T0 = WE.t, S = WE.sy, e = (a, b) => ease(span(t, a, b));
+  const scroll = t < T0.toFinds ? 0 : t < T0.finds ? lerp(0, S.finds, e(T0.toFinds, T0.finds)) : t < T0.toQuiz ? S.finds : t < T0.quiz ? lerp(S.finds, S.quiz, e(T0.toQuiz, T0.quiz)) : t < T0.toTree ? S.quiz : t < T0.tree ? lerp(S.quiz, 0, e(T0.toTree, T0.tree)) : t < T0.toShare ? 0 : t < T0.share ? lerp(0, S.share, e(T0.toShare, T0.share)) : S.share;
+  const own = (sy = scroll) => ({ tree: true, top: WE.key(t), sheet: WE.key(t), form: WE.form(t), sim: WE.sim[Math.min(WE.sim.length - 1, Math.round(t * FPS))], ghost: WE.quiz, sy });
+  const got = { tree: true, top: 'got', sheet: 'got', form: null, sim: WE.there, ghost: null, sy: 0 };
+  let tap = null; for (const [at, pt, sy] of WE.taps) if (t >= at - 0.05 && t < at + 0.4) tap = { x: pt.x, y: pt.y - sy, k: span(t, at - 0.05, at + 0.4), dark: false };
+  if (t < T0.toGot) return { layers: [own()], tap };
+  if (t < T0.got) return { layers: [{ ...own(), alpha: 1 }, { ...got, alpha: ease(span(t, T0.toGot, T0.got)) }] };
+  if (t < T0.toBack) return { layers: [got] };
+  if (t < T0.back) return { layers: [{ ...got, alpha: 1 }, { ...own(S.list), alpha: ease(span(t, T0.toBack, T0.back)) }] };
+  if (t < T0.toYear) return { layers: [own(S.list)], tap };
+  return { layers: [{ ...own(S.list), alpha: 1 }, { cv: PY0.cv, sy: 0, alpha: ease(span(t, T0.toYear, T0.end)) }] };
+}
+// the whole video: the tree first, then a ring opened from it
+const SHIFT = WE ? WE.t.end - T_.hero : 0, END_T = T_.end + SHIFT;
+const screenAt = (t) => (WE && t < WE.t.end ? treeAt(t) : yearAt(t - SHIFT));
+const CAPTIONS = WE ? [
+  [0.25, 3.9, `AI가 이번 주에 추천한 이름 ${model.total.toLocaleString('en-US')}개가 선 나무`],
+  [4.2, 7.5, '태어난 해를 넣으면 내 나이테만 켜집니다'],
+  [7.8, 16.5, '식구를 한 명씩 같은 나무에 올리면'],
+  [16.8, 21.2, '환갑, 띠동갑, 같은 간지를 찾아 줍니다'],
+  [21.5, 25.1, '날마다 한 문제, 이 이름은 몇 년생일까요'],
+  [25.4, 27.7, '오늘의 이름도 점선 나이테로 나무에 섭니다'],
+  [28.0, 31.0, '나무는 링크 하나로 건너갑니다'],
+  [31.5, 34.1, '받은 사람은 그 나무를 보고 자기 나무를 만듭니다'],
+  [34.5, WE.t.end + (T_.scroll + 0.6 - T_.hero), '나이테를 열면 그 해에 태어난 이름이 섭니다'],
+  ...CAPTIONS_YEAR.slice(2).map(([a, b, text]) => [a + SHIFT, b + SHIFT, text]),
+] : CAPTIONS_YEAR;
+
 // ---------- drawing a frame
 const frame = createCanvas(VW, VH), fx = frame.getContext('2d');
 const rr = (x, y, w, h, r) => { fx.beginPath(); fx.moveTo(x + r, y); fx.arcTo(x + w, y, x + w, y + h, r); fx.arcTo(x + w, y + h, x, y + h, r); fx.arcTo(x, y + h, x, y, r); fx.arcTo(x, y, x + w, y, r); fx.closePath(); };
+// one screen of 우리 나이테, drawn into a buffer of the screen's size: the lines above the tree, the tree, the sheet under it
+const buf = createCanvas(SW, SH), bx = buf.getContext('2d'), treeCv = createCanvas(SW, Math.round(WE_VIEW.H * SW / WE_VIEW.W)), tx = treeCv.getContext('2d');
+bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+function treeLayer(l) {
+  const sy = l.sy || 0, Y = (pt) => Math.round((pt - sy) * SC);
+  bx.fillStyle = NIGHT; bx.fillRect(0, 0, SW, SH);
+  const ti = WEI.top[l.top], th = WEV.top[l.top]; if (th > sy) bx.drawImage(ti, 0, 0, ti.width, ti.height, 0, Y(0), SW, Math.round(th * SC));
+  if (WE.cvY + WE.cvH > sy && WE.cvY < sy + H) {
+    const s = l.sim, k = SW / WE_VIEW.W, on = s.people.map((p) => ({ who: p.who, y: p.y, w: p.w, names: (WED.top[p.y] || []).slice(0, 2).map((n) => n[0]) }));
+    if (l.ghost && s.gw > 0.004 && s.people.length && !s.people.some((p) => p.y === l.ghost.y)) on.push({ who: '', y: l.ghost.y, w: s.gw, ghost: true, names: [l.ghost.n] });      // the day's name, once answered
+    tx.setTransform(k, 0, 0, k, 0, 0);
+    drawWe(tx, { ...WE_VIEW, Y0: WED.Y0, Y1: WED.Y1, by: WED.by, text: true, people: on, colour: s.colour, armOn: s.armOn, armYear: s.people.length ? s.people[s.people.length - 1].y : null, sheen: s.sheen, todayWord: '오늘의 이름' });
+    bx.drawImage(treeCv, 0, Y(WE.cvY));
+  }
+  // the sheet; while something is typed, the form's own picture lies in the form's place and what follows moves with its height
+  const si = WEI.sheet[l.sheet], sh = WEV.sheet[l.sheet], q = si.width / W;
+  const part = (y0, h, to) => { if (h > 0) bx.drawImage(si, 0, Math.round(y0 * q), si.width, Math.round(h * q), 0, Y(WE.shY + to), SW, Math.round(h * SC)); };
+  if (l.form == null) part(0, sh.h, 0);
+  else {
+    const f = WEV.form[l.form], fi = WEI.form[l.form], f0 = sh.form, fq = fi.height / f.h;
+    part(0, f0.y, 0); bx.fillRect(0, Y(WE.shY + f0.y), SW, Math.round(f.h * SC) + 1);
+    bx.drawImage(fi, 0, 0, fi.width, fi.height, Math.round(f0.x * SC), Y(WE.shY + f0.y), Math.round(fi.width / fq * SC), Math.round(f.h * SC));
+    part(f0.y + f0.h, sh.h - f0.y - f0.h, f0.y + f.h);
+  }
+}
 function drawFrame(t) {
   const st = screenAt(t);
   fx.globalAlpha = 1; fx.fillStyle = INK; fx.fillRect(0, 0, VW, VH);
@@ -233,6 +340,7 @@ function drawFrame(t) {
     fx.save(); rr(PX, PY, SW, SH, RAD); fx.clip();
     for (const l of st.layers) {
       fx.globalAlpha = l.alpha ?? 1;
+      if (l.tree) { treeLayer(l); fx.drawImage(buf, PX, PY); continue; }
       const sy = Math.round((l.sy || 0) * SC), dy = Math.round(l.dy || 0), hh = Math.min(SH, l.cv.height - sy);
       fx.drawImage(l.cv, 0, sy, SW, hh, PX, PY + dy, SW, hh);
     }
@@ -265,7 +373,7 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${VW}x${VH}`, '-r', String(FPS), '-i', '-',
   '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000', '-shortest',
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
-const total = Math.round(T_.end * FPS);
+const total = Math.round(END_T * FPS);
 for (let f = 0; f < total; f++) {
   drawFrame(f / FPS);
   if (!ff.stdin.write(frame.data())) await new Promise((r) => ff.stdin.once('drain', r));
@@ -273,4 +381,4 @@ for (let f = 0; f < total; f++) {
 }
 ff.stdin.end();
 await new Promise((r) => ff.on('close', r));
-console.log(`${OUT}: ${T_.end} s, ${total} frames`);
+console.log(`${OUT}: ${END_T} s, ${total} frames`);
