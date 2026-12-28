@@ -325,7 +325,7 @@ function weBlock(root, chg) {
   const CULTURE = new Set(['영화', '방송', '책', '만화', '게임', '음악', '사람']);
   const quiz = model.names.filter((x) => x.y >= 1930 && x.y <= Y1 && [...x.n].length <= 14 && (CULTURE.has(x.k) ? x.r <= 3 : x.r === 1 && /^[가-힣0-9 ]+$/.test(x.n))).sort((p, q) => hashOf(p.id) - hashOf(q.id) || (p.id < q.id ? -1 : 1)).map((x) => [x.n, x.id, x.y, x.k, x.b]);
   for (const [n, , , k, b] of quiz) { use('pk', n); use('ps', k + b); }
-  WE_DATA = { Y0, Y1, by, top, chg, quiz, site: SITE_HOST };
+  WE_DATA = { Y0, Y1, by, top, chg, quiz, site: SITE_HOST || arg('share-site', '') };      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
   // the faces the script and the canvas write in
   use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll].join(''));
   use('ps', [ANIMALS.join(''), ELEMENTS.map((e) => e.color).join(''), STEMS_KO, BRANCHES_KO, WE_ROLES.join(''), '와과은는,호칭'].join(''));
