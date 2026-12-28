@@ -29,7 +29,8 @@ for (let y = y0; y <= y1; y++) { const pg = part(read(`y/${y}/index.html`)); if 
 for (const k of kinds) hand(`k-${k}`, part(read(`k/${k}/index.html`)));
 for (let i = 0; i < names.length; i += PER) hand(`n-${i / PER}`, names.slice(i, i + PER).map((id) => part(read(`n/${id}/index.html`))));
 hand('pith', part(read('pith/index.html')));
-hand('about', part(read('about/index.html')));
+// 만든 방법 shows four link pictures: they come along beside the cards, under names of their own
+{ const pg = part(read('about/index.html')); pg.h = pg.h.replace(/(<img src=")\.\.\/([^"]+\.png)"/g, (m, lead, rel) => { const to = `c/pic-${rel.replace(/\.png$/, '').replace(/[^a-z0-9]+/gi, '-')}.png`; if (!fs.existsSync(path.join(dist, rel))) return m; fs.copyFileSync(path.join(dist, rel), path.join(out, to)); return `${lead}${to}"`; }); hand('about', pg); }
 hand('found', part(read('found/index.html')));
 // 이름 찾기: its page, and the file of names its field asks for (beside the page files, where a script tag may load it)
 { const pg = part(read('find/index.html')); pg.h = pg.h.replace(' data-ix="names.js"', ' data-ix="p/find-names.js"'); hand('find', pg); fs.copyFileSync(path.join(dist, 'find/names.js'), path.join(out, 'p/find-names.js')); }

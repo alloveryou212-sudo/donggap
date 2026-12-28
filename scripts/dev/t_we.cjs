@@ -87,6 +87,9 @@ async function open(hash = '', store = {}, opt = {}) {
     ok('→ on the canvas: the needle moves one ring out', P.state().probe === 1995 && /^1995년, /.test(P.text('#weh')), P.text('#weh'));
     P.$('#we canvas').dispatchEvent(new P.w.KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true })); await sleep(20);
     ok('PageDown: ten rings in', P.state().probe === 1985, String(P.state().probe));
+    await P.click('[data-act="next"]'); await P.click('[data-act="next"]'); await P.click('[data-act="prev"]');
+    ok('다음 해, 다음 해, 전해: one ring out in all', P.state().probe === 1986 && P.text('#wepo') === '1986년 나이테 열기', String(P.state().probe));
+    P.w.DG_WE.read(1985);
     await P.click('[data-act="stand"]');
     ok('세우기: 짝 stands on that ring, the needle stops reading, and the tree is kept', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1985 }]) && P.state().probe === null && P.text('#weh') === '우리 나이테' && !P.shown('#wep') && P.shown('#wei') && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%A7%9D.1985', JSON.stringify(P.state()));
     let empty = 0; for (let y = 1900; y <= 2026 && !empty; y++) { P.w.DG_WE.read(y); if (!/이 해에 태어난 이름/.test(P.text('#wes'))) empty = y; }

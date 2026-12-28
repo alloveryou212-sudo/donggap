@@ -172,6 +172,7 @@ function mount(el) {
     else if (act === 'ex') example();
     else if (act === 'stand') { if (probe) { yIn.value = String(probe.y); submit(); } }      // the ring the needle rests on becomes somebody's ring
     else if (act === 'lift') lift();
+    else if ((act === 'prev' || act === 'next') && probe) drop(Math.max(D.Y0, Math.min(D.Y1, probe.y + (act === 'next' ? 1 : -1))));      // one ring in or out: a finger cannot pick one hair-thin ring
     else if (act === 'odd' && odd) { drop(odd.y, [odd.a, odd.b]); if (cv && cv.scrollIntoView) cv.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); }      // today's pair: the needle goes to their ring
   });
   // a finger (or the pointer) on the tree moves the needle; lifting the finger sets it down. Sideways strokes move it, up and down still scrolls the page (touch-action: pan-y).
@@ -182,7 +183,11 @@ function mount(el) {
       if (y == null) { if (probe) lift(); else yIn.focus(); return; }      // beside the tree: the needle goes up, or the year box is asked
       down = e.pointerId; dragG = lastG; if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch { /* an old browser */ } } setHot(y, false);
     });
-    cv.addEventListener('pointermove', (e) => { if (down === e.pointerId) { const y = at(e); if (y != null) setHot(y, e.pointerType === 'touch'); } else if (down == null && e.pointerType === 'mouse') setHot(at(e), false); });
+    // A pointer that only rests while the page scrolls under it is not pointing: the needle follows a hover only when the pointer itself has moved, on a device that hovers.
+    let px = -1, py = -1, moved = false; const hovers = !!(self.matchMedia && matchMedia('(hover: hover)').matches);
+    const seen = (e) => { moved = e.clientX !== px || e.clientY !== py; px = e.clientX; py = e.clientY; };
+    for (const t of ['pointermove', 'pointerdown', 'mousemove', 'mousedown']) document.addEventListener(t, seen, true);
+    cv.addEventListener('pointermove', (e) => { if (down === e.pointerId) { const y = at(e); if (y != null) setHot(y, e.pointerType === 'touch'); } else if (down == null && e.pointerType === 'mouse' && hovers && moved) setHot(at(e), false); });
     cv.addEventListener('pointerup', (e) => { if (down !== e.pointerId) return; const y = hot != null ? hot : at(e); down = null; dragG = null; drop(y); });
     cv.addEventListener('pointercancel', (e) => { if (down !== e.pointerId) return; down = null; dragG = null; setHot(null, false); });      // the page took the stroke for a scroll
     cv.addEventListener('pointerleave', () => { if (down == null) setHot(null, false); });

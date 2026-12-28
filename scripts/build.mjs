@@ -332,7 +332,7 @@ const WE_SAY = {
   shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠습니다.', copied: '링크를 복사했습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', sent: '보냈습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', link: '이 주소를 복사해 보내십시오. {url}',
   alt: '밤의 나무 한 그루. 켜진 나이테: {list}', alt0: '다섯 색 나이테로 선 나무 한 그루',
   // the needle: a finger on the tree moves it, and it reads the ring it rests on
-  pk: '{ko}년 {animal}띠 · 이 해에 태어난 이름 {k}개', pk0: '{ko}년 {animal}띠', pstand: '이 해에 {who} 세우기', plift: '바늘 올리기',
+  pk: '{ko}년 {animal}띠 · 이 해에 태어난 이름 {k}개', pk0: '{ko}년 {animal}띠', pstand: '이 해에 {who} 세우기', plift: '바늘 올리기', pprev: '전해', pnext: '다음 해',
   pup: '바늘이 올라가 있습니다. 화살표 키로 나이테를 옮깁니다.', pval: '{y}년 {ko}년 {animal}띠, 이 해에 태어난 이름 {k}개', phint: '나무를 짚거나 쓸어 보십시오. 바늘이 그 나이테로 가서 그 해에 태어난 이름을 읽어 줍니다.',
   // 하루 한 문제
   qk: '{k} · 몇 년생일까요?', qd: '{m}월 {d}일', qring: '오늘의 이름', qname: '이 이름 보기',
@@ -364,7 +364,7 @@ function weBlock(root, chg) {
   for (const [, a, b] of odd) { use('pk', a[0] + b[0]); use('ps', a[0] + b[0] + a[2] + b[2]); }
   WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, mates: FOUND.mates.length, site: SITE_HOST || arg('share-site', '') };      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
   // the faces the script and the canvas write in
-  use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll, WE_SAY.pstand, WE_SAY.plift, WE_SAY.oring, WE_SAY.otap, WE_SAY.oall].join(''));
+  use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll, WE_SAY.pstand, WE_SAY.plift, WE_SAY.pprev, WE_SAY.pnext, WE_SAY.oring, WE_SAY.otap, WE_SAY.oall].join(''));
   for (const [k, v] of Object.entries(WE_SAY)) if (/^(q(right|wrong|ans|mate|same|later|earlier|none)|b:.*)$/.test(k)) use('pk', v + '와과,');      // the quiz's answer is set in the heaviest face
   for (const y of Object.keys(top)) for (const [n] of top[y]) { use('pk', n); use('ps', n); }      // the names the needle reads, on the ring and under the heading
   use('ps', [ANIMALS.join(''), ELEMENTS.map((e) => e.color).join(''), STEMS_KO, BRANCHES_KO, WE_ROLES.join(''), '와과은는,호칭'].join(''));
@@ -380,7 +380,7 @@ function weBlock(root, chg) {
   const exRow = ({ who, y }) => { const g = gz(y), k = by[y - Y0], t = (top[y] || []).slice(0, 2), c = chg[y]; return `<li><span class="k">${dot(y)}${esc(who)}</span><span class="ln"><b class="nm"><span class="n">${y}</span>년 <span class="hj">${g.stem}${g.branch}</span> · ${g.animal}띠</b><span class="ac"><a class="cap" href="${root}y/${y}/" aria-label="${y}년 나이테 열기">${WE_SAY.open}</a></span></span><span class="mt">${k ? `${WE_SAY.same} ${t.map(([n, id]) => `<a href="${root}n/${id}/">${esc(n)}</a>`).join(' · ')}${k > t.length ? marked(WE_SAY.more.replace('{n}', k - t.length)) : ''}` : WE_SAY.none}${c ? ' · ' + marked(WE_SAY.week.replace('{a}', c[0]).replace('{b}', c[1])) : ''}</span></li>`; };
   const exFinds = findsOf(ex, WE_SAY, by, Y0, Y1).map(([, a, b, text]) => `<li>${dot(a)}${dot(b)}<span>${marked(text)}</span></li>`).join('');
   const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><p class="small" id="wes">${WE_SAY.s0}</p>`, { cls: 'we-top' });
-  const sheet = doc(`<p class="keep we-probe" id="wep" hidden><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
+  const sheet = doc(`<p class="keep we-probe" id="wep" hidden><button type="button" class="cap" data-act="prev">${WE_SAY.pprev}</button><button type="button" class="cap" data-act="next">${WE_SAY.pnext}</button><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
 <p class="small we-hint" id="wei">${WE_SAY.phint}</p>
 <p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="keep">이 기기에 간직하기</button><button type="button" class="cap" data-act="new">내 나무 새로 만들기</button></span></p>
 <form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
@@ -587,6 +587,7 @@ function pithPage() {
 function aboutPage() {
   const root = '../', hero = Nm.drawAbout(mk, { ...urls(root), text: '#text' }), g0 = gz(Y1);
   const wd = model.names.filter((x) => x.qid && !x.srcUrl).length, box = model.names.filter((x) => x.qid && x.srcUrl).length, opened = model.names.filter((x) => x.srcUrl && !x.qid), wiki = opened.filter((x) => /(^|\.)wikipedia\.org$/.test((() => { try { return new URL(x.srcUrl).hostname; } catch { return ''; } })())).length;
+  const title = '만든 방법: 무엇을 어떻게 세웠나 | 동갑내기';
   const vals = {
     week: WEEK, total: N(model.total), read: N(model.total + UNDATED), cats: N(S.categories_read ?? 0), kinds: model.kinds.length, undated: N(UNDATED), y0: model.Y0, y1: Y1, pith: N(model.old.length),
     since: SINCE ? `이번 주는 ${PREV_WEEK}와 견주었습니다. 새로 선 이름이 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름이 <span class="n">${N(SINCE.left)}</span>개입니다.` : `${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없습니다.`,
@@ -594,12 +595,12 @@ function aboutPage() {
     issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주십시오. 근거를 확인해 고치겠습니다.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주십시오.',
     repo: REPO ? `<p>코드와 자료는 <a class="x" href="${esc(REPO)}" target="_blank" rel="noopener">GitHub 저장소</a>에 있습니다.</p>` : '',
     ...(() => {      // the pages of this site, as they were written: how many of each kind, and one of each with its title and link picture
-      const P = (at) => PAGES.find((x) => x.pathname === at), kind0 = model.kinds[0], nm = model.names.filter((x) => x.r === 1 && x.y >= model.Y0 && WORKS_K.has(x.k)).sort((p, q) => [...p.n].length - [...q.n].length || byGanada(p, q))[0] || model.names[0];
+      const P = (at) => PAGES.find((x) => x.pathname === at), kind0 = model.kinds[0], nm = (FOUND.withPerson && FOUND.pairOf(FOUND.withPerson)[0]) || model.names[0];
       const exY = model.namesOf[1998] ? 1998 : Y1, emptyY = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).find((y) => !L.cnt(y));
       const row = (at, words, n) => { const x = P(at); return x ? `<li><a href="${root}${at}">${esc(words)}</a>${n ? ` <span class="n">${N(n)}</span>쪽` : ''}<span class="tt">${esc(x.title)}</span></li>` : ''; };
       const pic = (at, alt) => { const x = P(at); return x && x.og && !has('no-images') ? `<figure><img src="${root}${x.og}" width="1200" height="630" loading="lazy" decoding="async" alt="${esc(alt)}"><figcaption>${esc(alt)}</figcaption></figure>` : ''; };
       return {
-        pages: N(PAGES.filter((x) => !x.noindex).length + 1), titles: N(new Set(PAGES.map((x) => x.title)).size), pics: N(new Set(PAGES.filter((x) => x.og).map((x) => x.og)).size + 1),
+        pages: N(PAGES.filter((x) => !x.noindex).length + 1), titles: N(new Set([...PAGES.filter((x) => !x.noindex).map((x) => x.title), title]).size), pics: N(new Set([...PAGES.filter((x) => x.og).map((x) => x.og), 'og.png']).size),      // this page is written after the count: its own title and picture are counted in
         pgList: [row('', '첫 화면 /', 0), row(`y/${exY}/`, `해마다 /y/${exY}/`, Y1 - model.Y0 + 1), row(`k/${kind0.key}/`, `갈래마다 /k/${kind0.key}/`, model.kinds.length), row(`n/${nm.id}/`, `이름마다 /n/${nm.id}/`, model.names.length), row('found/', '발견 /found/', 0), row('find/', '이름 찾기 /find/', 0), row('pith/', '고갱이 /pith/', 0)].join(''),
         pgPics: [pic('', '첫 화면의 공유 그림'), pic(`y/${exY}/`, `${exY}년 나이테의 공유 그림`), pic(`k/${kind0.key}/`, `${kind0.k} 갈래의 공유 그림`), pic('found/', '발견 쪽의 공유 그림')].join(''),
         emptyRing: emptyY ? `<a id="er" href="${root}y/${emptyY}/"><span class="n">${emptyY}</span>년 나이테</a>처럼 이름이 없는 나이테는 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.` : '이름이 없는 나이테가 생기면 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.',
@@ -608,7 +609,7 @@ function aboutPage() {
     })(),
   };
   const src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => vals[k] ?? '');
-  const title = '만든 방법: 무엇을 어떻게 세웠나 | 동갑내기', desc = '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테의 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.';
+  const desc = '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테의 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.';
   const body = `<main data-page="만든 방법">\n${h1('만든 방법: 동갑내기는 무엇을 어떻게 세웠나')}${slice(hero.ctx.toString(), hero.h, '만든 방법: 나이테 한 테가 말하는 것', 'about', g0.pal.bg)}${band(BONE, INK, doc(src, { id: 'text' }))}\n</main>\n${footer(root, { cur: 'about', index: true })}`;
   write('about/index.html', page({ root, pathname: 'about/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['yx', 'about'], ld: ldOf(crumbs([['동갑내기', ''], ['만든 방법', 'about/']]), { '@type': 'AboutPage', name: title, description: desc, inLanguage: 'ko', isBasedOn: SRC, ...(SITE ? { url: abs('about/'), isPartOf: { '@id': SITE + '#site' } } : {}) }) }));
 }
