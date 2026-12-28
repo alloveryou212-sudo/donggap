@@ -63,6 +63,7 @@ ${home.h}
 <div id="v-page" hidden></div>
 <script type="application/json" id="pv-data">${JSON.stringify({ y0, y1, kinds, names, cards, per: PER, home: { t: home.t, bg: home.bg, fg: home.fg } }).replace(/</g, '\\u003c')}</script>
 <script src="shell.js"></script>
+<script src="we.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
@@ -70,7 +71,7 @@ ${home.h}
 put('index.html', page);
 put('shell.js', fs.readFileSync(path.join(HERE, 'preview-shell.js')));
 put('app.js', read('js/app.js'));
-put('card.js', read('js/card.js')); put('days.js', read('js/days.js'));
+put('card.js', read('js/card.js')); put('days.js', read('js/days.js')); put('we.js', read('js/we.js'));
 put('p/picks.js', years.map((y) => read(`y/${y}/pick.js`)).join(''));      // each line hands one ring's pick over; the first page keeps them all
 for (const f of fs.readdirSync(path.join(dist, 'fonts'))) if (f.endsWith('.woff2')) fs.copyFileSync(path.join(dist, 'fonts', f), path.join(out, 'fonts', f));
 // the cards, lighter: flat colours keep well in a 256-colour picture

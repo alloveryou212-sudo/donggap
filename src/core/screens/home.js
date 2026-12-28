@@ -51,7 +51,7 @@ export function createHome(L) {
     t([md(`${numCount(model.kinds.length)} 갈래 `), NUM(model.total.toLocaleString('en-US'), 15), md('개. 같은 나이테면 '), md('동갑', 'Black'), md('입니다.')], 243, M);
     grainLine(ctx, G, 255, fg, 1.1);
     // the input: digits you can change, and one capsule to go
-    const yQ = 273, ask = [TX('몇 년생이세요?', 12.5, 'Bold', -0.25)];
+    const yQ = 273, ask = [TX('어느 해를 열까요?', 12.5, 'Bold', -0.25)];      // the page's first question (몇 년생이세요?) is asked by the tree above; this field opens a ring's own page
     ctx.beginGroup?.('', ' id="yq"'); const q = t(ask, yQ, M); ctx.endGroup?.();
     if (ctx.beginGroup) { ctx.beginGroup('', ' id="yh" visibility="hidden" aria-hidden="true"'); arcRun(ctx, [sm('  ' + HINT)], G.cx, G.cy, q.r, 0, fg, { phi: q.phi1 }); ctx.endGroup(); }      // the page shows this while the example year stands
     t([sm('올해 '), HJ(g.stem + g.branch), sm(` ${g.ko}년 · `), HJ(g.stem), sm(`${eun(g.ko[0])} ${g.el.why}`)], yQ, W - M, { align: 'right' });

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "preview": "node scripts/build.mjs && node scripts/dev/preview.mjs dist preview",
-    "test": "node scripts/dev/t_preview.cjs preview"
+    "test": "node scripts/dev/t_preview.cjs preview && node scripts/dev/t_we.cjs dist"
   },
   "license": "UNLICENSED",
   "dependencies": {

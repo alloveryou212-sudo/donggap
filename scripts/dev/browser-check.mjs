@@ -578,6 +578,72 @@ async function under(dev, d, browser) {
   await ctx.close();
 }
 
+// ---------- 우리 나이테: the tree that opens the first page. Each step starts from the state the one before left, in one context with empty storage.
+async function tree(dev, d, browser) {
+  const out = report.checks[dev] = report.checks[dev] || [];
+  const step = async (name, fn) => { try { const r = await fn(); out.push({ name, pass: !!(r === true || r?.pass), ...(r && r !== true && 'got' in r ? { got: r.got } : {}) }); } catch (e) { out.push({ name, pass: false, error: String(e.message || e).split('\n')[0].slice(0, 200) }); } save(); };
+  const ctx = await browser.newContext(d.ctx), page = await ctx.newPage(), log = { errors: [], failed: [] }; watch(page, log);
+  const pic = (file) => shoot(page, path.join(OUT, dev, file));
+  const state = () => page.evaluate(() => (self.DG_WE ? self.DG_WE.state() : null));
+  const text = async (sel) => ((await page.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
+  // how much of the canvas each colour holds, on a coarse grid: night and wood, blue, red, yellow, bone
+  const tones = () => page.evaluate(() => {
+    const c = document.querySelector('#we canvas'), g = c.getContext('2d'), W = c.width, H = c.height, P = [[11, 10, 9], [31, 63, 203], [240, 67, 30], [251, 190, 18], [242, 238, 228]], n = [0, 0, 0, 0, 0]; let all = 0;
+    for (let y = 4; y < H; y += Math.max(4, Math.round(H / 90))) { const row = g.getImageData(0, y, W, 1).data; for (let x = 4; x < W; x += Math.max(4, Math.round(W / 70))) { const i = x * 4; let best = 0, bd = 1e9; P.forEach((p, k) => { const dd = (row[i] - p[0]) ** 2 + (row[i + 1] - p[1]) ** 2 + (row[i + 2] - p[2]) ** 2; if (dd < bd) { bd = dd; best = k; } }); n[best]++; all++; } }
+    return { night: +(n[0] / all).toFixed(3), blue: +(n[1] / all).toFixed(3), red: +(n[2] / all).toFixed(3), yellow: +(n[3] / all).toFixed(3), bone: +(n[4] / all).toFixed(3), size: [W, H] };
+  });
+  const typeYear = async (y) => { const f = page.locator('#wey'); await f.scrollIntoViewIfNeeded(); if (d.mobile) await f.tap(); else await f.click(); await page.keyboard.type(String(y), { delay: 70 }); };
+  await step('우리 나이테: the first page opens on the tree in its five colours, with the question and the year field in the first screen', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && document.querySelector('#we').classList.contains('on'), null, { timeout: 8000 });
+    const t = await tones(); await pic('we-0-first.jpg');
+    const got = await page.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { head: document.querySelector('#weh').textContent, canvas: r('#we canvas'), field: r('#wey'), fold: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth }; });
+    return { pass: got.head === '몇 년생이세요?' && t.blue > 0.08 && t.red > 0.08 && t.yellow > 0.08 && t.bone > 0.08 && !got.sideways && got.canvas[0] < got.fold * 0.5, got: { ...got, fieldInFirstScreen: got.field[1] <= got.fold, tones: t } };
+  });
+  await step('우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept', async () => {
+    await page.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(450); await pic('we-1-example-coming.jpg'); await sleep(2600);
+    await page.evaluate(() => document.fonts.ready.then(() => true)); const t = await tones(), s = await state(); await pic('we-1-example.jpg');
+    const got = await page.evaluate(() => ({ head: document.querySelector('#weh').textContent, banner: document.querySelector('#webt').textContent, rows: document.querySelectorAll('#wel li').length, finds: [...document.querySelectorAll('#wed li')].map((x) => x.textContent), kept: [localStorage.getItem('dg-we'), localStorage.getItem('dg-year')], inked: self.DG_WE.state().inked }));
+    return { pass: s.mode === 'ex' && got.head === '몇 년생이세요?' && /보기로 다섯 식구/.test(got.banner) && got.rows === 5 && got.finds.length >= 2 && got.kept[0] === null && got.kept[1] === null && got.inked && t.night > 0.3 && t.blue > 0.02 && t.red > 0.02, got: { ...got, tones: t } };
+  });
+  await step('우리 나이테: the whole block with the example, as a picture', async () => { const loc = page.locator('#we'); let buf; for (const q of [80, 62, 46]) { buf = await loc.screenshot({ type: 'jpeg', quality: q }); if (buf.length <= 700e3) break; } fs.writeFileSync(path.join(OUT, dev, 'we-1-example-block.jpg'), buf); return true; });
+  await step('우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit', async () => {
+    await typeYear(1984); await sleep(260); const mid = await tones(); await pic('we-2-1984-going.jpg'); await sleep(2600); const t = await tones(), s = await state(); await page.evaluate(() => scrollTo(0, 0)); await sleep(150); await pic('we-2-1984.jpg');
+    const got = await page.evaluate(() => ({ head: document.querySelector('#weh').textContent, ask: document.querySelector('#weq').textContent, field: document.querySelector('#wey').value, focused: document.activeElement && document.activeElement.id, kept: [localStorage.getItem('dg-we'), localStorage.getItem('dg-year')], hash: decodeURIComponent(location.hash), row: document.querySelector('#wel li') && document.querySelector('#wel li').textContent.replace(/\s+/g, ' ').slice(0, 90), now: document.querySelector('#nwh') ? document.querySelector('#nwh').textContent : null }));
+    return { pass: JSON.stringify(s.people) === JSON.stringify([{ who: '나', y: 1984 }]) && s.mode === '' && got.head === '1984년, 푸른 쥐의 해' && got.ask === '엄마는 몇 년생이에요?' && got.field === '' && got.kept[1] === '1984' && got.hash === '#we=나.1984' && t.night > 0.6 && t.blue > 0.03 && t.red < 0.02 && t.yellow < 0.02 && /1984년생이라면/.test(got.now || ''), got: { ...got, tonesGoing: mid, tones: t } };
+  });
+  await step('우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends', async () => {
+    const chip = page.locator('#wef [data-who="짝"]'); await chip.scrollIntoViewIfNeeded(); if (d.mobile) await chip.tap(); else await chip.click(); await sleep(150); const ask = await text('#weq');
+    await page.keyboard.type('1988', { delay: 70 }); await sleep(900); await typeYear(1960); await sleep(2600);
+    const s = await state(), finds = await page.evaluate(() => [...document.querySelectorAll('#wed li')].map((x) => x.textContent)); await page.evaluate(() => scrollTo(0, 0)); await sleep(150); await pic('we-3-three.jpg');
+    const loc = page.locator('#we .we-sheet'); await loc.scrollIntoViewIfNeeded(); await sleep(150); fs.writeFileSync(path.join(OUT, dev, 'we-3-three-sheet.jpg'), await loc.screenshot({ type: 'jpeg', quality: 80 }));
+    return { pass: ask === '짝은 몇 년생이에요?' && JSON.stringify(s.people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1988 }, { who: '엄마', y: 1960 }]) && finds.some((x) => /띠동갑입니다\. 24해 차이, 같은 쥐띠/.test(x)) && finds.some((x) => /사이에는 나이테 27개/.test(x)), got: { ask, people: s.people, finds } };
+  });
+  await step('우리 나이테: a ring\'s row opens that ring, and Back returns to the tree as it stood', async () => {
+    const a = page.locator('#wel a[href$="/y/1988/"]').first(); await a.scrollIntoViewIfNeeded(); await Promise.all([page.waitForURL(/\/y\/1988\/$/, { timeout: 8000 }), d.mobile ? a.tap() : a.click()]); await ready(page);
+    await page.goBack({ waitUntil: 'load' }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().people.length === 3, null, { timeout: 8000 }); const s = await state();
+    return { pass: s.mode === '' && s.people.length === 3, got: s };
+  });
+  await step('우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); const s = await state(); await sleep(400); await pic('we-4-kept.jpg');
+    await page.evaluate(() => { navigator.share = undefined; try { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); } catch { /* the address is then copied, and the line says so */ } });
+    const b = page.locator('#we [data-act="share"]'); await b.scrollIntoViewIfNeeded(); if (d.mobile) await b.tap(); else await b.click(); await sleep(300); const told = await text('#wem');
+    return { pass: s.people.length === 3 && s.mode === '' && (/#we=/.test(told) || /복사했습니다/.test(told)), got: { people: s.people, told: told.slice(0, 160) } };
+  });
+  await step('우리 나이테: a link from someone else shows their tree, says so, and leaves one\'s own alone', async () => {
+    await page.goto(BASE + '/#we=' + ['할머니.1941', '엄마.1966', '나.1990', '동생.1994', '조카.2021'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-'), { waitUntil: 'load', timeout: 30000 }); await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await sleep(500); const s = await state(), got = await page.evaluate(() => ({ banner: document.querySelector('#webt').textContent, kept: localStorage.getItem('dg-we'), finds: [...document.querySelectorAll('#wed li')].map((x) => x.textContent) })); await pic('we-5-received.jpg');
+    const loc = page.locator('#we'); let buf; for (const q of [80, 62, 46]) { buf = await loc.screenshot({ type: 'jpeg', quality: q }); if (buf.length <= 700e3) break; } fs.writeFileSync(path.join(OUT, dev, 'we-5-received-block.jpg'), buf);
+    return { pass: s.mode === 'got' && s.people.length === 5 && /링크로 받은 나무입니다\. 5명/.test(got.banner) && decodeURIComponent(got.kept || '') === '나.1984-짝.1988-엄마.1960' && got.finds.some((x) => /환갑/.test(x)), got };
+  });
+  await step('우리 나이테: eight people on one tree, as a picture', async () => {
+    await page.evaluate(() => { localStorage.setItem('dg-we', ['할아버지.1938', '할머니.1941', '아빠.1963', '엄마.1966', '나.1990', '짝.1992', '동생.1994', '아이.2021'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-')); });
+    await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await sleep(500); await pic('we-6-eight.jpg'); const s = await state();
+    return { pass: s.people.length === 8 && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), got: s.people.length };
+  });
+  out.push({ name: '우리 나이테: the steps above ran without a script error or a failed request', pass: !log.errors.length && !log.failed.length, ...(log.errors.length || log.failed.length ? { got: [...log.errors, ...log.failed].slice(0, 8) } : {}) }); save();
+  await ctx.close();
+}
+
 for (const [dev, d] of Object.entries(DEVICES)) {
   if (ONLY.length && !ONLY.includes(dev)) continue;
   const browser = await ENGINES[d.browser].launch(); report.browsers[dev] = `${d.browser} ${browser.version()}, ${d.ctx.viewport.width}x${d.ctx.viewport.height} @${d.ctx.deviceScaleFactor}${d.mobile ? ', touch' : ''}`;
@@ -585,6 +651,7 @@ for (const [dev, d] of Object.entries(DEVICES)) {
   await pictures(dev, d, browser);
   if (d.hands) await hands(dev, d, browser);
   if (d.hands || dev === 'se320') await under(dev, d, browser);
+  if (d.hands || dev === 'se320') await tree(dev, d, browser);
   if (dev === 'desk1440' || dev === 'ff1280') { await tabs(dev, d, browser); await focusLooks(dev, d, browser); }
   if (d.reach) await reach(dev, d, browser);
   await browser.close();

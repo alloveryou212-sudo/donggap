@@ -16,7 +16,9 @@ import { createKind } from '../src/core/screens/kind.js';
 import { createCard, CW, CH } from '../src/core/screens/card.js';
 import { createName } from '../src/core/screens/name.js';
 import { buildModel, byGanada, lowerMedian } from '../src/core/model.js';
-import { gz, PAL, INK, BONE, numCount } from '../src/core/ganzhi.js';
+import { gz, PAL, INK, BONE, numCount, STEMS, BRANCHES, STEMS_KO, BRANCHES_KO, ANIMALS, ELEMENTS } from '../src/core/ganzhi.js';
+import { ringsOf, swatch, WE_VIEW, NIGHT } from '../src/core/we-draw.js';
+import { findsOf } from '../src/core/we-finds.js';
 import { siteCss, faceOf } from './lib-site/css.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -138,7 +140,7 @@ function wire(svg, bg) {
 // The brand, the source and the neighbouring rings are drawn again at the top of every slice. For the Tab key and for a screen reader each is one stop, the first.
 function oneStop(body) { const seen = new Set(); return body.replace(/<a (href="[^"]*" aria-label="[^"]*")/g, (m, k) => (seen.has(k) ? `<a tabindex="-1" aria-hidden="true" ${k}` : (seen.add(k), m))); }
 const abs = (p) => (SITE ? SITE + encodeURI(p) : null);      // a page's full address, once the site has one
-function page({ root, pathname, title, desc, bg, fg, body, og, css = [], ld = null, noindex = false }) {
+function page({ root, pathname, title, desc, bg, fg, body, og, css = [], ld = null, noindex = false, head = '', theme = null }) {
   body = oneStop(body);
   const canonical = noindex ? null : abs(pathname), ogUrl = og ? (SITE ? SITE + og : root + og) : null;
   return `<!DOCTYPE html>
@@ -148,7 +150,7 @@ function page({ root, pathname, title, desc, bg, fg, body, og, css = [], ld = nu
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${bg}">
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${theme || bg}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="동갑내기">
@@ -161,7 +163,7 @@ ${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n<meta property="o
 <link rel="preload" href="${root}fonts/dg-digits-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>${fontCss(root)}${FACE_CSS}/*site*/${cssOf(css)}html{background:${bg};color:${fg};--b:${bg};--f:${fg}}</style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` : ''}<script src="${root}js/slide.js"></script>
-</head>
+${head}</head>
 <body>
 ${body}
 <script type="module" src="${root}js/app.js"></script>
@@ -283,6 +285,64 @@ ${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>$
   write('found/index.html', page({ root, pathname: 'found/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이 나무에서만 보이는 것', 'found/']])) }));
 }
 
+// ---------- 우리 나이테: the first block of the first page. One tree at night; a visitor puts people on it, one year each (src/core/we-app.js).
+// The first HTML carries the tree in its colours and one example family with what the tree says about it; the script takes both over.
+const WE_ROLES = ['나', '엄마', '아빠', '짝', '아이', '친구'], WE_EX = [['아빠', 1958], ['엄마', 1960], ['나', 1984], ['짝', 1988], ['아이', 2016]];
+const WE_SAY = {
+  me: '나',
+  h0: '몇 년생이세요?', s0: '식구와 친구를 태어난 해의 나이테에 세우면, AI가 이번 주에 추천한 이름 가운데 누가 우리와 동갑인지 보입니다.',
+  h1: '{y}년, {adj} {animal}의 해', s1me: '내 나이테가 켜졌습니다. 그 위에 적힌 이름이 나와 동갑입니다. 이제 옆 사람을 한 명씩 올려 보십시오.', s1: '{who}의 나이테가 켜졌습니다. 그 위에 적힌 이름이 동갑입니다. 이제 옆 사람을 한 명씩 올려 보십시오.',
+  h2: '우리 나이테', s2: '한 나무에 {n}명이 섰습니다. 켜진 나이테마다 그 해에 태어난 이름이 적혀 있습니다.',
+  q0: '태어난 해 네 자리', q1: '{who} 몇 년생이에요?',
+  f0: '{p} 동갑입니다. 같은 나이테에 섰습니다.',
+  f60: '{p} 예순 해 차이입니다. 같은 {ko}년에 태어났습니다.',
+  f12: '{p} 띠동갑입니다. {d}해 차이, 같은 {animal}띠입니다.',
+  f10: '{p} 같은 {stem}의 해에 태어났습니다. 나이테 색이 같은 {color}입니다.',
+  hwan: '올해 {now}년은 {who}의 환갑입니다. 태어난 {ko}년이 예순 해 만에 돌아왔습니다.',
+  gap: '{p} 사이에는 나이테 {d}개가 있고, 그 사이에 태어난 이름이 {m}개입니다.',
+  same: '동갑', more: ' 외 {n}개', none: '이 나이테에는 아직 이름이 없습니다', week: '이번 주 새 이름 {a}개, 빠진 이름 {b}개', open: '{y}년 나이테 열기', rm: '내리기',
+  wk: '이번 주 우리 나이테에 새로 선 이름이 {a}개, 빠진 이름이 {b}개 있습니다.',
+  got: '링크로 받은 나무입니다. {n}명이 서 있습니다.', exb: '보기로 다섯 식구를 세워 두었습니다. 태어난 해를 넣으면 내 나무가 시작됩니다.',
+  full: '한 나무에는 {n}명까지 설 수 있습니다. 한 명을 내리면 다시 올릴 수 있습니다.', need: '태어난 해 네 자리를 넣어 주십시오.', old: '이 나무는 {y0}년부터 자랍니다. 그보다 앞선 해는 넣을 수 없습니다.', young: '{y1}년까지 넣을 수 있습니다. 그 뒤의 나이테는 아직 자라지 않았습니다.',
+  shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠습니다.', copied: '링크를 복사했습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', sent: '보냈습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', link: '이 주소를 복사해 보내십시오. {url}',
+  alt: '밤의 나무 한 그루. 켜진 나이테: {list}', alt0: '다섯 색 나이테로 선 나무 한 그루',
+};
+let WE_DATA = null;
+function weBlock(root, chg) {
+  const V = WE_VIEW, Y0 = model.Y0, by = Array.from({ length: Y1 - Y0 + 1 }, (_, i) => L.cnt(Y0 + i)), r2 = (v) => +v.toFixed(2);
+  // on each ring's band: two of its best-ranked names that are short enough to be written there (works before people, as on the cards)
+  const top = {}; for (let y = Y0; y <= Y1; y++) { const P = pickOf(y); if (!P) continue; const short = P.pool.slice(0, 12).filter((x) => [...x.n].length <= 12).slice(0, 2); top[y] = (short.length ? short : P.pool.slice(0, 1)).map((x) => [x.n, x.id]); }
+  WE_DATA = { Y0, Y1, by, top, chg, site: SITE_HOST };
+  // the faces the script and the canvas write in
+  use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑'].join(''));
+  use('ps', [ANIMALS.join(''), ELEMENTS.map((e) => e.color).join(''), STEMS_KO, BRANCHES_KO, WE_ROLES.join(''), '와과은는,다른 호칭'].join(''));
+  use('sb', STEMS + BRANCHES); use('n9', '0123456789,');
+  // the tree in its colours, before the script paints the canvas (and for a reader without scripts)
+  const G = ringsOf({ Y0, Y1, by, R: V.R, people: [] }); let rings = '';
+  for (let y = Y0; y <= Y1; y++) rings += `<circle r="${r2(G.mid(y))}" stroke="${gz(y).pal.bg}" stroke-width="${r2(G.top[y] - G.bot[y] + 0.35)}"/>`;
+  const still = `<svg class="we-still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.W} ${V.H}" aria-hidden="true"><rect width="${V.W}" height="${V.H}" fill="${NIGHT}"/><g fill="none" transform="translate(${V.cx} ${V.cy})">${rings}<circle r="${r2(G.pith)}" fill="${BONE}"/><circle r="${V.R}" stroke="${BONE}" stroke-width="1.1"/></g></svg>`;
+  // the example, as the script would write it
+  const marked = (t) => esc(t).replace(/(\d[\d,]*)|([\u4e00-\u9fff]+)/g, (m, d) => (d ? `<span class="n">${d}</span>` : `<span class="hj">${m}</span>`));
+  const dot = (y) => { const w = swatch(y); return `<i class="sw${w.rim ? ' rim' : ''}" style="background:${w.bg}"></i>`; };
+  const ex = WE_EX.map(([who, y]) => ({ who, y }));
+  const exRow = ({ who, y }) => { const g = gz(y), k = by[y - Y0], t = (top[y] || []).slice(0, 2), c = chg[y]; return `<li><span class="k">${dot(y)}${esc(who)}</span><b class="nm"><span class="n">${y}</span>년 <span class="hj">${g.stem}${g.branch}</span> · ${g.animal}띠</b><span class="mt">${k ? `${WE_SAY.same} ${t.map(([n, id]) => `<a href="${root}n/${id}/">${esc(n)}</a>`).join(' · ')}${k > t.length ? marked(WE_SAY.more.replace('{n}', k - t.length)) : ''}` : WE_SAY.none}${c ? ' · ' + marked(WE_SAY.week.replace('{a}', c[0]).replace('{b}', c[1])) : ''}</span><span class="ac"><a class="cap" href="${root}y/${y}/"><span class="n">${y}</span>년 나이테 열기</a></span></li>`; };
+  const exFinds = findsOf(ex, WE_SAY, by, Y0, Y1).map(([, a, b, text]) => `<li>${dot(a)}${dot(b)}<span>${marked(text)}</span></li>`).join('');
+  const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><p class="small" id="wes">${WE_SAY.s0}</p>`, { cls: 'we-top' });
+  const sheet = doc(`<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="keep">이 기기에 간직하기</button><button type="button" class="cap" data-act="new">내 나무 새로 만들기</button></span></p>
+<form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
+<p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<input id="wen" class="we-n" type="text" maxlength="6" placeholder="다른 호칭" aria-label="다른 호칭" autocomplete="off" hidden></p>
+<p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p></form>
+<p class="st" id="wer" role="status" aria-live="polite" hidden></p>
+<p class="we-wk" id="wew" hidden></p>
+<ul class="we-finds" id="wed" hidden></ul>
+<ol class="we-list" id="wel" hidden></ol>
+<p class="keep" id="wek"><button type="button" class="cap" data-act="share" hidden>이 나무 링크로 보내기</button><button type="button" class="cap" data-act="ex">다섯 식구 보기로 세워 보기</button><button type="button" class="cap" data-act="clear" hidden>나무 비우기</button></p>
+<p class="st" id="wem" role="status" aria-live="polite" hidden></p>
+<div id="wex"><h3>보기: 다섯 식구를 한 나무에 세우면</h3><ul class="we-finds">${exFinds}</ul><ol class="we-list">${ex.map(exRow).join('')}</ol></div>
+<p class="small we-priv">나무는 서버로 보내지 않고 이 기기에만 둡니다. 링크로 보내면 그 주소에 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내십시오. 이름 대신 엄마, 친구 같은 호칭을 쓰기를 권합니다. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}입니다.</p>`, { cls: 'we-sheet' });
+  return `<section class="we" id="we" aria-labelledby="weh" data-root="${root}" data-ex="${esc(WE_EX.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'))}" data-say="${sayAttr(WE_SAY)}">\n${top0}<div class="we-cv">${still}<canvas width="${V.W * 2}" height="${V.H * 2}" role="img" aria-label="${WE_SAY.alt0}"></canvas></div>\n${sheet}</section>\n`;
+}
+
 // ---------- pages
 const DESC_TAIL = `출처: GenRank.com, ${WEEK}.`;
 function homePage() {
@@ -325,9 +385,10 @@ ${FD.fresh.length ? `<li><b>이번 주에 새로 추천된 이름 <span class="n
 <ol class="rows" id="tdr">${born.slice(0, DAY_ROWS).map((x) => dayRow(root, x)).join('')}</ol>
 <p class="small" id="tdm" style="margin-top:1em">${born.length ? (born.length > DAY_ROWS ? `이날 태어난 이름은 모두 <span class="n">${N(born.length)}</span>개입니다. AI 추천 순위가 앞선 다섯 이름을 적었습니다.` : `이날 태어난 이름은 <span class="n">${N(born.length)}</span>개입니다.`) : `<span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름은 아직 나무에 없습니다. 전날이나 다음 날을 눌러 보십시오.`}</p>
 <p class="keep" id="tdb"><button type="button" class="cap" data-step="-1" hidden>전날</button><button type="button" class="cap" data-step="1" hidden>다음 날</button><button type="button" class="cap" data-step="0" hidden>오늘로</button></p>`, { id: 'today', style: 'padding-top:.4em' }).replace('<div class="doc" id="today">', `<div class="doc" id="today" data-day="${TODAY}" data-year="${THIS_YEAR}" data-src="js/days.js" data-rows="${DAY_ROWS}" data-say="${sayAttr(sayDay)}">`);
-  const body = `<main>\n${h1('AI가 이번 주에 추천한 영화, 책, 사람, 앱을 태어난 해의 나이테에 세웠습니다')}${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${now}\n${today}\n${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${found}\n${back}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
+  const we = weBlock(root, chg);
+  const body = `<main>\n${h1('AI가 이번 주에 추천한 영화, 책, 사람, 앱을 태어난 해의 나이테에 세웠습니다')}${we}${now}\n${today}\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${found}\n${back}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
   const ld = ldOf({ ...SITE_LD, description: desc }, { '@type': 'Dataset', name: `동갑내기: AI가 추천한 이름의 태어난 해 (${WEEK})`, description: `GenRank.com이 ${WEEK}에 집계한 AI 추천 이름 ${N(model.total + UNDATED)}개 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 ${N(model.total)}개를 해마다 묶은 자료입니다.`, ...(SITE ? { url: SITE } : {}), inLanguage: 'ko', dateModified: model.week.start, isBasedOn: SRC, keywords: ['AI 추천', 'GenRank', '동갑', '나이테', '간지'] });
-  write('index.html', page({ root, pathname: '', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx', 'acts'], ld }));
+  write('index.html', page({ root, pathname: '', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx', 'acts', 'we'], ld, theme: NIGHT, head: `<script src="${root}js/we.js" defer></script>\n` }));
 }
 function yearPage(year) {
   const g = gz(year), k = L.cnt(year), names = model.namesOf[year] || [], root = '../../';
@@ -595,23 +656,29 @@ print(n)
   } catch { console.log('pictures left at full weight (Pillow is not installed)'); }
 }
 
-// The card's drawing code for the browser (js/card.js): the files the build itself draws with, joined into one plain script that a page asks for
-// with a script tag when a card is first wanted. Each file keeps its own names (it is wrapped), and hands on only what another file imports from it.
-function cardBundle() {
-  const mods = ['ganzhi.js', 'kit.js', 'screens/card.js', 'browser-card.js'], id = (f) => '__' + path.basename(f, '.js').replace(/\W/g, '_'), asked = {};
+// Drawing code for the browser: the files the build itself draws with, joined into one plain script that a page asks for with a script tag.
+// Each file keeps its own names (it is wrapped), and hands on only what another file imports from it.
+// what: a line for the script's head; mods: files under src/core, in the order they depend on each other; swap: [mark, value] put in place of the mark.
+function bundle(what, mods, swap) {
+  const id = (f) => '__' + path.basename(f, '.js').replace(/\W/g, '_'), asked = {};
   const depOf = (from) => mods.find((m) => path.basename(m) === path.basename(from));
   const parts = mods.map((f) => {
     let body = fs.readFileSync(path.join(ROOT, 'src/core', f), 'utf8');
-    if (/^import (?!\{[^}]+\} from '[^']+';\s*$)/m.test(body) || /^export (?!const |function )/m.test(body)) throw new Error(`card bundle: ${f} imports or exports in a form this joiner does not read`);
-    body = body.replace(/^import \{([^}]+)\} from '([^']+)';\s*$/gm, (_, list, from) => { const dep = depOf(from); if (!dep) throw new Error(`card bundle: ${f} imports ${from}, which is not part of it`); const names = list.split(',').map((x) => x.trim()).filter(Boolean); (asked[dep] = asked[dep] || new Set()); for (const n of names) asked[dep].add(n); return `const { ${names.join(', ')} } = ${id(dep)};`; }).replace(/^export (const|function) /gm, '$1 ');
+    if (/^import (?!\{[^}]+\} from '[^']+';\s*$)/m.test(body) || /^export (?!const |function )/m.test(body)) throw new Error(`bundle: ${f} imports or exports in a form this joiner does not read`);
+    body = body.replace(/^import \{([^}]+)\} from '([^']+)';\s*$/gm, (_, list, from) => { const dep = depOf(from); if (!dep) throw new Error(`bundle: ${f} imports ${from}, which is not part of it`); const names = list.split(',').map((x) => x.trim()).filter(Boolean); (asked[dep] = asked[dep] || new Set()); for (const n of names) asked[dep].add(n); return `const { ${names.join(', ')} } = ${id(dep)};`; }).replace(/^export (const|function) /gm, '$1 ');
+    if (!body.includes(swap[0]) && f === mods[mods.length - 1]) throw new Error(`bundle: ${f} has no ${swap[0]}`);
     return [f, body];
   });
-  const tree = { Y0: model.Y0, Y1, by: Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => L.cnt(model.Y0 + i)), week: model.week, site: SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') : '' };
-  const code = parts.map(([f, body]) => `const ${id(f)} = (() => {\n${body.replace('/*TREE*/null', JSON.stringify(tree))}\nreturn { ${[...(asked[f] || [])].join(', ')} };\n})();`).join('\n');
-  const out = `// The share card, drawn in the browser. Joined by scripts/build.mjs from src/core/{${mods.join(', ')}}.\n(() => {\n'use strict';\n${code}\n})();\n`;
+  const code = parts.map(([f, body]) => `const ${id(f)} = (() => {\n${body.replace(swap[0], () => swap[1])}\nreturn { ${[...(asked[f] || [])].join(', ')} };\n})();`).join('\n');
+  const out = `// ${what} Joined by scripts/build.mjs from src/core/{${mods.join(', ')}}.\n(() => {\n'use strict';\n${code}\n})();\n`;
   new Function(out);      // it must at least be a script: a name declared twice or a stray import stops the build here
   return out;
 }
+const SITE_HOST = SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+// the card (js/card.js): asked for when a card is first wanted
+const cardBundle = () => bundle('The share card, drawn in the browser.', ['ganzhi.js', 'kit.js', 'screens/card.js', 'browser-card.js'], ['/*TREE*/null', JSON.stringify({ Y0: model.Y0, Y1, by: Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => L.cnt(model.Y0 + i)), week: model.week, site: SITE_HOST })]);
+// 우리 나이테 (js/we.js): the first page's tree, with all it needs to answer without asking for another file
+const weBundle = () => bundle('우리 나이테: the tree on the first page.', ['ganzhi.js', 'kit.js', 'we-draw.js', 'we-finds.js', 'we-app.js'], ['/*WE*/null', JSON.stringify(WE_DATA).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')]);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 // static/: files that go to the site's root as they are (a search engine's verification file, for one)
@@ -624,6 +691,7 @@ pithPage(); aboutPage(); findPage(); foundPage(); notFound();
 if (!has('no-images')) images();
 for (const f of fs.readdirSync(path.join(ROOT, 'src/client'))) write(`js/${f}`, fs.readFileSync(path.join(ROOT, 'src/client', f)));
 write('js/card.js', cardBundle());
+write('js/we.js', weBundle());
 daysFile();
 for (let y = model.Y0; y <= Y1; y++) { const P = pickOf(y); write(`y/${y}/pick.js`, `self.DG_PICK&&DG_PICK(${JSON.stringify(P ? P.data : { year: y, k: 0, names: [] })});\n`); }      // what the first page asks for when it shows this ring
 write('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${RINGS}</svg>`);

@@ -1,0 +1,100 @@
+// 우리 나이테: one tree at night. Every year is a hair-thin ring whose real thickness follows this week's names;
+// a person's year is opened into a band in its 천간 colour, with who stands there written on it.
+// Before anyone is on the tree it shows all its colours (colour = 1); the first year turns the lights off and leaves one ring lit.
+// Drawn through a Canvas 2D context, so the same code paints the live canvas in the browser and the build's pictures.
+import { gz, BONE, INK } from './ganzhi.js';
+import { arcRun, runWidth } from './kit.js';
+
+export const NIGHT = '#0B0A09', WOOD = '#171512';
+const TAU = Math.PI * 2, dim = (a) => `rgba(242,238,228,${a})`;
+// 壬癸 is black: on the dark wood its band is pure black between two pale rims
+export const swatch = (y) => { const g = gz(y); return g.e === 4 ? { bg: '#000000', fg: BONE, rim: dim(0.9) } : { bg: g.pal.bg, fg: g.pal.fg, rim: null }; };
+
+// where every ring lies: o = { Y0, Y1, by: names per year, R, people: [{ y, w }] } (w: 0 closed .. 1 open)
+export function ringsOf(o) {
+  const { Y0, Y1, by, R } = o, pith = o.pith ?? R * 0.028, nat = (y) => 1 + (by[y - Y0] || 0) * 0.045, open = {};
+  for (const p of o.people) if (p.y >= Y0 && p.y <= Y1) open[p.y] = Math.max(open[p.y] || 0, p.w ?? 1);
+  const years = Object.keys(open).length, band = o.band ?? Math.max(15, Math.min(27, (R - pith - 64) / Math.max(1, years)));
+  let all = 0; for (let y = Y0; y <= Y1; y++) all += nat(y);
+  const k0 = (R - pith) / all, wide = {}; let taken = 0, rest = 0;
+  for (let y = Y0; y <= Y1; y++) { if (open[y]) { wide[y] = nat(y) * k0 + (band - nat(y) * k0) * open[y]; taken += wide[y]; } else rest += nat(y); }
+  const k = (R - pith - taken) / rest, top = {}, bot = {}; let r = pith;
+  for (let y = Y0; y <= Y1; y++) { bot[y] = r; r += wide[y] ?? nat(y) * k; top[y] = r; }
+  return { top, bot, open, band, pith, mid: (y) => (top[y] + bot[y]) / 2 };
+}
+
+// the arm of a record player: its needle rests on the newest ring. P: pivot (below the tree, to the right), L: its length, r: the ring's radius, t: 0 away .. 1 on the ring
+// The names are written along the top of the rings, so the arm lies across the bottom: flat on an outer ring, steep on an inner one.
+function arm(ctx, o, r, t) {
+  const P = o.pivot, L = o.armLen, dx = o.cx - P[0], dy = o.cy - P[1], d = Math.hypot(dx, dy), base = Math.atan2(dy, dx);
+  const ang = (rr) => base - Math.acos(Math.max(-1, Math.min(1, (d * d + L * L - rr * rr) / (2 * d * L))));
+  const a = ang(o.R + 22) + (ang(Math.max(r, d - L + 1)) - ang(o.R + 22)) * t, c = BONE;
+  ctx.save(); ctx.globalAlpha = Math.min(1, t * 5); ctx.translate(P[0], P[1]);
+  ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fillStyle = '#2A2824'; ctx.fill();
+  ctx.rotate(a); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(11,10,9,0.62)'; ctx.lineWidth = 5.2; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(L - 12, 0); ctx.stroke();      // a dark edge: a bone arm on a bone ring still reads
+  ctx.lineJoin = 'round'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(L - 19, -5.5); ctx.lineTo(L + 1.5, -4); ctx.lineTo(L + 1.5, 4); ctx.lineTo(L - 19, 5.5); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = c;
+  ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(L - 12, 0); ctx.stroke();
+  ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-15, 0); ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(L - 19, -5.5); ctx.lineTo(L + 1.5, -4); ctx.lineTo(L + 1.5, 4); ctx.lineTo(L - 19, 5.5); ctx.closePath(); ctx.fill();
+  ctx.rotate(-a); ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fillStyle = c; ctx.fill();
+  ctx.restore();
+}
+
+// o: { W, H, cx, cy, R, Y0, Y1, by, people: [{ who, y, w, names }], colour: 0..1, armOn: 0..1, sheen: angle or null, pivot, armLen, text: false leaves the names off (the fonts have not come yet) }
+export function drawWe(ctx, o) {
+  const { cx, cy, R, Y0, Y1 } = o, G = ringsOf(o), col = Math.max(0, Math.min(1, o.colour || 0));
+  ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, o.W, o.H);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = WOOD; ctx.fill();
+  // the tree in its colours, as it stands before anyone is on it
+  if (col > 0.004) {
+    ctx.save(); ctx.globalAlpha = col;
+    for (let y = Y0; y <= Y1; y++) { if (G.open[y]) continue; ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = gz(y).pal.bg; ctx.lineWidth = G.top[y] - G.bot[y] + 0.35; ctx.stroke(); }
+    for (let y = Y0; y < Y1; y++) { const a = gz(y), b = gz(y + 1); if (a.e !== b.e || G.open[y] || G.open[y + 1]) continue; ctx.beginPath(); ctx.arc(cx, cy, G.top[y], 0, TAU); ctx.strokeStyle = a.pal.fg; ctx.lineWidth = 0.3; ctx.stroke(); }
+    ctx.restore();
+  }
+  // the grain
+  if (col < 0.996) {
+    ctx.save(); ctx.globalAlpha = 1 - col;
+    for (let y = Y0; y <= Y1; y++) { if (G.open[y] || G.open[y + 1]) continue; const dec = (y + 1) % 10 === 0; ctx.beginPath(); ctx.arc(cx, cy, G.top[y], 0, TAU); ctx.strokeStyle = gz(y).e === 4 ? dim(dec ? 0.3 : 0.13) : gz(y).pal.bg; ctx.globalAlpha = (1 - col) * (gz(y).e === 4 ? 1 : dec ? 0.85 : 0.5); ctx.lineWidth = dec ? 0.55 : 0.4; ctx.stroke(); }
+    ctx.restore();
+  }
+  // the opened rings: first the light each one throws on the wood around it, then the rings themselves
+  const opened = Object.keys(G.open).map(Number);
+  for (const y of opened) {
+    const s = swatch(y), h = G.top[y] - G.bot[y], lit = Math.max(0, Math.min(1, G.open[y])) * (1 - col); if (lit <= 0.01) continue;
+    for (const [more, al] of [[26, 0.05], [15, 0.08], [7, 0.12]]) { ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.rim ? BONE : s.bg; ctx.globalAlpha = al * lit * (s.rim ? 0.6 : 1); ctx.lineWidth = h + more; ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  for (const y of opened) {
+    const s = swatch(y);
+    ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.bg; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
+    if (s.rim) for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = s.rim; ctx.lineWidth = 0.7; ctx.stroke(); }
+  }
+  // light lying across the record
+  if (o.sheen != null && ctx.createConicGradient) {
+    const g = ctx.createConicGradient(o.sheen, cx, cy), a = 0.075;
+    for (const [at, v] of [[0, 0], [0.06, a], [0.12, 0], [0.5, 0], [0.56, a], [0.62, 0], [1, 0]]) g.addColorStop(at, `rgba(255,255,255,${v})`);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, G.pith, 0, TAU); ctx.fillStyle = BONE; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle = dim(0.9); ctx.lineWidth = 1.1; ctx.stroke();
+  // who stands on each opened ring
+  const byYear = new Map(); for (const p of o.people) { if (!G.open[p.y]) continue; const e = byYear.get(p.y) || { who: [], names: p.names, w: 0 }; if (!e.who.includes(p.who)) e.who.push(p.who); e.w = Math.max(e.w, p.w ?? 1); if (p.names) e.names = p.names; byYear.set(p.y, e); }
+  if (o.text !== false) for (const [y, e] of byYear) {
+    const s = swatch(y), g = gz(y), h = G.top[y] - G.bot[y]; if (h < 9) continue;
+    const sz = Math.min(15.5, h * 0.56), cap = sz * 0.73, rb = G.bot[y] + (h - cap) / 2, room = 2 * rb * Math.asin(Math.min(1, (o.W / 2 - 10) / rb)) - 6;
+    const who = (q) => [[e.who.join(' · '), `${q}px PreBlack`, -q * 0.045], ['  ', `${q * 0.8}px PreBlack`, 0], [String(y), `${q + 4}px N9`, 0.2], [' ', `${q * 0.5}px PreBlack`, 0], [g.stem + g.branch, `${q - 2}px SerifBlack`, 0.3]];
+    const more = (q) => (e.names && e.names.length ? [['    동갑 ', `${q * 0.68}px PreBlack`, 0], [e.names.join(' · '), `${q * 0.84}px PreBlack`, -q * 0.03]] : []);
+    let segs = [...who(sz), ...more(sz)]; if (runWidth(ctx, segs) > room) segs = who(sz);
+    let q = sz; while (runWidth(ctx, segs) > room && q > 8) { q -= 1; segs = who(q); }
+    ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (e.w - 0.55) / 0.45));
+    arcRun(ctx, segs, cx, cy, rb, 0, s.fg, { phi: -runWidth(ctx, segs) / (2 * rb) });
+    ctx.restore();
+  }
+  if (o.pivot && o.armOn > 0.004 && o.armYear != null && G.top[o.armYear] != null) arm(ctx, o, G.mid(o.armYear), o.armOn);
+  return G;
+}
+// the canvas the pages use: 390 wide like every slice, the tree a little wider than its window
+export const WE_VIEW = { W: 390, H: 500, cx: 195, cy: 252, R: 242, pivot: [367, 476], armLen: 270 };
