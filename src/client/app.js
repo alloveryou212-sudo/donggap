@@ -332,3 +332,7 @@ const mine = () => {
   const a = fill(document.createElement('a'), tpl(say.open, { y })); a.className = 'cap'; a.setAttribute('href', `y/${y}/`); el.append(' ', a); el.hidden = false;
 };
 mine(); addEventListener('dg-year', mine); addEventListener('pageshow', mine);
+
+// ---------- the folded blocks at the end of the first page open when a link points into them
+const unfold = () => { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* not an id */ } if (!id) return; const t = document.getElementById(id), d = t && t.closest('details'); if (d && !d.open) { d.open = true; t.scrollIntoView(); } };
+unfold(); addEventListener('hashchange', unfold);

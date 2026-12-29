@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, thingsSay, placeOf } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -101,14 +101,14 @@ function mount(el) {
     const who = document.createElement('span'); who.className = 'k'; who.append(dotOf(p.y), p.who);
     const yr = fill(document.createElement('b'), `${p.y}년 ${g.stem}${g.branch} · ${g.animal}띠`); yr.className = 'nm';
     const mt = document.createElement('span'); mt.className = 'mt';
-    if (k) { mt.append(tpl(say.sameOf, { who: wa(p.who) }) + ' '); tops.forEach(([n, id, kind], j) => { if (j) mt.append(' · '); if (kind) mt.append(kind + ' '); const a = document.createElement('a'); a.setAttribute('href', `${root}n/${id}/`); a.textContent = n; mt.append(a); }); if (k > tops.length) mt.append(fill(document.createElement('span'), tpl(say.more, { n: k - tops.length }))); } else mt.append(say.none);      // 엄마와 동갑인 이름: 영화 싸이코
+    if (k) { mt.append(tpl(say.sameOf, { who: wa(p.who) }) + ' '); tops.forEach(([n, id, kind, r, gp], j) => { if (j) mt.append(' · '); if (kind) mt.append(kind + ' '); const a = document.createElement('a'); a.setAttribute('href', `${root}n/${id}/`); a.textContent = n; mt.append(a); if (r && gp && D.src) { const g = fill(document.createElement('a'), tpl(say.gr, { r })); g.className = 'x'; g.setAttribute('href', D.src + gp); g.setAttribute('target', '_blank'); g.setAttribute('rel', 'noopener'); g.setAttribute('aria-label', tpl(say.grA, { n })); mt.append(' ', g); } }); if (k > tops.length) mt.append(fill(document.createElement('span'), tpl(say.more, { n: k - tops.length }))); } else mt.append(say.none);      // 엄마와 동갑인 이름: 영화 싸이코
     const hub = people.find((x) => x.who === say.me) || people[0], tie = hub && hub !== p ? fill(document.createElement('span'), tieOf(p, hub, say)) : null; if (tie) tie.className = 'tie';      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
     if (chg) mt.append(fill(document.createElement('span'), ' · ' + tpl(say.week, { a: chg[0], b: chg[1] })));
     const ac = document.createElement('span'); ac.className = 'ac';
     const open = document.createElement('a'); open.className = 'cap'; open.setAttribute('href', `${root}y/${p.y}/`); open.setAttribute('aria-label', tpl(say.openAll, { y: p.y })); open.textContent = say.open;
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'cap'; rm.dataset.rm = i; rm.textContent = say.rm; rm.setAttribute('aria-label', `${p.who} ${say.rm}`);
     const ln = document.createElement('span'); ln.className = 'ln';
-    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), ageSay(p, D, say)); age.className = 'age'; li.append(age, mt); return li;
+    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), placeSay(p, D, say)); age.className = 'age'; li.append(age, mt); return li;
   };
   const note = (text) => { fill(status, text || ''); status.hidden = !text; };
   // ---------- the card a tree's link arrives as: the picture a chat shows above the link, and the two lines it writes under it.
@@ -139,7 +139,52 @@ function mount(el) {
     const r = role(); fill(ask, mine().length || r !== say.me ? tpl(say.q1, { who: eun(r) }) : say.q0); for (const c of chips) c.setAttribute('aria-pressed', String(!nIn.value && c.dataset.who === r));
     // or the next person puts their own ring on: the tree goes to them by link with their place kept empty
     // (a tree that came by link and got a ring here can first of all be sent back)
-    if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); card(); }
+    if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); card();
+      if (nextBtn) { nextBtn.hidden = passRow.hidden || !room; if (!nextBtn.hidden) nextBtn.textContent = tpl(say.next, { who: r }); } }      // on a phone the same step stands on the tree, where the thumb is: it brings the card to send into view
+  };
+  // ---------- my place: every year as a column, the people AI recommends above the line and its other names below it, and a line at the year of the tree's own person.
+  // Left of the line was born first, right of it is younger. The same person's place is marked in the field of people further down the page.
+  const nextBtn = q('#wnx'); if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); if (passRow && passRow.scrollIntoView) passRow.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); if (passBtn && passBtn.focus) passBtn.focus({ preventScroll: true }); });
+  const mineBox = q('#wmi'), mineSvg = q('#wmc'), mineKey = q('#wmk'), NS = 'http://www.w3.org/2000/svg';
+  const field = document.querySelector('#facts .field svg'), fieldMe = document.getElementById('fme');
+  const svgEl = (name, at) => { const n = document.createElementNS(NS, name); for (const k in at) n.setAttribute(k, at[k]); return n; };
+  const ownOf = () => { const me = store.get('dg-we-me'); return (me && people.find((x) => x.who === me)) || hubOf() || null; };      // the person this device's tree belongs to
+  const place = () => {
+    const hub = mode === '' ? ownOf() : null, my = hub ? (hub.who === say.me ? '내' : hub.who) : '', n = (v) => v.toLocaleString('en-US');
+    const key = hub ? `${hub.who}.${hub.y}.${people.map((x) => x.y).join('.')}` : '';
+    if (mineBox) { mineBox.hidden = !hub; if (hub && mineBox.dataset.k !== key && D.py) {
+      mineBox.dataset.k = key;
+      const a = placeOf(hub.y, D), W = 340, H = 96, lead = 8, cw = (W - lead - 3) / D.by.length, PH = 40, mid = H / 2, gap = 4;
+      const pmax = Math.max(1, ...D.py), tmax = Math.max(1, ...D.by.map((v, i) => v - (D.py[i] || 0))), xOf = (y) => lead + 3 + (y - D.Y0) * cw;
+      let po = '', pa = '', to = '', ta = '', me = '';
+      D.by.forEach((v, i) => { const y = D.Y0 + i, pp = D.py[i] || 0, t = v - pp, x = xOf(y).toFixed(2), w = Math.max(cw - 0.5, 0.8).toFixed(2);
+        if (pp) { const h = Math.max(1.4, pp / pmax * PH).toFixed(2), d = `M${x} ${(mid - gap - h).toFixed(2)}h${w}v${h}h-${w}z`; if (y > hub.y) pa += d; else if (y < hub.y) po += d; else me += d; }
+        if (t) { const h = Math.max(1.4, t / tmax * PH).toFixed(2), d = `M${x} ${mid + gap}h${w}v${h}h-${w}z`; if (y > hub.y) ta += d; else if (y < hub.y) to += d; else me += d; } });
+      const s = swatch(hub.y), lit = s.rim ? '#F4EFE6' : s.bg;      // the younger side takes the colour of that person's ring (a black ring: the paper's white)
+      mineSvg.textContent = '';
+      // the names from before the tree's first ring: an outlined block at the left edge of each row
+      if (D.pold) mineSvg.append(svgEl('rect', { x: 0.5, y: mid - gap - PH * 0.7, width: lead - 1, height: PH * 0.7, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 0.8 }));
+      if ((D.old || 0) > (D.pold || 0)) mineSvg.append(svgEl('rect', { x: 0.5, y: mid + gap, width: lead - 1, height: PH * 0.45, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 0.8 }));
+      mineSvg.append(svgEl('path', { d: po + to, fill: 'currentColor', 'fill-opacity': 0.34 }), svgEl('path', { d: pa + ta, fill: lit }), svgEl('path', { d: me, fill: '#F4EFE6' }));
+      mineSvg.append(svgEl('line', { x1: 0, x2: W, y1: mid, y2: mid, stroke: 'currentColor', 'stroke-opacity': 0.28, 'stroke-width': 0.6 }));
+      for (const x of people) { const at = (xOf(x.y) + cw / 2).toFixed(2), own = x === hub; mineSvg.append(svgEl('line', { x1: at, x2: at, y1: own ? 0 : mid - gap - PH * 0.5, y2: own ? H : mid + gap + PH * 0.5, stroke: '#F4EFE6', 'stroke-opacity': own ? 1 : 0.55, 'stroke-width': own ? 1.3 : 0.8 })); }
+      mineSvg.setAttribute('aria-label', tpl(say.mAlt, { p: n(a.people), t: n(a.things), y: hub.y, who: hub.who, pa: n(a.pa), ta: n(a.ta) }));
+      const pct = (xOf(hub.y) + cw / 2) / W * 100; mineKey.textContent = `${hub.who} ${hub.y}`; mineKey.style.left = pct.toFixed(2) + '%'; mineKey.className = pct > 80 ? 'r' : pct < 14 ? 'l' : '';
+      fill(q('#wmh'), tpl(say.mH, { who: my }));
+      fill(q('#wmp'), tpl(say.mP, { t: n(a.people) })); fill(q('#wmpb'), tpl(say.mPB, { n: n(a.pb) })); fill(q('#wmpa'), tpl(say.mPA, { n: n(a.pa) }));
+      fill(q('#wmt'), tpl(say.mT, { t: n(a.things) })); fill(q('#wmtb'), tpl(say.mTB, { n: n(a.tb) })); fill(q('#wmta'), tpl(say.mTA, { n: n(a.ta) }));
+      fill(q('#wml'), (people.length === 1 ? '' : placeSay(hub, D, say) + ' ') + thingsSay(hub, D, say));
+      if (!still) { mineBox.classList.remove('in'); void mineBox.offsetWidth; mineBox.classList.add('in'); }
+    } if (!hub) mineBox.dataset.k = ''; }
+    // the field of people under the first screen: a white line at that person's place, and everybody younger in brighter dots
+    if (field && field.dataset.cols && field.dataset.k !== key) {
+      field.dataset.k = key; for (const x of [...field.querySelectorAll('.me')]) x.remove(); if (fieldMe) fieldMe.hidden = !hub;
+      if (hub) { const a = placeOf(hub.y, D), cols = +field.dataset.cols, u = +field.dataset.u || 10, tot = a.people, from = a.pb + a.ps, first = field.querySelector(':scope > circle');
+        const rect = (x, y, w, h) => { if (w > 0 && h > 0) field.insertBefore(svgEl('rect', { class: 'me', x: x * u, y: y * u, width: w * u, height: h * u, fill: 'url(#pfy)' }), first); };
+        if (from < tot) { const r0 = Math.floor(from / cols), r1 = Math.floor(tot / cols), c0 = from % cols, c1 = tot % cols; if (r0 === r1) rect(c0, r0, c1 - c0, 1); else { rect(c0, r0, cols - c0, 1); rect(0, r0 + 1, cols, r1 - r0 - 1); rect(0, r1, c1, 1); } }
+        const i = Math.min(a.pb, tot - 1), lx = (i % cols) * u + (a.pb >= tot ? u : 0), ly = Math.floor(i / cols) * u; field.insertBefore(svgEl('line', { class: 'me', x1: lx, x2: lx, y1: ly - 1.5, y2: ly + u + 1.5, stroke: '#F4EFE6', 'stroke-width': 2.2, 'stroke-linecap': 'round' }), first);
+        if (fieldMe) fill(fieldMe, tpl(a.pa ? say.fMe : say.fMe0, { my, who: hub.who, n: n(a.pa) })); }
+    }
   };
   // ---------- the needle reads the ring it rests on: the year and its animal in the heading, how many names were born that year and the first two under it
   const askBox = q('#wea'), formHome = q('#wefs'), pitch = q('#wepi');
@@ -163,7 +208,7 @@ function mount(el) {
     if (waiting()) { put(head, tpl(say.seatH, { who: seat })); put(sub, tpl(say.seatS, { who: seat })); }      // a place is kept: the page asks for that ring before anything else
     else if (!n) { put(head, say.h0); put(sub, ex ? say.exb : say.s0); }
     else if (pair && pair.p.j) { const g = gz(pair.p.y); put(head, tpl(say.h1, { y: pair.p.y, adj: g.el.adj, animal: g.animal })); put(sub, tpl(say.s1j, { who: pair.p.who })); }      // the new ring opens; the light is on its way
-    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, ageSay(lp, D, say)); }      // AI가 추천한 이름 4,183개 가운데 3,201개가 나보다 어려요.
+    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, placeSay(lp, D, say)); }      // AI가 추천한 사람 853명 가운데 나보다 어린 사람은 45명뿐이에요.
     else if (n === 2) { put(head, tieHead(people[0], people[1], say)); put(sub, tieOf(people[0], people[1], say)); }      // two rings: the line about the two
     else { put(head, say.h2); put(sub, pair ? tieOf(pair.p, pair.to, say) : tpl(say.s2, { n })); }
     el.dataset.tie = pair && !pair.p.j ? '1' : '';
@@ -194,8 +239,7 @@ function mount(el) {
     const ex = mode === 'ex', n = ex ? 0 : people.length;
     // while the page asks its first question the year field stands right under it, above the tree; once somebody stands on the tree the form goes under the tree (where the next person is added)
     { const top = n === 0 && !waiting(); el.dataset.ask = top ? '1' : ''; const to = top ? askBox : formHome; if (to && form.parentNode !== to) to.append(form); }
-    heading();
-    // while the page asks its first question the year field stands right under it, above the tree; once somebody stands on the tree the form goes under the tree (where the next person is added)
+    heading(); place();
     el.dataset.n = n; el.dataset.mode = mode;
     // the box above the question: a tree that came by link (and what this device holds beside it), a look at what the receiver will see, or the tree that was put aside
     const own = mode === 'got' ? parse(store.get('dg-we')) : [], bt = mode === 'got' ? (waiting() ? tpl(say.gotSeat, { who: seat, n: people.length }) : tpl(say.got, { n: people.length })) + (own.length ? ' ' + tpl(say.gotOwn, { m: own.length }) : '') : mode === 'peek' ? say.peek : aside ? say.aside : '';
@@ -224,7 +268,7 @@ function mount(el) {
     if (!people.length) colour = 1;      // the first ring: the whole tree shows its colours once more, then the lights go off
     if (mode === 'got') {      // a ring put on a tree that came by link: that tree, with the new ring, is this device's tree from now on. The tree that stood here is put aside once.
       const raw = store.get('dg-we'), old = parse(raw); if (old.length && pack(old) !== pack(people)) { store.set('dg-we-old', raw); aside = true; }
-      turned = true; mode = '';
+      turned = true; mode = ''; store.set('dg-we-me', who === say.me ? '' : who);      // on this device the tree's own person is the one who put this ring on (the roles are the sender's words)
     } else if (mode !== 'peek') mode = '';      // a look at the receiver's screen keeps nothing
     seat = null; queue = []; unprobe();
     const p = { who, y, w: still ? 1 : 0 }; people.push(p); join(p); spin = 2600; save(); render(); kick(); return true;
@@ -285,7 +329,7 @@ function mount(el) {
     else if (act === 'merge') merge();
     else if (act === 'mine') { load(true); note(''); if (!self.DG_GO && self.history && history.replaceState) history.replaceState(null, '', people.length ? `#we=${pack(people)}` : location.pathname + location.search); kick(); }      // back to what this device holds; nothing is written
     else if (act === 'old') { const old = store.get('dg-we-old'); if (old) { store.set('dg-we-old', pack(people)); people = parse(old); mode = ''; unprobe(); unjoin(); save(); render(); kick(); } }      // the two trees change places: the other one is put aside
-    else if (act === 'clear' || act === 'new') { queue = []; mode = ''; people = []; pick = null; seat = null; turned = false; aside = false; unprobe(); unjoin(); save(); render(); kick(); if (act === 'new') yIn.focus(); }
+    else if (act === 'clear' || act === 'new') { store.set('dg-we-me', ''); queue = []; mode = ''; people = []; pick = null; seat = null; turned = false; aside = false; unprobe(); unjoin(); save(); render(); kick(); if (act === 'new') yIn.focus(); }
     else if (act === 'keep') { mode = ''; seat = null; turned = true; save(); render(); }
     else if (act === 'ex') example();
     else if (act === 'stand') { if (probe) { yIn.value = String(probe.y); submit(); } }      // the ring the needle rests on becomes somebody's ring
