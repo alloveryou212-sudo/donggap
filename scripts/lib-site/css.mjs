@@ -30,7 +30,7 @@ main,.foot{overflow:hidden}@supports (overflow:clip){main,.foot{overflow:visible
 .cap,.kc>li>a,.kc>li>span{display:inline-block;box-sizing:border-box;min-height:2.3em;padding:.36em 1em .4em;border:var(--ln) solid;border-radius:99em;font-weight:900;font-size:.867em;line-height:1.5;text-decoration:none;white-space:nowrap}
 .cap::before,.kc>li>a::before{top:-9px;bottom:-9px}
 button.cap{position:relative}button.cap::before{content:"";position:absolute;left:0;right:0}.kc [aria-current],.cap.on{background:var(--f);color:var(--b);border-color:var(--f)}
-details.fold{margin:1.1em 0 0}details.fold>summary{cursor:pointer;width:fit-content;font-weight:900;font-size:.9em;padding:.9em 0}details.fold>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+details.fold{margin:1.1em 0 0}details.fold>summary{cursor:pointer;width:fit-content;font-weight:900;font-size:.9em;padding:1.1em 0}details.fold>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 .foot{border-top:var(--ln) solid}.foot .w{padding-top:1.25em;padding-bottom:2.4em}.foot .bar{margin-bottom:1.15em}
 .rn{display:flex;flex-wrap:wrap;gap:.5em;margin:0 0 .95em}
 .sn{display:flex;flex-wrap:wrap;gap:0 1.15em;margin:0 0 .9em;font-weight:700;font-size:.9em;line-height:2.3}.sn a{text-decoration:none}.sn a::before{top:0;bottom:0}.sn [aria-current]{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.32em}

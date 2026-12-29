@@ -43,7 +43,7 @@ function mount(el) {
   const unjoin = () => { fronts = []; pulses = []; joined = null; for (const p of people) p.j = false; };
   const band = () => {      // the years the next ring may still be: every year before a digit is typed (a dotted ring wanders), a century, ten years, then the ring itself
     if (typed && typed.length < 4) { const lo = Math.max(D.Y0, +typed.padEnd(4, '0')), hi = Math.min(D.Y1, +typed.padEnd(4, '9')); return lo <= hi ? [lo, hi] : null; }
-    if (!typed && waiting()) { if (still) return [D.Y0, D.Y1]; const y = D.Y0 + (D.Y1 - D.Y0) * (0.5 - 0.5 * Math.cos(sweep / 14000 * 2 * Math.PI + 1.02)); return [y, y]; }      // it sets off near 1930 and takes fourteen seconds there and back
+    if (!typed && waiting()) { if (still) return [D.Y0, D.Y1]; const y = D.Y0 + (D.Y1 - D.Y0) * (0.5 - 0.5 * Math.cos(sweep / 20000 * 2 * Math.PI + 1.02)); return [y, y]; }      // it sets off near 1930 and takes twenty seconds there and back
     return null;
   };
 
