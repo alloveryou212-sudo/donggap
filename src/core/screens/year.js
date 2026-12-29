@@ -112,7 +112,7 @@ export function createYear(L) {
       });
     } else {
       // an empty ring is not a dead end
-      const none = [['이름이 없습니다.', '27px PreBlack', -1.1]];
+      const none = [['이름이 없어요.', '27px PreBlack', -1.1]];
       t([TX('이 해에 태어나 AI가 아직 추천하는', 12.5, 'SemiBold', -0.25)], 526, atMargin ? M : W / 2, atMargin ? wide : { align: 'center' });
       t(none, 562, atMargin ? M : W / 2, atMargin ? wide : { align: 'center' });
       const { up, dn } = nearest(year), r = G.rApex(624);
@@ -236,7 +236,7 @@ export function createYear(L) {
     t([['동갑이니까,', '29px PreBlack', -1.2]], 207, M);
     t([['위아래 없이 가나다순.', '29px PreBlack', -1.2]], 242, M);
     const all = L.cnt(year), drawn = lay.rows.length, HEAD = headOf(year);
-    if (all > drawn) t([TX(`AI 추천 순위가 앞선 ${numCount(drawn)} 이름을 먼저 그렸습니다. 나머지 `), NUM(all - drawn), TX('개는 아래에.')], 265, M);
+    if (all > drawn) t([TX(`AI 추천 순위가 앞선 ${numCount(drawn)} 이름을 먼저 그렸어요. 나머지 `), NUM(all - drawn), TX('개는 아래에.')], 265, M);
     const top = lay.rows.length ? lay.rows[0].rTop : G.rApex(HEAD);
     grainLine(ctx, G, R(top), fg, 1.1);
     lay.rows.forEach((row, i) => {

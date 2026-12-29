@@ -12,7 +12,7 @@ const ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여
 export const count = (n) => (n >= 1 && n <= 99 ? (n === 20 ? '스무' : TENS[Math.floor(n / 10)] + ONES[n % 10]) : String(n));
 export const NUMERALS = [...ONES, ...TENS, '스무'].join('');
 // The one line about two people. In the year the younger one was born, the older one turned as many years old as their rings lie apart:
-// true whatever their birthdays are (counted in full years, 만 나이). say.t1: '{o} 만 {age} 되던 해에 {y} 태어났습니다.', say.t0: '{p} 같은 해에 태어난 동갑입니다.'
+// true whatever their birthdays are (counted in full years, 만 나이). say.t1: '{o} 만 {age} 되던 해에 {y} 태어났어요.', say.t0: '{p} 같은 해에 태어난 동갑이에요.'
 export function tieOf(a, b, say) {
   const [o, y] = a.y <= b.y ? [a, b] : [b, a], d = y.y - o.y;
   return d === 0 ? tpl(say.t0, { p: eun(`${wa(o.who)} ${y.who}`) }) : tpl(say.t1, { o: subj(o.who), age: d <= 99 ? `${count(d)} 살이` : `${d}세가`, y: subj(y.who) });
@@ -36,10 +36,10 @@ export const roleOfKey = (k) => Object.keys(ROLE_KEYS).find((r) => ROLE_KEYS[r] 
 export const gapSeg = (d) => (d < 0 ? `m${-d}` : String(d));
 // the words of a gap as the headline says them: 스물네 해, 126해, 동갑
 export const gapWords = (d, same) => (d === 0 ? same : d <= 99 ? `${count(d)} 해` : `${d}해`);
-// the line that names the day: 설날(2월 7일)이 36일 남았습니다. 모이기 전에 보내 두기 좋습니다. (M: what momentOf returned)
+// the line that names the day: 설날(2월 7일)이 36일 남았어요. 모이기 전에 보내 두기 좋아요. (M: what momentOf returned)
 export const momentSay = (M, say) => (!M ? say.dayNone : M.left > 1 ? tpl(say.day, { name: (M.show ? tpl(say.dayDate, M) : M.name) + ga(M.name).slice(M.name.length), n: M.left, why: M.why }) : M.left === 1 ? tpl(say.dayEve, M) : M.left === 0 ? tpl(say.dayOn, M) : M.why);
 // What a chat writes under a tree's link, and the short address that says it. The build writes these same words into the page each address opens.
-// 묻는 카드: seat is the place kept empty, y the year of the ring the tree began with. say.seatH: '{who} 자리가 비어 있습니다'
+// 묻는 카드: seat is the place kept empty, y the year of the ring the tree began with. say.seatH: '{who} 자리가 비어 있어요'
 export function askCard(seat, y, say) { const k = ROLE_KEYS[seat]; return { path: `to/${y}/${k ? k + '/' : ''}`, title: k ? tpl(say.seatH, { who: seat }) : say.cardAsk0, desc: tpl(say.cardAskD, { y, seat: k ? tpl(say.seat, { who: seat }) : say.cardSeat }) }; }
 // 답하는 카드: other is the one who came on, hub the ring they joined. A role without a key is not named: 두 나이테, 스물네 해
 export function tieCard(other, hub, say) {
@@ -115,5 +115,5 @@ export function agesOf(y, D) {
   let before = D.old || 0, after = 0; D.by.forEach((n, i) => { if (D.Y0 + i < y) before += n; else if (D.Y0 + i > y) after += n; });
   return { total: (D.old || 0) + D.by.reduce((a, n) => a + n, 0), before, after };
 }
-// AI가 추천한 이름 4,183개 가운데 3,618개가 엄마보다 어립니다. A child is told the other side: how many came first.
+// AI가 추천한 이름 4,183개 가운데 3,618개가 엄마보다 어려요. A child is told the other side: how many came first.
 export function ageSay(p, D, say) { const a = agesOf(p.y, D), young = a.after >= a.before, n = (v) => v.toLocaleString('en-US'); return tpl(young ? say.ageY : say.ageO, { who: p.who, t: n(a.total), n: n(young ? a.after : a.before) }); }

@@ -3,9 +3,9 @@ import { gz, INK, BONE, eun, numCount } from '../ganzhi.js';
 import { W, H, M, SIDE, CL, T, TX, NUM, HJ, put, arcRun, capsule, capsulePhi, capLabel, grainLine, advs, runWidth, atPhi, arrowE, link, rayX, css, rbox } from '../kit.js';
 export const YT = 56, HB = 298;
 // said in place of the question when someone types a year the tree has not grown yet; the page puts the year in front
-export const LATE = '년은 아직 자라지 않았습니다';
+export const LATE = '년은 아직 자라지 않았어요';
 // said beside the question while the field still shows its example year (the page shows it; without the script the field cannot be typed in)
-export const HINT = '숫자를 눌러 바꿉니다';
+export const HINT = '숫자를 눌러 바꿔요';
 export function createHome(L) {
   const { model } = L, Y1 = L.Y1;
   const pickName = (y) => { const a = (model.namesOf[y] || []).slice().sort((p, q) => p.r - q.r); return a.find((x) => Array.from(x.n).length <= 12) || a[0]; };
@@ -44,11 +44,11 @@ export function createHome(L) {
     put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n1.stem + n1.branch), sm('  ' + n1.ko)], rm, M, INK);
     put(ctx, G, [sm('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     // three lines of one size: 28, or as much smaller as the longest of them needs to keep inside the margins
-    const LINES = ['AI가 이번 주에 추천한', '영화, 책, 사람, 앱을', '태어난 해의 나이테에 세웠습니다.'], hd = (x, v) => [[x, `${v}px PreBlack`, -1.2 * v / 28]];
+    const LINES = ['AI가 이번 주에 추천한', '영화, 책, 사람, 앱을', '태어난 해의 나이테에 세웠어요.'], hd = (x, v) => [[x, `${v}px PreBlack`, -1.2 * v / 28]];
     let hs = 28; while (hs > 23 && LINES.some((x) => runWidth(ctx, hd(x, hs)) > W - 2 * M)) hs -= 0.5;
     LINES.forEach((x, i) => t(hd(x, hs), 136 + 34 * i, M));
     t([md('영화는 개봉한 해, 사람은 태어난 해, 앱은 나온 해.')], 226, M);
-    t([md(`${numCount(model.kinds.length)} 갈래 `), NUM(model.total.toLocaleString('en-US'), 15), md('개. 같은 나이테면 '), md('동갑', 'Black'), md('입니다.')], 243, M);
+    t([md(`${numCount(model.kinds.length)} 갈래 `), NUM(model.total.toLocaleString('en-US'), 15), md('개. 같은 나이테면 '), md('동갑', 'Black'), md('이에요.')], 243, M);
     grainLine(ctx, G, 255, fg, 1.1);
     // the input: digits you can change, and one capsule to go
     const yQ = 273, ask = [TX('어느 해를 열까요?', 12.5, 'Bold', -0.25)];      // the page's first question (몇 년생이세요?) is asked by the tree above; this field opens a ring's own page

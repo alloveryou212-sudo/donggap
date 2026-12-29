@@ -215,8 +215,8 @@ function footer(root, o = {}) {
   const site = SITE_NAV.map(([key, words, to]) => (key === o.cur ? `<span aria-current="page">${words}</span>` : `<a href="${root}${to}">${words}</a>`)).join('');
   const html = `<footer class="foot"><div class="doc"><div class="w"><div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a></div>
 ${rings ? `<nav class="rn" aria-label="곁의 나이테">${rings}</nav>\n` : ''}<nav class="sn" aria-label="사이트">${site}</nav>
-${o.index ? `<details class="fold"><summary>다른 해 보기</summary>${yearIndex(root, o.year)}</details>\n` : ''}${STALE ? `<p><b>새 주의 측정을 아직 받지 못했습니다.</b> ${WEEK} 자료를 그대로 보여 드립니다.</p>\n` : ''}<p>출처: <a href="${SRC}" target="_blank" rel="noopener">GenRank.com</a> · ${WEEK} 측정. AI가 답에서 추천한 이름입니다. 곁의 순위는 AI 추천 순위이며 품질이나 판매 순위가 아닙니다.</p>
-<p>태어난 해의 근거는 이름마다 달아 둔 링크에서 볼 수 있습니다(Wikidata, 위키백과, 공식 사이트 등). 간지는 양력 해를 따랐습니다.${model.sample ? ' 지금은 견본 자료로 지은 미리보기입니다.' : ''}</p></div></div></footer>`;
+${o.index ? `<details class="fold"><summary>다른 해 보기</summary>${yearIndex(root, o.year)}</details>\n` : ''}${STALE ? `<p><b>새 주의 측정을 아직 받지 못했어요.</b> ${WEEK} 자료를 그대로 보여 드려요.</p>\n` : ''}<p>출처: <a href="${SRC}" target="_blank" rel="noopener">GenRank.com</a> · ${WEEK} 측정. AI가 답에서 추천한 이름이에요. 곁의 순위는 AI 추천 순위이며 품질이나 판매 순위가 아니에요.</p>
+<p>태어난 해의 근거는 이름마다 달아 둔 링크에서 볼 수 있어요(Wikidata, 위키백과, 공식 사이트 등). 간지는 양력 해를 따랐어요.${model.sample ? ' 지금은 견본 자료로 지은 미리보기예요.' : ''}</p></div></div></footer>`;
   collectDoc(html); return html;
 }
 const ringNav = (y) => [...(y < Y1 ? [['다음 해', y + 1, null]] : []), ...(y > model.Y0 ? [['앞선 해', y - 1, null]] : [['고갱이로', null, 'pith']])];      // the rings on either side of a year; under the first ring lies the pith
@@ -233,7 +233,7 @@ for (const d of Object.keys(DAYS)) DAYS[d].sort((p, q) => p.r - q.r || byGanada(
 const DAYS_N = Object.values(DAYS).reduce((a, l) => a + l.length, 0), DAY_ROWS = 5;
 const KST_NOW = new Date(Date.now() + 9 * 3600000), TODAY = `${String(KST_NOW.getUTCMonth() + 1).padStart(2, '0')}-${String(KST_NOW.getUTCDate()).padStart(2, '0')}`, THIS_YEAR = KST_NOW.getUTCFullYear();      // the day the build runs, Korean time: the nightly build keeps it current, and the script corrects it where the visitor's day differs
 const TODAY_ISO = `${THIS_YEAR}-${TODAY}`;
-const sayDay = { today: '오늘 {m}월 {d}일에 태어난 이름', other: '{m}월 {d}일에 태어난 이름', none: '{m}월 {d}일에 태어난 이름은 아직 나무에 없습니다. 전날이나 다음 날을 눌러 보십시오.', more: '이날 태어난 이름은 모두 {n}개입니다. AI 추천 순위가 앞선 다섯 이름을 적었습니다.', all: '이날 태어난 이름은 {n}개입니다.', lead: '{y}년 {b} · {a}번째 생일', born: '{y}년 {b} · 올해 태어남', ring: '{y}년 나이테 · 이름 {k}개', wait: '그날 태어난 이름을 불러오는 중입니다.', slow: '이름이 느리게 오고 있습니다. 조금만 기다려 주십시오.', fail: '그날 태어난 이름을 불러오지 못했습니다.', again: '다시 불러오기', rec: 'AI 추천 ', rank: '{r}위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
+const sayDay = { today: '오늘 {m}월 {d}일에 태어난 이름', other: '{m}월 {d}일에 태어난 이름', none: '{m}월 {d}일에 태어난 이름은 아직 나무에 없어요. 전날이나 다음 날을 눌러 보세요.', more: '이날 태어난 이름은 모두 {n}개예요. AI 추천 순위가 앞선 다섯 이름을 적었어요.', all: '이날 태어난 이름은 {n}개예요.', lead: '{y}년 {b} · {a}번째 생일', born: '{y}년 {b} · 올해 태어남', ring: '{y}년 나이테 · 이름 {k}개', wait: '그날 태어난 이름을 불러오는 중이에요.', slow: '이름이 느리게 오고 있어요. 조금만 기다려 주세요.', fail: '그날 태어난 이름을 불러오지 못했어요.', again: '다시 불러오기', rec: 'AI 추천 ', rank: '{r}위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
 const dayRow = (root, x) => `<li><span class="k">${numY(x.y)}년 ${esc(x.b)} · ${THIS_YEAR > x.y ? `<span class="n">${THIS_YEAR - x.y}</span>번째 생일` : '올해 태어남'}</span><a class="nm" href="${root}n/${x.id}/">${nameHtml(x.n)}</a><span class="mt">${rankHtml(x)}<span><a href="${root}y/${x.y}/"><span class="n">${x.y}</span>년 나이테 · 이름 <span class="n">${N(L.cnt(x.y))}</span>개</a></span></span></li>`;
 function daysFile() {
   const bs = [...new Set(Object.values(DAYS).flat().map((x) => x.b))], catName = {}, catKeyOf = {};
@@ -284,10 +284,10 @@ const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}�
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
   FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
 const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)
-const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 ${numCount(FOUND.teens.length)} 명이 십 대입니다. 밝은 ${numCount(FOUND.teenTop)} 명이 ${teenWho}입니다.`;
+const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 ${numCount(FOUND.teens.length)} 명이 십 대예요. 밝은 ${numCount(FOUND.teenTop)} 명이 ${teenWho}예요.`;
 const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');
 // who the teens are, and what stands beside them in K-Pop; what the count leaves out is said with it
-const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(nb(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어립니다.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생입니다(그룹은 결성한 해의 나이테에 섭니다).` : ''}`)); };
+const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(nb(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어려요.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생이에요(그룹은 결성한 해의 나이테에 서요).` : ''}`)); };
 // everybody in one field, oldest first, a dot each: the teens are the last dots. The page draws it as an SVG (a pattern, so 853 dots cost a line), the link picture on a canvas.
 const FIELD = (least) => { const n = FOUND.people.length; let cols = least; while (cols < least + 9 && n % cols && n % cols < FOUND.teens.length) cols++;      // wide enough that the last row holds every teen
   const at = (i) => [i % cols, Math.floor(i / cols)], t = FOUND.teens.length; return { cols, rowsN: Math.ceil(n / cols), full: Math.floor(n / cols), rest: n % cols, teens: FOUND.teens.map((x, i) => ({ x, at: at(n - 1 - i), main: x.cat === FOUND.teenCat })) }; };
@@ -309,34 +309,34 @@ function foundPage() {
   const decade = (y) => (y < 1900 ? '1900년 전' : `${Math.floor(y / 10) * 10}년대`), byDec = new Map(); for (const x of F.fresh.slice().sort((p, q) => p.y - q.y)) byDec.set(decade(x.y), (byDec.get(decade(x.y)) || 0) + 1);
   const lowest = F.lowest, highest = F.share[0];
   const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
-<h1>이 나무에서만 보이는 것</h1><p class="lead">GenRank의 AI 추천 순위에 이름마다 태어난 해를 붙이면 순위만으로는 보이지 않던 것이 보입니다. ${WEEK}에 나무에 선 이름 <span class="n">${N(model.total)}</span>개로 센 것과, 그 숫자를 이루는 이름들입니다. 주마다 다시 셉니다.</p>
+<h1>이 나무에서만 보이는 것</h1><p class="lead">GenRank의 AI 추천 순위에 이름마다 태어난 해를 붙이면 순위만으로는 보이지 않던 것이 보여요. ${WEEK}에 나무에 선 이름 <span class="n">${N(model.total)}</span>개로 센 것과, 그 숫자를 이루는 이름들이에요. 주마다 다시 세어요.</p>
 ${teenOn ? `<h2 id="teens">${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}
-<p>${teenText()} <span class="n">${Y1 - 19}</span>년 이후에 태어난 사람을 십 대로 셌습니다. 사람은 태어난 해를 찾은 가수, 배우, 운동선수, 학자, 정치인, 기업인을 모두 더한 수입니다. 태어난 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있습니다.</p>${rows(root, F.teens)}` : ''}
+<p>${teenText()} <span class="n">${Y1 - 19}</span>년 이후에 태어난 사람을 십 대로 셌어요. 사람은 태어난 해를 찾은 가수, 배우, 운동선수, 학자, 정치인, 기업인을 모두 더한 수예요. 태어난 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있어요.</p>${rows(root, F.teens)}` : ''}
 <h2 id="older">${digits(`${ageCount(Y1 - F.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`)}</h2>
-<p>올해 ${ageCount(Y1 - F.halfY)} 살이 된 <span class="n">${F.halfY}</span>년생보다 나중에 태어난 이름이 <span class="n">${N(F.halfN)}</span>개로, 나무에 선 이름의 절반을 넘습니다. 영화는 개봉한 해, 앱은 나온 해, 사람은 태어난 해로 셌습니다. 첫 화면에서 사람을 나무에 올리면 그 사람보다 어린 이름이 몇 개인지 알려 줍니다.</p>
+<p>올해 ${ageCount(Y1 - F.halfY)} 살이 된 <span class="n">${F.halfY}</span>년생보다 나중에 태어난 이름이 <span class="n">${N(F.halfN)}</span>개로, 나무에 선 이름의 절반을 넘어요. 영화는 개봉한 해, 앱은 나온 해, 사람은 태어난 해로 셌어요. 첫 화면에서 사람을 나무에 올리면 그 사람보다 어린 이름이 몇 개인지 알려 줘요.</p>
 <ul class="cats">${[1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010].map((y) => `<li><a href="${root}y/${y}/"><span class="n">${y}</span>년생</a>보다 어린 이름 <span class="n">${N(F.after(y))}</span>개 · <span class="n">${pct(F.after(y), model.total)}</span>%</li>`).join('')}</ul>
 ${F.grown.length ? `<h2 id="grown">정치인, 과학자, 예술가, 기업인 <span class="n">${N(F.grown.length)}</span>명 가운데 이십 대는 <span class="n">${F.grown20.length}</span>명</h2>
-<p>GenRank의 네 분야(정치인 및 공직자, 과학 및 학계, 예술가 및 문화 인물, 기업인 및 창업가)에 올랐고 태어난 해를 찾은 사람입니다. 세상을 떠난 사람도 들어 있습니다. <span class="n">${Y1 - 29}</span>년 이후에 태어난 사람을 이십 대로 셌습니다.</p><h3>네 분야에서 가장 어린 사람</h3>${rows(root, F.grown.slice().sort((p, q) => q.y - p.y || p.r - q.r).slice(0, 5))}` : ''}
+<p>GenRank의 네 분야(정치인 및 공직자, 과학 및 학계, 예술가 및 문화 인물, 기업인 및 창업가)에 올랐고 태어난 해를 찾은 사람이에요. 세상을 떠난 사람도 들어 있어요. <span class="n">${Y1 - 29}</span>년 이후에 태어난 사람을 이십 대로 셌어요.</p><h3>네 분야에서 가장 어린 사람</h3>${rows(root, F.grown.slice().sort((p, q) => q.y - p.y || p.r - q.r).slice(0, 5))}` : ''}
 ${F.mates.length ? `<h2 id="mates">갈래가 다른 <span class="n">1</span>위끼리 동갑인 해가 <span class="n">${N(F.mates.length)}</span>해</h2>
-<p>GenRank의 순위표는 분야마다 따로 있어서, 영화의 <span class="n">1</span>위와 사람의 <span class="n">1</span>위가 몇 살 차이인지는 보이지 않습니다. 분야 <span class="n">1</span>위 이름을 태어난 해의 나이테에 세우면, 갈래가 다른 <span class="n">1</span>위가 한 나이테에 함께 서는 해가 <span class="n">${N(F.mates.length)}</span>해 나옵니다. 그 나이테들에 선 <span class="n">1</span>위 이름은 모두 <span class="n">${N(F.mates.reduce((a, m) => a + m.names.length, 0))}</span>개입니다.${F.withPerson ? ` <a href="${root}y/${F.withPerson.y}/"><span class="n">${F.withPerson.y}</span>년</a> 나이테에는 ${pairSay(root, F.withPerson, true)} 함께 섰습니다.` : ''}${F.twoWorks ? ` <a href="${root}y/${F.twoWorks.y}/"><span class="n">${F.twoWorks.y}</span>년</a> 나이테에는 ${pairSay(root, F.twoWorks, true)} 함께 섰습니다.` : ''}${F.mixed ? ` 가장 여러 갈래가 만난 나이테는 <a href="${root}y/${F.mixed.y}/"><span class="n">${F.mixed.y}</span>년</a>으로, ${numCount(F.kindsOn(F.mixed))} 갈래의 <span class="n">1</span>위 <span class="n">${N(F.mixed.names.length)}</span>개가 함께 섰습니다.` : ''} 태어난 해를 찾은 <span class="n">1</span>위 이름만 셌습니다.</p>
+<p>GenRank의 순위표는 분야마다 따로 있어서, 영화의 <span class="n">1</span>위와 사람의 <span class="n">1</span>위가 몇 살 차이인지는 보이지 않아요. 분야 <span class="n">1</span>위 이름을 태어난 해의 나이테에 세우면, 갈래가 다른 <span class="n">1</span>위가 한 나이테에 함께 서는 해가 <span class="n">${N(F.mates.length)}</span>해 나와요. 그 나이테들에 선 <span class="n">1</span>위 이름은 모두 <span class="n">${N(F.mates.reduce((a, m) => a + m.names.length, 0))}</span>개예요.${F.withPerson ? ` <a href="${root}y/${F.withPerson.y}/"><span class="n">${F.withPerson.y}</span>년</a> 나이테에는 ${pairSay(root, F.withPerson, true)} 함께 섰어요.` : ''}${F.twoWorks ? ` <a href="${root}y/${F.twoWorks.y}/"><span class="n">${F.twoWorks.y}</span>년</a> 나이테에는 ${pairSay(root, F.twoWorks, true)} 함께 섰어요.` : ''}${F.mixed ? ` 가장 여러 갈래가 만난 나이테는 <a href="${root}y/${F.mixed.y}/"><span class="n">${F.mixed.y}</span>년</a>으로, ${numCount(F.kindsOn(F.mixed))} 갈래의 <span class="n">1</span>위 <span class="n">${N(F.mixed.names.length)}</span>개가 함께 섰어요.` : ''} 태어난 해를 찾은 <span class="n">1</span>위 이름만 셌어요.</p>
 <ol class="yrs">${F.mates.map((m) => { const g = gz(m.y); return `<li><a class="yr" href="${root}y/${m.y}/"><b><span class="n">${m.y}</span>년</b> <span class="hj">${g.stem}${g.branch}</span></a> ${m.names.map((x) => `${nameLink(root, x)} <span class="kd">${esc(x.k)}</span>`).join(' · ')}</li>`; }).join('')}</ol>` : ''}
 ${F.yMax != null ? `<h2 id="first">분야 <span class="n">1</span>위 <span class="n">${N(F.firsts.length)}</span>개 가운데 <span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름은 <span class="n">0</span>개</h2>
-<p>GenRank 분야에서 AI 추천 <span class="n">1</span>위에 올랐고 태어난 해를 찾은 이름은 <span class="n">${N(F.firsts.length)}</span>개입니다. 그 가운데 가장 어린 이름이 <span class="n">${F.yMax}</span>년생입니다.${F.younger.length ? ` <span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름도 나무에 <span class="n">${N(F.younger.length)}</span>개 섰지만, 가장 앞선 자리가 <span class="n">${F.younger[0].r}</span>위입니다.` : ''}${Y1 - F.yMax >= 2 ? ` 이번 주 AI의 첫손가락에 꼽힌 이름은 모두 적어도 ${numCount(Y1 - F.yMax)} 해를 묵었습니다.` : ''}${F.firstsUndated.length ? ` 태어난 해를 찾지 못한 <span class="n">1</span>위 이름 <span class="n">${N(F.firstsUndated.length)}</span>개(${F.firstsUndated.map((x) => esc(x.n)).join(', ')})는 이 셈에서 뺐습니다.` : ''}</p>
+<p>GenRank 분야에서 AI 추천 <span class="n">1</span>위에 올랐고 태어난 해를 찾은 이름은 <span class="n">${N(F.firsts.length)}</span>개예요. 그 가운데 가장 어린 이름이 <span class="n">${F.yMax}</span>년생이에요.${F.younger.length ? ` <span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름도 나무에 <span class="n">${N(F.younger.length)}</span>개 섰지만, 가장 앞선 자리가 <span class="n">${F.younger[0].r}</span>위예요.` : ''}${Y1 - F.yMax >= 2 ? ` 이번 주 AI의 첫손가락에 꼽힌 이름은 모두 적어도 ${numCount(Y1 - F.yMax)} 해를 묵었어요.` : ''}${F.firstsUndated.length ? ` 태어난 해를 찾지 못한 <span class="n">1</span>위 이름 <span class="n">${N(F.firstsUndated.length)}</span>개(${F.firstsUndated.map((x) => esc(x.n)).join(', ')})는 이 셈에서 뺐어요.` : ''}</p>
 <h3>가장 어린 <span class="n">1</span>위 이름</h3>${rows(root, top(F.firsts.slice().sort((p, q) => q.y - p.y || byGanada(p, q))))}
 ${F.younger.length ? `<h3><span class="n">${F.yMax + 1}</span>년 이후에 태어난 이름 가운데 순위가 가장 앞선 이름</h3>${rows(root, top(F.younger))}` : ''}` : ''}
 ${F.fresh.length ? `<h2 id="new">이번 주에 새로 추천된 이름 <span class="n">${N(F.fresh.length)}</span>개 가운데 올해 태어난 이름은 <span class="n">${N(F.thisYear.length)}</span>개</h2>
-<p>${PREV_WEEK}에는 GenRank 순위에 없다가 이번 주에 새로 선 이름이 <span class="n">${N(F.fresh.length)}</span>개입니다. 새로 추천된 이름이 새로 태어난 이름은 아닙니다. 절반은 <span class="n">${F.med}</span>년까지 태어났고, <span class="n">${N(F.before2000.length)}</span>개(<span class="n">${pct(F.before2000.length, F.fresh.length)}</span>%)는 <span class="n">2000</span>년이 되기 전에 태어났습니다. 올해 <span class="n">${Y1}</span>년에 태어난 이름은 <span class="n">${N(F.thisYear.length)}</span>개입니다. 태어난 해를 찾은 이름만 셌습니다. 갓 나온 이름일수록 공개 자료에 해가 아직 없어 이 셈에서 빠졌을 수 있습니다.</p>
+<p>${PREV_WEEK}에는 GenRank 순위에 없다가 이번 주에 새로 선 이름이 <span class="n">${N(F.fresh.length)}</span>개예요. 새로 추천된 이름이 새로 태어난 이름은 아니에요. 절반은 <span class="n">${F.med}</span>년까지 태어났고, <span class="n">${N(F.before2000.length)}</span>개(<span class="n">${pct(F.before2000.length, F.fresh.length)}</span>%)는 <span class="n">2000</span>년이 되기 전에 태어났어요. 올해 <span class="n">${Y1}</span>년에 태어난 이름은 <span class="n">${N(F.thisYear.length)}</span>개예요. 태어난 해를 찾은 이름만 셌어요. 갓 나온 이름일수록 공개 자료에 해가 아직 없어 이 셈에서 빠졌을 수 있어요.</p>
 <h3>새로 선 이름이 태어난 때</h3><ul class="cats">${[...byDec].map(([d, n]) => `<li>${d.replace(/(\d+)/, '<span class="n">$1</span>')} <span class="n">${N(n)}</span></li>`).join('')}</ul>
 ${F.thisYear.length ? `<h3>올해 태어나 이번 주에 새로 선 이름</h3>${rows(root, F.thisYear.slice().sort((p, q) => p.r - q.r || byGanada(p, q)))}` : ''}
 <h3>새로 선 이름 가운데 가장 오래된 이름</h3>${rows(root, top(F.fresh.slice().sort((p, q) => p.y - q.y || byGanada(p, q)), 5), { year: 'link' })}` : ''}
 <h2 id="recent">최근 세 해에 태어난 이름의 몫: ${esc(highest.k.k)} <span class="n">${pct(highest.late.length, highest.n)}</span>%, ${esc(lowest.k.k)} <span class="n">${pct(lowest.late.length, lowest.n)}</span>%</h2>
-<p><span class="n">${F.RECENT}</span>년부터 <span class="n">${Y1}</span>년 사이에 태어난 이름이 갈래마다 얼마나 되는지 셌습니다. AI가 추천하는 ${esc(lowest.k.k)} <span class="n">${N(lowest.n)}</span>개 가운데 최근 세 해에 태어난 것은 <span class="n">${N(lowest.late.length)}</span>개이고, ${esc(highest.k.k)}에서는 <span class="n">${N(highest.n)}</span>개 가운데 <span class="n">${N(highest.late.length)}</span>개입니다. 새 이름이 설 자리는 갈래마다 다릅니다. 여기에서도 태어난 해를 찾은 이름만 셌고, 갓 나온 이름은 해를 찾지 못해 빠졌을 수 있습니다.</p>
+<p><span class="n">${F.RECENT}</span>년부터 <span class="n">${Y1}</span>년 사이에 태어난 이름이 갈래마다 얼마나 되는지 셌어요. AI가 추천하는 ${esc(lowest.k.k)} <span class="n">${N(lowest.n)}</span>개 가운데 최근 세 해에 태어난 것은 <span class="n">${N(lowest.late.length)}</span>개이고, ${esc(highest.k.k)}에서는 <span class="n">${N(highest.n)}</span>개 가운데 <span class="n">${N(highest.late.length)}</span>개예요. 새 이름이 설 자리는 갈래마다 달라요. 여기에서도 태어난 해를 찾은 이름만 셌고, 갓 나온 이름은 해를 찾지 못해 빠졌을 수 있어요.</p>
 <ul class="cats">${F.share.map((x) => `<li><a href="${root}k/${x.k.key}/">${esc(x.k.k)}</a> <span class="n">${N(x.late.length)}</span>/<span class="n">${N(x.n)}</span> · <span class="n">${pct(x.late.length, x.n)}</span>%</li>`).join('')}</ul>
 ${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>${rows(root, top(lowest.late.slice().sort((p, q) => p.r - q.r || byGanada(p, q))), { kind: false })}` : ''}
 <h2 id="tti">열두 띠로 나누면: ${esc(F.tti[0].animal)}띠 <span class="n">${N(F.tti[0].all.length)}</span>개, ${esc(F.tti[F.tti.length - 1].animal)}띠 <span class="n">${N(F.tti[F.tti.length - 1].all.length)}</span>개</h2>
-<p>나이테는 열두 해마다 같은 띠로 돌아옵니다. <span class="n">${model.Y0}</span>년부터 선 이름을 띠로 나누면 ${esc(F.tti[0].animal)}띠가 <span class="n">${N(F.tti[0].all.length)}</span>개로 가장 많고 ${esc(F.tti[F.tti.length - 1].animal)}띠가 <span class="n">${N(F.tti[F.tti.length - 1].all.length)}</span>개로 가장 적습니다. 띠마다 AI 추천 순위가 가장 앞선 이름을 곁에 적었습니다. 띠가 같은 두 사람은 첫 화면의 나무에서 띠동갑이라고 알려 줍니다.</p>
+<p>나이테는 열두 해마다 같은 띠로 돌아와요. <span class="n">${model.Y0}</span>년부터 선 이름을 띠로 나누면 ${esc(F.tti[0].animal)}띠가 <span class="n">${N(F.tti[0].all.length)}</span>개로 가장 많고 ${esc(F.tti[F.tti.length - 1].animal)}띠가 <span class="n">${N(F.tti[F.tti.length - 1].all.length)}</span>개로 가장 적어요. 띠마다 AI 추천 순위가 가장 앞선 이름을 곁에 적었어요. 띠가 같은 두 사람은 첫 화면의 나무에서 띠동갑이라고 알려 줘요.</p>
 <ol class="yrs">${F.tti.map((t) => `<li><b>${esc(t.animal)}띠</b> <span class="n">${N(t.all.length)}</span>개 · ${t.all.slice(0, 3).map((x) => `${nameLink(root, x)} <a class="kd" href="${root}y/${x.y}/"><span class="n">${x.y}</span></a>`).join(' · ')}</li>`).join('')}</ol>
-<p class="small" style="margin-top:1.6em">세는 법: 나무에 선 이름은 GenRank ${WEEK} 순위에 오른 이름 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 이름입니다. 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 숫자에도 들어 있지 않습니다. 순위는 AI가 답에서 추천한 순위이며 품질이나 판매 순위가 아닙니다.</p>`;
+<p class="small" style="margin-top:1.6em">세는 법: 나무에 선 이름은 GenRank ${WEEK} 순위에 오른 이름 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 이름이에요. 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 숫자에도 들어 있지 않아요. 순위는 AI가 답에서 추천한 순위이며 품질이나 판매 순위가 아니에요.</p>`;
   const { title, desc } = PAGE_KINDS.found({ says: FOUND_SAYS, tail: DESC_TAIL });
   const body = `<main data-page="이 나무에서만 보이는 것">\n${doc(inner, { cls: 'find', style: 'padding-top:1.25em' })}\n</main>\n${footer(root, { cur: 'found' })}`;
   write('found/index.html', page({ root, pathname: 'found/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'found/og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이 나무에서만 보이는 것', 'found/']])) }));
@@ -347,64 +347,65 @@ ${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>$
 const WE_ROLES = ['나', '엄마', '아빠', '짝', '아이', '친구'], WE_EX = [['아빠', 1958], ['엄마', 1960], ['나', 1984], ['짝', 1988], ['아이', 2016]];
 const WE_SAY = {
   me: '나',
-  h0: '몇 년생이세요?', s0: '엄마 자리를 비워 보내면, 엄마가 해를 넣는 순간 내 나이테와 이어집니다.',
-  h1: '{y}년, {adj} {animal}의 해', ageY: 'AI가 추천한 이름 {t}개 가운데 {n}개가 {who}보다 어립니다.', ageO: 'AI가 추천한 이름 {t}개 가운데 {n}개가 {who}보다 먼저 태어났습니다.', s1j: '{who}의 나이테가 켜졌습니다.',
+  mineH: '나보다 어린 이름이 {n}개, 먼저 태어난 이름이 {m}개', mineL: '나 {y}', mineA: '먼저 태어난 이름 {m}개', mineB: '더 어린 이름 {n}개', mineP: '{y}년에 태어난 나는 이 자리에 서요. 같은 해에 태어난 이름은 {k}개예요.', pplP: 'AI가 추천한 사람 {t}명 가운데 {m}명이 나보다 먼저 태어났고 {n}명이 나보다 어려요. 고리가 내 자리예요.',
+  h0: '몇 년생이세요?', s0: '엄마 자리를 비워 보내면, 엄마가 해를 넣는 순간 내 나이테와 이어져요.',
+  h1: '{y}년, {adj} {animal}의 해', ageY: 'AI가 추천한 이름 {t}개 가운데 {n}개가 {who}보다 어려요.', ageO: 'AI가 추천한 이름 {t}개 가운데 {n}개가 {who}보다 먼저 태어났어요.', s1j: '{who}의 나이테가 켜졌어요.',
   // 이어 심는 나무: the line about two people, the place a link keeps empty, the tree handed on and come back
-  th: '{p}, {gap}', th0: '{p}, 동갑', t1: '{o} 만 {age} 되던 해에 {y} 태어났습니다.', t0: '{p} 같은 해에 태어난 동갑입니다.',
-  seat: '{who} 자리', seatMe: '내 자리', seatH: '{who} 자리가 비어 있습니다', seatS: '보낸 사람이 {who} 자리를 비워 두었습니다. 태어난 해를 넣으면 이 나무에 나이테가 켜지고, 먼저 선 나이테와 이어집니다.',
-  gotSeat: '링크로 받은 나무입니다. {n}명이 먼저 서 있고 {who} 자리가 비어 있습니다. 호칭은 보낸 사람이 부르는 그대로입니다.', gotOwn: '이 기기에는 내 나무가 따로 있습니다({m}명).',
-  peek: '받는 사람에게 보일 화면입니다. 여기에서 넣는 해는 간직하지 않습니다.', aside: '받은 나무에 이어 심었습니다. 전에 이 기기에 있던 나무는 따로 간직해 두었습니다.',
-  pass: '{who} 자리를 비워 보내기', passText: '{who} 자리를 비워 둔 우리 나이테입니다. 태어난 해를 넣으면 두 나이테가 이어집니다.',
-  passed: '보냈습니다. 받은 사람이 해를 넣으면 그 화면에서 두 나이테가 이어집니다. 돌려받은 링크를 열면 이 기기의 나무에도 그 나이테가 켜집니다.',
-  passCopied: '{who} 자리를 비운 링크를 복사했습니다. 받은 사람이 해를 넣으면 그 화면에서 두 나이테가 이어집니다. 돌려받은 링크를 열면 이 기기의 나무에도 그 나이테가 켜집니다.',
-  passLink: '이 주소를 복사해 보내십시오. {who} 자리가 비어 있는 나무입니다. {url}',
-  shareBtn: '이 나무 링크로 보내기', backBtn: '이어 심은 나무 돌려보내기', backText: '나이테를 이어 심었습니다. 열면 우리 나무에 새 나이테가 켜집니다.',
-  sentBack: '보냈습니다. 받은 사람이 열면 그 기기의 나무에 새 나이테가 켜집니다.', copiedBack: '링크를 복사했습니다. 받은 사람이 열면 그 기기의 나무에 새 나이테가 켜집니다.',
-  grown: '돌아온 나무입니다. {names}의 나이테가 새로 켜졌습니다.', merged: '두 나무를 합쳤습니다. {names}의 나이테가 새로 켜졌습니다.', mergedNone: '두 나무에 선 사람이 같습니다.',
-  over: '한 나무에는 {n}명까지 설 수 있어서 {names} 올리지 못했습니다.', twice: '{who} 두 번 서 있습니다. 같은 사람이면 한쪽을 내려 주십시오.',
+  th: '{p}, {gap}', th0: '{p}, 동갑', t1: '{o} 만 {age} 되던 해에 {y} 태어났어요.', t0: '{p} 같은 해에 태어난 동갑이에요.',
+  seat: '{who} 자리', seatMe: '내 자리', seatH: '{who} 자리가 비어 있어요', seatS: '보낸 사람이 {who} 자리를 비워 두었어요. 태어난 해를 넣으면 이 나무에 나이테가 켜지고, 먼저 선 나이테와 이어져요.',
+  gotSeat: '링크로 받은 나무예요. {n}명이 먼저 서 있고 {who} 자리가 비어 있어요. 호칭은 보낸 사람이 부르는 그대로예요.', gotOwn: '이 기기에는 내 나무가 따로 있어요({m}명).',
+  peek: '받는 사람에게 보일 화면이에요. 여기에서 넣는 해는 간직하지 않아요.', aside: '받은 나무에 이어 심었어요. 전에 이 기기에 있던 나무는 따로 간직해 두었어요.',
+  pass: '{who} 자리를 비워 보내기', passText: '{who} 자리를 비워 둔 우리 나이테예요. 태어난 해를 넣으면 두 나이테가 이어져요.',
+  passed: '보냈어요. 받은 사람이 해를 넣으면 그 화면에서 두 나이테가 이어져요. 돌려받은 링크를 열면 이 기기의 나무에도 그 나이테가 켜져요.',
+  passCopied: '{who} 자리를 비운 링크를 복사했어요. 받은 사람이 해를 넣으면 그 화면에서 두 나이테가 이어져요. 돌려받은 링크를 열면 이 기기의 나무에도 그 나이테가 켜져요.',
+  passLink: '이 주소를 복사해 보내세요. {who} 자리가 비어 있는 나무예요. {url}',
+  shareBtn: '이 나무 링크로 보내기', backBtn: '이어 심은 나무 돌려보내기', backText: '나이테를 이어 심었어요. 열면 우리 나무에 새 나이테가 켜져요.',
+  sentBack: '보냈어요. 받은 사람이 열면 그 기기의 나무에 새 나이테가 켜져요.', copiedBack: '링크를 복사했어요. 받은 사람이 열면 그 기기의 나무에 새 나이테가 켜져요.',
+  grown: '돌아온 나무예요. {names}의 나이테가 새로 켜졌어요.', merged: '두 나무를 합쳤어요. {names}의 나이테가 새로 켜졌어요.', mergedNone: '두 나무에 선 사람이 같아요.',
+  over: '한 나무에는 {n}명까지 설 수 있어서 {names} 올리지 못했어요.', twice: '{who} 두 번 서 있어요. 같은 사람이면 한쪽을 내려 주세요.',
   sameOf: '{who} 동갑인 이름:',
-  h2: '우리 나이테', s2: '한 나무에 {n}명이 섰습니다. 켜진 나이테마다 그 해에 태어난 이름이 적혀 있습니다.',
+  h2: '우리 나이테', s2: '한 나무에 {n}명이 섰어요. 켜진 나이테마다 그 해에 태어난 이름이 적혀 있어요.',
   q0: '태어난 해 네 자리', q1: '{who} 몇 년생이에요?',
-  f0: '{p} 동갑입니다. 같은 나이테에 섰습니다.',
-  f60: '{p} 예순 해 차이입니다. 같은 {ko}년에 태어났습니다.',
-  f12: '{p} 띠동갑입니다. {d}해 차이, 같은 {animal}띠입니다.',
-  f10: '{p} 같은 {stem}의 해에 태어났습니다. 나이테 색이 같은 {color}입니다.',
-  hwan: '올해 {now}년은 {who}의 환갑입니다. 태어난 {ko}년이 예순 해 만에 돌아왔습니다.',
-  gap: '{p} 사이에는 나이테 {d}개가 있고, 그 사이에 태어난 이름이 {m}개입니다.',
-  same: '동갑', more: ' 외 {n}개', none: '이 나이테에는 아직 이름이 없습니다', week: '이번 주 새로 선 이름 {a}개, 빠진 이름 {b}개', open: '나이테 열기', openAll: '{y}년 나이테 열기', rm: '내리기',
-  wk: '이번 주 우리 나이테에 새로 선 이름이 {a}개, 빠진 이름이 {b}개 있습니다.',
-  got: '링크로 받은 나무입니다. {n}명이 서 있습니다. 아래에 내 해를 넣으면 이 나무에 이어 심습니다.', exb: '보기로 다섯 식구를 세워 두었습니다. 태어난 해를 넣으면 이 자리에서 내 나무가 시작됩니다.',
-  full: '한 나무에는 {n}명까지 설 수 있습니다. 한 명을 내리면 다시 올릴 수 있습니다.', need: '태어난 해 네 자리를 넣어 주십시오.', old: '이 나무는 {y0}년부터 자랍니다. 그보다 앞선 해는 넣을 수 없습니다.', young: '{y1}년까지 넣을 수 있습니다. 그 뒤의 나이테는 아직 자라지 않았습니다.',
+  f0: '{p} 동갑이에요. 같은 나이테에 섰어요.',
+  f60: '{p} 예순 해 차이예요. 같은 {ko}년에 태어났어요.',
+  f12: '{p} 띠동갑이에요. {d}해 차이, 같은 {animal}띠예요.',
+  f10: '{p} 같은 {stem}의 해에 태어났어요. 나이테 색이 같은 {color}이에요.',
+  hwan: '올해 {now}년은 {who}의 환갑이에요. 태어난 {ko}년이 예순 해 만에 돌아왔어요.',
+  gap: '{p} 사이에는 나이테 {d}개가 있고, 그 사이에 태어난 이름이 {m}개예요.',
+  same: '동갑', more: ' 외 {n}개', none: '이 나이테에는 아직 이름이 없어요', week: '이번 주 새로 선 이름 {a}개, 빠진 이름 {b}개', open: '나이테 열기', openAll: '{y}년 나이테 열기', rm: '내리기',
+  wk: '이번 주 우리 나이테에 새로 선 이름이 {a}개, 빠진 이름이 {b}개 있어요.',
+  got: '링크로 받은 나무예요. {n}명이 서 있어요. 아래에 내 해를 넣으면 이 나무에 이어 심어요.', exb: '보기로 다섯 식구를 세워 두었어요. 태어난 해를 넣으면 이 자리에서 내 나무가 시작돼요.',
+  full: '한 나무에는 {n}명까지 설 수 있어요. 한 명을 내리면 다시 올릴 수 있어요.', need: '태어난 해 네 자리를 넣어 주세요.', old: '이 나무는 {y0}년부터 자라요. 그보다 앞선 해는 넣을 수 없어요.', young: '{y1}년까지 넣을 수 있어요. 그 뒤의 나이테는 아직 자라지 않았어요.',
   // the card a link arrives as (a chat writes the title and the line under the picture), and the days a tree is good to send before
-  cardAskH: '{who}에게 이렇게 도착합니다', cardBackH: '보낸 사람에게 이렇게 돌아갑니다', cardBackS: '받은 사람이 열면 그 기기의 나무에 새 나이테가 켜집니다.',
-  cardAsk0: '한 자리가 비어 있습니다', cardAskD: '{y}년 나이테가 켜진 나무입니다. {seat}에 태어난 해를 넣으면 두 나이테가 이어집니다.', cardAskT: '{t}: {y}년 나이테 옆',
-  cardAskL1: '나이테가 켜져 있습니다', cardAskL2: '옆에 한 자리가 비어 있습니다', cardSeat: '빈자리',
-  cardTieX: '두 나이테, {gap}', cardTieXD: '{gap}를 사이에 둔 두 나이테가 이어졌습니다. 열면 우리 나무에 새 나이테가 켜집니다.', cardTieXD0: '두 사람이 같은 나이테에 섰습니다. 열면 우리 나무에 새 나이테가 켜집니다.', cardTieL1: '두 나이테가 이어졌습니다', cardTieL0: '같은 나이테에 섰습니다', cardTieL2: '그 사이에 나이테 {n}개',
+  cardAskH: '{who}에게 이렇게 도착해요', cardBackH: '보낸 사람에게 이렇게 돌아가요', cardBackS: '받은 사람이 열면 그 기기의 나무에 새 나이테가 켜져요.',
+  cardAsk0: '한 자리가 비어 있어요', cardAskD: '{y}년 나이테가 켜진 나무예요. {seat}에 태어난 해를 넣으면 두 나이테가 이어져요.', cardAskT: '{t}: {y}년 나이테 옆',
+  cardAskL1: '나이테가 켜져 있어요', cardAskL2: '옆에 한 자리가 비어 있어요', cardSeat: '빈자리',
+  cardTieX: '두 나이테, {gap}', cardTieXD: '{gap}를 사이에 둔 두 나이테가 이어졌어요. 열면 우리 나무에 새 나이테가 켜져요.', cardTieXD0: '두 사람이 같은 나이테에 섰어요. 열면 우리 나무에 새 나이테가 켜져요.', cardTieL1: '두 나이테가 이어졌어요', cardTieL0: '같은 나이테에 섰어요', cardTieL2: '그 사이에 나이테 {n}개',
   cardAltA: '링크와 함께 도착할 그림: {y}년 나이테가 켜진 밤의 나무와 그 옆의 빈자리', cardAltB: '링크와 함께 돌아갈 그림: {t}',
-  day: '{name} {n}일 남았습니다. {why}', dayDate: '{name}({m}월 {d}일)', dayEve: '내일은 {name}입니다. {why}', dayOn: '오늘은 {name}입니다. {why}', dayNone: '생신이나 명절을 앞두고 보내기 좋습니다.',
-  shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠습니다.', copied: '링크를 복사했습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', sent: '보냈습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', link: '이 주소를 복사해 보내십시오. {url}',
+  day: '{name} {n}일 남았어요. {why}', dayDate: '{name}({m}월 {d}일)', dayEve: '내일은 {name}이에요. {why}', dayOn: '오늘은 {name}이에요. {why}', dayNone: '생신이나 명절을 앞두고 보내기 좋아요.',
+  shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠어요.', copied: '링크를 복사했어요. 받은 사람이 열면 이 나무가 그대로 보여요.', sent: '보냈어요. 받은 사람이 열면 이 나무가 그대로 보여요.', link: '이 주소를 복사해 보내세요. {url}',
   alt: '밤의 나무 한 그루. 켜진 나이테: {list}', alt0: '다섯 색 나이테로 선 나무 한 그루',
   // the needle: a finger on the tree moves it, and it reads the ring it rests on
   pk: '{ko}년 {animal}띠 · 이 해에 태어난 이름 {k}개', pk0: '{ko}년 {animal}띠', pstand: '이 해에 {who} 세우기', plift: '바늘 올리기', pprev: '전해', pnext: '다음 해',
-  pup: '바늘이 올라가 있습니다. 화살표 키로 바늘을 옮깁니다.', pval: '{y}년 {ko}년 {animal}띠, 이 해에 태어난 이름 {k}개', phint: '나무를 짚거나 쓸어 보십시오. 바늘이 그 해를 읽습니다.',
+  pup: '바늘이 올라가 있어요. 화살표 키로 바늘을 옮겨요.', pval: '{y}년 {ko}년 {animal}띠, 이 해에 태어난 이름 {k}개', phint: '나무를 짚거나 쓸어 보세요. 바늘이 그 해를 읽어요.',
   // 하루 한 문제
   qk: '{k} · 몇 년생일까요?', qd: '{m}월 {d}일', qring: '오늘의 이름', qname: '이 이름 보기',
-  qnew: '네 해 가운데 하나를 고르십시오. 날마다 새 이름이 하나씩 놓입니다.', qgo: '어제까지 {s}일을 이어서 풀었습니다. 오늘도 고르면 이어집니다.',
-  qright: '맞았습니다.', qwrong: '아깝습니다.', qans: '{y}년 {b}입니다.',
-  'b:출생': '{y}년에 태어났습니다.', 'b:개봉': '{y}년에 개봉했습니다.', 'b:출간': '{y}년에 나왔습니다.', 'b:출시': '{y}년에 나왔습니다.', 'b:발매': '{y}년에 나왔습니다.', 'b:설립': '{y}년에 세워졌습니다.', 'b:창단': '{y}년에 창단됐습니다.',
-  'b:시작': '{y}년에 시작했습니다.', 'b:첫 방송': '{y}년에 첫 방송을 했습니다.', 'b:연재 시작': '{y}년에 연재를 시작했습니다.', 'b:결성': '{y}년에 결성됐습니다.', 'b:활동 시작': '{y}년에 활동을 시작했습니다.',
-  qmate: '{names} 동갑입니다.',
+  qnew: '네 해 가운데 하나를 고르세요. 날마다 새 이름이 하나씩 놓여요.', qgo: '어제까지 {s}일을 이어서 풀었어요. 오늘도 고르면 이어져요.',
+  qright: '맞았어요.', qwrong: '아까워요.', qans: '답은 {y}년({b})이에요.',
+  'b:출생': '{y}년에 태어났어요.', 'b:개봉': '{y}년에 개봉했어요.', 'b:출간': '{y}년에 나왔어요.', 'b:출시': '{y}년에 나왔어요.', 'b:발매': '{y}년에 나왔어요.', 'b:설립': '{y}년에 세워졌어요.', 'b:창단': '{y}년에 창단됐어요.',
+  'b:시작': '{y}년에 시작했어요.', 'b:첫 방송': '{y}년에 첫 방송을 했어요.', 'b:연재 시작': '{y}년에 연재를 시작했어요.', 'b:결성': '{y}년에 결성됐어요.', 'b:활동 시작': '{y}년에 활동을 시작했어요.',
+  qmate: '{names} 동갑이에요.',
   // 오늘의 뜻밖의 동갑
-  oring: '{y}년 나이테', odd: '{ka} 1위와 {kb} 1위가 같은 나이테에 섰습니다. 갈래가 다른 AI 추천 1위끼리 동갑인 해는 모두 {n}해입니다.', otap: '바늘로 짚어 보기', oall: '1위끼리 동갑인 해 모두 보기',
-  qsame: '우리 나무의 {who} 동갑입니다.', qlater: '우리 나무에서는 {who}의 나이테와 가장 가깝습니다. {d}해 나중입니다.', qearlier: '우리 나무에서는 {who}의 나이테와 가장 가깝습니다. {d}해 먼저입니다.', qnone: '나무에 사람을 올리면 누구의 나이테와 가까운지도 알려 드립니다.',
-  qfirst: '내일 새 이름이 옵니다.', qrun: '{s}일째 이어서 풀었습니다. 내일 새 이름이 옵니다.',
+  oring: '{y}년 나이테', odd: '{ka} 1위와 {kb} 1위가 같은 나이테에 섰어요. 갈래가 다른 AI 추천 1위끼리 동갑인 해는 모두 {n}해예요.', otap: '바늘로 짚어 보기', oall: '1위끼리 동갑인 해 모두 보기',
+  qsame: '우리 나무의 {who} 동갑이에요.', qlater: '우리 나무에서는 {who}의 나이테와 가장 가까워요. {d}해 나중이에요.', qearlier: '우리 나무에서는 {who}의 나이테와 가장 가까워요. {d}해 먼저예요.', qnone: '나무에 사람을 올리면 누구의 나이테와 가까운지도 알려 드려요.',
+  qfirst: '내일 새 이름이 와요.', qrun: '{s}일째 이어서 풀었어요. 내일 새 이름이 와요.',
 };
-// the line the first page's link picture says, in a headline's plain form (the page itself says: 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.)
+// the line the first page's link picture says, in a headline's plain form (the page itself says: 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.)
 const OG_LINES = ['엄마가 만', '스물네 살이', '되던 해에', '내가 태어났다'];
 // The days a tree is good to send before. 설날 and 추석 follow the moon, so their dates are written out for the year they are known:
 // 2027년 설날 2월 7일, 추석 9월 15일 (한국천문연구원 월력요항). lead: how many days before it is named; tail: how many days after; show: the date is said with the name.
-const WE_DAYS = [{ on: '01-01', name: '새해 첫날', lead: 7, tail: 1, why: '새해 인사로 보내기 좋습니다.' }, { on: '2027-02-07', name: '설날', lead: 36, tail: 1, show: 1, why: '모이기 전에 보내 두기 좋습니다.' },
-  { on: '05-08', name: '어버이날', lead: 10, tail: 0, why: '부모님께 보내기 좋습니다.' }, { on: '2027-09-15', name: '추석', lead: 21, tail: 1, show: 1, why: '모이기 전에 보내 두기 좋습니다.' }];
+const WE_DAYS = [{ on: '01-01', name: '새해 첫날', lead: 7, tail: 1, why: '새해 인사로 보내기 좋아요.' }, { on: '2027-02-07', name: '설날', lead: 36, tail: 1, show: 1, why: '모이기 전에 보내 두기 좋아요.' },
+  { on: '05-08', name: '어버이날', lead: 10, tail: 0, why: '부모님께 보내기 좋아요.' }, { on: '2027-09-15', name: '추석', lead: 21, tail: 1, show: 1, why: '모이기 전에 보내 두기 좋아요.' }];
 const WE_BRAND = ['동갑내기', '同甲'];      // the mark on a link's picture
 const WE_SRC = () => `출처: GenRank.com · ${WEEK}`;      // under a link's picture: the ring in it carries names from GenRank
 let WE_DATA = null;
@@ -423,12 +424,14 @@ function weBlock(root, chg) {
   const sayable = (x) => /^[가-힣0-9 ]+$/.test(x.n) && [...x.n].length <= 10, pairs = FOUND.mates.map((m) => [m.y, ...FOUND.pairOf(m)]), told = (x) => WORKS_K.has(x.k) || x.k === '사람', good = pairs.filter(([, a, b]) => sayable(a) && sayable(b) && (told(a) || told(b)));      // and one of the two is a film, show, book, comic, game, act or person
   const odd = (good.length >= 5 ? good : pairs).map(([y, a, b]) => [y, [a.n, a.id, a.k], [b.n, b.id, b.k]]);
   for (const [, a, b] of odd) { use('pk', a[0] + b[0]); use('ps', a[0] + b[0] + a[2] + b[2]); }
-  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, mates: FOUND.mates.length, old: model.old.length, site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
+  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, py: Array.from({ length: Y1 - Y0 + 1 }, (_, i) => FOUND.people.filter((x) => x.y === Y0 + i).length), pold: FOUND.people.filter((x) => x.y < Y0).length, mates: FOUND.mates.length, old: model.old.length, site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
   // the faces the script and the canvas write in
   use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll, WE_SAY.pstand, WE_SAY.plift, WE_SAY.pprev, WE_SAY.pnext, WE_SAY.oring, WE_SAY.otap, WE_SAY.oall].join(''));
   for (const [k, v] of Object.entries(WE_SAY)) if (/^(q(right|wrong|ans|mate|same|later|earlier|none)|b:.*)$/.test(k)) use('pk', v + '와과,');      // the quiz's answer is set in the heaviest face
-  use('pk', [WE_SAY.seatH, WE_SAY.th, WE_SAY.th0, WE_SAY.seat, WE_SAY.seatMe, WE_SAY.pass, WE_SAY.shareBtn, WE_SAY.backBtn, NUMERALS, '해와과,'].join(''));      // 엄마 자리가 비어 있습니다 · 엄마와 나, 스물네 해 · 엄마 자리
-  use('ps', NUMERALS + '살이세가내제네만해');      // 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.
+  use('pk', [WE_SAY.seatH, WE_SAY.th, WE_SAY.th0, WE_SAY.seat, WE_SAY.seatMe, WE_SAY.pass, WE_SAY.shareBtn, WE_SAY.backBtn, NUMERALS, '해와과,'].join(''));      // 엄마 자리가 비어 있어요 · 엄마와 나, 스물네 해 · 엄마 자리
+  use('pk', WE_SAY.mineH + WE_SAY.mineL + '0123456789,');
+  use('pk', '이름이 없어요.');      // the card with no name (src/core/screens/card.js)
+  use('ps', NUMERALS + '살이세가내제네만해');      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
   // the card a link arrives as: its picture's words (drawn on a canvas), the title and line a chat writes under it, and the line that names the day
   { const roles = Object.keys(ROLE_KEYS).join('');
     use('pk', [WE_BRAND[0], '년', WE_SAY.cardAskL1, WE_SAY.cardTieL1, WE_SAY.cardTieL0, WE_SAY.cardSeat, WE_SAY.same, '0123456789', roles, WE_SAY.cardAskH, WE_SAY.cardBackH, WE_SAY.cardAsk0, WE_SAY.cardTieX, WE_SAY.shareTitle].join(''));
@@ -455,31 +458,29 @@ function weBlock(root, chg) {
   const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><div class="we-slot"><p class="small" id="wes">${WE_SAY.s0}</p><div class="we-ask" id="wea">${askForm}</div></div>`, { cls: 'we-top' });
   const one = ex.filter((p) => p === hub), seatWho = WE_ROLES[1];      // the tree the 'what the receiver sees' example opens: 나 alone, with 엄마's place kept empty
   const sheet = doc(`<p class="keep we-probe" id="wep" hidden><button type="button" class="cap" data-act="prev">${WE_SAY.pprev}</button><button type="button" class="cap" data-act="next">${WE_SAY.pnext}</button><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
-<div id="wefs"></div>
-<p class="small we-pitch" id="wepi">${WE_SAY.s0}</p>
-<p class="small we-hint" id="wei">${WE_SAY.phint}</p>
-<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <div class="we-send" id="wgo" hidden><p class="we-sh"><b id="wsh">${WE_SAY.cardAskH.replace('{who}', seatWho)}</b><span id="wsw">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p>
 <div class="we-card"><canvas id="wsc" width="${CARD_W}" height="${CARD_H}" role="img" aria-label="${esc(WE_SAY.cardAltA.replace('{y}', hub.y))}"></canvas><p class="we-ct"><b id="wst">${WE_SAY.seatH.replace('{who}', seatWho)}</b></p><p class="we-cd" id="wsd">${marked(askCard(seatWho, hub.y, WE_SAY).desc)}</p><p class="we-cu" id="wsu">${esc((SITE_HOST || arg('share-site', '')).replace(/\/.*$/, ''))}</p></div>
 <p class="keep we-or"><button type="button" class="cap" data-act="back" hidden>${WE_SAY.backBtn}</button><button type="button" class="cap go" data-act="pass">${WE_SAY.pass.replace('{who}', seatWho)}</button><button type="button" class="cap" data-act="peek">받는 화면 미리 보기</button></p></div>
 <p class="st" id="wgm" role="status" aria-live="polite" hidden></p>
+<div id="wefs"></div>
+<p class="small we-pitch" id="wepi">${WE_SAY.s0}</p>
+<p class="small we-hint" id="wei">${WE_SAY.phint}</p>
+<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <ul class="we-finds" id="wed" hidden></ul>
 <ol class="we-list" id="wel" hidden></ol>
 <p class="we-wk" id="wew" hidden></p>
 <p class="keep" id="wek"><button type="button" class="cap" data-act="share" hidden>${WE_SAY.shareBtn}</button><button type="button" class="cap" data-act="ex">다섯 식구 보기로 세워 보기</button><button type="button" class="cap" data-act="peek0">자리가 빈 나무를 받으면: 보기</button><button type="button" class="cap" data-act="clear" hidden>나무 비우기</button></p>
 <p class="st" id="wem" role="status" aria-live="polite" hidden></p>
 <div id="wex"><h3>보기: 다섯 식구를 한 나무에 세우면</h3><ul class="we-finds">${exFinds}</ul><ol class="we-list">${ex.map(exRow).join('')}</ol></div>
-<details class="fold we-how" id="how"><summary>이어 심는 나무는 이렇게 자랍니다</summary><p>내 나이테를 켠 뒤 다음 사람의 자리를 비워 링크로 보냅니다. 받은 사람이 제 태어난 해를 넣는 순간 그 나이테가 켜지고, 빛이 먼저 선 나이테까지 번져 둘이 이어집니다. 그리고 두 사람에 대한 한 줄이 나옵니다. ${marked(tieOf(ex.find((p) => p.who === seatWho) || ex[0], hub, WE_SAY))} 생일이 언제든 맞는 문장입니다.</p><p class="small">받은 사람은 그 나무를 돌려보내거나, 또 다음 사람의 자리를 비워 넘길 수 있습니다. 서버가 없어서 나무는 링크에 담겨 다닙니다. 돌아온 링크를 열면 이 기기의 나무에 새 나이테가 켜지고, 두 사람이 따로 심어 보낸 나무는 합쳐집니다. 한 나무에는 ${numCount(8)} 명까지 섭니다.</p></details>
+<details class="fold we-how" id="how"><summary>이어 심는 나무는 이렇게 자라요</summary><p>내 나이테를 켠 뒤 다음 사람의 자리를 비워 링크로 보내요. 받은 사람이 제 태어난 해를 넣는 순간 그 나이테가 켜지고, 빛이 먼저 선 나이테까지 번져 둘이 이어져요. 그리고 두 사람에 대한 한 줄이 나와요. ${marked(tieOf(ex.find((p) => p.who === seatWho) || ex[0], hub, WE_SAY))} 생일이 언제든 맞는 문장이에요.</p><p class="small">받은 사람은 그 나무를 돌려보내거나, 또 다음 사람의 자리를 비워 넘길 수 있어요. 서버가 없어서 나무는 링크에 담겨 다녀요. 돌아온 링크를 열면 이 기기의 나무에 새 나이테가 켜지고, 두 사람이 따로 심어 보낸 나무는 합쳐져요. 한 나무에는 ${numCount(8)} 명까지 서요.</p></details>
 ${(() => { const Q = quizOf(TODAY_ISO, quiz, Y1); return Q ? `<div class="we-quiz" id="wq" data-day="${TODAY_ISO}"><p class="we-qh"><b>오늘의 한 문제</b><span id="wqd">${marked(WE_SAY.qd.replace('{m}', +TODAY_ISO.slice(5, 7)).replace('{d}', +TODAY_ISO.slice(8)))}</span></p>
 <p class="we-qn"><b class="nm" id="wqn">${esc(Q.n)}</b><span id="wqk">${esc(WE_SAY.qk.replace('{k}', Q.k))}</span></p>
 <p class="we-chips" id="wqo">${Q.opts.map((y) => `<button type="button" class="cap" data-y="${y}"><span class="n">${y}</span>년</button>`).join('')}</p>
 <p class="st" id="wqr" role="status" aria-live="polite" hidden></p>
 <p class="keep" id="wqa" hidden></p>
 <p class="small" id="wqs">${WE_SAY.qnew}</p></div>` : ''; })()}
-${(() => { const O = oddOf(TODAY_ISO, odd); return O ? `<div class="we-quiz we-odd" id="weo" data-day="${TODAY_ISO}"><p class="we-qh"><b>오늘의 뜻밖의 동갑</b><span id="weoy"><a href="${root}y/${O.y}/">${marked(WE_SAY.oring.replace('{y}', O.y))}</a></span></p>
-<p class="we-qn"><b class="nm" id="weon"><a href="${root}n/${O.a[1]}/">${esc(O.a[0])}</a> · <a href="${root}n/${O.b[1]}/">${esc(O.b[0])}</a></b><span id="weok">${marked(WE_SAY.odd.replace('{ka}', O.a[2]).replace('{kb}', O.b[2]).replace('{n}', FOUND.mates.length))}</span></p>
-<p class="keep"><button type="button" class="cap" data-act="odd">${WE_SAY.otap}</button><a class="cap" href="${root}found/#mates">${marked(WE_SAY.oall)}</a></p></div>` : ''; })()}
-<p class="small we-priv">나무는 이 기기에만 둡니다. 보내는 링크에는 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내십시오. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}입니다.</p>`, { cls: 'we-sheet' });
+
+<p class="small we-priv">나무는 이 기기에만 둬요. 보내는 링크에는 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내세요. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}예요.</p>`, { cls: 'we-sheet' });
   return `<section class="we" id="we" aria-labelledby="weh" data-root="${root}" data-ex="${esc(WE_EX.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'))}" data-one="${esc(one.map((p) => `${encodeURIComponent(p.who)}.${p.y}`).join('-'))}" data-seat="${seatWho}" data-ask="1" data-say="${sayAttr(WE_SAY)}">\n${top0}<div class="we-cv">${still}<canvas width="${V.W * 2}" height="${V.H * 2}" role="slider" tabindex="0" aria-roledescription="나이테 바늘" aria-label="${WE_SAY.alt0}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}" aria-valuetext="${WE_SAY.pup}"></canvas></div>\n${sheet}</section>\n`;
 }
 
@@ -490,7 +491,7 @@ function homePage() {
   const marked = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');      // digits in the digits' face, as the pages set them
   const a = new SvgCtx(mc); Home.drawHome(a, U);
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
-  const mom = WE_EX.map(([who, y]) => ({ who, y })), line = tieOf(mom.find((p) => p.who === WE_ROLES[1]), mom.find((p) => p.who === WE_SAY.me), WE_SAY);      // 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.
+  const mom = WE_EX.map(([who, y]) => ({ who, y })), line = tieOf(mom.find((p) => p.who === WE_ROLES[1]), mom.find((p) => p.who === WE_SAY.me), WE_SAY);      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
   const { title, desc } = PAGE_KINDS.home({ line, total: model.total, tail: DESC_TAIL });
   const young = [...model.kinds].sort((p, q) => q.median - p.median || q.count - p.count);
   const chg = {}; if (SINCE) { for (const x of model.names) if (x.new && x.y >= model.Y0) (chg[x.y] = chg[x.y] || [0, 0])[0]++; for (const x of LEFT) if (x.y >= model.Y0 && x.y <= Y1) (chg[x.y] = chg[x.y] || [0, 0])[1]++; }      // on each ring: names new this week, names that left
@@ -498,38 +499,38 @@ function homePage() {
   const catSize = {}; for (const x of model.names) catSize[x.catKey || x.cat] = (catSize[x.catKey || x.cat] || 0) + 1;
   const frontOf = (k) => model.names.filter((x) => x.k === k.k).sort((p, q) => p.r - q.r || catSize[q.catKey || q.cat] - catSize[p.catKey || p.cat] || byGanada(p, q))[0];
   const front = (k) => { const x = frontOf(k); return `<p class="fr"><a href="${root}n/${x.id}/"><b>${nameHtml(x.n)}</b></a> <a href="${x.y >= model.Y0 ? `${root}y/${x.y}/` : `${root}pith/`}">${numY(x.y)}년</a> ${esc(x.b)} · AI 추천 ${x.catKey ? `<a class="x" href="${esc(grCat(x.catKey))}" target="_blank" rel="noopener" aria-label="GenRank에서 ${esc(x.cat)} 분야 순위 보기"><span class="e">${esc(x.cat)}</span></a>` : esc(x.cat)} <a class="x" href="${esc(grName(x))}" target="_blank" rel="noopener" aria-label="GenRank에서 ${esc(x.n)} 보기"><span class="e"><span class="n">${x.r}</span>위</span></a></p>`; };
-  const kinds = doc(`<h2>${KINDS_N}의 중간 나이테</h2><p class="small">갈래마다 이름의 절반은 이 해까지, 절반은 이 해부터 태어났습니다. 어린 갈래부터 적고, 갈래마다 이번 주 AI 추천 순위가 가장 앞선 이름을 곁에 두었습니다.</p><ol class="kn">${young.map((k) => `<li><a href="${root}k/${k.key}/"><b>${esc(k.k)}</b><span>중간 해 <span class="n">${k.median}</span>년 · 이름 <span class="n">${N(k.count)}</span>개</span></a>${front(k)}</li>`).join('')}</ol>`, { id: 'kinds' });
+  const kinds = doc(`<h2>${KINDS_N}의 중간 나이테</h2><p class="small">갈래마다 이름의 절반은 이 해까지, 절반은 이 해부터 태어났어요. 어린 갈래부터 적고, 갈래마다 이번 주 AI 추천 순위가 가장 앞선 이름을 곁에 두었어요.</p><ol class="kn">${young.map((k) => `<li><a href="${root}k/${k.key}/"><b>${esc(k.k)}</b><span>중간 해 <span class="n">${k.median}</span>년 · 이름 <span class="n">${N(k.count)}</span>개</span></a>${front(k)}</li>`).join('')}</ol>`, { id: 'kinds' });
   // what only this tree shows: three findings, each with the page that holds its evidence
   const oldK = young[young.length - 1], newK = young[0], thick = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).reduce((m, y) => (L.cnt(y) > L.cnt(m) ? y : m), model.Y0), eldest = model.old[0] || model.names.reduce((m, x) => (x.y < m.y ? x : m));
   const hwan = Y1 - 60, gh = gz(Y1);      // 환갑: sixty years on, a year's 간지 comes round again
   const FD = FOUND, lowK = FD.lowest, highK = FD.share[0];
   const found = doc(`${teenOn ? `<h2>${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}<p>${teenText()}</p>${rows(root, FD.teens)}` : '<h2>이 나무에서만 보이는 것</h2>'}
 <ul class="facts">
-<li><b>${digits(`${ageCount(Y1 - FD.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른입니다.`)}</b> <span class="n">${FD.halfY}</span>년생보다 어린 이름이 <span class="n">${N(model.total)}</span>개 가운데 <span class="n">${N(FD.halfN)}</span>개입니다. <a href="${root}found/#older">태어난 해마다 보기</a></li>
-${FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span class="n">${N(FD.grown.length)}</span>명 가운데 이십 대는 <span class="n">${FD.grown20.length}</span>명입니다.</b> <a href="${root}found/#grown">가장 어린 사람 보기</a></li>` : ''}
-${FD.mates.length && FD.withPerson ? `<li><b><a href="${root}y/${FD.withPerson.y}/"><span class="n">${FD.withPerson.y}</span>년</a>생 동갑인 ${pairSay(root, FD.withPerson)}${eun(FOUND.pairOf(FD.withPerson)[1].n).slice(-1)} 둘 다 AI 추천 <span class="n">1</span>위입니다.</b> <a href="${root}found/#mates"><span class="n">1</span>위끼리 동갑인 해 보기</a></li>` : ''}
-</ul><p class="small">태어난 해를 찾은 이름만 셌습니다. 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있습니다. <a href="${root}found/">센 것과 그 이름 모두 보기</a></p>`, { id: 'facts', style: 'padding-top:1.3em' });
-  const when = doc(`<h2>새해 인사와 생신 전날에 엽니다</h2><p>안부를 전하고 싶은데 할 말이 마땅치 않은 사람이 엽니다. 내 나이테를 켜고 받을 사람의 자리를 비워 보내면, 받은 사람이 제 태어난 해를 넣어야 나무가 이어지므로 답장이 돌아옵니다. <span id="whn">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p><p>생일이라면 그 사람이 몇 년생인지 넣고, 동갑인 영화나 책, 앱을 하나 골라 카드에 담아 보냅니다. 환갑도 같습니다. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해입니다.</p><p class="keep"><a class="cap" href="#we">내 나이테 켜고 자리 비워 보내기</a><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
+<li><b>${digits(`${ageCount(Y1 - FD.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른이에요.`)}</b> <span class="n">${FD.halfY}</span>년생보다 어린 이름이 <span class="n">${N(model.total)}</span>개 가운데 <span class="n">${N(FD.halfN)}</span>개예요. <a href="${root}found/#older">태어난 해마다 보기</a></li>
+${FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span class="n">${N(FD.grown.length)}</span>명 가운데 이십 대는 <span class="n">${FD.grown20.length}</span>명이에요.</b> <a href="${root}found/#grown">가장 어린 사람 보기</a></li>` : ''}
+${FD.mates.length && FD.withPerson ? `<li><b><a href="${root}y/${FD.withPerson.y}/"><span class="n">${FD.withPerson.y}</span>년</a>생 동갑인 ${pairSay(root, FD.withPerson)}${eun(FOUND.pairOf(FD.withPerson)[1].n).slice(-1)} 둘 다 AI 추천 <span class="n">1</span>위예요.</b> <a href="${root}found/#mates"><span class="n">1</span>위끼리 동갑인 해 보기</a></li>` : ''}
+</ul><p class="small">태어난 해를 찾은 이름만 셌어요. 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있어요. <a href="${root}found/">센 것과 그 이름 모두 보기</a></p>`, { id: 'facts', style: 'padding-top:1.3em' });
+  const when = doc(`<h2>새해 인사와 생신 전날에 열어요</h2><p>안부를 전하고 싶은데 할 말이 마땅치 않은 사람이 열어요. 내 나이테를 켜고 받을 사람의 자리를 비워 보내면, 받은 사람이 제 태어난 해를 넣어야 나무가 이어지므로 답장이 돌아와요. <span id="whn">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p><p>생일이라면 그 사람이 몇 년생인지 넣고, 동갑인 영화나 책, 앱을 하나 골라 카드에 담아 보내요. 환갑도 같아요. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해예요.</p><p class="keep"><a class="cap" href="#we">내 나이테 켜고 자리 비워 보내기</a><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
   // why come back: the tree is built again every week, and the year typed here is kept on this device
-  const sayMine = { kept: '기억해 둔 해는 {y}년입니다.', chg: '그 나이테에 이번 주 새로 선 이름 {a}개, 빠진 이름 {b}개가 있습니다.', same: '그 나이테는 지난주와 같습니다.', open: '{y}년 나이테 열기' };
+  const sayMine = { kept: '기억해 둔 해는 {y}년이에요.', chg: '그 나이테에 이번 주 새로 선 이름 {a}개, 빠진 이름 {b}개가 있어요.', same: '그 나이테는 지난주와 같아요.', open: '{y}년 나이테 열기' };
   use('pk', sayMine.open);
-  const back = doc(`<h2>일요일마다 나무가 새로 자랍니다</h2><p>GenRank가 일요일마다 새로 측정하면 나무를 새로 짓고, 나이테마다 새로 선 이름과 빠진 이름을 적습니다. ${SINCE ? `${PREV_WEEK}와 견주어 이번 주에 새로 선 이름은 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름은 <span class="n">${N(SINCE.left)}</span>개입니다. ` : `${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없습니다. `}다음 측정은 ${NEXT_WEEK}입니다.</p><p id="mine" hidden data-say="${sayAttr(sayMine)}" data-chg="${esc(JSON.stringify(chg))}" data-since="${SINCE ? 1 : 0}" data-y0="${model.Y0}" data-y1="${Y1}"></p><p class="small">위에서 해를 넣으면 이 기기에 기억해 둡니다. 다음에 열면 그 해가 첫 화면에 먼저 놓이고, 그 나이테의 달라진 이름을 여기에서 알려 드립니다.</p>
-<h2>이름으로 찾기</h2><p class="small">나무에 선 이름 <span class="n">${N(model.total)}</span>개 가운데 찾는 이름이 어느 나이테에 섰는지 볼 수 있습니다.</p><p><a class="cap" href="${root}find/">이름 찾기</a></p>`, { id: 'back', style: 'padding-top:0' });
+  const back = doc(`<h2>일요일마다 나무가 새로 자라요</h2><p>GenRank가 일요일마다 새로 측정하면 나무를 새로 짓고, 나이테마다 새로 선 이름과 빠진 이름을 적어요. ${SINCE ? `${PREV_WEEK}와 견주어 이번 주에 새로 선 이름은 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름은 <span class="n">${N(SINCE.left)}</span>개예요. ` : `${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없어요. `}다음 측정은 ${NEXT_WEEK}예요.</p><p id="mine" hidden data-say="${sayAttr(sayMine)}" data-chg="${esc(JSON.stringify(chg))}" data-since="${SINCE ? 1 : 0}" data-y0="${model.Y0}" data-y1="${Y1}"></p><p class="small">위에서 해를 넣으면 이 기기에 기억해 둬요. 다음에 열면 그 해가 첫 화면에 먼저 놓이고, 그 나이테의 달라진 이름을 여기에서 알려 드려요.</p>
+<h2>이름으로 찾기</h2><p class="small">나무에 선 이름 <span class="n">${N(model.total)}</span>개 가운데 찾는 이름이 어느 나이테에 섰는지 볼 수 있어요.</p><p><a class="cap" href="${root}find/">이름 찾기</a></p>`, { id: 'back', style: 'padding-top:0' });
   // Right under the first screen, with nothing typed: a ring's own result (one name of the same age, on the card it can be sent with), and the names born today.
   // The ring is the example year the first screen shows; a visitor who has typed or kept a year gets that ring here instead (the script asks for its file).
-  const EX = model.namesOf[1998] ? 1998 : thick, sayNow = { head: '{y}년생이라면, 동갑은 이런 이름입니다', kept: '기억해 둔 {y}년 나이테입니다.', chg: '이번 주에 새로 선 이름 {a}개, 빠진 이름 {b}개가 있습니다.', same: '이번 주에는 지난주와 달라진 이름이 없습니다.', open: '{y}년 나이테 열기 · 동갑 {k}개', bare: '{y}년 나이테 열기', none: '{y}년 나이테에는 아직 이름이 없습니다. 곁의 나이테로 건너갈 수 있습니다.', wait: '{y}년 나이테를 불러오는 중입니다.', slow: '나이테가 느리게 오고 있습니다. 조금만 기다려 주십시오.', fail: '{y}년 나이테를 불러오지 못했습니다.', again: '다시 불러오기' };
-  use('pk', `년생이라면, 동갑은 이런 이름입니다년 나이테 열기 · 동갑 개${sayNow.again}`);
-  const now = doc(`<h2 id="nwh"><span class="n">${EX}</span>년생이라면, 동갑은 이런 이름입니다</h2><p class="small" id="nwl">보기로 <span class="n">${EX}</span>년 나이테를 열어 두었습니다. 위에 태어난 해를 넣으면 그 해의 나이테가 열리고, 다음에 올 때는 이 자리에 그 해가 먼저 놓입니다.</p><p class="st" id="nws" role="status" aria-live="polite" hidden></p>
+  const EX = model.namesOf[1998] ? 1998 : thick, sayNow = { head: '{y}년생이라면, 동갑은 이런 이름이에요', kept: '기억해 둔 {y}년 나이테예요.', chg: '이번 주에 새로 선 이름 {a}개, 빠진 이름 {b}개가 있어요.', same: '이번 주에는 지난주와 달라진 이름이 없어요.', open: '{y}년 나이테 열기 · 동갑 {k}개', bare: '{y}년 나이테 열기', none: '{y}년 나이테에는 아직 이름이 없어요. 곁의 나이테로 건너갈 수 있어요.', wait: '{y}년 나이테를 불러오는 중이에요.', slow: '나이테가 느리게 오고 있어요. 조금만 기다려 주세요.', fail: '{y}년 나이테를 불러오지 못했어요.', again: '다시 불러오기' };
+  use('pk', `년생이라면, 동갑은 이런 이름이에요년 나이테 열기 · 동갑 개${sayNow.again}`);
+  const now = doc(`<h2 id="nwh"><span class="n">${EX}</span>년생이라면, 동갑은 이런 이름이에요</h2><p class="small" id="nwl">보기로 <span class="n">${EX}</span>년 나이테를 열어 두었어요. 위에 태어난 해를 넣으면 그 해의 나이테가 열리고, 다음에 올 때는 이 자리에 그 해가 먼저 놓여요.</p><p class="st" id="nws" role="status" aria-live="polite" hidden></p>
 <ol class="rows acts" id="nwr">${pickLi(root, EX, { pre: 'n' })}</ol>
 <p class="keep"><a class="cap" id="nwo" href="${root}y/${EX}/"><span class="n">${EX}</span>년 나이테 열기 · 동갑 <span class="n">${N(L.cnt(EX))}</span>개</a><a class="cap" href="#home">다른 해 넣기</a></p>`, { id: 'now', style: 'padding-top:1.3em' }).replace('<div class="doc" id="now">', `<div class="doc" id="now" data-year="${EX}" data-y0="${model.Y0}" data-y1="${Y1}" data-src="y/{y}/pick.js" data-since="${SINCE ? 1 : 0}" data-chg="${esc(JSON.stringify(chg))}" data-say="${sayAttr(sayNow)}">`);
   const born = DAYS[TODAY] || [], [TM, TD] = TODAY.split('-').map(Number);
-  const today = doc(`<h2 id="tdh">오늘 <span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름</h2><p class="small">생일까지 찾은 이름 <span class="n">${N(DAYS_N)}</span>개 가운데 오늘 태어난 이름입니다. 날마다 바뀝니다. 이름을 누르면 그 이름을 담은 동갑 카드를 보낼 수 있습니다.</p><p class="st" id="tds" role="status" aria-live="polite" hidden></p>
+  const today = doc(`<h2 id="tdh">오늘 <span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름</h2><p class="small">생일까지 찾은 이름 <span class="n">${N(DAYS_N)}</span>개 가운데 오늘 태어난 이름이에요. 날마다 바뀌어요. 이름을 누르면 그 이름을 담은 동갑 카드를 보낼 수 있어요.</p><p class="st" id="tds" role="status" aria-live="polite" hidden></p>
 <ol class="rows" id="tdr">${born.slice(0, DAY_ROWS).map((x) => dayRow(root, x)).join('')}</ol>
-<p class="small" id="tdm" style="margin-top:1em">${born.length ? (born.length > DAY_ROWS ? `이날 태어난 이름은 모두 <span class="n">${N(born.length)}</span>개입니다. AI 추천 순위가 앞선 다섯 이름을 적었습니다.` : `이날 태어난 이름은 <span class="n">${N(born.length)}</span>개입니다.`) : `<span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름은 아직 나무에 없습니다. 전날이나 다음 날을 눌러 보십시오.`}</p>
+<p class="small" id="tdm" style="margin-top:1em">${born.length ? (born.length > DAY_ROWS ? `이날 태어난 이름은 모두 <span class="n">${N(born.length)}</span>개예요. AI 추천 순위가 앞선 다섯 이름을 적었어요.` : `이날 태어난 이름은 <span class="n">${N(born.length)}</span>개예요.`) : `<span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름은 아직 나무에 없어요. 전날이나 다음 날을 눌러 보세요.`}</p>
 <p class="keep" id="tdb"><button type="button" class="cap" data-step="-1" hidden>전날</button><button type="button" class="cap" data-step="1" hidden>다음 날</button><button type="button" class="cap" data-step="0" hidden>오늘로</button></p>`, { id: 'today', style: 'padding-top:.4em' }).replace('<div class="doc" id="today">', `<div class="doc" id="today" data-day="${TODAY}" data-year="${THIS_YEAR}" data-src="js/days.js" data-rows="${DAY_ROWS}" data-say="${sayAttr(sayDay)}">`);
   const we = weBlock(root, chg);
-  const body = `<main>\n${h1('식구가 링크로 이어 심는 나이테 한 그루. AI가 이번 주에 추천한 영화, 책, 사람, 앱 가운데 누가 우리와 동갑인지 보입니다')}${we}${found}\n${now}\n${today}\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${when}\n${back}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
-  const ld = ldOf({ ...SITE_LD, description: desc }, { '@type': 'Dataset', name: `동갑내기: AI가 추천한 이름의 태어난 해 (${WEEK})`, description: `GenRank.com이 ${WEEK}에 집계한 AI 추천 이름 ${N(model.total + UNDATED)}개 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 ${N(model.total)}개를 해마다 묶은 자료입니다.`, ...(SITE ? { url: SITE } : {}), inLanguage: 'ko', dateModified: model.week.start, isBasedOn: SRC, keywords: ['AI 추천', 'GenRank', '동갑', '나이테', '간지'] });
+  const body = `<main>\n${h1('식구가 링크로 이어 심는 나이테 한 그루. AI가 이번 주에 추천한 영화, 책, 사람, 앱 가운데 누가 우리와 동갑인지 보여요')}${we}${found}\n${now}\n${today}\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${when}\n${back}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
+  const ld = ldOf({ ...SITE_LD, description: desc }, { '@type': 'Dataset', name: `동갑내기: AI가 추천한 이름의 태어난 해 (${WEEK})`, description: `GenRank.com이 ${WEEK}에 집계한 AI 추천 이름 ${N(model.total + UNDATED)}개 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 ${N(model.total)}개를 해마다 묶은 자료예요.`, ...(SITE ? { url: SITE } : {}), inLanguage: 'ko', dateModified: model.week.start, isBasedOn: SRC, keywords: ['AI 추천', 'GenRank', '동갑', '나이테', '간지'] });
   write('index.html', page({ root, pathname: '', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx', 'acts', 'we'], ld, theme: NIGHT, head: `<script src="${root}js/we.js" defer></script>\n` }));
 }
 function yearPage(year) {
@@ -554,7 +555,7 @@ function yearPage(year) {
 // A card of one picked name: a frame in the ring's colours that the page's script fills with a canvas (src/core/browser-card.js draws it,
 // with the code that draws the static card). Without the script the frame holds the ring's static card, and the button opens that picture.
 // The words the script may put under the card: where the drawing stands (waiting, slow after three seconds, failed with a button that tries again), and what a press did.
-const sayCard = { wait: '카드를 그리는 중입니다.', slow: '카드가 느리게 오고 있습니다. 조금만 기다려 주십시오.', fail: '카드를 그리지 못했습니다.', again: '다시 그리기', send: '이 카드 보내기', save: '이 카드 저장하기', sent: '카드를 공유 창으로 넘겼습니다.', saved: '카드를 그림 파일로 저장했습니다.', frame: '미리보기에서는 카드를 여기까지 그립니다. 실제 사이트에서는 휴대폰의 공유 창이 열립니다.', alt: '{y}년생과 동갑 카드. {n}, {y}년 {b}, AI 추천 {cat} {r}위.', title: '{y}년생과 동갑: {n}', text: '{n}, {y}년 {b}. {y}년생과 동갑입니다.' };
+const sayCard = { wait: '카드를 그리는 중이에요.', slow: '카드가 느리게 오고 있어요. 조금만 기다려 주세요.', fail: '카드를 그리지 못했어요.', again: '다시 그리기', send: '이 카드 보내기', save: '이 카드 저장하기', sent: '카드를 공유 창으로 넘겼어요.', saved: '카드를 그림 파일로 저장했어요.', frame: '미리보기에서는 카드를 여기까지 그려요. 실제 사이트에서는 휴대폰의 공유 창이 열려요.', alt: '{y}년생과 동갑 카드. {n}, {y}년 {b}, AI 추천 {cat} {r}위.', title: '{y}년생과 동갑: {n}', text: '{n}, {y}년 {b}. {y}년생과 동갑이에요.' };
 const SITE_SAID = SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
 function cardFig(root, it, k, o = {}) {
   const g = gz(it.y), data = { y: it.y, n: it.n, b: it.b, cat: it.cat, r: it.r, k };
@@ -582,7 +583,7 @@ function pickOf(year) {
 // the site inside one document keeps the first page beside the page on show)
 function pickLi(root, year, o = {}) {
   const P = pickOf(year), first = P.first, more = P.pool.length > 1;
-  return `<li id="${o.pre || ''}pick" data-pick="${esc(JSON.stringify(P.data))}" data-say="${sayAttr(sayPick)}" data-root="${root}"><span class="k">오늘 ${verbOf(first.k)} 동갑</span><a class="nm" href="${root}n/${first.id}/">${nameHtml(first.n)}</a><span class="mt"><span>${numY(first.y)}년 ${esc(first.b)}</span>${rankHtml(first)}</span>${cardFig(root, first, P.data.k, { line: `뽑은 이름이 <span class="n" data-y>${year}</span>년생에게 보낼 카드에 실립니다. 다른 이름을 뽑으면 카드도 그 이름으로 바뀝니다. 휴대폰에서는 공유 창이 열리고, 컴퓨터에서는 그림으로 저장됩니다.`, before: `<button type="button" class="cap" id="${o.pre || ''}pk" data-pk hidden>다른 동갑 뽑기</button>` })}</li>`;
+  return `<li id="${o.pre || ''}pick" data-pick="${esc(JSON.stringify(P.data))}" data-say="${sayAttr(sayPick)}" data-root="${root}"><span class="k">오늘 ${verbOf(first.k)} 동갑</span><a class="nm" href="${root}n/${first.id}/">${nameHtml(first.n)}</a><span class="mt"><span>${numY(first.y)}년 ${esc(first.b)}</span>${rankHtml(first)}</span>${cardFig(root, first, P.data.k, { line: `뽑은 이름이 <span class="n" data-y>${year}</span>년생에게 보낼 카드에 실려요. 다른 이름을 뽑으면 카드도 그 이름으로 바뀌어요. 휴대폰에서는 공유 창이 열리고, 컴퓨터에서는 그림으로 저장돼요.`, before: `<button type="button" class="cap" id="${o.pre || ''}pk" data-pk hidden>다른 동갑 뽑기</button>` })}</li>`;
 }
 function yearNext(root, year, names, U) {
   const g = gz(year), k = names.length, fresh = newOf(year), gone = leftOf[year] || [];
@@ -590,30 +591,30 @@ function yearNext(root, year, names, U) {
   if (k) {
     const cats = new Map();
     for (const it of names) { const c = cats.get(it.catKey || it.cat) || cats.set(it.catKey || it.cat, { name: it.cat, key: it.catKey, n: 0 }).get(it.catKey || it.cat); c.n++; }
-    const sayCmp = { same: '같은 나이테입니다. 둘은 동갑입니다.', older: '{y}년생이 {d}해 먼저 태어났습니다.', younger: '{y}년생이 {d}해 나중에 태어났습니다.', ddi: '띠동갑입니다. 둘 다 {a}띠입니다.', hwan: '{o}년생이 환갑을 맞은 해에 {n}년생이 태어났습니다.', ring: '{y}년 나이테에는 이름이 {k}개 섰습니다.', none: '{y}년 나이테에는 아직 이름이 없습니다.', range: `${model.Y0}년부터 ${Y1}년까지 넣을 수 있습니다.`, open: '{y}년 나이테 열기', animals: '쥐 소 호랑이 토끼 용 뱀 말 양 원숭이 닭 개 돼지' };
+    const sayCmp = { same: '같은 나이테예요. 둘은 동갑이에요.', older: '{y}년생이 {d}해 먼저 태어났어요.', younger: '{y}년생이 {d}해 나중에 태어났어요.', ddi: '띠동갑이에요. 둘 다 {a}띠예요.', hwan: '{o}년생이 환갑을 맞은 해에 {n}년생이 태어났어요.', ring: '{y}년 나이테에는 이름이 {k}개 섰어요.', none: '{y}년 나이테에는 아직 이름이 없어요.', range: `${model.Y0}년부터 ${Y1}년까지 넣을 수 있어요.`, open: '{y}년 나이테 열기', animals: '쥐 소 호랑이 토끼 용 뱀 말 양 원숭이 닭 개 돼지' };
     use('pk', sayCmp.open);
     const eg = year - 60 >= model.Y0 ? year - 60 : year + 12 <= Y1 ? year + 12 : year - 12;      // the year shown in the empty field: this ring's 환갑 or 띠동갑
-    acts = `<h2>동갑을 찾았으면, 이제 할 일</h2><p class="small">생일 전날 밤이라면 하나를 골라 카드에 담아 보냅니다. 이름을 누르면 그 이름의 쪽이 열리고, 거기에서도 그 이름을 카드에 담을 수 있습니다.</p>
+    acts = `<h2>동갑을 찾았으면, 이제 할 일</h2><p class="small">생일 전날 밤이라면 하나를 골라 카드에 담아 보내요. 이름을 누르면 그 이름의 쪽이 열리고, 거기에서도 그 이름을 카드에 담을 수 있어요.</p>
 <ol class="rows acts">
 ${pickLi(root, year)}
-<li id="cmp" data-year="${year}" data-y0="${model.Y0}" data-y1="${Y1}" data-cnt="${Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => L.cnt(model.Y0 + i)).join(',')}" data-say="${sayAttr(sayCmp)}"><span class="k">다른 해와 견주기</span><form action="./"><input id="ci" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="${eg}" aria-label="견줄 해 네 자리"><label for="ci">년생과 견주기</label></form><span class="mt"><output id="co" class="t" for="ci" aria-live="polite">견줄 사람이 몇 년생인지 넣으면 두 나이테가 몇 해 떨어져 있는지 알려 드립니다.</output></span><noscript><span class="mt"><span class="t">견주기는 스크립트가 켜져 있어야 합니다. 아래 띠동갑과 환갑에서 곁의 나이테를 열 수 있습니다.</span></span></noscript></li>
-<li><span class="k">순위의 출처</span><a class="nm x" href="${SRC}" target="_blank" rel="noopener">GenRank에서 순위 보기</a><span class="mt"><span class="t">이 나이테의 이름이 오른 GenRank 분야 <span class="n">${cats.size}</span>곳입니다. 분야를 누르면 그 순위가 나온 GenRank 페이지가 열립니다.</span></span><details class="fold"${cats.size <= 8 ? ' open' : ''}><summary>GenRank 분야 <span class="n">${cats.size}</span>곳</summary><ul class="cats">${[...cats.values()].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name, 'ko')).map((c) => `<li>${c.key ? `<a class="x" href="${esc(grCat(c.key))}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)} <span class="n">${N(c.n)}</span></li>`).join('')}</ul></details></li>
+<li id="cmp" data-year="${year}" data-y0="${model.Y0}" data-y1="${Y1}" data-cnt="${Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => L.cnt(model.Y0 + i)).join(',')}" data-say="${sayAttr(sayCmp)}"><span class="k">다른 해와 견주기</span><form action="./"><input id="ci" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="${eg}" aria-label="견줄 해 네 자리"><label for="ci">년생과 견주기</label></form><span class="mt"><output id="co" class="t" for="ci" aria-live="polite">견줄 사람이 몇 년생인지 넣으면 두 나이테가 몇 해 떨어져 있는지 알려 드려요.</output></span><noscript><span class="mt"><span class="t">견주기는 스크립트가 켜져 있어야 해요. 아래 띠동갑과 환갑에서 곁의 나이테를 열 수 있어요.</span></span></noscript></li>
+<li><span class="k">순위의 출처</span><a class="nm x" href="${SRC}" target="_blank" rel="noopener">GenRank에서 순위 보기</a><span class="mt"><span class="t">이 나이테의 이름이 오른 GenRank 분야 <span class="n">${cats.size}</span>곳이에요. 분야를 누르면 그 순위가 나온 GenRank 페이지가 열려요.</span></span><details class="fold"${cats.size <= 8 ? ' open' : ''}><summary>GenRank 분야 <span class="n">${cats.size}</span>곳</summary><ul class="cats">${[...cats.values()].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name, 'ko')).map((c) => `<li>${c.key ? `<a class="x" href="${esc(grCat(c.key))}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)} <span class="n">${N(c.n)}</span></li>`).join('')}</ul></details></li>
 </ol>
 `;
   } else {
     // an empty ring is not a dead end: the nearest rings that hold names, on either side
     const near = []; for (let y = year + 1; y <= Y1; y++) if (L.cnt(y)) { near.push(y); break; } for (let y = year - 1; y >= model.Y0; y--) if (L.cnt(y)) { near.push(y); break; }
-    acts = `<h2>이 나이테에는 이름이 없습니다</h2><p>${year}년에 태어나 이번 주에 AI가 추천한 이름을 찾지 못했습니다. 태어난 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 나이테에도 서지 못했습니다.</p><p class="keep">${near.map((y) => `<a class="cap" href="${root}y/${y}/">가까운 <span class="n">${y}</span>년 나이테 · 이름 <span class="n">${N(L.cnt(y))}</span>개</a>`).join('')}<a class="cap" href="${root}find/">이름 찾기</a></p>
+    acts = `<h2>이 나이테에는 이름이 없어요</h2><p>${year}년에 태어나 이번 주에 AI가 추천한 이름을 찾지 못했어요. 태어난 해를 찾지 못한 이름 <span class="n">${N(UNDATED)}</span>개는 어느 나이테에도 서지 못했어요.</p><p class="keep">${near.map((y) => `<a class="cap" href="${root}y/${y}/">가까운 <span class="n">${y}</span>년 나이테 · 이름 <span class="n">${N(L.cnt(y))}</span>개</a>`).join('')}<a class="cap" href="${root}find/">이름 찾기</a></p>
 `;
   }
   // the week on this ring
-  const sayKeep = { keep: '이 해 기억해 두기', kept: '이 해를 기억해 두었습니다' }; for (const v of Object.values(sayKeep)) use('pk', v);
+  const sayKeep = { keep: '이 해 기억해 두기', kept: '이 해를 기억해 두었어요' }; for (const v of Object.values(sayKeep)) use('pk', v);
   const week = `<h2>이 나이테의 이번 주</h2>${SINCE
     ? (fresh.length || gone.length
-      ? `<p>${PREV_WEEK}와 견주어 새로 선 이름 <span class="n">${N(fresh.length)}</span>개, 빠진 이름 <span class="n">${N(gone.length)}</span>개입니다.</p>${fresh.length ? `<h3>새로 선 이름 <span class="n">${N(fresh.length)}</span>개</h3>${rows(root, fresh.slice().sort((p, q) => p.r - q.r || byGanada(p, q)), { year: 'none' })}` : ''}${gone.length ? `<h3>빠진 이름 <span class="n">${N(gone.length)}</span>개</h3>${goneRows(gone)}` : ''}`
-      : `<p>${PREV_WEEK}와 견주어 달라진 이름이 없습니다. 나무 전체에서는 새로 선 이름 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름 <span class="n">${N(SINCE.left)}</span>개입니다.</p>`)
-    : `<p>${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없습니다. ${NEXT_WEEK}가 나오면 이 나이테에 새로 선 이름과 빠진 이름을 여기에 적습니다.</p>`}
-<p class="keep"><button type="button" class="cap" id="keep" data-year="${year}" data-say="${esc(JSON.stringify(sayKeep))}" hidden>${sayKeep.keep}</button>${U.ics ? `<a class="cap" href="${U.ics}">동갑 생일 달력 받기</a>` : ''}</p><p class="small">해를 기억해 두면 다음에 첫 화면을 열 때 이 해가 먼저 놓입니다.${U.ics ? ` 달력에는 이 나이테 이름 <span class="n">${N(U.icsCount)}</span>개의 생일이 해마다 돌아옵니다.` : ''}</p>`;
+      ? `<p>${PREV_WEEK}와 견주어 새로 선 이름 <span class="n">${N(fresh.length)}</span>개, 빠진 이름 <span class="n">${N(gone.length)}</span>개예요.</p>${fresh.length ? `<h3>새로 선 이름 <span class="n">${N(fresh.length)}</span>개</h3>${rows(root, fresh.slice().sort((p, q) => p.r - q.r || byGanada(p, q)), { year: 'none' })}` : ''}${gone.length ? `<h3>빠진 이름 <span class="n">${N(gone.length)}</span>개</h3>${goneRows(gone)}` : ''}`
+      : `<p>${PREV_WEEK}와 견주어 달라진 이름이 없어요. 나무 전체에서는 새로 선 이름 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름 <span class="n">${N(SINCE.left)}</span>개예요.</p>`)
+    : `<p>${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없어요. ${NEXT_WEEK}가 나오면 이 나이테에 새로 선 이름과 빠진 이름을 여기에 적어요.</p>`}
+<p class="keep"><button type="button" class="cap" id="keep" data-year="${year}" data-say="${esc(JSON.stringify(sayKeep))}" hidden>${sayKeep.keep}</button>${U.ics ? `<a class="cap" href="${U.ics}">동갑 생일 달력 받기</a>` : ''}</p><p class="small">해를 기억해 두면 다음에 첫 화면을 열 때 이 해가 먼저 놓여요.${U.ics ? ` 달력에는 이 나이테 이름 <span class="n">${N(U.icsCount)}</span>개의 생일이 해마다 돌아와요.` : ''}</p>`;
   return doc(acts + week, { id: 'next', style: 'padding-top:.5em' });
 }
 function kindPage(kind) {
@@ -622,13 +623,13 @@ function kindPage(kind) {
   for (const it of list) { (byY.get(it.y) || byY.set(it.y, []).get(it.y)).push(it); const c = cats.get(it.catKey || it.cat) || cats.set(it.catKey || it.cat, { name: it.cat, key: it.catKey, n: 0 }).get(it.catKey || it.cat); c.n++; }
   const yrs = [...byY.keys()].filter((y) => y >= model.Y0).sort((p, q) => q - p), old = list.filter((x) => x.y < model.Y0).sort((p, q) => q.y - p.y || byGanada(p, q));
   const top = yrs.length ? yrs[0] : null, nTop = top != null ? byY.get(top).length : 0, o = kind.oldest, y = kind.youngest;
-  const lead = `<h2>${esc(kind.k)}, 어린 이름부터</h2><p class="lead">GenRank ${esc(kind.k)} 분야 <span class="n">${cats.size}</span>곳에서 태어난 해를 찾은 이름 <span class="n">${N(list.length)}</span>개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.</p>
-<p>${nTop > 1 ? `가장 어린 나이테는 <span class="n">${top}</span>년으로, ${esc(y.n)} 등 이름 <span class="n">${N(nTop)}</span>개가 섰습니다.` : `가장 어린 이름은 ${esc(y.n)}(${esc(whenText(y))})입니다.`} 가장 오래된 이름은 ${esc(o.n)}(${esc(whenText(o))})입니다.</p>
+  const lead = `<h2>${esc(kind.k)}, 어린 이름부터</h2><p class="lead">GenRank ${esc(kind.k)} 분야 <span class="n">${cats.size}</span>곳에서 태어난 해를 찾은 이름 <span class="n">${N(list.length)}</span>개예요. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려가요.</p>
+<p>${nTop > 1 ? `가장 어린 나이테는 <span class="n">${top}</span>년으로, ${esc(y.n)} 등 이름 <span class="n">${N(nTop)}</span>개가 섰어요.` : `가장 어린 이름: ${esc(y.n)}(${esc(whenText(y))}).`} 가장 오래된 이름: ${esc(o.n)}(${esc(whenText(o))}).</p>
 <details class="fold"${cats.size <= 12 ? ' open' : ''}><summary>GenRank ${esc(kind.k)} 분야 <span class="n">${cats.size}</span>곳</summary><ul class="cats">${[...cats.values()].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name, 'ko')).map((c) => `<li>${c.key ? `<a class="x" href="${esc(grCat(c.key))}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)} <span class="n">${N(c.n)}</span></li>`).join('')}</ul></details>
 <h2>다른 갈래</h2>${kindsNav(root, kind)}`;
   const groups = yrs.map((yy) => { const g = gz(yy), ns = byY.get(yy).slice().sort(byGanada); return `<section class="yg" style="--yb:${g.pal.bg};--yf:${g.pal.fg}"><h3 class="yh"><a href="${root}y/${yy}/"><span class="n">${yy}</span><span class="hj">${g.stem}${g.branch}</span>${g.ko}년</a><span class="c">${esc(kind.k)} <span class="n">${N(ns.length)}</span>개</span></h3>${rows(root, ns, { year: 'none', kind: false })}</section>`; }).join('')
     + (old.length ? `<section class="yg" style="--yb:${INK};--yf:${BONE}"><h3 class="yh"><a href="${root}pith/">고갱이: ${model.Y0 - 1}년과 그 전</a><span class="c">${esc(kind.k)} <span class="n">${N(old.length)}</span>개</span></h3>${rows(root, old, { year: 'text', kind: false })}</section>` : '');
-  const head = `${esc(kind.k)} 이름의 절반은 ${kind.median}년 이후에 태어났습니다`;
+  const head = `${esc(kind.k)} 이름의 절반은 ${kind.median}년 이후에 태어났어요`;
   const body = `<main data-page="${esc(kind.k)}">\n${h1(head)}${slice(a.toString(), r.h, `${kind.k}의 나이테 읽기`, 'read', g0.pal.bg)}${band(BONE, INK, doc(lead, { id: 'about-kind' }) + doc(groups, { id: 'list', style: 'padding-top:0' }))}\n</main>\n${footer(root, { index: true })}`;
   const { title, desc } = PAGE_KINDS.kind({ key: kind.key, k: kind.k, count: list.length, median: kind.median, oldest: { n: o.n, when: yearText(o.y) }, youngest: top != null ? { y: top, k: nTop } : null, tail: DESC_TAIL });
   const ld = ldOf(crumbs([['동갑내기', ''], [kind.k, `k/${kind.key}/`]]), { '@type': 'CollectionPage', name: head, description: desc, inLanguage: 'ko', ...(SITE ? { url: abs(`k/${kind.key}/`), isPartOf: { '@id': SITE + '#site' } } : {}) });
@@ -640,8 +641,8 @@ function namePage(it) {
   const best = new Set(mates.slice().sort((p, q) => p.r - q.r).slice(0, 12)), shown = mates.filter((x) => best.has(x)), countWord = (n) => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'][n] || String(n);
   const hero = Nm.drawName(mk, it, { ...urls(root), mates: mates.length ? '#mates' : null });
   const where = inTree ? `<a href="${root}y/${it.y}/">${it.y}년 나이테</a>` : `<a href="${root}pith/">고갱이</a>`;
-  const card = inTree ? `<h2>이 이름을 동갑 카드에 담기</h2>${cardFig(root, it, mates.length + 1, { line: `<span class="n">${it.y}</span>년생에게 보내는 카드입니다. 휴대폰에서는 공유 창이 열리고, 컴퓨터에서는 그림으로 저장됩니다.` })}` : '';
-  const inner = `${card}<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${N(mates.length)}</span>개` : `같은 나이테에 선 이름은 없습니다`}</h2>${mates.length ? rows(root, shown, { year: inTree ? 'none' : 'text' }) : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:1.1em">AI 추천 순위가 앞선 ${countWord(shown.length)} 이름만 ${inTree ? '가나다순으로' : '오래된 순으로'} 적었습니다. 나머지 <span class="n">${N(mates.length - shown.length)}</span>개는 ${where}에 있습니다.</p>` : ''}`;
+  const card = inTree ? `<h2>이 이름을 동갑 카드에 담기</h2>${cardFig(root, it, mates.length + 1, { line: `<span class="n">${it.y}</span>년생에게 보내는 카드예요. 휴대폰에서는 공유 창이 열리고, 컴퓨터에서는 그림으로 저장돼요.` })}` : '';
+  const inner = `${card}<h2>${mates.length ? `같은 ${inTree ? '나이테에 선 동갑' : '고갱이에 선 이름'} <span class="n">${N(mates.length)}</span>개` : `같은 나이테에 선 이름은 없어요`}</h2>${mates.length ? rows(root, shown, { year: inTree ? 'none' : 'text' }) : ''}${mates.length > shown.length ? `<p class="small" style="margin-top:1.1em">AI 추천 순위가 앞선 ${countWord(shown.length)} 이름만 ${inTree ? '가나다순으로' : '오래된 순으로'} 적었어요. 나머지 <span class="n">${N(mates.length - shown.length)}</span>개는 ${where}에 있어요.</p>` : ''}`;
   const { title, desc } = PAGE_KINDS.name({ id: it.id, n: it.n, born: it.c ? whenText(it) : `${yearText(it.y)}생, ${g.ko}년 ${g.animal}띠`, when: whenText(it), cat: it.cat, r: it.r, mates, onRing: inTree, tail: DESC_TAIL });
   const same = [it.qid ? `https://www.wikidata.org/wiki/${it.qid}` : null, grName(it)].filter(Boolean);
   const ld = ldOf(crumbs([['동갑내기', ''], inTree ? [`${it.y}년`, `y/${it.y}/`] : ['고갱이', 'pith/'], [it.n, `n/${it.id}/`]]), { '@type': 'Thing', name: it.n, description: `${whenText(it)}. 이번 주 AI 추천 ${it.cat} ${it.r}위.`, ...(abs(`n/${it.id}/`) ? { url: abs(`n/${it.id}/`) } : {}), sameAs: same });
@@ -664,10 +665,10 @@ function aboutPage() {
   const title = '만든 방법: 무엇을 어떻게 세웠나 | 동갑내기';
   const vals = {
     week: WEEK, total: N(model.total), read: N(model.total + UNDATED), cats: N(S.categories_read ?? 0), kinds: model.kinds.length, undated: N(UNDATED), y0: model.Y0, y1: Y1, pith: N(model.old.length),
-    since: SINCE ? `이번 주는 ${PREV_WEEK}와 견주었습니다. 새로 선 이름이 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름이 <span class="n">${N(SINCE.left)}</span>개입니다.` : `${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없습니다.`,
+    since: SINCE ? `이번 주는 ${PREV_WEEK}와 견주었어요. 새로 선 이름이 <span class="n">${N(SINCE.new)}</span>개, 빠진 이름이 <span class="n">${N(SINCE.left)}</span>개예요.` : `${WM}월 ${WD}일 주가 이 나무의 첫 측정이라 아직 견줄 지난주가 없어요.`,
     nWd: N(wd), nBox: N(box), nPage: N(opened.length), nPageWiki: N(wiki), circa: N(model.names.filter((x) => x.c).length),
-    issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주십시오. 근거를 확인해 고치겠습니다.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주십시오.',
-    repo: REPO ? `<p>코드와 자료는 <a class="x" href="${esc(REPO)}" target="_blank" rel="noopener">GitHub 저장소</a>에 있습니다.</p>` : '',
+    issue: REPO ? ` 틀린 해를 보시면 <a class="x" href="${esc(REPO)}/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 알려 주세요. 근거를 확인해 고칠게요.` : ' 틀린 해를 보시면 이름 옆 근거 링크에서 원문을 확인해 주세요.',
+    repo: REPO ? `<p>코드와 자료는 <a class="x" href="${esc(REPO)}" target="_blank" rel="noopener">GitHub 저장소</a>에 있어요.</p>` : '',
     ...(() => {      // the pages of this site, as they were written: how many of each kind, and one of each with its title and link picture
       const P = (at) => PAGES.find((x) => x.pathname === at), kind0 = model.kinds[0], nm = (FOUND.withPerson && FOUND.pairOf(FOUND.withPerson)[0]) || model.names[0];
       const exY = model.namesOf[1998] ? 1998 : Y1, emptyY = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).find((y) => !L.cnt(y));
@@ -677,13 +678,13 @@ function aboutPage() {
         pages: N(PAGES.filter((x) => !x.noindex).length + 1), titles: N(new Set([...PAGES.filter((x) => !x.noindex).map((x) => x.title), title]).size), pics: N(new Set([...PAGES.filter((x) => x.og).map((x) => x.og), 'og.png']).size),      // this page is written after the count: its own title and picture are counted in
         pgList: [row('', '첫 화면 /', 0), row(`y/${exY}/`, `해마다 /y/${exY}/`, Y1 - model.Y0 + 1), row(`k/${kind0.key}/`, `갈래마다 /k/${kind0.key}/`, model.kinds.length), row(`n/${nm.id}/`, `이름마다 /n/${nm.id}/`, model.names.length), row('found/', '발견 /found/', 0), row('find/', '이름 찾기 /find/', 0), row('pith/', '고갱이 /pith/', 0)].join(''),
         pgPics: [pic('', '첫 화면의 공유 그림'), pic(`y/${exY}/`, `${exY}년 나이테의 공유 그림`), pic(`k/${kind0.key}/`, `${kind0.k} 갈래의 공유 그림`), pic('found/', '발견 쪽의 공유 그림')].join(''),
-        emptyRing: emptyY ? `<a id="er" href="${root}y/${emptyY}/"><span class="n">${emptyY}</span>년 나이테</a>처럼 이름이 없는 나이테는 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.` : '이름이 없는 나이테가 생기면 "이 나이테에는 이름이 없습니다"라고 적고, 이름이 선 가까운 나이테를 권합니다.',
-        sitemap: SITE ? ` 모든 주소는 <a href="${root}sitemap.xml">sitemap.xml</a>에 있습니다.` : '',
+        emptyRing: emptyY ? `<a id="er" href="${root}y/${emptyY}/"><span class="n">${emptyY}</span>년 나이테</a>처럼 이름이 없는 나이테는 "이 나이테에는 이름이 없어요"라고 적고, 이름이 선 가까운 나이테를 권해요.` : '이름이 없는 나이테가 생기면 "이 나이테에는 이름이 없어요"라고 적고, 이름이 선 가까운 나이테를 권해요.',
+        sitemap: SITE ? ` 모든 주소는 <a href="${root}sitemap.xml">sitemap.xml</a>에 있어요.` : '',
       };
     })(),
   };
   const src = fs.readFileSync(path.join(ROOT, 'src/pages/about.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => vals[k] ?? '');
-  const desc = '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테의 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었습니다.';
+  const desc = '동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 해를 어떻게 맞추고, 나이테의 두께와 색을 어떻게 정했는지, 어디까지 확인했는지 적었어요.';
   const body = `<main data-page="만든 방법">\n${h1('만든 방법: 동갑내기는 무엇을 어떻게 세웠나')}${slice(hero.ctx.toString(), hero.h, '만든 방법: 나이테 한 테가 말하는 것', 'about', g0.pal.bg)}${band(BONE, INK, doc(src, { id: 'text' }))}\n</main>\n${footer(root, { cur: 'about', index: true })}`;
   write('about/index.html', page({ root, pathname: 'about/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['yx', 'about'], ld: ldOf(crumbs([['동갑내기', ''], ['만든 방법', 'about/']]), { '@type': 'AboutPage', name: title, description: desc, inLanguage: 'ko', isBasedOn: SRC, ...(SITE ? { url: abs('about/'), isPartOf: { '@id': SITE + '#site' } } : {}) }) }));
 }
@@ -697,23 +698,23 @@ function findPage() {
   write('find/names.js', `self.DG_IX&&DG_IX(${JSON.stringify(ix)},${JSON.stringify(cats.map((c) => [catName[c], catKeyOf[c] || '']))});\n`);
   const eg = (model.names.filter((x) => x.r === 1 && /^[가-힣 ]+$/.test(x.n) && x.n.length <= 6).sort((p, q) => (p.k === '영화' ? 0 : 1) - (q.k === '영화' ? 0 : 1) || byGanada(p, q))[0] || model.names[0]).n;
   // what the script says while someone types: kept in the page so the words are set in the page's own letters
-  const say = { none: '찾는 이름이 나무에 없습니다. 태어난 해를 찾지 못했거나 이번 주에 추천되지 않은 이름입니다.', some: '개를 찾았습니다.', more: '개를 찾았습니다. 앞선 서른 개만 적었습니다.', wait: '이름을 불러오는 중입니다.', slow: '이름이 느리게 오고 있습니다. 조금만 기다려 주십시오.', fail: '이름을 불러오지 못했습니다.', again: '다시 불러오기', ring: '년 나이테 열기', pith: '고갱이 열기', born: '년', bce: '기원전 ', rec: 'AI 추천 ', rank: '위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
+  const say = { none: '찾는 이름이 나무에 없어요. 태어난 해를 찾지 못했거나 이번 주에 추천되지 않은 이름이에요.', some: '개를 찾았어요.', more: '개를 찾았어요. 앞선 서른 개만 적었어요.', wait: '이름을 불러오는 중이에요.', slow: '이름이 느리게 오고 있어요. 조금만 기다려 주세요.', fail: '이름을 불러오지 못했어요.', again: '다시 불러오기', ring: '년 나이테 열기', pith: '고갱이 열기', born: '년', bce: '기원전 ', rec: 'AI 추천 ', rank: '위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
   for (const v of Object.values(say)) use('ps', v); for (const k of kinds) use('ps', k); for (const c of cats) use('ps', catName[c]); use('pk', `예: ${eg}${say.again}`);
   const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
-<h1>이름 찾기</h1><p class="lead">이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 <span class="n">${N(model.total)}</span>개가 나무에 서 있습니다. 이름을 넣으면 그 이름이 선 나이테를 찾아 줍니다.</p>
+<h1>이름 찾기</h1><p class="lead">이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 <span class="n">${N(model.total)}</span>개가 나무에 서 있어요. 이름을 넣으면 그 이름이 선 나이테를 찾아 줘요.</p>
 <form id="fq" role="search" action="./" data-ix="names.js" data-src="${SRC}" data-kinds="${esc(kinds.join('|'))}" data-say="${esc(JSON.stringify(say))}" data-y0="${model.Y0}" data-y1="${Y1}"><label for="fi">이름 또는 태어난 해</label><input id="fi" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="예: ${esc(eg)}"><output id="fs" for="fi" aria-live="polite"></output></form>
 <p class="st" id="fl" role="status" aria-live="polite" hidden></p>
 <ol class="rows" id="fr"></ol>
-<noscript><p>이름 찾기는 스크립트가 켜져 있어야 합니다. 아래에서 해나 갈래를 골라 주십시오.</p></noscript>
+<noscript><p>이름 찾기는 스크립트가 켜져 있어야 해요. 아래에서 해나 갈래를 골라 주세요.</p></noscript>
 <h2>해로 찾기</h2>${yearIndex(root, null)}
 <h2>갈래로 찾기</h2>${kindsNav(root, null)}`;
-  const title = `이름 찾기: AI가 추천한 이름 ${N(model.total)}개 | 동갑내기`, desc = `이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 ${N(model.total)}개에서 이름이나 해로 나이테를 찾습니다. ${DESC_TAIL}`;
+  const title = `이름 찾기: AI가 추천한 이름 ${N(model.total)}개 | 동갑내기`, desc = `이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 ${N(model.total)}개에서 이름이나 해로 나이테를 찾아요. ${DESC_TAIL}`;
   const body = `<main data-page="이름 찾기">\n${doc(inner, { cls: 'find', style: 'padding-top:1.25em' })}\n</main>\n${footer(root, { cur: 'find' })}`;
   write('find/index.html', page({ root, pathname: 'find/', title, desc, bg: g0.pal.bg, fg: g0.pal.fg, body, og: 'og.png', css: ['rows', 'kinds', 'yx', 'find'], ld: ldOf(crumbs([['동갑내기', ''], ['이름 찾기', 'find/']])) }));
 }
 function notFound() {
   const root = SITE || '/', hero = Nm.drawLost(mk, urls(root));
-  write('404.html', page({ root, pathname: '404.html', title: '아직 자라지 않은 나이테 | 동갑내기', desc: `찾으시는 페이지가 없습니다. 동갑내기의 나이테는 ${model.Y0}년부터 ${Y1}년까지 있습니다.`, bg: BONE, fg: INK, noindex: true, css: ['yx'], body: `<main data-page="아직 자라지 않은 나이테">\n${h1('아직 자라지 않은 나이테입니다. 찾으시는 페이지가 없습니다.')}${slice(hero.ctx.toString(), hero.h, '아직 자라지 않은 나이테: 찾으시는 페이지가 없습니다', 'lost', BONE)}</main>\n${footer(root, { index: true })}` }));
+  write('404.html', page({ root, pathname: '404.html', title: '아직 자라지 않은 나이테 | 동갑내기', desc: `찾으시는 페이지가 없어요. 동갑내기의 나이테는 ${model.Y0}년부터 ${Y1}년까지 있어요.`, bg: BONE, fg: INK, noindex: true, css: ['yx'], body: `<main data-page="아직 자라지 않은 나이테">\n${h1('아직 자라지 않은 나이테예요. 찾으시는 페이지가 없어요.')}${slice(hero.ctx.toString(), hero.h, '아직 자라지 않은 나이테: 찾으시는 페이지가 없어요', 'lost', BONE)}</main>\n${footer(root, { index: true })}` }));
 }
 
 // a calendar file: each name of the ring that has a full birth date comes back once a year
@@ -812,7 +813,7 @@ function images() {
   for (const kind of model.kinds) { const a = new SvgCtx(mc); Kind.drawKind(a, kind, {}); write(`k/${kind.key}/og.png`, linkPicture(a.toString(), 400, gz(Y1).pal.bg, (ctx) => Kind.drawKind(ctx, kind, {}), 16)); }
   for (let y = model.Y0; y <= Y1; y++) {
     const a = new SvgCtx(mc); Yr.drawHero(a, y, {});
-    write(`y/${y}/og.png`, linkPicture(a.toString(), 440, gz(y).pal.bg, (ctx) => Yr.drawHero(ctx, y, {}), 14, /추천하는 이름|이름이 없습니다/));      // from under the neighbour's label to under the line that says how many names AI still recommends
+    write(`y/${y}/og.png`, linkPicture(a.toString(), 440, gz(y).pal.bg, (ctx) => Yr.drawHero(ctx, y, {}), 14, /추천하는 이름|이름이 없어요/));      // from under the neighbour's label to under the line that says how many names AI still recommends
     write(`y/${y}/card.png`, png(CW * 3, CH * 3, 3, (ctx) => Card.drawCard(ctx, y, { site: SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') + `/y/${y}` : null })));
   }
   // 묻는 카드와 답하는 카드: the picture a tree's link arrives with. One per ring (the sender's year) and one per gap between two rings.
@@ -841,7 +842,7 @@ print(n)
 }
 
 // ---------- 링크가 도착하는 쪽: the small page a tree's short link opens. A chat reads this page's title, line and picture and shows them over the link:
-// to/1998/eomma/ says "엄마 자리가 비어 있습니다" over the picture of the 1998 ring; tie/eomma/24/ says "엄마와 나, 스물네 해" on the way back.
+// to/1998/eomma/ says "엄마 자리가 비어 있어요" over the picture of the 1998 ring; tie/eomma/24/ says "엄마와 나, 스물네 해" on the way back.
 // The page itself hands the visitor on to the first page with the tree in the address. The words come from askCard and tieCard, as the first page's own card does.
 const LINK_PAGES = { ask: 0, tie: 0 };
 function linkPages() {
@@ -851,7 +852,7 @@ function linkPages() {
   };
   const roles = Object.keys(ROLE_KEYS), me = WE_SAY.me, span = Y1 - model.Y0, MID = model.Y0 + span;
   for (let y = model.Y0; y <= Y1; y++) for (const seat of [null, ...roles]) {
-    const A = askCard(seat || ' ', y, WE_SAY);      // a place whose role has no key: 한 자리가 비어 있습니다
+    const A = askCard(seat || ' ', y, WE_SAY);      // a place whose role has no key: 한 자리가 비어 있어요
     stub(A.path, { title: A.title, name: WE_SAY.cardAskT.replace('{t}', A.title).replace('{y}', y), desc: A.desc, og: `to/${y}/og.png`, hash: `#we=_${ROLE_KEYS[me]}.${y}${seat ? `&to=_${ROLE_KEYS[seat]}` : ''}` }); LINK_PAGES.ask++;
   }
   const tie = (other, hub) => { const A = tieCard(other, hub, WE_SAY); stub(A.path, { title: A.title, desc: A.desc, og: `tie/og/${A.gap}.png`, hash: '' }); LINK_PAGES.tie++; };
@@ -900,7 +901,7 @@ for (let y = model.Y0; y <= Y1; y++) { const P = pickOf(y); write(`y/${y}/pick.j
 // the mark as an app's icon (the five rings on bone, with room round them for a round mask), and the manifest that lets a phone keep the site on its home screen
 { const mark = (size) => png(size, size, 1, (ctx) => { const k = size / 180 * 0.86, c = size / 2; ctx.fillStyle = BONE; ctx.fillRect(0, 0, size, size); for (const [r, col] of [[72, PAL[1].bg], [58, PAL[0].bg], [45, PAL[2].bg], [31, PAL[3].bg], [16, PAL[4].bg]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(c, c, r * k, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = PAL[4].bg; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(c, c, 31 * k, 0, Math.PI * 2); ctx.stroke(); });
   write('icon-192.png', mark(192)); write('icon-512.png', mark(512));
-  write('manifest.webmanifest', JSON.stringify({ name: '동갑내기 同甲', short_name: '동갑내기', description: '식구가 링크로 이어 심는 나이테. AI가 추천한 이름 가운데 누가 우리와 동갑인지 봅니다. 출처: GenRank.com', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: NIGHT, theme_color: NIGHT, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }) + '\n'); }
+  write('manifest.webmanifest', JSON.stringify({ name: '동갑내기 同甲', short_name: '동갑내기', description: '식구가 링크로 이어 심는 나이테. AI가 추천한 이름 가운데 누가 우리와 동갑인지 봐요. 출처: GenRank.com', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: NIGHT, theme_color: NIGHT, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }) + '\n'); }
 write('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${RINGS}</svg>`);
 write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}sitemap.xml\n` : ''}`);
 if (SITE) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.filter((f) => f.endsWith('index.html') && !/^(to|tie)\//.test(f)).map((f) => `<url><loc>${esc(SITE + encodeURI(f.replace(/index\.html$/, '')))}</loc><lastmod>${model.week.start}</lastmod></url>`).join('\n')}\n</urlset>\n`);

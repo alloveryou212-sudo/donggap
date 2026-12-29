@@ -137,8 +137,8 @@ export function createName(L, Yr) {
       p.head((v) => big('고갱이', v), [64, 56, 48], 186, true);
       p.rule(210);
       p.head((v) => [[String(Y0 - 1), `${v * 1.3}px N9`, -0.2], ...big('년과 그 전', v)], [27, 24, 21], 252, true);
-      p.mid([TX(`나이테는 ${Y0}년부터 셉니다. 그보다 먼저 태어나`, 12.5, 'SemiBold', -0.25)], 280);
-      p.mid([TX('이번 주에도 AI가 추천하는 이름이 여기 서 있습니다.', 12.5, 'SemiBold', -0.25)], 299);
+      p.mid([TX(`나이테는 ${Y0}년부터 세어요. 그보다 먼저 태어나`, 12.5, 'SemiBold', -0.25)], 280);
+      p.mid([TX('이번 주에도 AI가 추천하는 이름이 여기 서 있어요.', 12.5, 'SemiBold', -0.25)], 299);
       p.rule(320);
       p.mid([TX(first.join(' · ') + (n > first.length ? ` 외 ${N(n - first.length)}` : ''), 13.5, 'Black', -0.3)], 348);
       return p.caps([{ href: U.list, label: `이름 ${N(n)}개`, aria: `고갱이에 선 이름 ${n}개 보기`, solid: true }, { href: U.year?.(Y0), label: `${Y0}년 나이테로` }], 396, bg);
@@ -158,7 +158,7 @@ export function createName(L, Yr) {
       colourKey(ctx, G, 282, fg);      // the five colours, each with its two stems
       row('테의 두께', [tx('그 해에 태어나 AI가 아직 추천하는 이름 수')], 334); row('같은 테', [tx('동갑')], 358);
       p.rule(378);
-      p.head((v) => [...big('이름 ', v), [N(model.total), `${v * 1.3}px N9`, 0], ...big('개를 세웠습니다', v)], [24, 21, 19], 416);
+      p.head((v) => [...big('이름 ', v), [N(model.total), `${v * 1.3}px N9`, 0], ...big('개를 세웠어요', v)], [24, 21, 19], 416);
       return p.caps([{ href: U.text, label: '어떻게 세웠는지 읽기', solid: true }, { href: U.home, label: '첫 화면' }], 464, bg);
     }, U);
   }
@@ -170,10 +170,10 @@ export function createName(L, Yr) {
       L.brandRow(ctx, G, fg, YT + 30, { home: U.home, source: U.source });
       p.small([NUM(Y1 + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  ' + n.ko), TX('  그리고 그 뒤', 11.5, 'Black', -0.2)], 126);
       p.head((v) => big('아직 자라지 않은', v), [38, 34, 30], 176);
-      p.head((v) => big('나이테입니다.', v), [38, 34, 30], 218);
+      p.head((v) => big('나이테예요.', v), [38, 34, 30], 218);
       p.rule(242);
-      p.small([TX('찾으시는 페이지가 없습니다.', 12.5, 'Bold', -0.25)], 270);
-      p.small([TX(`나이테는 ${Y0}년부터 ${Y1}년까지 있습니다.`, 12.5, 'SemiBold', -0.25)], 290);
+      p.small([TX('찾으시는 페이지가 없어요.', 12.5, 'Bold', -0.25)], 270);
+      p.small([TX(`나이테는 ${Y0}년부터 ${Y1}년까지 있어요.`, 12.5, 'SemiBold', -0.25)], 290);
       return p.caps([{ href: U.home, label: '첫 화면으로', solid: true }, { href: U.year?.(Y1), label: `${Y1}년 나이테로` }], 338, bg);
     }, U);
   }

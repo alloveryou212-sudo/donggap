@@ -93,7 +93,7 @@ function kindList(x, kind) {
   const rule = (py) => { x.beginPath(); x.moveTo(0, py); x.lineTo(W, py); x.stroke(); };
   let y = 28 + 34; text(`${kind.k}, 어린 이름부터`, '34px PreBlack', -1.5, P, y);
   y += 12 + 20;
-  const lead = `GenRank ${kind.k} 분야 ${kind.cats}곳에서 태어난 해를 찾은 이름 ${list.length.toLocaleString('en-US')}개입니다. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려갑니다.`;
+  const lead = `GenRank ${kind.k} 분야 ${kind.cats}곳에서 태어난 해를 찾은 이름 ${list.length.toLocaleString('en-US')}개예요. 껍질 쪽 어린 이름에서 고갱이 쪽 오래된 이름으로 내려가요.`;
   x.font = css('15.5px PreSemiBold'); let line = '';
   for (const word of lead.split(' ')) { const tryL = line ? line + ' ' + word : word; if (x.measureText(tryL).width > WW) { text(line, '15.5px PreSemiBold', 0, P, y); y += 25.6; line = word; } else line = tryL; }
   text(line, '15.5px PreSemiBold', 0, P, y);
@@ -127,7 +127,7 @@ function findScreen(x, typed) {
   { x.font = css('12px PreSemiBold'); const d = new Date(model.week.start + 'T00:00:00Z'); text(`출처: GenRank.com · ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 주`, '12px PreSemiBold', 0, W - P, y, 'right'); }
   y += 56; text('이름 찾기', '34px PreBlack', -1.5, P, y);
   y += 34;
-  const lead = `이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 ${model.total.toLocaleString('en-US')}개가 나무에 서 있습니다. 이름을 넣으면 그 이름이 선 나이테를 찾아 줍니다.`;
+  const lead = `이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 ${model.total.toLocaleString('en-US')}개가 나무에 서 있어요. 이름을 넣으면 그 이름이 선 나이테를 찾아 줘요.`;
   x.font = css('14.5px PreSemiBold'); let line = '';
   for (const word of lead.split(' ')) { const tryL = line ? line + ' ' + word : word; if (x.measureText(tryL).width > WW) { text(line, '14.5px PreSemiBold', 0, P, y); y += 24; line = word; } else line = tryL; }
   text(line, '14.5px PreSemiBold', 0, P, y);
@@ -135,7 +135,7 @@ function findScreen(x, typed) {
   y += 34; if (typed) { const w = text(typed, '25px PreBlack', -1, P, y); x.fillStyle = fg; x.fillRect(P + w + 3, y - 22, 2, 27); } else { x.globalAlpha = 0.45; text('예: ' + FIND_NAME.n, '25px PreBlack', -1, P, y); x.globalAlpha = 1; }
   y += 12; rule(y, P, W - P, 3);
   if (typed.length >= 2) {
-    y += 24; text('1개를 찾았습니다.', '11.5px PreSemiBold', 0, P, y);
+    y += 24; text('1개를 찾았어요.', '11.5px PreSemiBold', 0, P, y);
     y += 16; rule(y);
     y += 38; text(FIND_NAME.n, '25px PreBlack', -1, P, y);
     y += 22; text(`${FIND_NAME.y}년 · ${FIND_NAME.k} · GenRank에서 보기 ↗`, '12px PreSemiBold', 0, P, y);
@@ -165,10 +165,10 @@ const END = (() => {
   const t = T(x, G, fg);
   t([['同甲', '58px SerifBlack', -1.5], ['  동갑내기', '33px PreBlack', -1.2]], 262, M - 1, { free: true });
   t([['식구가 링크로 이어 심는 나이테.', '19px PreBlack', -0.8]], 310, M - 1);
-  t([['AI가 이번 주에 추천한 이름이 그 위에 섭니다.', '19px PreBlack', -0.8]], 336, M - 1);
+  t([['AI가 이번 주에 추천한 이름이 그 위에 서요.', '19px PreBlack', -0.8]], 336, M - 1);
   arcLine(x, G, 358, 0, W, fg, 1.1);
   t([TX('출처: GenRank.com  ·  ', 12.5, 'Bold'), ...L.weekSegs()], 382, M, { free: true });
-  t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 짓습니다', 12.5, 'Bold')], 402, M, { free: true });
+  t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 지어요', 12.5, 'Bold')], 402, M, { free: true });
   t([TX('태어난 해: Wikidata, 위키백과, 공개 자료', 12.5, 'Bold')], 422, M, { free: true });
   if (URL_TEXT) t([[URL_TEXT.replace(/^https?:\/\//, '').replace(/\/$/, ''), '15px PreBlack', -0.2]], 454, M, { free: true });
   return c;
@@ -184,13 +184,13 @@ const goTap = { x: 299, y: HOMES[0].G.yAt(HOMES[0].G.rApex(315), 299) };
 const T_ = { type: 1.3, tapGo: 3.05, toYear: 3.4, hero: 3.75, scroll: 6.4, names: 12.4, tapRay: 13.0, toRay: NX ? 12.4 + NS.end : 13.35, ray: 13.9 + D, rayEnd: 18.0 + D, back: 18.4 + D, tapDown1: 19.3 + D, slide1: 19.55 + D, toRead: 21.3 + D, read: 21.7 + D, readEnd: 25.6 + D, toKind: 26.0 + D, kindEnd: 29.6 + D, toFind: 30.0 + D, findType: 30.9 + D, findEnd: 34.0 + D, toCard: 34.4 + D, cardEnd: 37.6 + D, toEnd: 38.0 + D, end: 41.4 + D };
 const CAPTIONS_YEAR = [
   [0.2, T_.toYear, '몇 년생인지 넣으면'],
-  [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열립니다'],
+  [T_.hero, T_.scroll + 0.6, '그 해의 나이테가 열려요'],
   [T_.scroll + 0.9, T_.scroll + 3.6, '같은 나이테에 선 이름이 동갑'],
   [T_.scroll + 3.9, NX ? T_.names + 0.4 : T_.tapRay, '이름과 순위는 GenRank.com API의 이번 주 응답'],
   ...(NX ? [[T_.names + 0.9, T_.names + NS.ci - 0.4, '생일 전날 밤, 동갑 하나를 뽑아 카드에'], [T_.names + NS.ci - 0.1, T_.toRay, '다른 해를 넣으면 몇 해 차이인지, 띠동갑인지']] : []),
   [T_.ray, T_.rayEnd, '열두 해 건너 띠동갑, 예순 해 건너 환갑'],
   [T_.back + 0.3, T_.toRead, '아래 나이테를 누르면 한 해씩 안쪽으로'],
-  [T_.read, T_.readEnd, 'AI의 추천에도 나이가 있습니다'],
+  [T_.read, T_.readEnd, 'AI의 추천에도 나이가 있어요'],
   [T_.toKind + 0.4, T_.kindEnd, `갈래마다 어린 이름부터 한 줄로`],
   [T_.toFind + 0.3, T_.findEnd, '이름을 넣으면 그 이름이 선 나이테로'],
   [T_.toCard + 0.4, T_.cardEnd, '내 나이테는 카드 한 장으로'],
@@ -331,18 +331,18 @@ const SHIFT = WE ? WE.t.end - T_.hero : 0, END_T = T_.end + SHIFT;
 const screenAt = (t) => (WE && t < WE.t.end ? treeAt(t) : yearAt(t - SHIFT));
 const CAPTIONS = WE ? [
   [0.25, 3.9, '식구가 링크로 이어 심는 나이테'],
-  [4.2, 7.1, '태어난 해를 넣으면 내 나이테가 켜집니다'],
-  [7.4, 9.9, '엄마 자리를 비워 링크로 보냅니다'],
-  [10.5, WE.t.bType - 0.1, '엄마의 휴대폰, 엄마 자리가 비어 있습니다'],
+  [4.2, 7.1, '태어난 해를 넣으면 내 나이테가 켜져요'],
+  [7.4, 9.9, '엄마 자리를 비워 링크로 보내요'],
+  [10.5, WE.t.bType - 0.1, '엄마의 휴대폰, 엄마 자리가 비어 있어요'],
   [WE.t.bType + 0.1, WE.lit.b - 0.1, '엄마가 태어난 해를 넣는 순간'],
-  [WE.lit.b + 0.1, WE.t.toRows - 0.2, '빛이 번져 두 나이테가 이어집니다'],
-  [WE.t.toRows + 0.1, WE.t.toA - 0.1, '두 사람의 한 줄을 읽고, 나무를 돌려보냅니다'],
-  [WE.t.a + 0.1, WE.t.p3 - 0.2, '돌아온 링크를 열면 내 나무에도 켜집니다'],
+  [WE.lit.b + 0.1, WE.t.toRows - 0.2, '빛이 번져 두 나이테가 이어져요'],
+  [WE.t.toRows + 0.1, WE.t.toA - 0.1, '두 사람의 한 줄을 읽고, 나무를 돌려보내요'],
+  [WE.t.a + 0.1, WE.t.p3 - 0.2, '돌아온 링크를 열면 내 나무에도 켜져요'],
   [WE.t.p3 + 0.1, WE.t.toFinds - 0.2, '식구를 한 명씩 더 올리면'],
-  [WE.t.toFinds + 0.1, WE.t.toQuiz - 0.2, '환갑, 띠동갑, 같은 간지를 찾아 줍니다'],
+  [WE.t.toFinds + 0.1, WE.t.toQuiz - 0.2, '환갑, 띠동갑, 같은 간지를 찾아 줘요'],
   [WE.t.toQuiz + 0.1, WE.t.toTree - 0.2, '날마다 한 문제, 이 이름은 몇 년생일까요'],
-  [WE.t.toTree + 0.1, WE.t.toList - 0.2, '오늘의 이름도 점선 나이테로 나무에 섭니다'],
-  [WE.t.toList + 0.2, WE.t.end + (T_.scroll + 0.6 - T_.hero), '나이테를 열면 그 해에 태어난 이름이 섭니다'],
+  [WE.t.toTree + 0.1, WE.t.toList - 0.2, '오늘의 이름도 점선 나이테로 나무에 서요'],
+  [WE.t.toList + 0.2, WE.t.end + (T_.scroll + 0.6 - T_.hero), '나이테를 열면 그 해에 태어난 이름이 서요'],
   ...CAPTIONS_YEAR.slice(2).map(([a, b, text]) => [a + SHIFT, b + SHIFT, text]),
 ] : CAPTIONS_YEAR;
 

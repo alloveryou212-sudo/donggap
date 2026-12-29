@@ -52,8 +52,8 @@ export function createRay(L) {
     L.brandRow(ctx, G, fg, yT + 30, { home: U.home, source: U.source });
     const line = (segs, y, x) => (narrow ? t(segs, y, W / 2, { align: 'center' }) : t(segs, y, x));
     line([[`열두 해마다 같은 ${g.animal}띠,`, '27px PreBlack', -1.15]], yT + 80, M);
-    line([['예순 해면 색도 돌아옵니다.', '27px PreBlack', -1.15]], yT + 113, M);
-    line([sm('열두 해씩 다섯 번 건너면 다섯 색을 다 돌아 처음 색입니다. 그게 '), sm('환갑', 'Black'), HJ(' 還甲', 12.5), sm('.')], yT + 138, M);
+    line([['예순 해면 색도 돌아와요.', '27px PreBlack', -1.15]], yT + 113, M);
+    line([sm('열두 해씩 다섯 번 건너면 다섯 색을 다 돌아 처음 색이에요. 그게 '), sm('환갑', 'Black'), HJ(' 還甲', 12.5), sm('.')], yT + 138, M);
     grainLine(ctx, G, yT + 154, fg, 1.1);
     const mine = [[String(year), '40px N9', 0.4], [' ', '8px PreBlack'], [g.stem + g.branch, '27px SerifBlack', 0.2]], mark = [['  ', '10px PreBlack'], ['이 나이테', '15px PreBlack', -0.5]];
     const when = year + 60 < Y1 ? '환갑은 지난 ' : year + 60 === Y1 ? '환갑은 올해, ' : '환갑은 ';

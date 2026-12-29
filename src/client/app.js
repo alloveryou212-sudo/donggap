@@ -48,7 +48,7 @@ if (yi) {
   const LATE_MS = 2200;      // how long a year that has not grown stays on show, with the line that says so
   const input = document.createElement('input');
   Object.assign(input, { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', className: 'yi-input', value: '' });
-  input.setAttribute('aria-label', '태어난 해 네 자리. 네 자리를 넣으면 바로 열립니다');
+  input.setAttribute('aria-label', '태어난 해 네 자리. 네 자리를 넣으면 바로 열려요');
   input.setAttribute('enterkeyhint', 'go');
   screen.insertBefore(input, svg);      // ahead of the drawing in the page, so the Tab key reaches the field before the capsule beside it
   const told = document.createElement('p'); told.className = 'vh'; told.setAttribute('role', 'status'); screen.insertBefore(told, svg);      // there from the start and empty: a reader announces what is put into it later

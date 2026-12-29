@@ -38,19 +38,19 @@ export function createReading(L) {
     t([md('나이테 읽기', 'Black')], yT + 62, M);
     t([sm('이번 주에 자른 단면')], yT + 62, W - M, { align: 'right' });
     t([['AI가 추천한 이름의 절반은', '28px PreBlack', -1.2]], yT + 104, M);
-    t([[String(all), '37px N9', 0.4], AIR(5), ['년 이후에 태어났습니다.', '28px PreBlack', -1.2]], yT + 140, M);
-    t([md('태어난 해를 찾은 '), N(model.total), md('개 기준입니다.')], yT + 168, M);
+    t([[String(all), '37px N9', 0.4], AIR(5), ['년 이후에 태어났어요.', '28px PreBlack', -1.2]], yT + 140, M);
+    t([md('태어난 해를 찾은 '), N(model.total), md('개 기준이에요.')], yT + 168, M);
     const lost = U.undated ?? model.undated;      // names of this week whose year was not found
-    if (lost > 0) t([md('찾지 못한 '), N(lost), md('개는 세우지 못했습니다.')], yT + 186, M);
-    t([md(`이름이 많은 ${numCount(top.length)} 갈래와 전체의 `), md('중간 나이테', 'Black'), md('를 넓혀 두었습니다.')], yT + 208 + dy, M);
-    t([md('사이의 나이테는 제 두께의 비례 그대로입니다.')], yT + 226 + dy, M);
+    if (lost > 0) t([md('찾지 못한 '), N(lost), md('개는 세우지 못했어요.')], yT + 186, M);
+    t([md(`이름이 많은 ${numCount(top.length)} 갈래와 전체의 `), md('중간 나이테', 'Black'), md('를 넓혀 두었어요.')], yT + 208 + dy, M);
+    t([md('사이의 나이테는 제 두께의 비례 그대로예요.')], yT + 226 + dy, M);
     grainLine(ctx, G, yT + 242 + dy, fg, 1.1);
     t([sm('넓힌 나이테', 'Black'), sm('  갈래 · 중간 해 · 올해 나이')], yT + 264 + dy, M);
     t([sm('나이테의 색은 그 해의 천간')], yT + 264 + dy, W - M, { align: 'right' });
     colourKey(ctx, G, yT + 287 + dy, fg);
     for (const y of [...ys].reverse()) {      // from the bark inward, the order the eye and the Tab key take
       const ms = marks[y], n = gz(y), [r0, r1] = G.edge[y], c = n.pal.fg, p = plans[y], labels = ms.map((m) => m.label).join(' · '), href = ms.find((m) => m.href)?.href || U.year?.(y);
-      link(ctx, href, { label: `${labels}: 중간 해 ${y}년 ${n.ko}년, 올해 ${ageWord(year - y)}. 이름의 절반은 이 해까지, 절반은 이 해부터 태어났습니다` }, () => {
+      link(ctx, href, { label: `${labels}: 중간 해 ${y}년 ${n.ko}년, 올해 ${ageWord(year - y)}. 이름의 절반은 이 해까지, 절반은 이 해부터 태어났어요` }, () => {
         if (p.mode === 'left') put(ctx, G, p.segs, p.r, M, c); else if (p.mode === 'flat') flat(ctx, p.segs, G.cx, G.cy - p.r, c); else arcRun(ctx, p.segs, G.cx, G.cy, p.r, 0, c, { phi: -runWidth(ctx, p.segs) / (2 * p.r) });
         if (href) hitArc(ctx, G, (r0 + r1) / 2, -LIM, LIM, r1 - r0);
       });

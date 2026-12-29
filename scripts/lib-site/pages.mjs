@@ -14,18 +14,18 @@ const N = (n) => Number(n).toLocaleString('en-US'), BRAND = ' | 동갑내기';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const PAGE_KINDS = {
-  // line: 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.
+  // line: 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
   home: ({ line, total, tail }) => ({ pathname: '', og: 'og.png',
     title: '동갑내기 同甲: 식구가 이어 심는 나이테, 우리와 동갑인 AI 추천 이름',
-    desc: `내 나이테를 켜고 엄마 자리를 비워 링크로 보내면, 엄마가 제 해를 넣는 순간 두 나이테가 이어지고 "${line}" 같은 한 줄이 나옵니다. 이번 주에 AI가 추천한 이름 ${N(total)}개 가운데 누가 우리와 동갑이고 몇 개가 우리보다 어린지도 함께 보입니다. ${tail}` }),
+    desc: `내 나이테를 켜고 엄마 자리를 비워 링크로 보내면, 엄마가 제 해를 넣는 순간 두 나이테가 이어지고 "${line}" 같은 한 줄이 나와요. 이번 주에 AI가 추천한 이름 ${N(total)}개 가운데 누가 우리와 동갑이고 몇 개가 우리보다 어린지도 함께 보여요. ${tail}` }),
   year: ({ year, g, names, tail }) => { const k = names.length; return { pathname: `y/${year}/`, og: `y/${year}/og.png`,
     title: k ? `${year}년생 ${g.animal}띠와 동갑인 이름 ${N(k)}개: ${g.ko}년${BRAND}` : `${year}년 ${g.ko}년, ${g.el.adj} ${g.animal}의 해${BRAND}`,
-    desc: k ? `${year}년(${g.ko}년, ${g.el.adj} ${g.animal}의 해)에 태어나 이번 주에도 AI가 추천하는 이름 ${N(k)}개: ${names.slice(0, 4).map((x) => x.n).join(', ')}${k > 4 ? ' 외' : ''}. 같은 나이테에 선 이름이 동갑입니다. ${tail}`
-      : `${year}년(${g.ko}년), ${g.el.adj} ${g.animal}의 해. 이 해에 태어나 이번 주에 AI가 추천하는 이름은 없습니다. ${tail}` }; },
+    desc: k ? `${year}년(${g.ko}년, ${g.el.adj} ${g.animal}의 해)에 태어나 이번 주에도 AI가 추천하는 이름 ${N(k)}개: ${names.slice(0, 4).map((x) => x.n).join(', ')}${k > 4 ? ' 외' : ''}. 같은 나이테에 선 이름이 동갑이에요. ${tail}`
+      : `${year}년(${g.ko}년), ${g.el.adj} ${g.animal}의 해. 이 해에 태어나 이번 주에 AI가 추천하는 이름은 없어요. ${tail}` }; },
   // oldest: { n, when }; youngest: { y, k } or null
   kind: ({ key, k, count, median, oldest, youngest, tail }) => ({ pathname: `k/${key}/`, og: `k/${key}/og.png`,
-    title: `${k}의 나이: 이름의 절반은 ${median}년 이후에 태어났습니다${BRAND}`,
-    desc: `AI가 이번 주에 추천한 ${k} 이름 ${N(count)}개를 나이순으로 세웠습니다. 중간 나이테는 ${median}년, 가장 오래된 이름은 ${oldest.n}(${oldest.when})${youngest ? `, 가장 어린 나이테는 ${youngest.y}년(이름 ${N(youngest.k)}개)` : ''}입니다. ${tail}` }),
+    title: `${k}의 나이: 이름의 절반은 ${median}년 이후에 태어났어요${BRAND}`,
+    desc: `AI가 이번 주에 추천한 ${k} 이름 ${N(count)}개를 나이순으로 세웠어요. 중간 나이테 ${median}년, 가장 오래된 이름 ${oldest.n}(${oldest.when})${youngest ? `, 가장 어린 나이테 ${youngest.y}년(이름 ${N(youngest.k)}개)` : ''}. ${tail}` }),
   // born: '1972년생, 임자년 쥐띠'; when: '1972년 개봉'; mates: the names on the same ring
   name: ({ id, n, born, when, cat, r, mates, onRing, tail }) => ({ pathname: `n/${id}/`,
     title: `${n}: ${born}${BRAND}`,

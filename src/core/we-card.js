@@ -1,5 +1,5 @@
 // The pictures a tree's link arrives with (1200 by 630, the size a chat shows above a link's title).
-// 묻는 카드 (drawAsk): the sender's ring lit on the night tree, a dotted place beside it; the chat writes "엄마 자리가 비어 있습니다" under it.
+// 묻는 카드 (drawAsk): the sender's ring lit on the night tree, a dotted place beside it; the chat writes "엄마 자리가 비어 있어요" under it.
 // 답하는 카드 (drawTie): the two rings a returned tree joined, with every year between them; the chat writes "엄마와 나, 스물네 해" under it.
 // Drawn through a Canvas 2D context: the build writes them as files (to/1998/og.png, tie/24/og.png), and the first page
 // draws the very same picture on a canvas before the link is sent, so the sender sees what will arrive.

@@ -52,7 +52,7 @@ export function createCard(L) {
     }
     if (!list.length) {      // an empty ring says so the way its page does: the small line, then the sentence's end in the size a name would have
       setL([TX('이 해에 태어나 AI가 아직 추천하는', 11.5, 'Bold', -0.2)], yHead);
-      setL([['이름이 없습니다.', '26px PreBlack', -1.1]], 369);
+      setL([['이름이 없어요.', '26px PreBlack', -1.1]], 369);
     } else setL([TX('같은 나이테에 서서 AI가 아직 추천하는 이름', 11.5, 'Bold', -0.2)], yHead);
     let y = 369, n = 0;
     const room = CW - 2 * CM - 8, fit = (s) => { let c = Array.from(s); while (c.length > 3 && runWidth(ctx, [[c.join(''), '19px PreBlack', -0.75]]) > room) c = [...c.slice(0, -2), '…']; return c.join(''); };

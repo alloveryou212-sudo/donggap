@@ -102,7 +102,7 @@ function mount(el) {
     const yr = fill(document.createElement('b'), `${p.y}년 ${g.stem}${g.branch} · ${g.animal}띠`); yr.className = 'nm';
     const mt = document.createElement('span'); mt.className = 'mt';
     if (k) { mt.append(tpl(say.sameOf, { who: wa(p.who) }) + ' '); tops.forEach(([n, id, kind], j) => { if (j) mt.append(' · '); if (kind) mt.append(kind + ' '); const a = document.createElement('a'); a.setAttribute('href', `${root}n/${id}/`); a.textContent = n; mt.append(a); }); if (k > tops.length) mt.append(fill(document.createElement('span'), tpl(say.more, { n: k - tops.length }))); } else mt.append(say.none);      // 엄마와 동갑인 이름: 영화 싸이코
-    const hub = people.find((x) => x.who === say.me) || people[0], tie = hub && hub !== p ? fill(document.createElement('span'), tieOf(p, hub, say)) : null; if (tie) tie.className = 'tie';      // 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.
+    const hub = people.find((x) => x.who === say.me) || people[0], tie = hub && hub !== p ? fill(document.createElement('span'), tieOf(p, hub, say)) : null; if (tie) tie.className = 'tie';      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
     if (chg) mt.append(fill(document.createElement('span'), ' · ' + tpl(say.week, { a: chg[0], b: chg[1] })));
     const ac = document.createElement('span'); ac.className = 'ac';
     const open = document.createElement('a'); open.className = 'cap'; open.setAttribute('href', `${root}y/${p.y}/`); open.setAttribute('aria-label', tpl(say.openAll, { y: p.y })); open.textContent = say.open;
@@ -163,7 +163,7 @@ function mount(el) {
     if (waiting()) { put(head, tpl(say.seatH, { who: seat })); put(sub, tpl(say.seatS, { who: seat })); }      // a place is kept: the page asks for that ring before anything else
     else if (!n) { put(head, say.h0); put(sub, ex ? say.exb : say.s0); }
     else if (pair && pair.p.j) { const g = gz(pair.p.y); put(head, tpl(say.h1, { y: pair.p.y, adj: g.el.adj, animal: g.animal })); put(sub, tpl(say.s1j, { who: pair.p.who })); }      // the new ring opens; the light is on its way
-    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, ageSay(lp, D, say)); }      // AI가 추천한 이름 4,183개 가운데 3,201개가 나보다 어립니다.
+    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, ageSay(lp, D, say)); }      // AI가 추천한 이름 4,183개 가운데 3,201개가 나보다 어려요.
     else if (n === 2) { put(head, tieHead(people[0], people[1], say)); put(sub, tieOf(people[0], people[1], say)); }      // two rings: the line about the two
     else { put(head, say.h2); put(sub, pair ? tieOf(pair.p, pair.to, say) : tpl(say.s2, { n })); }
     el.dataset.tie = pair && !pair.p.j ? '1' : '';
