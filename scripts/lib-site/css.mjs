@@ -145,7 +145,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we .we-card .we-cu{padding-top:.36em;padding-bottom:.95em;font-size:12px;line-height:1.4;opacity:.56;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .we .we-send .we-or{margin:.85em 0 0}
 .cap.go{background:var(--f);color:var(--b);border-color:var(--f)}button.cap.go:active{background:none;color:inherit;border-color:currentColor}
-.we-send .cap.go{flex:1 1 100%;min-height:3em;padding:.66em 1.2em .7em;font-size:1em;text-align:center;white-space:normal}
+.we-send .cap.go{flex:1 1 100%;min-height:max(3.2em,50px);padding:.66em 1.2em .7em;font-size:1em;text-align:center;white-space:normal}
 .we-how{margin:1.6em 0 0;padding:1em 0 0;border-top:var(--ln) solid rgba(242,238,228,.36)}.we-how h3{font-weight:900;font-size:1em;margin:0 0 .45em}.we-how p{margin:0 0 .6em;line-height:1.65}.we-how .small{opacity:.8}
 .w .we-priv{margin:1.6em 0 0;opacity:.72}.we .st{font-weight:900}
 .we{overflow:hidden}@supports (overflow:clip){.we{overflow:visible;overflow-x:clip}}
