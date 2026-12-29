@@ -40,11 +40,11 @@ export const gapWords = (d, same) => (d === 0 ? same : d <= 99 ? `${count(d)} �
 export const momentSay = (M, say) => (!M ? say.dayNone : M.left > 1 ? tpl(say.day, { name: (M.show ? tpl(say.dayDate, M) : M.name) + ga(M.name).slice(M.name.length), n: M.left, why: M.why }) : M.left === 1 ? tpl(say.dayEve, M) : M.left === 0 ? tpl(say.dayOn, M) : M.why);
 // What a chat writes under a tree's link, and the short address that says it. The build writes these same words into the page each address opens.
 // 묻는 카드: seat is the place kept empty, y the year of the ring the tree began with. say.seatH: '{who} 자리가 비어 있습니다'
-export function askCard(seat, y, say) { const k = ROLE_KEYS[seat]; return { path: `to/${y}/${k ? k + '/' : ''}`, title: k ? tpl(say.seatH, { who: seat }) : say.cardAsk0, desc: tpl(say.cardAskD, { y }) }; }
+export function askCard(seat, y, say) { const k = ROLE_KEYS[seat]; return { path: `to/${y}/${k ? k + '/' : ''}`, title: k ? tpl(say.seatH, { who: seat }) : say.cardAsk0, desc: tpl(say.cardAskD, { y, seat: k ? tpl(say.seat, { who: seat }) : say.cardSeat }) }; }
 // 답하는 카드: other is the one who came on, hub the ring they joined. A role without a key is not named: 두 나이테, 스물네 해
 export function tieCard(other, hub, say) {
   const d = hub.y - other.y, k = hub.who === say.me && other.who !== say.me ? ROLE_KEYS[other.who] : null;
-  return k ? { path: `tie/${k}/${gapSeg(d)}/`, title: tieHead(other, hub, say), desc: tieOf(other, hub, say), gap: Math.abs(d) } : { path: `tie/x/${Math.abs(d)}/`, title: tpl(say.cardTieX, { gap: gapWords(Math.abs(d), say.same) }), desc: say.backText, gap: Math.abs(d) };
+  return k ? { path: `tie/${k}/${gapSeg(d)}/`, title: tieHead(other, hub, say), desc: tieOf(other, hub, say), gap: Math.abs(d) } : { path: `tie/x/${Math.abs(d)}/`, title: tpl(say.cardTieX, { gap: gapWords(Math.abs(d), say.same) }), desc: d ? tpl(say.cardTieXD, { gap: gapWords(Math.abs(d), say.same) }) : say.cardTieXD0, gap: Math.abs(d) };
 }
 // The day a tree is good to send before. days: [{ on: 'MM-DD' (every year) or 'YYYY-MM-DD' (that year only), name, lead: days before it is named, tail: days after, why }]
 // Returns the nearest such day whose window holds `iso` (today), with how many days are left (0 on the day, negative after), or null.

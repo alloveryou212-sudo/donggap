@@ -55,7 +55,7 @@ function arm(ctx, o, r, t) {
 // A person with probe: true is the ring the needle was set down on: a dark band between two lines in the ring's colour, with the year and its names.
 // 이어 심는 나무: spans: [[year, year]] the years the people on the tree stand across, whose rings stay softly in their colours; fronts: [{ f, al }] a light running
 // along the rings from a new ring to the ring it joins (f: a year, may lie between two); pulse: [{ y, a }] a ring the light has just reached;
-// seat: { a, b, al, label } a place kept for a ring that is not on the tree yet: a dotted band over the years it may still be (one dotted ring when a = b).
+// seat: { a, b, al, label, bold } a place kept for a ring that is not on the tree yet: a dotted band over the years it may still be (one dotted ring when a = b).
 export function drawWe(ctx, o) {
   const { cx, cy, R, Y0, Y1 } = o, G = ringsOf(o), col = Math.max(0, Math.min(1, o.colour || 0));
   ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, o.W, o.H);
@@ -160,11 +160,13 @@ export function drawWe(ctx, o) {
     ctx.save();
     if (!one && b - a <= 12) for (let y = a; y <= b; y++) { if (G.open[y]) continue; const g = gz(y); ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = g.e === 4 ? BONE : g.pal.bg; ctx.globalAlpha = al * (g.e === 4 ? 0.28 : 0.66); ctx.lineWidth = G.top[y] - G.bot[y] + 0.35; ctx.stroke(); }      // ten years it may be: each in its colour
     else if (!one) { ctx.beginPath(); ctx.arc(cx, cy, (r0 + r1) / 2, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = 0.045 * al; ctx.lineWidth = r1 - r0; ctx.stroke(); }
-    if (ctx.setLineDash) ctx.setLineDash([2.2, 3.2]);
-    for (const q of one ? [(r0 + r1) / 2] : [r0, r1]) { if (q < 3) continue; ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = 0.85 * al; ctx.lineWidth = 1; ctx.stroke(); }
+    const bold = !!o.seat.bold;      // on a picture a chat shows small, the kept place is drawn heavier: it is what the picture is about
+    if (bold && one) for (const [more, a2] of [[9, 0.05], [5, 0.09]]) { ctx.beginPath(); ctx.arc(cx, cy, (r0 + r1) / 2, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = a2 * al; ctx.lineWidth = 1.9 + more; ctx.stroke(); }
+    if (ctx.setLineDash) ctx.setLineDash(bold ? [4.6, 3.6] : [2.2, 3.2]);
+    for (const q of one ? [(r0 + r1) / 2] : [r0, r1]) { if (q < 3) continue; ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = (bold ? 0.96 : 0.85) * al; ctx.lineWidth = bold ? 1.9 : 1; ctx.stroke(); }
     ctx.restore();
     if (o.seat.label && o.text !== false) {
-      const q = 10, cap = q * 0.73, segs = [[o.seat.label, `${q}px PreBlack`, 0]], inside = r1 - r0 >= cap + 8, rb = inside ? r1 - cap - 4 : r1 + 5 + cap > R - 3 ? r0 - cap - 5 : r1 + 5;
+      const q = bold ? 12.5 : 10, cap = q * 0.73, segs = [[o.seat.label, `${q}px PreBlack`, 0]], inside = r1 - r0 >= cap + 8, rb = inside ? r1 - cap - 4 : r1 + 5 + cap > R - 3 ? r0 - cap - 5 : r1 + 5;
       const busy = opened.some((y) => rb + cap + 2 > G.bot[y] && rb - 2 < G.top[y]);      // the label does not write across somebody's ring
       if (rb > 24 && !busy) { ctx.save(); ctx.globalAlpha = al; arcRun(ctx, segs, cx, cy, rb, 0, BONE, { phi: -runWidth(ctx, segs) / (2 * rb) }); ctx.restore(); }
     }

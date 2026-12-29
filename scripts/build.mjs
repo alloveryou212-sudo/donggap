@@ -346,9 +346,9 @@ const WE_SAY = {
   full: '한 나무에는 {n}명까지 설 수 있습니다. 한 명을 내리면 다시 올릴 수 있습니다.', need: '태어난 해 네 자리를 넣어 주십시오.', old: '이 나무는 {y0}년부터 자랍니다. 그보다 앞선 해는 넣을 수 없습니다.', young: '{y1}년까지 넣을 수 있습니다. 그 뒤의 나이테는 아직 자라지 않았습니다.',
   // the card a link arrives as (a chat writes the title and the line under the picture), and the days a tree is good to send before
   cardAskH: '{who}에게 이렇게 도착합니다', cardBackH: '보낸 사람에게 이렇게 돌아갑니다', cardBackS: '받은 사람이 열면 그 기기의 나무에 새 나이테가 켜집니다.',
-  cardAsk0: '한 자리가 비어 있습니다', cardAskD: '{y}년 나이테가 켜진 나무입니다. 태어난 해를 넣으면 두 나이테가 이어집니다.',
+  cardAsk0: '한 자리가 비어 있습니다', cardAskD: '{y}년 나이테가 켜진 나무입니다. {seat}에 태어난 해를 넣으면 두 나이테가 이어집니다.', cardAskT: '{t}: {y}년 나이테 옆',
   cardAskL1: '나이테가 켜져 있습니다', cardAskL2: '옆에 한 자리가 비어 있습니다', cardSeat: '빈자리',
-  cardTieX: '두 나이테, {gap}', cardTieL1: '두 나이테가 이어졌습니다', cardTieL0: '같은 나이테에 섰습니다', cardTieL2: '그 사이에 나이테 {n}개',
+  cardTieX: '두 나이테, {gap}', cardTieXD: '{gap}를 사이에 둔 두 나이테가 이어졌습니다. 열면 우리 나무에 새 나이테가 켜집니다.', cardTieXD0: '두 사람이 같은 나이테에 섰습니다. 열면 우리 나무에 새 나이테가 켜집니다.', cardTieL1: '두 나이테가 이어졌습니다', cardTieL0: '같은 나이테에 섰습니다', cardTieL2: '그 사이에 나이테 {n}개',
   cardAltA: '링크와 함께 도착할 그림: {y}년 나이테가 켜진 밤의 나무와 그 옆의 빈자리', cardAltB: '링크와 함께 돌아갈 그림: {t}',
   day: '{name} {n}일 남았습니다. {why}', dayDate: '{name}({m}월 {d}일)', dayEve: '내일은 {name}입니다. {why}', dayOn: '오늘은 {name}입니다. {why}', dayNone: '생신이나 명절을 앞두고 보내기 좋습니다.',
   shareTitle: '우리 나이테', shareText: '우리 {n}명을 한 나무의 나이테에 세웠습니다.', copied: '링크를 복사했습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', sent: '보냈습니다. 받은 사람이 열면 이 나무가 그대로 보입니다.', link: '이 주소를 복사해 보내십시오. {url}',
@@ -401,7 +401,7 @@ function weBlock(root, chg) {
   // the card a link arrives as: its picture's words (drawn on a canvas), the title and line a chat writes under it, and the line that names the day
   { const roles = Object.keys(ROLE_KEYS).join('');
     use('pk', [WE_BRAND[0], '년', WE_SAY.cardAskL1, WE_SAY.cardTieL1, WE_SAY.cardTieL0, WE_SAY.cardSeat, WE_SAY.same, '0123456789', roles, WE_SAY.cardAskH, WE_SAY.cardBackH, WE_SAY.cardAsk0, WE_SAY.cardTieX, WE_SAY.shareTitle].join(''));
-    use('ps', [WE_SAY.cardAskL2, WE_SAY.cardTieL2, WE_SRC(), '0123456789', roles, '와과이가은는', WE_SAY.cardAskD, WE_SAY.cardBackS, WE_SAY.backText, WE_SAY.shareText, WE_SAY.day, WE_SAY.dayDate, WE_SAY.dayEve, WE_SAY.dayOn, WE_SAY.dayNone, WE_DAYS.map((d) => d.name + d.why).join(''), '월일()', SITE_HOST || arg('share-site', '') || 'abcdefghijklmnopqrstuvwxyz0123456789.-:'].join(''));
+    use('ps', [WE_SAY.cardAskL2, WE_SAY.cardTieL2, WE_SRC(), '0123456789', roles, '와과이가은는', WE_SAY.cardAskD, WE_SAY.cardTieXD, WE_SAY.cardTieXD0, WE_SAY.seat, WE_SAY.cardSeat, WE_SAY.cardBackS, WE_SAY.backText, WE_SAY.shareText, WE_SAY.day, WE_SAY.dayDate, WE_SAY.dayEve, WE_SAY.dayOn, WE_SAY.dayNone, WE_DAYS.map((d) => d.name + d.why).join(''), '월일()', SITE_HOST || arg('share-site', '') || 'abcdefghijklmnopqrstuvwxyz0123456789.-:'].join(''));
     use('sb', WE_BRAND[1]); }
   for (const y of Object.keys(top)) for (const [n] of top[y]) { use('pk', n); use('ps', n); }      // the names the needle reads, on the ring and under the heading
   use('ps', [ANIMALS.join(''), ELEMENTS.map((e) => e.color).join(''), STEMS_KO, BRANCHES_KO, WE_ROLES.join(''), '와과은는,호칭'].join(''));
@@ -427,7 +427,7 @@ function weBlock(root, chg) {
 <p class="small we-hint" id="wei">${WE_SAY.phint}</p>
 <p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <div class="we-send" id="wgo" hidden><p class="we-sh"><b id="wsh">${WE_SAY.cardAskH.replace('{who}', seatWho)}</b><span id="wsw">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p>
-<div class="we-card"><canvas id="wsc" width="${CARD_W}" height="${CARD_H}" role="img" aria-label="${esc(WE_SAY.cardAltA.replace('{y}', hub.y))}"></canvas><p class="we-ct"><b id="wst">${WE_SAY.seatH.replace('{who}', seatWho)}</b></p><p class="we-cd" id="wsd">${marked(WE_SAY.cardAskD.replace('{y}', hub.y))}</p><p class="we-cu" id="wsu">${esc((SITE_HOST || arg('share-site', '')).replace(/\/.*$/, ''))}</p></div>
+<div class="we-card"><canvas id="wsc" width="${CARD_W}" height="${CARD_H}" role="img" aria-label="${esc(WE_SAY.cardAltA.replace('{y}', hub.y))}"></canvas><p class="we-ct"><b id="wst">${WE_SAY.seatH.replace('{who}', seatWho)}</b></p><p class="we-cd" id="wsd">${marked(askCard(seatWho, hub.y, WE_SAY).desc)}</p><p class="we-cu" id="wsu">${esc((SITE_HOST || arg('share-site', '')).replace(/\/.*$/, ''))}</p></div>
 <p class="keep we-or"><button type="button" class="cap" data-act="back" hidden>${WE_SAY.backBtn}</button><button type="button" class="cap go" data-act="pass">${WE_SAY.pass.replace('{who}', seatWho)}</button><button type="button" class="cap" data-act="peek">받는 화면 미리 보기</button></p></div>
 <p class="st" id="wgm" role="status" aria-live="polite" hidden></p>
 <ul class="we-finds" id="wed" hidden></ul>
@@ -454,6 +454,7 @@ ${(() => { const O = oddOf(TODAY_ISO, odd); return O ? `<div class="we-quiz we-o
 const DESC_TAIL = `출처: GenRank.com, ${WEEK}.`;
 function homePage() {
   const root = './', U = { ...urls(root), kinds: '#kinds' }, g = gz(Y1);
+  const marked = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');      // digits in the digits' face, as the pages set them
   const a = new SvgCtx(mc); Home.drawHome(a, U);
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
   const mom = WE_EX.map(([who, y]) => ({ who, y })), line = tieOf(mom.find((p) => p.who === WE_ROLES[1]), mom.find((p) => p.who === WE_SAY.me), WE_SAY);      // 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.
@@ -477,7 +478,7 @@ ${FD.fresh.length ? `<li><b>이번 주에 새로 추천된 이름 <span class="n
 <li><b>이름을 열두 띠로 나누면 ${esc(FD.tti[0].animal)}띠가 <span class="n">${N(FD.tti[0].all.length)}</span>개로 가장 많고 ${esc(FD.tti[FD.tti.length - 1].animal)}띠가 <span class="n">${N(FD.tti[FD.tti.length - 1].all.length)}</span>개로 가장 적습니다.</b> <a href="${root}found/#tti">띠마다 맨 앞에 선 이름 보기</a></li>
 <li><a href="${root}pith/"><span class="n">${model.Y0}</span>년보다 먼저</a> 태어나고도 이번 주에 추천된 이름이 <span class="n">${N(model.old.length)}</span>개입니다. 가장 오래된 이름은 <a href="${root}n/${eldest.id}/">${esc(eldest.n)}</a>(${esc(whenText(eldest))})입니다.</li>
 </ul>
-<h2>생일 전날 밤에 엽니다</h2><p>축하 카드를 쓰는 사람이, 생일인 사람이 몇 년생인지 넣습니다. 그 사람과 동갑인 영화나 책, 앱이 나오면 하나를 골라 카드에 담아 보냅니다. 환갑도 같습니다. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해입니다.</p><p class="keep"><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
+<h2>새해 인사와 생신 전날에 엽니다</h2><p>안부를 전하고 싶은데 할 말이 마땅치 않은 사람이 엽니다. 내 나이테를 켜고 받을 사람의 자리를 비워 보내면, 받은 사람이 제 태어난 해를 넣어야 나무가 이어지므로 답장이 돌아옵니다. <span id="whn">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p><p>생일이라면 그 사람이 몇 년생인지 넣고, 동갑인 영화나 책, 앱을 하나 골라 카드에 담아 보냅니다. 환갑도 같습니다. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해입니다.</p><p class="keep"><a class="cap" href="#we">내 나이테 켜고 자리 비워 보내기</a><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
   // why come back: the tree is built again every week, and the year typed here is kept on this device
   const sayMine = { kept: '기억해 둔 해는 {y}년입니다.', chg: '그 나이테에 이번 주 새로 선 이름 {a}개, 빠진 이름 {b}개가 있습니다.', same: '그 나이테는 지난주와 같습니다.', open: '{y}년 나이테 열기' };
   use('pk', sayMine.open);
@@ -813,14 +814,14 @@ print(n)
 // The page itself hands the visitor on to the first page with the tree in the address. The words come from askCard and tieCard, as the first page's own card does.
 const LINK_PAGES = { ask: 0, tie: 0 };
 function linkPages() {
-  const stub = (rel, { title, desc, og, hash }) => {
+  const stub = (rel, { title, desc, og, hash, name }) => {      // name: the page's own <title>, where the title a chat shows would stand on more than one page
     const up = '../'.repeat(rel.split('/').filter(Boolean).length), img = SITE ? SITE + og : up + og, to = up + (hash || '');
-    write(`${rel}index.html`, `<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${esc(title)} | 동갑내기</title>\n<meta name="description" content="${esc(desc)}">\n<meta name="robots" content="noindex">\n${SITE ? `<link rel="canonical" href="${esc(SITE + rel)}">\n<meta property="og:url" content="${esc(SITE + rel)}">\n` : ''}<meta property="og:type" content="website">\n<meta property="og:site_name" content="동갑내기">\n<meta property="og:locale" content="ko_KR">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:width" content="${CARD_W}">\n<meta property="og:image:height" content="${CARD_H}">\n<meta property="og:image:alt" content="${esc(title)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="theme-color" content="${NIGHT}">\n<style>html{background:${NIGHT};color:${BONE};font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}body{margin:0;padding:2.2em 1.25em}h1{font-size:1.5em;line-height:1.3;margin:0 0 .4em}p{margin:0 0 1em}a{color:inherit}</style>\n<script>location.replace(${JSON.stringify(to)}.replace(/#.*$/,"")+(location.hash||${JSON.stringify(hash || '')}))</script>\n</head>\n<body>\n<h1>${esc(title)}</h1>\n<p>${esc(desc)}</p>\n<p><a href="${esc(to)}">나무 열기</a></p>\n<p>출처: GenRank.com</p>\n</body>\n</html>\n`);
+    write(`${rel}index.html`, `<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${esc(name || title)} | 동갑내기</title>\n<meta name="description" content="${esc(desc)}">\n<meta name="robots" content="noindex">\n${SITE ? `<link rel="canonical" href="${esc(SITE + rel)}">\n<meta property="og:url" content="${esc(SITE + rel)}">\n` : ''}<meta property="og:type" content="website">\n<meta property="og:site_name" content="동갑내기">\n<meta property="og:locale" content="ko_KR">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:width" content="${CARD_W}">\n<meta property="og:image:height" content="${CARD_H}">\n<meta property="og:image:alt" content="${esc(title)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="theme-color" content="${NIGHT}">\n<style>html{background:${NIGHT};color:${BONE};font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}body{margin:0;padding:2.2em 1.25em}h1{font-size:1.5em;line-height:1.3;margin:0 0 .4em}p{margin:0 0 1em}a{color:inherit}</style>\n<script>location.replace(${JSON.stringify(to)}.replace(/#.*$/,"")+(location.hash||${JSON.stringify(hash || '')}))</script>\n</head>\n<body>\n<h1>${esc(title)}</h1>\n<p>${esc(desc)}</p>\n<p><a href="${esc(to)}">나무 열기</a></p>\n<p>출처: GenRank.com</p>\n</body>\n</html>\n`);
   };
   const roles = Object.keys(ROLE_KEYS), me = WE_SAY.me, span = Y1 - model.Y0, MID = model.Y0 + span;
   for (let y = model.Y0; y <= Y1; y++) for (const seat of [null, ...roles]) {
     const A = askCard(seat || ' ', y, WE_SAY);      // a place whose role has no key: 한 자리가 비어 있습니다
-    stub(A.path, { title: A.title, desc: A.desc, og: `to/${y}/og.png`, hash: `#we=_${ROLE_KEYS[me]}.${y}${seat ? `&to=_${ROLE_KEYS[seat]}` : ''}` }); LINK_PAGES.ask++;
+    stub(A.path, { title: A.title, name: WE_SAY.cardAskT.replace('{t}', A.title).replace('{y}', y), desc: A.desc, og: `to/${y}/og.png`, hash: `#we=_${ROLE_KEYS[me]}.${y}${seat ? `&to=_${ROLE_KEYS[seat]}` : ''}` }); LINK_PAGES.ask++;
   }
   const tie = (other, hub) => { const A = tieCard(other, hub, WE_SAY); stub(A.path, { title: A.title, desc: A.desc, og: `tie/og/${A.gap}.png`, hash: '' }); LINK_PAGES.tie++; };
   for (const r of roles) if (r !== me) for (let d = -span; d <= span; d++) tie({ who: r, y: d >= 0 ? MID - d : model.Y0 - d }, { who: me, y: d >= 0 ? MID : model.Y0 });      // d: how many rings the other one lies inside 나's (m30: outside)

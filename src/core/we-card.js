@@ -26,7 +26,7 @@ export function drawAsk(ctx, o) {
   const V = WE_WIDE, y = o.y, away = y - 27 >= o.Y0 + 4 ? y - 27 : Math.min(o.Y1, y + 27);      // the kept place is drawn a generation away from the lit ring
   ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, CARD_W, CARD_H);
   ctx.save(); ctx.translate(TX - V.cx * K, TY - V.cy * K); ctx.scale(K, K);
-  drawWe(ctx, { ...V, Y0: o.Y0, Y1: o.Y1, by: o.by, text: o.text, people: [{ who: o.who, y, w: 1, names: (o.names || []).slice(0, 2) }], colour: 0, armOn: 1, armYear: y, sheen: 3, seat: { a: away, b: away, al: 1, label: o.seat } });
+  drawWe(ctx, { ...V, Y0: o.Y0, Y1: o.Y1, by: o.by, text: o.text, people: [{ who: o.who, y, w: 1, names: (o.names || []).slice(0, 2) }], colour: 0, armOn: 1, armYear: y, sheen: 3, seat: { a: away, b: away, al: 1, label: o.seat, bold: true } });
   ctx.restore();
   if (o.text === false) return;
   words(ctx, o);
