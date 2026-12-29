@@ -164,8 +164,8 @@ const END = (() => {
   x.fillStyle = g.pal.bg; x.fillRect(0, 0, W, VH / s); L.paintRings(x, G, { bark: true });
   const t = T(x, G, fg);
   t([['同甲', '58px SerifBlack', -1.5], ['  동갑내기', '33px PreBlack', -1.2]], 262, M - 1, { free: true });
-  t([['AI가 이번 주에 추천한 영화, 책, 사람, 앱을', '19px PreBlack', -0.8]], 310, M - 1);
-  t([['태어난 해의 나이테에 세웠습니다.', '19px PreBlack', -0.8]], 336, M - 1);
+  t([['식구가 링크로 이어 심는 나이테.', '19px PreBlack', -0.8]], 310, M - 1);
+  t([['AI가 이번 주에 추천한 이름이 그 위에 섭니다.', '19px PreBlack', -0.8]], 336, M - 1);
   arcLine(x, G, 358, 0, W, fg, 1.1);
   t([TX('출처: GenRank.com  ·  ', 12.5, 'Bold'), ...L.weekSegs()], 382, M, { free: true });
   t([TX('GenRank.com API의 주간 순위를 받아 매주 새로 짓습니다', 12.5, 'Bold')], 402, M, { free: true });
