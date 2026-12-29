@@ -93,7 +93,8 @@ const FACTS = () => {
 const watch = (page, log) => {
   page.on('console', (m) => { if (m.type() === 'error') log.errors.push(m.text().slice(0, 300)); });
   page.on('pageerror', (e) => log.errors.push(`pageerror at ${decodeURI(page.url().replace(BASE, ''))}: ` + String(e.message || e).slice(0, 300)));
-  page.on('requestfailed', (r) => log.failed.push(`${r.url().replace(BASE, '')} ${r.failure()?.errorText || ''}`));
+  // a request the browser itself gave up because the test moved on to the next address (ERR_ABORTED) is not a failure of the site: it is kept apart and not counted
+  page.on('requestfailed', (r) => { const t = `${r.url().replace(BASE, '')} ${r.failure()?.errorText || ''}`; if (/ERR_ABORTED/.test(t)) (log.aborted ||= []).push(t); else log.failed.push(t); });
   page.on('response', (r) => { if (r.status() >= 400) log.failed.push(`${r.url().replace(BASE, '')} ${r.status()}`); });
 };
 // The slide between two pages (a view transition) covers the page for a moment, and a press during it goes nowhere. Wait until it is over.
