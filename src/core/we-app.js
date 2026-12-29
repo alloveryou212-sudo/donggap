@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -108,7 +108,7 @@ function mount(el) {
     const open = document.createElement('a'); open.className = 'cap'; open.setAttribute('href', `${root}y/${p.y}/`); open.setAttribute('aria-label', tpl(say.openAll, { y: p.y })); open.textContent = say.open;
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'cap'; rm.dataset.rm = i; rm.textContent = say.rm; rm.setAttribute('aria-label', `${p.who} ${say.rm}`);
     const ln = document.createElement('span'); ln.className = 'ln';
-    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); li.append(mt); return li;
+    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), ageSay(p, D, say)); age.className = 'age'; li.append(age, mt); return li;
   };
   const note = (text) => { fill(status, text || ''); status.hidden = !text; };
   // ---------- the card a tree's link arrives as: the picture a chat shows above the link, and the two lines it writes under it.
@@ -159,7 +159,7 @@ function mount(el) {
     if (waiting()) { put(head, tpl(say.seatH, { who: seat })); put(sub, tpl(say.seatS, { who: seat })); }      // a place is kept: the page asks for that ring before anything else
     else if (!n) { put(head, say.h0); put(sub, ex ? say.exb : say.s0); }
     else if (pair && pair.p.j) { const g = gz(pair.p.y); put(head, tpl(say.h1, { y: pair.p.y, adj: g.el.adj, animal: g.animal })); put(sub, tpl(say.s1j, { who: pair.p.who })); }      // the new ring opens; the light is on its way
-    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, lp.who === say.me ? say.s1me : tpl(say.s1, { who: lp.who })); }
+    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, ageSay(lp, D, say)); }      // AI가 추천한 이름 4,183개 가운데 3,201개가 나보다 어립니다.
     else if (n === 2) { put(head, tieHead(people[0], people[1], say)); put(sub, tieOf(people[0], people[1], say)); }      // two rings: the line about the two
     else { put(head, say.h2); put(sub, pair ? tieOf(pair.p, pair.to, say) : tpl(say.s2, { n })); }
     el.dataset.tie = pair && !pair.p.j ? '1' : '';

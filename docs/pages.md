@@ -27,7 +27,7 @@
 | [/k/books/](https://alloveryou212-sudo.github.io/donggap/k/books/) | 책의 나이: 이름의 절반은 2003년 이후에 태어났습니다 \| 동갑내기 | AI가 이번 주에 추천한 책 이름 279개를 나이순으로 세웠습니다. 중간 나이테는 2003년, 가장 오래된 … | `k/books/og.png` |
 | [/n/기생충/](https://alloveryou212-sudo.github.io/donggap/n/%EA%B8%B0%EC%83%9D%EC%B6%A9/) | 기생충: 2019년생, 기해년 돼지띠 \| 동갑내기 | 기생충: 2019년 개봉. 이번 주 AI 추천 한국 영화 1위. 동갑은 간단, 겨울왕국 2, 결제선생 외. … | `y/2019/og.png` |
 | [/n/대부/](https://alloveryou212-sudo.github.io/donggap/n/%EB%8C%80%EB%B6%80/) | 대부: 1972년생, 임자년 쥐띠 \| 동갑내기 | 대부: 1972년 개봉. 이번 주 AI 추천 할리우드 1위. 동갑은 서태지, 에미넴, 유재석 외. 출처: G… | `y/1972/og.png` |
-| [/found/](https://alloveryou212-sudo.github.io/donggap/found/) | 이 나무에서만 보이는 것: AI 추천 1위 157개의 나이 \| 동갑내기 | AI 추천 순위에 태어난 해를 붙여 센 다섯 가지. 갈래가 다른 1위끼리 동갑인 해가 24해, 분야 1위 1… | `found/og.png` |
+| [/found/](https://alloveryou212-sudo.github.io/donggap/found/) | AI가 추천한 사람 853명 가운데 십 대는 다섯 명, 그중 네 명이 트로트 가수 \| 동갑내기 | AI 추천 순위에 태어난 해를 붙여 세면 보이는 것. AI가 추천한 사람 853명 가운데 십 대는 다섯 명,… | `found/og.png` |
 | [/find/](https://alloveryou212-sudo.github.io/donggap/find/) | 이름 찾기: AI가 추천한 이름 4,183개 \| 동갑내기 | 이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 4,183개에서 이름이나 해로… | `og.png` |
 | [/about/](https://alloveryou212-sudo.github.io/donggap/about/) | 만든 방법: 무엇을 어떻게 세웠나 \| 동갑내기 | 동갑내기가 GenRank의 주간 AI 추천 데이터에 Wikidata, 위키백과, 공개 자료에서 읽은 태어난 … | `og.png` |
 | [/pith/](https://alloveryou212-sudo.github.io/donggap/pith/) | 고갱이: 1899년과 그 전에 태어난 이름 \| 동갑내기 | 1900년보다 먼저 태어나 이번 주에도 AI가 추천하는 이름 141개: 붓다, 공자, 소크라테스, 아리스토텔… | `og.png` |

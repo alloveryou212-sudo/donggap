@@ -110,3 +110,10 @@ export function oddOf(date, list) {
   const [yy, mm, dd] = date.split('-').map(Number), dayNo = Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000);
   const [y, a, b] = list[((dayNo % list.length) + list.length) % list.length]; return { y, a, b };
 }
+// how a person's year stands among all the names of the week: how many were born after it and how many before. D: { by, old (names from before the first ring), Y0, Y1 }
+export function agesOf(y, D) {
+  let before = D.old || 0, after = 0; D.by.forEach((n, i) => { if (D.Y0 + i < y) before += n; else if (D.Y0 + i > y) after += n; });
+  return { total: (D.old || 0) + D.by.reduce((a, n) => a + n, 0), before, after };
+}
+// AI가 추천한 이름 4,183개 가운데 3,618개가 엄마보다 어립니다. A child is told the other side: how many came first.
+export function ageSay(p, D, say) { const a = agesOf(p.y, D), young = a.after >= a.before, n = (v) => v.toLocaleString('en-US'); return tpl(young ? say.ageY : say.ageO, { who: p.who, t: n(a.total), n: n(young ? a.after : a.before) }); }
