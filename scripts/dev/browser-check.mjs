@@ -587,62 +587,74 @@ async function videoNext(dev, d, browser, step) {
 // (src/core/we-draw.js). The page's day is moved to VID_DAY, in Seoul's time, so that the day's question is the one of the day the video is dated.
 const VID_FAMILY = [['나', 1998], ['엄마', 1974], ['아빠', 1966], ['할머니', 1938]], VID_DAY = '2026-12-29T12:00:00+09:00';
 async function videoTree(dev, d, browser, step) {
-  await step('for the demo video: 우리 나이테 as four people are put on the tree, the day\'s question is answered, the link is sent and opens on another phone', async () => {
+  await step('for the demo video: 나 puts a ring on and sends the tree with 엄마\'s place kept empty; on another phone 엄마 puts her year in and the two rings are joined; the tree comes back, two more people are put on, the day\'s question is answered', async () => {
     const off = Date.parse(VID_DAY) - Date.now(), dir = path.join(OUT, dev); fs.mkdirSync(dir, { recursive: true });
     const mk = async () => { const c = await browser.newContext({ ...d.ctx, deviceScaleFactor: 3, timezoneId: 'Asia/Seoul' }); await c.addInitScript((o) => { const D0 = Date; self.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + o); } static now() { return D0.now() + o; } }; }, off); return c; };
-    const c3 = await mk(), p = await c3.newPage(), v = { scale: 3, day: VID_DAY.slice(0, 10), family: VID_FAMILY, top: {}, sheet: {}, form: [], box: {} };
-    try {
+    const enc = (list) => list.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-');
+    const v = { scale: 3, day: VID_DAY.slice(0, 10), family: VID_FAMILY, top: {}, sheet: {}, form: [], box: {} };
+    // what one phone can be asked for
+    const on = (p) => {
       const open = async (url) => { await p.goto(url, { waitUntil: 'load', timeout: 30000 }); await p.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await p.evaluate(() => document.fonts.ready.then(() => true)); };
       const state = () => p.evaluate(() => self.DG_WE.state());
+      const text = async (sel) => ((await p.locator(sel).first().textContent()) || '').replace(/\s+/g, ' ').trim();
       const rect = (sel) => p.evaluate((q) => { const a = document.querySelector('#we .we-sheet').getBoundingClientRect(), e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { x: +(b.left - a.left).toFixed(1), y: +(b.top - a.top).toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; }, sel);
       const hOf = (sel) => p.evaluate((q) => +document.querySelector(q).getBoundingClientRect().height.toFixed(2), sel);
+      const top = async (key) => { fs.writeFileSync(path.join(dir, `vid-we-top-${key}.png`), await p.locator('#we .we-top').screenshot({ type: 'png' })); v.top[key] = await hOf('#we .we-top'); };
       // a state the page rests in: its words above the tree, and everything under the tree
       const keep = async (key) => {
-        await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); scrollTo(0, 0); }); await sleep(250);
-        fs.writeFileSync(path.join(dir, `vid-we-top-${key}.png`), await p.locator('#we .we-top').screenshot({ type: 'png' })); v.top[key] = await hOf('#we .we-top');
+        await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); scrollTo(0, 0); }); await sleep(250); await top(key);
         fs.writeFileSync(path.join(dir, `vid-we-sheet-${key}.png`), await p.locator('#we .we-sheet').screenshot({ type: 'png' })); v.sheet[key] = { h: await hOf('#we .we-sheet'), form: await rect('#wef') };
       };
       // the form alone, as something is typed into it
       const form = async (at, what) => { await sleep(260); const name = `vid-we-form-${v.form.length}.png`; fs.writeFileSync(path.join(dir, name), await p.locator('#wef').screenshot({ type: 'png' })); v.form.push({ at, what, file: name, h: await hOf('#wef'), ask: (await p.locator('#weq').textContent() || '').trim() }); };
       const tap = async (sel) => { const e = p.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await e.tap(); };
-      const year = async (at, y, pre = '') => { await tap('#wey'); const ds = String(y); for (let i = 0; i < 4; i++) { await p.keyboard.type(ds[i], { delay: 30 }); if (i < 3) await form(at, pre + ds.slice(0, i + 1)); } await sleep(3000); };
-
+      const digits = async (at, y, pre = '') => { await tap('#wey'); const ds = String(y); for (let i = 0; i < 4; i++) { await p.keyboard.type(ds[i], { delay: 30 }); if (i < 3) await form(at, pre + ds.slice(0, i + 1)); } };
+      const year = async (at, y, pre = '') => { await digits(at, y, pre); await sleep(3000); };
+      // 보내기: a phone opens its share sheet, which no picture can show; here the link is taken as copied, and the page says so
+      const copies = () => p.evaluate(() => { for (const [k, val] of [['share', undefined], ['clipboard', { writeText: () => Promise.resolve() }]]) { try { Object.defineProperty(navigator, k, { value: val, configurable: true }); } catch { /* left as it is */ } } });
+      return { open, state, text, rect, hOf, top, keep, form, tap, digits, year, copies };
+    };
+    const c3 = await mk(), p = await c3.newPage(), A = on(p), c4 = await mk(), p4 = await c4.newPage(), B = on(p4);
+    try {
       // the first screen as it is before anything happens: a tree emptied on purpose shows the same page and plays no example
       await p.addInitScript(() => { try { if (!sessionStorage.getItem('vid0')) { sessionStorage.setItem('vid0', '1'); localStorage.setItem('dg-we', '0'); } } catch { /* no storage */ } });
-      await open(BASE + '/'); await sleep(600); await keep('first'); v.cv = await p.evaluate(() => { const a = document.querySelector('#we').getBoundingClientRect(), b = document.querySelector('#we canvas').getBoundingClientRect(); return { y: +(b.top - a.top).toFixed(2), w: +b.width.toFixed(2), h: +b.height.toFixed(2) }; });
+      await A.open(BASE + '/'); await sleep(600); await A.keep('first'); v.cv = await p.evaluate(() => { const a = document.querySelector('#we').getBoundingClientRect(), b = document.querySelector('#we canvas').getBoundingClientRect(); return { y: +(b.top - a.top).toFixed(2), w: +b.width.toFixed(2), h: +b.height.toFixed(2) }; });
       // a first visit: the example family comes on
-      await p.evaluate(() => localStorage.removeItem('dg-we')); await open(BASE + '/');
-      await p.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(2600); v.example = (await state()).people; await keep('ex');
-      // 나, 엄마, 아빠 by the roles the page offers; 할머니 by a role typed in
-      await year('ex', VID_FAMILY[0][1]); await keep('p1'); v.box.wey = await rect('#wey');
-      await year('p1', VID_FAMILY[1][1]); await keep('p2');
-      await year('p2', VID_FAMILY[2][1]); await keep('p3'); v.box.other = await rect('#wef [data-other]');
-      await tap('#wef [data-other]'); await form('p3', 'role:'); v.box.wen = await rect('#wen');
-      { const who = VID_FAMILY[3][0]; for (let i = 0; i < who.length; i++) { await p.keyboard.insertText(who[i]); await form('p3', 'role:' + who.slice(0, i + 1)); } }
-      v.box.weyRole = await rect('#wey'); await year('p3', VID_FAMILY[3][1], 'role:' + VID_FAMILY[3][0] + ' '); await keep('p4');
-      v.people = (await state()).people; v.finds = await p.evaluate(() => [...document.querySelectorAll('#wed li')].map((x) => x.textContent)); v.week = await p.evaluate(() => { const e = document.querySelector('#wew'); return e.hidden ? '' : e.textContent; });
-      v.box.wq = await rect('#wq'); v.box.finds = await rect('#wed'); v.box.list = await rect('#wel'); v.box.acts = await rect('#wek'); v.box.share = await rect('#we [data-act="share"]'); v.box.open = await rect('#wel li a.cap');
+      await p.evaluate(() => localStorage.removeItem('dg-we')); await A.open(BASE + '/');
+      await p.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(2600); v.example = (await A.state()).people; await A.keep('ex');
+      // 나 puts a ring on, then sends the tree with 엄마's place kept empty
+      await A.year('ex', VID_FAMILY[0][1]); await A.keep('p1'); v.box.wey = await A.rect('#wey'); v.box.pass = await A.rect('#we [data-act="pass"]'); v.passLabel = await A.text('#we [data-act="pass"]');
+      await A.copies(); await A.tap('#we [data-act="pass"]'); await sleep(400); v.passTold = await p.evaluate(() => { const e = document.querySelector('#wgm'); return e.hidden ? '' : e.textContent; }); await A.keep('pass'); v.box.passTold = await A.rect('#wgm');
+      // the other phone: the tree with the place empty; 엄마's year goes in, digit by digit; the light is on its way; the two rings are joined
+      await B.open(BASE + '/#we=' + enc([VID_FAMILY[0]]) + '&to=' + encodeURIComponent(VID_FAMILY[1][0])); await sleep(700); await B.keep('seat');
+      v.seat = { state: await B.state(), head: await B.text('#weh'), line: await B.text('#wes'), ask: await B.text('#weq'), banner: await B.text('#webt') }; v.boxB = { wey: await B.rect('#wey') };
+      await B.digits('seat', VID_FAMILY[1][1]); await sleep(330); await B.top('joining'); v.joining = { head: await B.text('#weh'), line: await B.text('#wes') };
+      await p4.waitForFunction(() => self.DG_WE.state().lights === 0, null, { timeout: 6000 }); await sleep(1500); await B.keep('joined');
+      v.joined = { state: await B.state(), head: await B.text('#weh'), line: await B.text('#wes'), kept: await p4.evaluate(() => decodeURIComponent(localStorage.getItem('dg-we') || '')), rows: await p4.evaluate(() => [...document.querySelectorAll('#wel li')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())), share: await B.text('#we [data-act="share"]') };
+      v.boxB.share = await B.rect('#we [data-act="share"]'); v.boxB.list = await B.rect('#wel'); v.boxB.finds = await B.rect('#wed');
+      await B.copies(); await B.tap('#we [data-act="share"]'); await sleep(400); v.backTold = await p4.evaluate(() => { const e = document.querySelector('#wem'); return e.hidden ? '' : e.textContent; }); await B.keep('back'); v.boxB.told = await B.rect('#wem'); v.boxB.share2 = await B.rect('#we [data-act="share"]');
+      // the tree comes back to the first phone: 엄마's ring is put on it
+      await p.goto('about:blank'); await A.open(BASE + '/#we=' + enc(VID_FAMILY.slice(0, 2))); v.grown = await A.text('#wer');
+      await p.waitForFunction(() => self.DG_WE.state().people.length === 2 && self.DG_WE.state().lights === 0, null, { timeout: 9000 }); await sleep(1200); await A.keep('p2'); v.returned = { head: await A.text('#weh'), line: await A.text('#wes'), kept: await p.evaluate(() => decodeURIComponent(localStorage.getItem('dg-we') || '')) };
+      // 아빠 by the role the page offers; 할머니 by a role typed in
+      await A.year('p2', VID_FAMILY[2][1]); await A.keep('p3'); v.box.other = await A.rect('#wef [data-other]'); v.box.wey2 = await A.rect('#wey');
+      await A.tap('#wef [data-other]'); await A.form('p3', 'role:'); v.box.wen = await A.rect('#wen');
+      { const who = VID_FAMILY[3][0]; for (let i = 0; i < who.length; i++) { await p.keyboard.insertText(who[i]); await A.form('p3', 'role:' + who.slice(0, i + 1)); } }
+      v.box.weyRole = await A.rect('#wey'); await A.year('p3', VID_FAMILY[3][1], 'role:' + VID_FAMILY[3][0] + ' '); await A.keep('p4');
+      v.people = (await A.state()).people; v.finds = await p.evaluate(() => [...document.querySelectorAll('#wed li')].map((x) => x.textContent)); v.week = await p.evaluate(() => { const e = document.querySelector('#wew'); return e.hidden ? '' : e.textContent; });
+      v.rows = await p.evaluate(() => [...document.querySelectorAll('#wel li')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+      v.box.wq = await A.rect('#wq'); v.box.finds = await A.rect('#wed'); v.box.list = await A.rect('#wel'); v.box.acts = await A.rect('#wek'); v.box.share = await A.rect('#we [data-act="share"]'); v.box.open = await A.rect('#wel li a.cap');
       // the day's question, answered right
-      v.quiz = (await state()).quiz; v.box.pick = await rect(`#wqo [data-y="${v.quiz.y}"]`);
-      await tap(`#wqo [data-y="${v.quiz.y}"]`); await sleep(1800); await keep('q'); v.answer = await p.evaluate(() => ({ res: document.querySelector('#wqr').textContent, next: document.querySelector('#wqs').textContent }));
-      v.boxQ = { finds: await rect('#wed'), list: await rect('#wel'), acts: await rect('#wek'), share: await rect('#we [data-act="share"]'), open: await rect('#wel li a.cap'), wq: await rect('#wq') };
+      v.quiz = (await A.state()).quiz; v.box.pick = await A.rect(`#wqo [data-y="${v.quiz.y}"]`);
+      await A.tap(`#wqo [data-y="${v.quiz.y}"]`); await sleep(1800); await A.keep('q'); v.answer = await p.evaluate(() => ({ res: document.querySelector('#wqr').textContent, next: document.querySelector('#wqs').textContent }));
+      v.boxQ = { finds: await A.rect('#wed'), list: await A.rect('#wel'), acts: await A.rect('#wek'), share: await A.rect('#we [data-act="share"]'), open: await A.rect('#wel li a.cap'), wq: await A.rect('#wq') };
       await p.evaluate(() => scrollTo(0, 0)); await sleep(300); fs.writeFileSync(path.join(dir, 'vid-we-canvas-q.jpg'), await p.locator('#we canvas').screenshot({ type: 'jpeg', quality: 86 }));      // to hold the video's own drawing of the tree against
-      // 보내기: a phone opens its share sheet, which no picture can show; here the link is taken as copied, and the page says so
-      await p.evaluate(() => { for (const [k, val] of [['share', undefined], ['clipboard', { writeText: () => Promise.resolve() }]]) { try { Object.defineProperty(navigator, k, { value: val, configurable: true }); } catch { /* left as it is */ } } });
-      await tap('#we [data-act="share"]'); await sleep(400); v.told = await p.evaluate(() => { const e = document.querySelector('#wem'); return e.hidden ? '' : e.textContent; }); v.hash = await p.evaluate(() => decodeURIComponent(location.hash)); await keep('share'); v.boxS = { told: await rect('#wem'), acts: await rect('#wek') };
-      // the link on another phone
-      const c4 = await mk(), p4 = await c4.newPage();
-      try {
-        await p4.goto(BASE + '/#we=' + VID_FAMILY.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'), { waitUntil: 'load', timeout: 30000 }); await p4.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await p4.evaluate(() => document.fonts.ready.then(() => true)); await sleep(700);
-        const hh = (q) => p4.evaluate((s) => +document.querySelector(s).getBoundingClientRect().height.toFixed(2), q);
-        fs.writeFileSync(path.join(dir, 'vid-we-top-got.png'), await p4.locator('#we .we-top').screenshot({ type: 'png' })); v.top.got = await hh('#we .we-top');
-        fs.writeFileSync(path.join(dir, 'vid-we-sheet-got.png'), await p4.locator('#we .we-sheet').screenshot({ type: 'png' })); v.sheet.got = { h: await hh('#we .we-sheet') };
-        v.got = await p4.evaluate(() => ({ mode: self.DG_WE.state().mode, banner: document.querySelector('#webt').textContent, kept: localStorage.getItem('dg-we') }));
-      } finally { await c4.close(); }
+      await p4.evaluate(() => scrollTo(0, 0)); await sleep(200); fs.writeFileSync(path.join(dir, 'vid-we-canvas-joined.jpg'), await p4.locator('#we canvas').screenshot({ type: 'jpeg', quality: 86 }));
       fs.writeFileSync(path.join(dir, 'vid-we.json'), JSON.stringify(v));
       const want = JSON.stringify(VID_FAMILY.map(([who, y]) => ({ who, y })));
-      return { pass: JSON.stringify(v.people) === want && v.example.length === 5 && v.finds.some((x) => /환갑/.test(x)) && v.finds.some((x) => /예순 해 차이/.test(x)) && v.finds.some((x) => /띠동갑/.test(x)) && /^맞았습니다/.test(v.answer.res) && /복사했습니다/.test(v.told) && v.got.mode === 'got' && /4명/.test(v.got.banner) && v.got.kept === null && v.form.length === 16, got: { people: v.people, finds: v.finds, quiz: v.quiz, answer: v.answer, told: v.told, hash: v.hash, got: v.got, forms: v.form.map((f) => `${f.at} ${f.what} ${f.h} ${f.ask}`), tops: v.top, sheets: Object.fromEntries(Object.entries(v.sheet).map(([k, x]) => [k, x.h])), cv: v.cv } };
-    } finally { await c3.close(); }
+      return { pass: JSON.stringify(v.people) === want && v.example.length === 5 && /복사했습니다/.test(v.passTold) && v.seat.state.mode === 'got' && v.seat.state.seat === VID_FAMILY[1][0] && v.seat.head === '엄마 자리가 비어 있습니다' && v.joined.head === '엄마와 나, 스물네 해' && v.joined.line === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && v.joined.kept === '나.1998-엄마.1974' && /복사했습니다/.test(v.backTold) && /돌아온 나무입니다\. 엄마의 나이테가 새로 켜졌습니다\./.test(v.grown) && v.returned.kept === '나.1998-엄마.1974' && v.finds.some((x) => /환갑/.test(x)) && v.finds.some((x) => /예순 해 차이/.test(x)) && /^맞았습니다/.test(v.answer.res) && v.form.length === 16,
+        got: { people: v.people, passLabel: v.passLabel, passTold: v.passTold, seat: v.seat, joining: v.joining, joined: v.joined, backTold: v.backTold, grown: v.grown, returned: v.returned, finds: v.finds, rows: v.rows, quiz: v.quiz, answer: v.answer, forms: v.form.map((f) => `${f.at} ${f.what} ${f.h} ${f.ask}`), tops: v.top, sheets: Object.fromEntries(Object.entries(v.sheet).map(([k, x]) => [k, x.h])), cv: v.cv } };
+    } finally { await c3.close(); await c4.close(); }
   });
 }
 
@@ -706,6 +718,51 @@ async function tree(dev, d, browser) {
     await page.evaluate(() => { localStorage.setItem('dg-we', ['할아버지.1938', '할머니.1941', '아빠.1963', '엄마.1966', '나.1990', '짝.1992', '동생.1994', '아이.2021'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-')); });
     await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await sleep(500); await pic('we-6-eight.jpg'); const s = await state();
     return { pass: s.people.length === 8 && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), got: s.people.length };
+  });
+  // ---------- 이어 심는 나무: a tree handed on by link with one place kept empty; whoever opens it puts their own ring there
+  const enc = (list) => list.map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-');
+  const openTree = async (hash) => { await page.goto('about:blank'); await page.goto(BASE + '/' + (hash || ''), { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); };      // a whole new load, as a tapped link gives
+  const press = async (sel) => { const b = page.locator(sel).first(); await b.scrollIntoViewIfNeeded(); if (d.mobile) await b.tap(); else await b.click(); };
+  await step('이어 심는 나무: with one ring on, the next person\'s place can be kept empty and sent; the address carries the tree and the place', async () => {
+    await page.evaluate((v) => { localStorage.setItem('dg-we', v); localStorage.removeItem('dg-we-old'); }, enc(['나.1984'])); await openTree('');
+    await page.evaluate(() => { navigator.share = undefined; try { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); } catch { /* the address is then copied, and the line says so */ } });
+    const label = await text('#we [data-act="pass"]'); await press('#we [data-act="pass"]'); await sleep(300); const told = await text('#wgm'); await pic('pass-1-sent.jpg');
+    return { pass: label === '엄마 자리를 비워 보내기' && (/#we=%EB%82%98\.1984&to=%EC%97%84%EB%A7%88/.test(told) || /엄마 자리를 비운 링크를 복사했습니다/.test(told)), got: { label, told: told.slice(0, 240) } };
+  });
+  await step('이어 심는 나무: on another phone the link shows whose place is empty; the year typed there narrows the place, lights the ring, a light runs to the ring that stood first, and one line is said about the two', async () => {
+    const c2 = await browser.newContext(d.ctx), p2 = await c2.newPage();
+    try {
+      await p2.goto(BASE + '/#we=' + enc(['나.1984']) + '&to=' + encodeURIComponent('엄마'), { waitUntil: 'load', timeout: 30000 }); await p2.waitForFunction(() => self.DG_WE && self.DG_WE.state().inked, null, { timeout: 8000 }); await p2.evaluate(() => document.fonts.ready.then(() => true)); await sleep(800);
+      const st = () => p2.evaluate(() => self.DG_WE.state()), tx = async (q) => ((await p2.locator(q).first().textContent()) || '').replace(/\s+/g, ' ').trim(), snap = (file) => shoot(p2, path.join(OUT, dev, file));
+      const s0 = await st(), head0 = await tx('#weh'), ask = await tx('#weq'), banner = await tx('#webt'); await snap('pass-2-seat.jpg');
+      const f = p2.locator('#wey'); await f.scrollIntoViewIfNeeded(); if (d.mobile) await f.tap(); else await f.click();
+      await p2.keyboard.type('196', { delay: 120 }); await sleep(600); const s3 = await st(); await snap('pass-3-decade-at-field.jpg'); await p2.evaluate(() => scrollTo(0, 0)); await sleep(200); await snap('pass-3-decade.jpg');
+      await p2.keyboard.type('0'); await sleep(560); const s4 = await st(), head4 = await tx('#weh'); await snap('pass-4-light.jpg');
+      await p2.waitForFunction(() => self.DG_WE.state().lights === 0, null, { timeout: 6000 }); await sleep(900); const s5 = await st(), head5 = await tx('#weh'), line5 = await tx('#wes'); await snap('pass-5-joined.jpg');
+      const view = await p2.evaluate(() => { const r = document.querySelector('#weh').getBoundingClientRect(), c = document.querySelector('#we canvas').getBoundingClientRect(); return { headTop: Math.round(r.top), headBottom: Math.round(r.bottom), treeTop: Math.round(c.top), treeBottom: Math.round(c.bottom), fold: innerHeight }; });
+      { const loc = p2.locator('#we'); let buf; for (const q of [80, 62, 46]) { buf = await loc.screenshot({ type: 'jpeg', quality: q }); if (buf.length <= 700e3) break; } fs.writeFileSync(path.join(OUT, dev, 'pass-5-joined-block.jpg'), buf); }
+      const kept = await p2.evaluate(() => [decodeURIComponent(localStorage.getItem('dg-we') || ''), decodeURIComponent(location.hash)]), rowsTxt = await p2.evaluate(() => [...document.querySelectorAll('#wel li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim().slice(0, 150))), back = await tx('#we [data-act="share"]'), sideways = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      return { pass: s0.mode === 'got' && s0.seat === '엄마' && head0 === '엄마 자리가 비어 있습니다' && ask === '엄마는 몇 년생이에요?' && /엄마 자리가 비어 있습니다/.test(banner) && JSON.stringify(s3.band) === '[1960,1969]' && s4.people.length === 2 && s4.lights === 1 && head4 === '1960년, 흰 쥐의 해' && head5 === '엄마와 나, 스물네 해' && line5 === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && s5.lights === 0 && kept[0] === '나.1984-엄마.1960' && kept[1] === '#we=나.1984-엄마.1960' && view.headTop >= 0 && view.headBottom <= view.fold && /엄마가 만 스물네 살이 되던 해에 내가 태어났습니다\./.test(rowsTxt[1] || '') && /엄마와 동갑인 이름:/.test(rowsTxt[1] || '') && back === '이어 심은 나무 돌려보내기' && !sideways,
+        got: { before: { mode: s0.mode, seat: s0.seat, band: s0.band, head: head0, ask, banner }, typed196: s3.band, afterFourth: { people: s4.people, lights: s4.lights, head: head4 }, joined: { head: head5, line: line5, view }, kept, rows: rowsTxt, back } };
+    } finally { await c2.close(); }
+  });
+  await step('이어 심는 나무: the tree that comes back with one more ring is put on this device\'s tree, and the page says whose ring is new', async () => {
+    await openTree('#we=' + enc(['나.1984', '엄마.1960'])); const told = await text('#wer');
+    await page.waitForFunction(() => self.DG_WE.state().people.length === 2 && self.DG_WE.state().lights === 0, null, { timeout: 9000 }); await sleep(700);
+    const s = await state(), head = await text('#weh'), kept = decodeURIComponent(await page.evaluate(() => localStorage.getItem('dg-we') || '')); await page.evaluate(() => scrollTo(0, 0)); await sleep(150); await pic('pass-6-returned.jpg');
+    return { pass: s.mode === '' && /돌아온 나무입니다\. 엄마의 나이테가 새로 켜졌습니다\./.test(told) && head === '엄마와 나, 스물네 해' && kept === '나.1984-엄마.1960', got: { told, head, kept, people: s.people } };
+  });
+  await step('이어 심는 나무: a tree somebody else put a ring on separately differs from the one kept here; the two are made one, and the page says who is new', async () => {
+    await openTree('#we=' + enc(['나.1984', '아빠.1958'])); await sleep(300); const s0 = await state(), banner = await text('#webt'); await pic('pass-7-differs.jpg');
+    await press('#we [data-act="merge"]'); await page.waitForFunction(() => self.DG_WE.state().people.length === 3 && self.DG_WE.state().lights === 0, null, { timeout: 9000 }); await sleep(500);
+    const s = await state(), told = await text('#wer'), kept = decodeURIComponent(await page.evaluate(() => localStorage.getItem('dg-we') || '')); await page.evaluate(() => scrollTo(0, 0)); await sleep(150); await pic('pass-7-merged.jpg');
+    return { pass: s0.mode === 'got' && /이 기기에는 내 나무가 따로 있습니다\(2명\)/.test(banner) && JSON.stringify(s.people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '엄마', y: 1960 }, { who: '아빠', y: 1958 }]) && s.mode === '' && /두 나무를 합쳤습니다\. 아빠의 나이테가 새로 켜졌습니다\./.test(told) && kept === '나.1984-엄마.1960-아빠.1958', got: { banner, told, kept } };
+  });
+  await step('이어 심는 나무: the screen the receiver will get can be looked at first, and nothing put in there is kept', async () => {
+    await press('#we [data-act="peek"]'); await sleep(500); const s0 = await state(), banner = await text('#webt'), head = await text('#weh'); await pic('pass-8-peek.jpg');
+    await typeYear(1988); await page.waitForFunction(() => self.DG_WE.state().people.length === 4 && self.DG_WE.state().lights === 0, null, { timeout: 9000 }); await sleep(300); const line = await text('#wes'), kept = decodeURIComponent(await page.evaluate(() => localStorage.getItem('dg-we') || ''));
+    await press('#we [data-act="mine"]'); await sleep(300); const s = await state();
+    return { pass: s0.mode === 'peek' && s0.seat === '짝' && head === '짝 자리가 비어 있습니다' && /받는 사람에게 보일 화면입니다\. 여기에서 넣는 해는 간직하지 않습니다\./.test(banner) && line === '내가 만 네 살이 되던 해에 짝이 태어났습니다.' && kept === '나.1984-엄마.1960-아빠.1958' && s.mode === '' && s.people.length === 3, got: { banner, head, line, kept, after: s.people } };
   });
   await step('하루 한 문제: today\'s name with four years; a pick answers it, the name stands on the tree as a dotted ring, and the answer is still there after a reload', async () => {
     await page.evaluate(() => { localStorage.setItem('dg-we', ['나.1984', '짝.1988', '엄마.1960'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-')); localStorage.removeItem('dg-q'); });

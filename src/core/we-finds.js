@@ -6,6 +6,22 @@ const closed = (w) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00
 export const wa = (w) => w + (closed(w) ? '과' : '와');
 export const eun = (w) => w + (closed(w) ? '은' : '는');
 export const ga = (w) => w + (closed(w) ? '이' : '가');
+const subj = (w) => ({ 나: '내가', 저: '제가', 너: '네가' })[w] || ga(w);      // 나 + 가 is 내가
+// the numerals said before a counter: 한 살, 스무 해, 스물네 살, 쉰여덟 해 (1 to 99; beyond that, digits)
+const ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
+export const count = (n) => (n >= 1 && n <= 99 ? (n === 20 ? '스무' : TENS[Math.floor(n / 10)] + ONES[n % 10]) : String(n));
+export const NUMERALS = [...ONES, ...TENS, '스무'].join('');
+// The one line about two people. In the year the younger one was born, the older one turned as many years old as their rings lie apart:
+// true whatever their birthdays are (counted in full years, 만 나이). say.t1: '{o} 만 {age} 되던 해에 {y} 태어났습니다.', say.t0: '{p} 같은 해에 태어난 동갑입니다.'
+export function tieOf(a, b, say) {
+  const [o, y] = a.y <= b.y ? [a, b] : [b, a], d = y.y - o.y;
+  return d === 0 ? tpl(say.t0, { p: eun(`${wa(o.who)} ${y.who}`) }) : tpl(say.t1, { o: subj(o.who), age: d <= 99 ? `${count(d)} 살이` : `${d}세가`, y: subj(y.who) });
+}
+// the same two in a headline: 엄마와 나, 스물네 해. say.th: '{p}, {gap}', say.th0: '{p}, 동갑'
+export function tieHead(a, b, say) {
+  const [o, y] = a.y <= b.y ? [a, b] : [b, a], d = y.y - o.y, p = `${wa(o.who)} ${y.who}`;
+  return d === 0 ? tpl(say.th0, { p }) : tpl(say.th, { p, gap: d <= 99 ? `${count(d)} 해` : `${d}해` });
+}
 // people: [{ who, y }]; say: the sentences; by: names on each ring from Y0 on; now: this year. Returns [[weight, year, year, sentence]]: the three closest ties, then how far the tree's ends stand apart.
 export function findsOf(people, say, by, Y0, now) {
   const out = [];

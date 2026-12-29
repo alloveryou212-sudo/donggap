@@ -41,7 +41,10 @@ async function open(hash = '', store = {}, opt = {}) {
     ok('짝 1988, then the next free role 엄마 1960', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1988 }, { who: '엄마', y: 1960 }]), JSON.stringify(P.state().people));
     ok('엄마 1960 and 나 1984: 띠동갑, 24 years, 쥐띠', P.finds().some((x) => /엄마는 띠동갑입니다\. 24해 차이, 같은 쥐띠입니다\./.test(x)), P.finds().join(' | '));
     ok('the ends of the tree: rings and names between them', P.finds().some((x) => /^엄마와 짝 사이에는 나이테 27개가 있고, 그 사이에 태어난 이름이 [\d,]+개입니다\.$/.test(x)), P.finds().join(' | '));
-    ok('headline with three people', P.text('#weh') === '우리 나이테' && /3명/.test(P.text('#wes')), P.text('#wes'));
+    ok('while the light is on its way the headline reads the new ring', P.text('#weh') === '1960년, 흰 쥐의 해' && P.text('#wes') === '엄마의 나이테가 켜졌습니다.' && P.state().lights >= 1, `${P.text('#weh')} / ${P.text('#wes')} / lights ${P.state().lights}`);
+    await sleep(1700);
+    ok('headline with three people, and under it the line about the newcomer and 나', P.text('#weh') === '우리 나이테' && P.text('#wes') === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && P.state().lights === 0, P.text('#wes'));
+    ok('each row but 나 has its line with 나, and the names read by their tie to the person', /내가 만 네 살이 되던 해에 짝이 태어났습니다\./.test(P.rows()[1]) && /엄마가 만 스물네 살이 되던 해에 내가 태어났습니다\./.test(P.rows()[2]) && /엄마와 동갑인 이름: \S+ /.test(P.rows()[2]) && /나와 동갑인 이름: /.test(P.rows()[0]) && !/되던 해에/.test(P.rows()[0]), P.rows().join(' | '));
     await P.click('[data-other]'); ok('직접 쓰기 puts a field in its place', P.shown('#wen') && !P.shown('[data-other]'));
     P.$('#wen').value = '할머니'; P.$('#wen').dispatchEvent(new P.w.Event('input', { bubbles: true })); ok('a typed role changes the question', P.text('#weq') === '할머니는 몇 년생이에요?', P.text('#weq'));
     await P.type('1966'); ok('할머니 1966: 환갑 this year is told first among the ties, and the role field gives its place back', P.state().people.length === 4 && P.state().people[3].who === '할머니' && P.finds().some((x) => /올해 2026년은 할머니의 환갑입니다/.test(x)) && !P.shown('#wen') && P.shown('[data-other]'), P.finds().join(' | '));
@@ -61,15 +64,70 @@ async function open(hash = '', store = {}, opt = {}) {
     P.w.close(); }
   // 7. coming back: the kept tree stands at once, with the week's changes on its rings
   { const P = await open('', { 'dg-we': '%EB%82%98.1984-%EC%A7%9D.1988', 'dg-year': '1984' });
-    ok('a kept tree stands at once', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1988 }]) && P.state().mode === '' && P.text('#weh') === '우리 나이테');
+    ok('a kept tree stands at once', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1988 }]) && P.state().mode === '' && P.text('#weh') === '나와 짝, 네 해' && P.text('#wes') === '내가 만 네 살이 되던 해에 짝이 태어났습니다.', `${P.text('#weh')} / ${P.text('#wes')}`);
     ok('the week on our rings is told when it changed them', P.shown('#wew') ? /이번 주 우리 나이테에 새로 선 이름이 \d+개, 빠진 이름이 \d+개 있습니다\./.test(P.text('#wew')) : true, P.text('#wew') || '(no change on these rings this week)');
     await sleep(1800); ok('the example does not cover a kept tree', P.state().mode === '' && P.state().people.length === 2); P.w.close(); }
   // 8. a year kept on a ring's page is 나
   { const P = await open('', { 'dg-year': '1967' }); ok('a year kept elsewhere stands as 나', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1967 }]) && P.text('#weh') === '1967년, 붉은 양의 해', P.text('#weh')); P.w.close(); }
   // 9. a tree that came by link
   { const P = await open('#we=%EC%97%84%EB%A7%88.1960-%EB%82%98.1984-%EC%95%84%EC%9D%B4.2016', { 'dg-we': '%EB%82%98.1990' });
-    ok('a link shows its tree and says it came by link; the own tree is untouched', P.state().mode === 'got' && P.state().people.length === 3 && /링크로 받은 나무입니다\. 3명/.test(P.text('#webt')) && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1990', P.text('#webt'));
+    ok('a link shows its tree and says it came by link; the own tree is untouched and named', P.state().mode === 'got' && P.state().people.length === 3 && /링크로 받은 나무입니다\. 3명이 서 있습니다\..*이 기기에는 내 나무가 따로 있습니다\(1명\)\./.test(P.text('#webt')) && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1990' && P.shown('[data-act="merge"]') && P.shown('[data-act="mine"]') && !P.shown('[data-act="new"]') && !P.shown('[data-act="keep"]'), P.text('#webt'));
+    await P.click('[data-act="mine"]'); ok('돌아가기 shows the own tree again and writes nothing', P.state().mode === '' && JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1990 }]) && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1990' && !P.shown('#web'), JSON.stringify(P.state().people)); P.w.close(); }
+  { const P = await open('#we=%EC%97%84%EB%A7%88.1960-%EB%82%98.1984-%EC%95%84%EC%9D%B4.2016');
+    ok('with no tree of one\'s own the box offers to keep it or to start anew', P.shown('[data-act="keep"]') && P.shown('[data-act="new"]') && !P.shown('[data-act="merge"]') && /아래에 내 해를 넣으면 이 나무에 이어 심습니다/.test(P.text('#webt')), P.text('#webt'));
     await P.click('[data-act="new"]'); ok('내 나무 새로 만들기 starts an empty tree of one\'s own', P.state().people.length === 0 && P.state().mode === ''); P.w.close(); }
+  // 9b. 이어 심는 나무: a link that keeps a place empty. The receiver's year lights a ring, a light runs to the ring that stood first, and one line is said about the two.
+  { const P = await open('#we=%EB%82%98.1984&to=%EC%97%84%EB%A7%88');
+    ok('a kept place: the page says whose place is empty and asks for that year', P.state().mode === 'got' && P.state().seat === '엄마' && P.text('#weh') === '엄마 자리가 비어 있습니다' && /보낸 사람이 엄마 자리를 비워 두었습니다/.test(P.text('#wes')) && P.text('#weq') === '엄마는 몇 년생이에요?' && /1명이 먼저 서 있고 엄마 자리가 비어 있습니다\. 호칭은 보낸 사람이 부르는 그대로입니다\./.test(P.text('#webt')) && P.chips().join(' ') === '나 엄마* 아빠 짝 아이 친구', `${P.text('#weh')} / ${P.text('#weq')} / ${P.text('#webt')}`);
+    await sleep(400); ok('a dotted ring wanders over the tree while the place is empty', P.state().band && P.state().band[0] === P.state().band[1], JSON.stringify(P.state().band));
+    const i = P.$('#wey'); for (const v of ['1', '19', '196']) { i.value = v; i.dispatchEvent(new P.w.Event('input', { bubbles: true })); await sleep(700); if (v === '19') ok('two digits: the place may be anywhere in that century', JSON.stringify(P.state().band) === '[1900,1999]', JSON.stringify(P.state().band)); }
+    ok('three digits: the place narrows to ten years', JSON.stringify(P.state().band) === '[1960,1969]', JSON.stringify(P.state().band));
+    i.value = '1960'; i.dispatchEvent(new P.w.Event('input', { bubbles: true })); await sleep(60);
+    ok('the fourth digit puts the ring on: the tree is the receiver\'s now, and a light sets off', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '엄마', y: 1960 }]) && P.state().mode === '' && P.state().seat === null && P.state().lights === 1 && P.text('#weh') === '1960년, 흰 쥐의 해', JSON.stringify(P.state()).slice(0, 200));
+    await sleep(1700);
+    ok('the light arrives: the headline and the line are about the two', P.text('#weh') === '엄마와 나, 스물네 해' && P.text('#wes') === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && P.$('#we').dataset.tie === '1' && P.state().lights === 0 && P.state().band === null, `${P.text('#weh')} / ${P.text('#wes')}`);
+    ok('it is kept on this device, the address drops the kept place, and the box is gone', P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960$/.test(P.w.location.href) && !P.shown('#web'), P.w.location.href);
+    ok('the tree can be sent back, or handed on with the next place kept empty', P.text('[data-act="share"]') === '이어 심은 나무 돌려보내기' && P.shown('#wgo') && P.text('[data-act="pass"]') === '아빠 자리를 비워 보내기', `${P.text('[data-act="share"]')} / ${P.text('[data-act="pass"]')}`);
+    await P.click('[data-act="pass"]'); await sleep(30); ok('보내기 with a kept place writes an address that carries the tree and the place', P.shown('#wgm') && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960&to=%EC%95%84%EB%B9%A0/.test(P.text('#wgm')) && /아빠 자리가 비어 있는 나무입니다/.test(P.text('#wgm')), P.text('#wgm'));
+    P.w.close(); }
+  // 9c. the tree comes back with one more ring: it is put on this device's tree, with the light
+  { const P = await open('#we=%EB%82%98.1984-%EC%97%84%EB%A7%88.1960', { 'dg-we': '%EB%82%98.1984' });
+    ok('a tree that comes back is this device\'s tree, and the page says whose ring is new', P.state().mode === '' && /돌아온 나무입니다\. 엄마의 나이테가 새로 켜졌습니다\./.test(P.text('#wer')) && !P.shown('#web'), P.text('#wer'));
+    await sleep(2600); ok('the new ring is on, tied to 나, and kept', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '엄마', y: 1960 }]) && P.text('#weh') === '엄마와 나, 스물네 해' && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960', `${JSON.stringify(P.state().people)} / ${P.text('#weh')}`); P.w.close(); }
+  // 9d. two people put a ring on separately: the second tree to come back is joined to the first
+  { const P = await open('#we=%EB%82%98.1984-%EC%95%84%EB%B9%A0.1958', { 'dg-we': '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' });
+    ok('a tree that differs from the one kept here is shown as received, with both counted', P.state().mode === 'got' && /2명이 서 있습니다.*이 기기에는 내 나무가 따로 있습니다\(2명\)/.test(P.text('#webt')) && P.shown('[data-act="merge"]'), P.text('#webt'));
+    await P.click('[data-act="merge"]'); await sleep(1900);
+    ok('두 나무 합치기: everyone stands on one tree, and the page says who is new', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '엄마', y: 1960 }, { who: '아빠', y: 1958 }]) && P.state().mode === '' && /두 나무를 합쳤습니다\. 아빠의 나이테가 새로 켜졌습니다\./.test(P.text('#wer')) && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960-%EC%95%84%EB%B9%A0.1958', `${JSON.stringify(P.state().people)} / ${P.text('#wer')}`); P.w.close(); }
+  { const full = ['나.1984', '엄마.1960', '아빠.1958', '짝.1988', '아이.2016', '친구.1984', '동생.1990'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-');
+    const P = await open('#we=%EB%82%98.1984-%ED%98%95.1980-%EB%88%84%EB%82%98.1978-%EC%97%84%EB%A7%88.1961', { 'dg-we': full });
+    await P.click('[data-act="merge"]'); await sleep(200);
+    ok('합치기 with no room for everyone: eight stand, and the page names who could not be put on and who stands twice', P.state().people.length === 8 && /한 나무에는 8명까지 설 수 있어서 누나, 엄마는 올리지 못했습니다\./.test(P.text('#wer')), P.text('#wer')); P.w.close(); }
+  { const P = await open('#we=%EB%82%98.1984-%EC%97%84%EB%A7%88.1961', { 'dg-we': '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' });
+    await P.click('[data-act="merge"]'); await sleep(200);
+    ok('합치기 when the same 호칭 stands on two years: both stay and the page says so', P.state().people.length === 3 && /엄마가 두 번 서 있습니다\. 같은 사람이면 한쪽을 내려 주십시오\./.test(P.text('#wer')), P.text('#wer')); P.w.close(); }
+  // 9e. a ring put on a received tree while another tree is kept here: that tree is put aside, and can be brought back
+  { const P = await open('#we=%EB%82%98.1984&to=%EC%97%84%EB%A7%88', { 'dg-we': '%EC%B9%9C%EA%B5%AC.1990' });
+    await P.type('1960'); await sleep(100);
+    ok('the tree that stood here is put aside, and the page says so', P.w.localStorage.getItem('dg-we-old') === '%EC%B9%9C%EA%B5%AC.1990' && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' && P.shown('#web') && /전에 이 기기에 있던 나무는 따로 간직해 두었습니다/.test(P.text('#webt')) && P.shown('[data-act="old"]'), P.text('#webt'));
+    await P.click('[data-act="old"]'); ok('전에 있던 나무로 바꾸기: the two trees change places', JSON.stringify(P.state().people) === JSON.stringify([{ who: '친구', y: 1990 }]) && P.w.localStorage.getItem('dg-we') === '%EC%B9%9C%EA%B5%AC.1990' && P.w.localStorage.getItem('dg-we-old') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960', JSON.stringify(P.state().people)); P.w.close(); }
+  // 9f. a full tree with a kept place: the ninth ring is refused with what to do
+  { const P = await open('#we=' + ['나.1984', '아빠.1958', '짝.1988', '아이.2016', '친구.1984', '동생.1990', '형.1980', '누나.1978'].map((x) => encodeURIComponent(x.split('.')[0]) + '.' + x.split('.')[1]).join('-') + '&to=%EC%97%84%EB%A7%88');
+    await P.type('1960'); ok('a full tree: the ring for the kept place is refused, with what to do', P.state().people.length === 8 && /8명까지/.test(P.text('#wer')) && P.state().mode === 'got', P.text('#wer')); P.w.close(); }
+  // 9g. a look at what the receiver will see: nothing put in there is kept
+  { const P = await open('', { 'dg-we': '%EB%82%98.1984' });
+    ok('with one ring on, the next person can be asked by link, and the screen they get can be looked at', P.shown('#wgo') && P.text('[data-act="pass"]') === '엄마 자리를 비워 보내기' && P.shown('[data-act="peek"]'));
+    await P.click('[data-act="peek"]');
+    ok('받는 화면 미리 보기: the tree with the place empty, and a box that says nothing here is kept', P.state().mode === 'peek' && P.state().seat === '엄마' && P.text('#weh') === '엄마 자리가 비어 있습니다' && /받는 사람에게 보일 화면입니다\. 여기에서 넣는 해는 간직하지 않습니다\./.test(P.text('#webt')) && P.shown('[data-act="mine"]') && !P.shown('#wgo'), P.text('#webt'));
+    await P.type('1960'); await sleep(1700);
+    ok('a year put in there joins the rings and says the line, and this device still keeps only its own tree', P.text('#weh') === '엄마와 나, 스물네 해' && P.state().mode === 'peek' && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984', `${P.text('#weh')} / ${P.w.localStorage.getItem('dg-we')}`);
+    await P.click('[data-act="mine"]'); ok('돌아가기 from there: the own tree as it was', P.state().mode === '' && JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }]) && !P.shown('#web')); P.w.close(); }
+  { const P = await open(); await P.click('[data-act="peek0"]');
+    ok('a first visitor can see what a tree with a kept place looks like', P.state().mode === 'peek' && JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }]) && P.state().seat === '엄마');
+    await P.click('[data-act="mine"]'); ok('and go back with nothing written', P.state().people.length === 0 && P.state().mode === '' && P.w.localStorage.getItem('dg-we') === null && P.text('#weh') === '몇 년생이세요?'); P.w.close(); }
+  { const P = await open('#we=%EB%82%98.1984&to=%EC%97%84%EB%A7%88', {}, { still: true }); await sleep(100);
+    ok('reduced motion: the kept place is a still band over the whole tree', JSON.stringify(P.state().band) === '[1900,2026]', JSON.stringify(P.state().band));
+    await P.type('1960'); ok('reduced motion: the line stands at once, with no light on its way', P.text('#weh') === '엄마와 나, 스물네 해' && P.state().lights === 0, P.text('#weh')); P.w.close(); }
   { const P = await open('#we=%EC%97%84%EB%A7%88.1960-%EB%82%98.1984');
     await P.click('[data-act="keep"]'); ok('이 기기에 간직하기 keeps the received tree', P.state().mode === '' && P.w.localStorage.getItem('dg-we') === '%EC%97%84%EB%A7%88.1960-%EB%82%98.1984'); P.w.close(); }
   { const P = await open('#we=%3Cb%3E.1984-x.1700-..-%EC%95%84.20a6-' + 'a.1990-'.repeat(12)); ok('a broken or stuffed link is cut down to what a tree can hold', P.state().people.length <= 8 && P.state().people.every((p) => p.y >= 1900 && p.y <= 2026 && !/[<>]/.test(p.who)), JSON.stringify(P.state().people)); P.w.close(); }
@@ -91,10 +149,10 @@ async function open(hash = '', store = {}, opt = {}) {
     ok('다음 해, 다음 해, 전해: one ring out in all', P.state().probe === 1986 && P.text('#wepo') === '1986년 나이테 열기', String(P.state().probe));
     P.w.DG_WE.read(1985);
     await P.click('[data-act="stand"]');
-    ok('세우기: 짝 stands on that ring, the needle stops reading, and the tree is kept', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1985 }]) && P.state().probe === null && P.text('#weh') === '우리 나이테' && !P.shown('#wep') && P.shown('#wei') && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%A7%9D.1985', JSON.stringify(P.state()));
+    ok('세우기: 짝 stands on that ring, the needle stops reading, and the tree is kept', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1984 }, { who: '짝', y: 1985 }]) && P.state().probe === null && P.text('#weh') === '1985년, 푸른 소의 해' && !P.shown('#wep') && P.shown('#wei') && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%A7%9D.1985', JSON.stringify(P.state()));
     let empty = 0; for (let y = 1900; y <= 2026 && !empty; y++) { P.w.DG_WE.read(y); if (!/이 해에 태어난 이름/.test(P.text('#wes'))) empty = y; }
     ok('a ring without a name: the needle says so', !empty || /띠이 나이테에는 아직 이름이 없습니다$/.test(P.text('#wes').replace(/ /g, '').replace('띠이나이테에는아직이름이없습니다', '띠이 나이테에는 아직 이름이 없습니다')), `${empty}: ${P.text('#wes')}`);
-    await P.click('[data-act="lift"]'); ok('바늘 올리기: the heading is the tree\'s again', P.state().probe === null && P.text('#weh') === '우리 나이테' && !P.shown('#wep'), P.text('#weh'));
+    await P.click('[data-act="lift"]'); ok('바늘 올리기: the heading is the tree\'s again', P.state().probe === null && /^(나와 짝, 한 해|1985년, 푸른 소의 해)$/.test(P.text('#weh')) && !P.shown('#wep'), P.text('#weh'));
     P.w.DG_WE.read(2000); P.$('#we canvas').dispatchEvent(new P.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(20); ok('Esc lifts the needle too', P.state().probe === null); }
   // 11. 하루 한 문제
   { const P = await open('', { 'dg-we': '%EB%82%98.1984-%EC%A7%9D.1988' }); const q0 = P.state().quiz, opts = [...P.d.querySelectorAll('#wqo [data-y]')];

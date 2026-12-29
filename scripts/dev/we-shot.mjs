@@ -21,6 +21,14 @@ const states = {
   probeBlack: { people: [...fam, { who: '', y: 1972, w: 1, ghost: true, probe: true, names: ['대부', '유재석'] }], colour: 0, sheen: 3, armOn: 1, armYear: 1972 },
   probeAlone: { people: [{ who: '', y: 1997, w: 1, ghost: true, probe: true, names: ['넷플릭스', '원피스'] }], colour: 1, sheen: 0.6, armOn: 1, armYear: 1997 },
   hotAlone: { people: [], colour: 1, sheen: 0.6, armOn: 1, armYear: 1950, hot: { y: 1950, a: 1 } },
+  // 이어 심는 나무: a tree that came with a place kept empty, the place narrowing as a year is typed, the light on its way, the two rings joined
+  seat: { people: [fam[2]], colour: 0, sheen: 2.2, armOn: 1, armYear: 1984, seat: { a: 1941, b: 1941, al: 1, label: '엄마 자리' } },
+  seatCentury: { people: [fam[2]], colour: 0, sheen: 2.2, armOn: 1, armYear: 1984, seat: { a: 1900, b: 1999, al: 1, label: '엄마 자리' } },
+  seatDecade: { people: [fam[2]], colour: 0, sheen: 2.2, armOn: 1, armYear: 1984, seat: { a: 1960, b: 1969, al: 1, label: '엄마 자리' } },
+  front: { people: [fam[2], fam[1]], colour: 0, sheen: 2.6, armOn: 1, armYear: 1960, spans: [[1960, 1971]], fronts: [{ f: 1971, al: 1 }] },
+  joined: { people: [fam[2], fam[1]], colour: 0, sheen: 3, armOn: 1, armYear: 1960, spans: [[1960, 1984]], pulse: [{ y: 1984, a: 1 }, { y: 1960, a: 0.6 }] },
+  two: { people: [fam[2], fam[1]], colour: 0, sheen: 3, armOn: 1, armYear: 1960, spans: [[1960, 1984]] },
+  fiveWash: { people: fam, colour: 0, sheen: 3, armOn: 1, armYear: 2016, spans: [[1958, 2016]] },
   eight: { people: [...fam, { who: '할머니', y: 1932, w: 1 }, { who: '동생', y: 1988, w: 1 }, { who: '친구', y: 1992, w: 1 }, { who: '조카', y: 2021, w: 1 }], colour: 0, armOn: 1, armYear: 2021 },
 };
 for (const [vn, V] of [['', WE_VIEW], ['-wide', WE_WIDE]]) for (const [name, st] of Object.entries(states)) {

@@ -53,6 +53,9 @@ function arm(ctx, o, r, t) {
 // o: { W, H, cx, cy, R, Y0, Y1, by, people: [{ who, y, w, names }], colour: 0..1, armOn: 0..1, sheen: angle or null, pivot, armLen, text: false leaves the names off (the fonts have not come yet),
 //      armYear: the ring the needle rests on (a fraction lies between two rings), hot: { y, a } the ring under a finger, lit in its colour }
 // A person with probe: true is the ring the needle was set down on: a dark band between two lines in the ring's colour, with the year and its names.
+// 이어 심는 나무: spans: [[year, year]] the years the people on the tree stand across, whose rings stay softly in their colours; fronts: [{ f, al }] a light running
+// along the rings from a new ring to the ring it joins (f: a year, may lie between two); pulse: [{ y, a }] a ring the light has just reached;
+// seat: { a, b, al, label } a place kept for a ring that is not on the tree yet: a dotted band over the years it may still be (one dotted ring when a = b).
 export function drawWe(ctx, o) {
   const { cx, cy, R, Y0, Y1 } = o, G = ringsOf(o), col = Math.max(0, Math.min(1, o.colour || 0));
   ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, o.W, o.H);
@@ -68,6 +71,15 @@ export function drawWe(ctx, o) {
   if (col < 0.996) {
     ctx.save(); ctx.globalAlpha = 1 - col;
     for (let y = Y0; y <= Y1; y++) { if (G.open[y] || G.open[y + 1]) continue; const dec = (y + 1) % 10 === 0; ctx.beginPath(); ctx.arc(cx, cy, G.top[y], 0, TAU); ctx.strokeStyle = gz(y).e === 4 ? dim(dec ? 0.3 : 0.13) : gz(y).pal.bg; ctx.globalAlpha = (1 - col) * (gz(y).e === 4 ? 1 : dec ? 0.85 : 0.5); ctx.lineWidth = dec ? 0.55 : 0.4; ctx.stroke(); }
+    ctx.restore();
+  }
+  // the years between the people on the tree: every ring softly in its own colour. A light runs along them from a new ring to the ring it joins.
+  if (col < 0.996 && ((o.spans && o.spans.length) || (o.fronts && o.fronts.length))) {
+    const on = new Float32Array(Y1 - Y0 + 1), WASH = 0.3, REACH = 5;
+    for (const [a, b] of o.spans || []) for (let y = Math.max(Y0, Math.ceil(Math.min(a, b))); y <= Math.min(Y1, Math.floor(Math.max(a, b))); y++) on[y - Y0] = Math.max(on[y - Y0], WASH);
+    for (const f of o.fronts || []) for (let y = Math.max(Y0, Math.ceil(f.f - REACH)); y <= Math.min(Y1, Math.floor(f.f + REACH)); y++) on[y - Y0] = Math.max(on[y - Y0], (1 - Math.abs(y - f.f) / REACH) * (f.al ?? 1));
+    ctx.save();
+    for (let y = Y0; y <= Y1; y++) { const v = on[y - Y0]; if (v < 0.01 || G.open[y]) continue; const g = gz(y), flare = v > WASH && g.e === 4; ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = flare ? BONE : g.pal.bg; ctx.globalAlpha = (1 - col) * (flare ? v * 0.42 : v); ctx.lineWidth = G.top[y] - G.bot[y] + 0.35; ctx.stroke(); }      // a black year cannot shine in black: the light passes over it in bone
     ctx.restore();
   }
   // the opened rings: first the light each one throws on the wood around it, then the rings themselves
@@ -89,6 +101,13 @@ export function drawWe(ctx, o) {
     const s = swatch(y);
     ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = s.bg; ctx.lineWidth = G.top[y] - G.bot[y]; ctx.stroke();
     if (s.rim) for (const q of [G.top[y], G.bot[y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = s.rim; ctx.lineWidth = 0.7; ctx.stroke(); }
+  }
+  // a ring the light has just reached: it shines once
+  for (const p of o.pulse || []) {
+    if (G.top[p.y] == null || !(p.a > 0.01)) continue; const s = swatch(p.y), h = G.top[p.y] - G.bot[p.y], a = Math.min(1, p.a);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, G.mid(p.y), 0, TAU); ctx.strokeStyle = s.rim ? BONE : s.bg; ctx.globalAlpha = 0.24 * a; ctx.lineWidth = h + 24; ctx.stroke();
+    for (const q of [G.top[p.y], G.bot[p.y]]) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = a; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.restore();
   }
   // the ring under a finger: lit in its own colour while the needle passes
   if (o.hot && o.hot.a > 0.01 && G.top[o.hot.y] != null) {
@@ -134,6 +153,21 @@ export function drawWe(ctx, o) {
     ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, (e.w - 0.55) / 0.45));
     arcRun(ctx, segs, cx, cy, rb, 0, s.fg, { phi: -runWidth(ctx, segs) / (2 * rb) });
     ctx.restore();
+  }
+  // a place kept for a ring that is not on the tree yet
+  if (o.seat && o.seat.al > 0.01) {
+    const a = Math.max(Y0, Math.min(Y1, Math.round(Math.min(o.seat.a, o.seat.b)))), b = Math.max(Y0, Math.min(Y1, Math.round(Math.max(o.seat.a, o.seat.b)))), r0 = G.bot[a], r1 = G.top[b], al = Math.min(1, o.seat.al), one = b === a;
+    ctx.save();
+    if (!one && b - a <= 12) for (let y = a; y <= b; y++) { if (G.open[y]) continue; const g = gz(y); ctx.beginPath(); ctx.arc(cx, cy, G.mid(y), 0, TAU); ctx.strokeStyle = g.e === 4 ? BONE : g.pal.bg; ctx.globalAlpha = al * (g.e === 4 ? 0.28 : 0.66); ctx.lineWidth = G.top[y] - G.bot[y] + 0.35; ctx.stroke(); }      // ten years it may be: each in its colour
+    else if (!one) { ctx.beginPath(); ctx.arc(cx, cy, (r0 + r1) / 2, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = 0.045 * al; ctx.lineWidth = r1 - r0; ctx.stroke(); }
+    if (ctx.setLineDash) ctx.setLineDash([2.2, 3.2]);
+    for (const q of one ? [(r0 + r1) / 2] : [r0, r1]) { if (q < 3) continue; ctx.beginPath(); ctx.arc(cx, cy, q, 0, TAU); ctx.strokeStyle = BONE; ctx.globalAlpha = 0.85 * al; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.restore();
+    if (o.seat.label && o.text !== false) {
+      const q = 10, cap = q * 0.73, segs = [[o.seat.label, `${q}px PreBlack`, 0]], inside = r1 - r0 >= cap + 8, rb = inside ? r1 - cap - 4 : r1 + 5 + cap > R - 3 ? r0 - cap - 5 : r1 + 5;
+      const busy = opened.some((y) => rb + cap + 2 > G.bot[y] && rb - 2 < G.top[y]);      // the label does not write across somebody's ring
+      if (rb > 24 && !busy) { ctx.save(); ctx.globalAlpha = al; arcRun(ctx, segs, cx, cy, rb, 0, BONE, { phi: -runWidth(ctx, segs) / (2 * rb) }); ctx.restore(); }
+    }
   }
   if (o.pivot && o.armOn > 0.004 && o.armYear != null) {
     const ya = Math.max(Y0, Math.min(Y1, Math.floor(o.armYear))), yb = Math.min(Y1, ya + 1), f = Math.max(0, Math.min(1, o.armYear - ya));
