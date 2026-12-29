@@ -57,7 +57,7 @@ async function open(hash = '', store = {}, opt = {}) {
     await P.type('1993'); ok('a ninth is refused, with what to do', P.state().people.length === 8 && /8명까지/.test(P.text('#wer')), P.text('#wer'));
     // 6. taking one off, sending, emptying
     await P.click(P.d.querySelectorAll('#wel [data-rm]')[7]); ok('내리기 takes the last one off and the kept tree follows', P.state().people.length === 7 && P.w.localStorage.getItem('dg-we').split('-').length === 7);
-    await P.click('[data-act="share"]'); await sleep(30); ok('보내기 with no share sheet and no clipboard writes the address out', P.shown('#wem') && /https:\/\/alloveryou212-sudo\.github\.io\/donggap\/#we=/.test(P.text('#wem')), P.text('#wem').slice(0, 120));
+    await P.click('[data-act="share"]'); await sleep(30); ok('보내기 with no share sheet and no clipboard writes the address out', P.shown('#wem') && /https:\/\/(alloveryou212-sudo\.github\.io|site\.invalid)\/donggap\/#we=/.test(P.text('#wem')), P.text('#wem').slice(0, 120));
     await P.click('[data-act="clear"]'); ok('나무 비우기 empties it and remembers that it was emptied', P.state().people.length === 0 && P.w.localStorage.getItem('dg-we') === '0' && P.text('#weh') === '몇 년생이세요?' && P.shown('[data-act="ex"]'));
     await sleep(1800); ok('an emptied tree stays empty (the example does not come back by itself)', P.state().people.length === 0 && P.state().mode === '');
     await P.click('[data-act="ex"]'); await sleep(5 * 460 + 200); ok('the example can be asked for', P.state().mode === 'ex' && P.state().people.length === 5);

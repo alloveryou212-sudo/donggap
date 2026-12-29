@@ -108,7 +108,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we .we-sheet .w{padding-top:.85em;padding-bottom:2.3em}
 .we .we-probe{margin:.1em 0 1.05em}.we .we-hint{margin:1.1em 0 0;opacity:.72}
 #weq{display:block;font-weight:900;font-size:1.267em;letter-spacing:-.03em;line-height:1.3;margin:0 0 .5em}
-.we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.36em;margin:0 0 .5em}.we-chips .cap{padding-left:.82em;padding-right:.82em}
+.we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.36em;margin:0 0 .5em}.we-chips .cap{padding-left:.82em;padding-right:.82em;min-width:44px;text-align:center}
 .we-chips .cap[aria-pressed=true]{background:var(--f);color:var(--b);border-color:var(--f)}
 .we-n{box-sizing:border-box;width:5.6em;min-height:2.3em;margin:0;padding:.3em .9em;border:var(--ln) dashed;border-radius:99em;background:transparent;color:inherit;font:inherit;font-size:max(16px,.867em);outline:0;-webkit-appearance:none;appearance:none}.we-n::placeholder{color:inherit;opacity:.5}.we-n:focus-visible{border-style:solid}
 .we-in{display:flex;align-items:flex-end;gap:.55em;margin:0}
