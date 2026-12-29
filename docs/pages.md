@@ -54,4 +54,38 @@
 
 제목과 한 줄은 `src/core/we-finds.js`의 `askCard`와 `tieCard`가 쓰고, 그림은 `src/core/we-card.js`의 `drawAsk`와 `drawTie`가 그립니다. 첫 화면도 보내기 전에 같은 함수로 같은 카드를 보여 줍니다.
 
-제목, 설명, 공유 그림은 `scripts/build.mjs`의 `page({ title, desc, og })`에 쪽마다 넘깁니다. 첫 화면은 `homePage`, 해는 `yearPage`, 갈래는 `kindPage`, 이름은 `namePage`, 발견은 `foundPage`가 만듭니다.
+## 지은 쪽의 `<head>` 그대로
+
+주소마다 파일이 하나씩 있고, 그 파일의 `<head>`에 그 쪽만의 제목, 설명, 공유 그림, 제 주소(`canonical`)가 적혀 있습니다. 아래는 지은 파일 세 개에서 그대로 옮긴 줄입니다.
+
+`dist/y/1998/index.html` (주소 `/y/1998/`)
+
+```html
+<title>1998년생 호랑이띠와 동갑인 이름 43개: 무인년 | 동갑내기</title>
+<meta name="description" content="1998년(무인년, 노란 호랑이의 해)에 태어나 이번 주에도 AI가 추천하는 이름 43개: 가리온, 구글, 드렁큰 타이거, 라 우수르파도라 외. 같은 나이테에 선 이름이 동갑입니다. 출처: GenRank.com, 2026년 12월 27일 주.">
+<meta property="og:title" content="1998년생 호랑이띠와 동갑인 이름 43개: 무인년 | 동갑내기">
+<meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/y/1998/og.png">
+<link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/y/1998/">
+```
+
+`dist/k/film/index.html` (주소 `/k/film/`)
+
+```html
+<title>영화의 나이: 이름의 절반은 2007년 이후에 태어났습니다 | 동갑내기</title>
+<meta name="description" content="AI가 이번 주에 추천한 영화 이름 410개를 나이순으로 세웠습니다. 중간 나이테는 2007년, 가장 오래된 이름은 Man with a Movie Camera(1929년), 가장 어린 나이테는 2026년(이름 12개)입니다. 출처: GenRank.com, 2026년 12월 27일 주.">
+<meta property="og:title" content="영화의 나이: 이름의 절반은 2007년 이후에 태어났습니다 | 동갑내기">
+<meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/k/film/og.png">
+<link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/k/film/">
+```
+
+`dist/n/기생충/index.html` (주소 `/n/기생충/`)
+
+```html
+<title>기생충: 2019년생, 기해년 돼지띠 | 동갑내기</title>
+<meta name="description" content="기생충: 2019년 개봉. 이번 주 AI 추천 한국 영화 1위. 동갑은 간단, 겨울왕국 2, 결제선생 외. 출처: GenRank.com, 2026년 12월 27일 주.">
+<meta property="og:title" content="기생충: 2019년생, 기해년 돼지띠 | 동갑내기">
+<meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/y/2019/og.png">
+<link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/n/%EA%B8%B0%EC%83%9D%EC%B6%A9/">
+```
+
+제목, 설명, 공유 그림은 `scripts/build.mjs`의 `page({ title, desc, og })`에 쪽마다 넘깁니다. 쪽마다의 주소, 제목, 설명을 짓는 코드는 `scripts/lib-site/pages.mjs`의 `PAGE_KINDS` 한곳에 있습니다. 첫 화면은 `homePage`, 해는 `yearPage`, 갈래는 `kindPage`, 이름은 `namePage`, 발견은 `foundPage`가 만듭니다.

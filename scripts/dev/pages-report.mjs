@@ -41,6 +41,11 @@ if (linkPages.length) {
   for (const r of ['to/1998/eomma/', 'to/1984/appa/', 'to/1998/', 'tie/eomma/24/', 'tie/ai/m30/', 'tie/x/40/'].map(one).filter(Boolean)) md += `| ${link(r)} | ${cell(r.chat)} | ${cell(r.desc)} | \`${ogFile(r)}\` |\n`;
   md += `\n제목과 한 줄은 \`src/core/we-finds.js\`의 \`askCard\`와 \`tieCard\`가 쓰고, 그림은 \`src/core/we-card.js\`의 \`drawAsk\`와 \`drawTie\`가 그립니다. 첫 화면도 보내기 전에 같은 함수로 같은 카드를 보여 줍니다.\n`;
 }
-md += `\n제목, 설명, 공유 그림은 \`scripts/build.mjs\`의 \`page({ title, desc, og })\`에 쪽마다 넘깁니다. 첫 화면은 \`homePage\`, 해는 \`yearPage\`, 갈래는 \`kindPage\`, 이름은 \`namePage\`, 발견은 \`foundPage\`가 만듭니다.\n`;
+// 지은 쪽의 <head> 그대로: three of the files, as they were written, so the claim can be read off the page itself
+{ const heads = ['y/1998/', 'k/film/', 'n/기생충/'].filter((at) => fs.existsSync(path.join(DIST, at, 'index.html')));
+  if (heads.length) { md += `\n## 지은 쪽의 \`<head>\` 그대로\n\n주소마다 파일이 하나씩 있고, 그 파일의 \`<head>\`에 그 쪽만의 제목, 설명, 공유 그림, 제 주소(\`canonical\`)가 적혀 있습니다. 아래는 지은 파일 세 개에서 그대로 옮긴 줄입니다.\n`;
+    for (const at of heads) { const h = fs.readFileSync(path.join(DIST, at, 'index.html'), 'utf8').slice(0, 8000), pick = [/<title>[^<]*<\/title>/, /<meta name="description" content="[^"]*">/, /<meta property="og:title" content="[^"]*">/, /<meta property="og:image" content="[^"]*">/, /<link rel="canonical" href="[^"]*">/].map((re) => (re.exec(h) || [''])[0]).filter(Boolean);
+      md += `\n\`dist/${at}index.html\` (주소 \`/${at}\`)\n\n\`\`\`html\n${pick.join('\n')}\n\`\`\`\n`; } } }
+md += `\n제목, 설명, 공유 그림은 \`scripts/build.mjs\`의 \`page({ title, desc, og })\`에 쪽마다 넘깁니다. 쪽마다의 주소, 제목, 설명을 짓는 코드는 \`scripts/lib-site/pages.mjs\`의 \`PAGE_KINDS\` 한곳에 있습니다. 첫 화면은 \`homePage\`, 해는 \`yearPage\`, 갈래는 \`kindPage\`, 이름은 \`namePage\`, 발견은 \`foundPage\`가 만듭니다.\n`;
 fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, md);
 console.log(`link pages ${linkPages.length}; pages ${rows.length}, titles ${count(rows, (r) => r.title)}, descriptions ${count(rows, (r) => r.desc)}, pictures ${count(rows, ogFile)}, missing pictures ${missingPic}, sitemap ${sitemap.length}`);
