@@ -542,7 +542,7 @@ async function under(dev, d, browser) {
     return { pass: seen.some((x) => /^wait\|이름을 불러오는 중/.test(x)) && seen.some((x) => /^slow\|/.test(x)) && seen.some((x) => /^fail\|.*불러오지 못했습니다.*다시 불러오기/.test(x)) && found > 0 && /없습니다/.test(none), got: { seen, found, none } };
   });
   if (empty.length) await step(`${empty[0]}, a ring with no name: says so and offers the nearest rings that hold names`, async () => { await open(`/y/${empty[0]}/`); await el('#next', `under-y${empty[0]}-empty.jpg`); const t = await text('#next'); return { pass: /이름이 없습니다/.test(t) && /가까운/.test(t) && !(await page.locator('#pick').count()), got: t.slice(0, 160) }; });
-  if (dev === 'iphone') await videoNext(dev, d, browser, step);
+  if (dev === 'iphone') { await videoNext(dev, d, browser, step); await videoTree(dev, d, browser, step); }      // the pictures the demo video is made of
   // a week in which names came and went
   const weekFile = path.resolve('out/site-week.json');
   if (!LIVE && fs.existsSync(path.join(DIST, '_week/index.html')) && fs.existsSync(weekFile)) {      // the made-up week is never on the public site
@@ -676,7 +676,7 @@ async function tree(dev, d, browser) {
     await page.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await page.waitForFunction(() => self.DG_WE && document.querySelector('#we').classList.contains('on'), null, { timeout: 8000 });
     const t = await tones(); await pic('we-0-first.jpg');
     const got = await page.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { head: document.querySelector('#weh').textContent, canvas: r('#we canvas'), field: r('#wey'), fold: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth }; });
-    return { pass: got.head === '몇 년생이세요?' && t.blue > 0.08 && t.red > 0.08 && t.yellow > 0.08 && t.bone > 0.08 && !got.sideways && got.canvas[0] < got.fold * 0.5, got: { ...got, fieldInFirstScreen: got.field[1] <= got.fold, tones: t } };
+    return { pass: got.head === '몇 년생이세요?' && t.blue > 0.08 && t.red > 0.08 && t.yellow > 0.08 && t.bone > 0.08 && !got.sideways && got.canvas[0] < got.fold * 0.5 && (!d.mobile || got.fold < 700 || got.field[1] <= got.fold), got: { ...got, fieldInFirstScreen: got.field[1] <= got.fold, tones: t } };      // on a phone of ordinary height the year field stands in the first screen
   });
   await step('우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept', async () => {
     await page.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(450); await pic('we-1-example-coming.jpg'); await sleep(2600);

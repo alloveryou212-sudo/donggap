@@ -106,7 +106,7 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-cv>*{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .we-cv canvas{visibility:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;outline:0}.we-cv canvas:focus-visible{outline:2px solid #F2EEE4;outline-offset:-6px}.we.on .we-cv canvas{visibility:visible}.we.on .we-still{display:none}
 .we .we-sheet .w{padding-top:.85em;padding-bottom:2.3em}
-.we .we-probe{margin:.1em 0 1.05em}.we .we-hint{margin:0 0 1.15em;opacity:.72}
+.we .we-probe{margin:.1em 0 1.05em}.we .we-hint{margin:1.1em 0 0;opacity:.72}
 #weq{display:block;font-weight:900;font-size:1.267em;letter-spacing:-.03em;line-height:1.3;margin:0 0 .5em}
 .we-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.36em;margin:0 0 .5em}.we-chips .cap{padding-left:.82em;padding-right:.82em}
 .we-chips .cap[aria-pressed=true]{background:var(--f);color:var(--b);border-color:var(--f)}

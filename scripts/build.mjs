@@ -315,7 +315,7 @@ ${lowest.late.length ? `<h3>최근 세 해에 태어난 ${esc(lowest.k.k)}</h3>$
 const WE_ROLES = ['나', '엄마', '아빠', '짝', '아이', '친구'], WE_EX = [['아빠', 1958], ['엄마', 1960], ['나', 1984], ['짝', 1988], ['아이', 2016]];
 const WE_SAY = {
   me: '나',
-  h0: '몇 년생이세요?', s0: '내 나이테를 켜고 식구 자리를 비워 링크로 보내면, 받은 사람이 제 해를 넣는 순간 두 나이테가 이어집니다. 그 해에 태어나 AI가 추천하는 이름도 함께 나옵니다.',
+  h0: '몇 년생이세요?', s0: '내 나이테를 켜고 식구 자리를 비워 보내면, 그 사람이 해를 넣는 순간 두 나이테가 이어집니다.',
   h1: '{y}년, {adj} {animal}의 해', s1me: '내 나이테가 켜졌습니다. 그 위에 적힌 이름이 나와 동갑입니다. 이제 옆 사람의 해를 넣거나, 그 사람 자리를 비워 링크로 보내 보십시오.', s1: '{who}의 나이테가 켜졌습니다. 그 위에 적힌 이름이 동갑입니다. 이제 옆 사람의 해를 넣거나, 그 사람 자리를 비워 링크로 보내 보십시오.', s1j: '{who}의 나이테가 켜졌습니다.',
   // 이어 심는 나무: the line about two people, the place a link keeps empty, the tree handed on and come back
   th: '{p}, {gap}', th0: '{p}, 동갑', t1: '{o} 만 {age} 되던 해에 {y} 태어났습니다.', t0: '{p} 같은 해에 태어난 동갑입니다.',
@@ -347,7 +347,7 @@ const WE_SAY = {
   alt: '밤의 나무 한 그루. 켜진 나이테: {list}', alt0: '다섯 색 나이테로 선 나무 한 그루',
   // the needle: a finger on the tree moves it, and it reads the ring it rests on
   pk: '{ko}년 {animal}띠 · 이 해에 태어난 이름 {k}개', pk0: '{ko}년 {animal}띠', pstand: '이 해에 {who} 세우기', plift: '바늘 올리기', pprev: '전해', pnext: '다음 해',
-  pup: '바늘이 올라가 있습니다. 화살표 키로 나이테를 옮깁니다.', pval: '{y}년 {ko}년 {animal}띠, 이 해에 태어난 이름 {k}개', phint: '나무를 짚거나 쓸어 보십시오. 바늘이 그 나이테로 가서 그 해에 태어난 이름을 읽어 줍니다.',
+  pup: '바늘이 올라가 있습니다. 화살표 키로 나이테를 옮깁니다.', pval: '{y}년 {ko}년 {animal}띠, 이 해에 태어난 이름 {k}개', phint: '나무를 짚거나 쓸어 보십시오. 바늘이 그 나이테로 가서, 그 해에 태어나 AI가 추천하는 이름을 읽어 줍니다.',
   // 하루 한 문제
   qk: '{k} · 몇 년생일까요?', qd: '{m}월 {d}일', qring: '오늘의 이름', qname: '이 이름 보기',
   qnew: '네 해 가운데 하나를 고르십시오. 날마다 새 이름이 하나씩 놓입니다.', qgo: '어제까지 {s}일을 이어서 풀었습니다. 오늘도 고르면 이어집니다.',
@@ -401,11 +401,11 @@ function weBlock(root, chg) {
   const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><p class="small" id="wes">${WE_SAY.s0}</p>`, { cls: 'we-top' });
   const one = ex.filter((p) => p === hub), seatWho = WE_ROLES[1];      // the tree the 'what the receiver sees' example opens: 나 alone, with 엄마's place kept empty
   const sheet = doc(`<p class="keep we-probe" id="wep" hidden><button type="button" class="cap" data-act="prev">${WE_SAY.pprev}</button><button type="button" class="cap" data-act="next">${WE_SAY.pnext}</button><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
-<p class="small we-hint" id="wei">${WE_SAY.phint}</p>
 <form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
 <p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other aria-label="호칭 직접 쓰기" hidden>직접</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
 <p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p></form>
 <p class="st" id="wer" role="status" aria-live="polite" hidden></p>
+<p class="small we-hint" id="wei">${WE_SAY.phint}</p>
 <p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <p class="keep we-or" id="wgo" hidden><button type="button" class="cap" data-act="back" hidden>${WE_SAY.backBtn}</button><button type="button" class="cap" data-act="pass">${WE_SAY.pass.replace('{who}', seatWho)}</button><button type="button" class="cap" data-act="peek">받는 화면 미리 보기</button></p>
 <p class="st" id="wgm" role="status" aria-live="polite" hidden></p>
