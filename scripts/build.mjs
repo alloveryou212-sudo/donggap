@@ -286,7 +286,8 @@ const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>')
 // who the teens are, and what stands beside them in K-Pop; what the count leaves out is said with it
 const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어립니다.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생입니다(그룹은 결성한 해의 나이테에 섭니다).` : ''}`); };
 // everybody in one field, oldest first, a dot each: the teens are the last dots. The page draws it as an SVG (a pattern, so 853 dots cost a line), the link picture on a canvas.
-const FIELD = (cols) => { const n = FOUND.people.length, at = (i) => [i % cols, Math.floor(i / cols)], t = FOUND.teens.length; return { cols, rowsN: Math.ceil(n / cols), full: Math.floor(n / cols), rest: n % cols, teens: FOUND.teens.map((x, i) => ({ x, at: at(n - 1 - i), main: x.cat === FOUND.teenCat })) }; };
+const FIELD = (least) => { const n = FOUND.people.length; let cols = least; while (cols < least + 9 && n % cols && n % cols < FOUND.teens.length) cols++;      // wide enough that the last row holds every teen
+  const at = (i) => [i % cols, Math.floor(i / cols)], t = FOUND.teens.length; return { cols, rowsN: Math.ceil(n / cols), full: Math.floor(n / cols), rest: n % cols, teens: FOUND.teens.map((x, i) => ({ x, at: at(n - 1 - i), main: x.cat === FOUND.teenCat })) }; };
 function peopleField() {
   const F = FIELD(43), u = 10, w = F.cols * u, h = F.rowsN * u, say = `나이순으로 세운 ${N(FOUND.people.length)}명. 맨 끝의 ${numCount(FOUND.teens.length)} 명이 십 대이고, 밝은 ${numCount(FOUND.teenTop)} 명이 ${teenWho}입니다.`;
   return `<figure class="field"><svg viewBox="0 -4 ${w} ${h + 8}" role="img" aria-label="${esc(say)}"><defs><pattern id="pf" width="${u}" height="${u}" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.1" fill="currentColor" opacity=".42"/></pattern></defs><rect width="${w}" height="${F.full * u}" fill="url(#pf)"/>${F.rest ? `<rect y="${F.full * u}" width="${F.rest * u}" height="${u}" fill="url(#pf)"/>` : ''}${F.teens.map((t) => `<circle cx="${t.at[0] * u + 5}" cy="${t.at[1] * u + 5}" r="4.6" fill="${t.main ? BONE : 'currentColor'}"/>`).join('')}</svg><figcaption>${digits(say)}</figcaption></figure>`;
@@ -793,7 +794,7 @@ function images() {
     ctx.font = '118px "Pretendard 900"'; const lead = teenOn ? '십 대는' : '어른은', lw = ctx.measureText(lead).width; ctx.fillText(lead, 58, 388);
     ctx.font = '250px "Sofia Sans Extra Condensed 900"'; ctx.fillText(String(big), 58 + lw + 24, 392); const nw = ctx.measureText(String(big)).width; ctx.font = '118px "Pretendard 900"'; ctx.fillText(teenOn ? '명' : '살부터', 58 + lw + 32 + nw, 388);
     if (teenOn) { ctx.font = '50px "Pretendard 900"'; ctx.fillText(`그중 ${numCount(F.teenTop)} 명이 ${teenWho}`, 64, 486);
-      const G = FIELD(23), u = 14.6, X = 1200 - 64 - G.cols * u, Y = (630 - G.rowsN * u) / 2 + 4; ctx.globalAlpha = 0.42;
+      const G = FIELD(22), u = 14.6, X = 1200 - 64 - G.cols * u, Y = (630 - G.rowsN * u) / 2 + 4; ctx.globalAlpha = 0.42;
       for (let k = 0; k < F.people.length; k++) { ctx.beginPath(); ctx.arc(X + (k % G.cols + 0.5) * u, Y + (Math.floor(k / G.cols) + 0.5) * u, 3.1, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
       for (const t of G.teens) { ctx.beginPath(); ctx.arc(X + (t.at[0] + 0.5) * u, Y + (t.at[1] + 0.5) * u, 7.2, 0, 7); ctx.fillStyle = t.main ? BONE : g0.pal.fg; ctx.fill(); } ctx.fillStyle = g0.pal.fg; }
     ctx.font = '22px "Pretendard 600"'; ctx.globalAlpha = 0.8; ctx.fillText(`${teenOn ? of.map((x) => x.n).join(' · ') + ' · ' : ''}출처: GenRank.com · ${WEEK}`, 64, 580); ctx.globalAlpha = 1;
