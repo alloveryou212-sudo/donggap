@@ -142,6 +142,7 @@ function mount(el) {
     if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); card(); }
   };
   // ---------- the needle reads the ring it rests on: the year and its animal in the heading, how many names were born that year and the first two under it
+  const askBox = q('#wea'), formHome = q('#wefs'), pitch = q('#wepi');
   const pRow = q('#wep'), pOpen = q('#wepo'), pStand = q('[data-act=stand]'), hint = q('#wei');
   const read = (y) => {
     const g = gz(y), k = D.by[y - D.Y0] || 0, tops = ((hot == null && probe && probe.y === y && probe.names) || D.top[y] || []).slice(0, 2);
@@ -152,7 +153,10 @@ function mount(el) {
   };
   // the heading and the line under it: written anew (and let in softly) only when their words change
   const put = (node, text) => { if (node.dataset.t === text) return; const first = node.dataset.t == null; node.dataset.t = text; fill(node, text); if (!still && !first) { node.classList.remove('in'); void node.offsetWidth; node.classList.add('in'); } };
-  const heading = () => {
+  // while the year field stands under the question it holds the place of the line under the heading: that line (what the page is for, or what the needle reads) is written under the tree
+  const under = () => { if (!pitch) return; const top = el.dataset.ask === '1'; pitch.hidden = !top; if (!top) return; if (el.dataset.read) { pitch.dataset.t = ''; pitch.textContent = ''; for (const c of sub.childNodes) pitch.append(c.cloneNode(true)); } else { const t = mode === 'ex' ? say.exb : say.s0; if (pitch.dataset.t !== t) { pitch.dataset.t = t; fill(pitch, t); } } };
+  const heading = () => { headingOf(); under(); };
+  const headingOf = () => {
     const y = hot != null ? hot : probe ? probe.y : null; el.dataset.read = y == null ? '' : y; if (y != null) { head.dataset.t = sub.dataset.t = ''; read(y); return; }
     const ex = mode === 'ex', n = ex ? 0 : people.length, lp = people[people.length - 1];      // the example is nobody's tree: the page still asks its first question
     const pair = joined && people.includes(joined.p) && people.includes(joined.to) ? joined : null;
@@ -188,7 +192,10 @@ function mount(el) {
   const unprobe = () => { probe = null; pw = 0; fading = []; hot = null; };      // the people on the tree changed: the needle goes back to the newest of them
   const render = () => {
     const ex = mode === 'ex', n = ex ? 0 : people.length;
+    // while the page asks its first question the year field stands right under it, above the tree; once somebody stands on the tree the form goes under the tree (where the next person is added)
+    { const top = n === 0 && !waiting(); el.dataset.ask = top ? '1' : ''; const to = top ? askBox : formHome; if (to && form.parentNode !== to) to.append(form); }
     heading();
+    // while the page asks its first question the year field stands right under it, above the tree; once somebody stands on the tree the form goes under the tree (where the next person is added)
     el.dataset.n = n; el.dataset.mode = mode;
     // the box above the question: a tree that came by link (and what this device holds beside it), a look at what the receiver will see, or the tree that was put aside
     const own = mode === 'got' ? parse(store.get('dg-we')) : [], bt = mode === 'got' ? (waiting() ? tpl(say.gotSeat, { who: seat, n: people.length }) : tpl(say.got, { n: people.length })) + (own.length ? ' ' + tpl(say.gotOwn, { m: own.length }) : '') : mode === 'peek' ? say.peek : aside ? say.aside : '';

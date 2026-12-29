@@ -20,6 +20,7 @@ async function open(hash = '', store = {}, opt = {}) {
   // the first HTML, before any script: the tree in its colours and the example with what the tree says about it
   { const dom = new JSDOM(html), d = dom.window.document;
     ok('first HTML: the tree is drawn (one circle a ring) and the example stands in words', d.querySelectorAll('.we-still circle').length >= 127 && d.querySelectorAll('#wex .we-list li').length === 5 && d.querySelectorAll('#wex .we-finds li').length >= 2, `${d.querySelectorAll('.we-still circle').length} circles, finds: ${[...d.querySelectorAll('#wex .we-finds li')].map((x) => x.textContent).join(' | ')}`);
+    { const f = d.querySelector('#wef'), cvs = d.querySelector('.we-cv'), h = d.querySelector('#weh'); ok('first HTML: the year field stands right under the question, before the tree, and the line about the page is under the tree', d.querySelector('#we').dataset.ask === '1' && f.parentNode.id === 'wea' && !!(h.compareDocumentPosition(f) & 4) && !!(f.compareDocumentPosition(cvs) & 4) && !!(cvs.compareDocumentPosition(d.querySelector('#wepi')) & 4) && /엄마 자리를 비워 보내면/.test(d.querySelector('#wepi').textContent) && !!f.querySelector('#wer')); }
     ok('first HTML: every example ring links its year and its names', [...d.querySelectorAll('#wex .we-list li')].every((li) => li.querySelector('a[href^="./y/"]') && li.querySelector('a[href^="./n/"]')));
     ok('first HTML: the note says where the tree is kept and what the link carries, and names the source', /이 기기에만/.test(d.querySelector('.we-priv').textContent) && /호칭과 태어난 해가 그대로/.test(d.querySelector('.we-priv').textContent) && !!d.querySelector('.we-priv a[href*="genrank.com"]'));
     for (const a of d.querySelectorAll('#wex a[href^="./"]')) { const p = path.join(DIR, decodeURIComponent(a.getAttribute('href')), 'index.html'); if (!fs.existsSync(p)) { ok('example link exists: ' + a.getAttribute('href'), false); } } }
@@ -28,12 +29,14 @@ async function open(hash = '', store = {}, opt = {}) {
     await sleep(1300 + 5 * 460 + 300); const s = P.state();
     ok('first visit: the example family comes on, five rings', s.mode === 'ex' && s.people.length === 5, JSON.stringify(s.people));
     ok('example: the headline still asks, the line under it says it is an example, no box is put in the way, and nothing is kept', P.text('#weh') === '몇 년생이세요?' && /보기로 다섯 식구/.test(P.text('#wes')) && !P.shown('#web') && P.w.localStorage.getItem('dg-we') === null && P.w.localStorage.getItem('dg-year') === null, P.text('#wes'));
+    ok('example: the field still stands under the question, and the line about the example is written under the tree', P.$('#we').dataset.ask === '1' && P.$('#wef').parentNode.id === 'wea' && P.shown('#wepi') && /보기로 다섯 식구/.test(P.text('#wepi')), P.text('#wepi'));
     ok('example: its rows have no 내리기, and the tree says something about the family', P.rows().length === 5 && !P.d.querySelector('#wel [data-rm]') && P.finds().length >= 2, P.finds().join(' | '));
     console.log('     rows: ' + P.rows().join('\n           '));
     // 2. the visitor's own year: the example gives way
     await P.type('1984'); const t = P.state();
     ok('typing 1984: the example gives way to one ring, 나 1984', t.mode === '' && t.people.length === 1 && t.people[0].who === '나' && t.people[0].y === 1984, JSON.stringify(t));
     ok('1984: the headline names the year, the field is empty, and it is kept on this device', P.text('#weh') === '1984년, 푸른 쥐의 해' && P.$('#wey').value === '' && P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984' && P.w.localStorage.getItem('dg-year') === '1984', `${P.text('#weh')} / ${P.w.localStorage.getItem('dg-we')}`);
+    ok('1984: the form has gone under the tree (the next person is added there), and the line under the heading is back', P.$('#we').dataset.ask === '' && P.$('#wef').parentNode.id === 'wefs' && !!(P.$('.we-cv').compareDocumentPosition(P.$('#wef')) & 4) && !P.shown('#wepi'), P.$('#wef').parentNode.id);
     ok('1984: the address carries the tree', /#we=%EB%82%98\.1984$/.test(P.w.location.href), P.w.location.href);
     ok('1984: the next question is about the next person, with the roles to pick', P.text('#weq') === '엄마는 몇 년생이에요?' && P.chips().join(' ') === '나 엄마* 아빠 짝 아이 친구', `${P.text('#weq')} [${P.chips().join(' ')}]`);
     ok('1984: the row links the ring and its names, and can be taken off', /1984년 甲子 · 쥐띠/.test(P.rows()[0]) && !!P.d.querySelector('#wel a[href="./y/1984/"]') && !!P.d.querySelector('#wel a[href^="./n/"]') && !!P.d.querySelector('#wel [data-rm]'), P.rows()[0]);
@@ -137,6 +140,16 @@ async function open(hash = '', store = {}, opt = {}) {
   { const P = await open('#we=%3Cb%3E.1984-x.1700-..-%EC%95%84.20a6-' + 'a.1990-'.repeat(12)); ok('a broken or stuffed link is cut down to what a tree can hold', P.state().people.length <= 8 && P.state().people.every((p) => p.y >= 1900 && p.y <= 2026 && !/[<>]/.test(p.who)), JSON.stringify(P.state().people)); P.w.close(); }
   // 10. reduced motion: the example stands at once
   { const P = await open('', {}, { still: true }); await sleep(120); ok('reduced motion: the example stands without moving', P.state().mode === 'ex' && P.state().people.length === 5); P.w.close(); }
+  // 10a. nobody on the tree yet and the needle set down: the field stays under the question, and what the needle reads is written under the tree
+  { const P = await open('', { 'dg-we': '0' }); await sleep(120);
+    ok('an emptied tree: the field stands under the question', P.state().people.length === 0 && P.$('#we').dataset.ask === '1' && P.$('#wef').parentNode.id === 'wea' && /엄마 자리를 비워 보내면/.test(P.text('#wepi')), P.text('#wepi'));
+    P.w.DG_WE.read(1994);
+    ok('an emptied tree, needle on 1994: the reading is written under the tree with its links, and the field stays', /^갑술년 개띠 · 이 해에 태어난 이름 \d+개/.test(P.text('#wepi')) && !!P.d.querySelector('#wepi a[href^="./n/"]') && P.$('#wef').parentNode.id === 'wea' && P.text('#weh') === '1994년, 푸른 개의 해', P.text('#wepi'));
+    await P.click('[data-act="lift"]');
+    ok('an emptied tree, needle lifted: the line about the page is back under the tree', /엄마 자리를 비워 보내면/.test(P.text('#wepi')) && P.text('#weh') === '몇 년생이세요?', P.text('#wepi'));
+    await P.type('19'); await P.type('1998'); ok('an emptied tree: a year typed in the field under the question lights the ring, and the form goes under the tree', JSON.stringify(P.state().people) === JSON.stringify([{ who: '나', y: 1998 }]) && P.$('#wef').parentNode.id === 'wefs' && !P.shown('#wepi'), JSON.stringify(P.state().people));
+    await P.click('[data-act="clear"]'); ok('나무 비우기: the field goes back under the question', P.$('#wef').parentNode.id === 'wea' && P.$('#we').dataset.ask === '1' && P.shown('#wepi'));
+    P.w.close(); }
   // 10b. the needle: set down on a ring it reads that year; the ring can be opened, made somebody's, or left
   { const P = await open('', { 'dg-we': '%EB%82%98.1984' });
     ok('first HTML: the canvas is the needle (a slider over the years) and a line says the tree can be touched', P.$('#we canvas').getAttribute('role') === 'slider' && P.$('#we canvas').getAttribute('tabindex') === '0' && /짚거나 쓸어/.test(P.text('#wei')) && P.shown('#wei') && !P.shown('#wep'), P.text('#wei'));

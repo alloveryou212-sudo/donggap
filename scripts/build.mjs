@@ -274,7 +274,8 @@ const FOUND = (() => {
   const GROWN = ['정치인 및 공직자', '과학 및 학계', '예술가 및 문화 인물', '기업인 및 창업가'], grown = people.filter((x) => GROWN.includes(x.cat)), grown20 = grown.filter((x) => x.y >= Y1 - 29);
   // 7. the year of birth from which more than half of all names are younger
   const after = (y) => inTree.filter((x) => x.y > y).length; let halfY = Y1; while (halfY > model.Y0 && after(halfY) * 2 <= inTree.length) halfY--;
-  return { people, teens, teenCat, teenTop, idols, grown, grown20, halfY, halfN: after(halfY), after, firsts, yMax, younger, firstsUndated, fresh, med, RECENT, share, lowest, thisYear: fresh.filter((x) => x.y === Y1), before2000: fresh.filter((x) => x.y < 2000), mates, pairOf, withPerson, twoWorks, mixed, kindsOn, tti };
+  const old100 = people.filter((x) => x.y < Y1 - 100);      // born more than a hundred years ago: the other end of the row the teens close
+  return { old100, people, teens, teenCat, teenTop, idols, grown, grown20, halfY, halfN: after(halfY), after, firsts, yMax, younger, firstsUndated, fresh, med, RECENT, share, lowest, thisYear: fresh.filter((x) => x.y === Y1), before2000: fresh.filter((x) => x.y < 2000), mates, pairOf, withPerson, twoWorks, mixed, kindsOn, tti };
 })();
 // the findings, each in one line of plain words (a page's title, its description, the headings and the link picture say the same line)
 const WHO_OF = { 트로트: '트로트 가수', 'K-Pop': 'K-Pop 가수' }, teenWho = WHO_OF[FOUND.teenCat] || `${FOUND.teenCat} 분야`;
@@ -282,16 +283,23 @@ const teenOn = FOUND.teens.length >= 3 && FOUND.teenTop * 2 > FOUND.teens.length
 const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}명 가운데 십 대는 ${numCount(FOUND.teens.length)} 명, 그중 ${numCount(FOUND.teenTop)} 명이 ${teenWho}` : null,
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
   FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
+const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)
+const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 ${numCount(FOUND.teens.length)} 명이 십 대입니다. 밝은 ${numCount(FOUND.teenTop)} 명이 ${teenWho}입니다.`;
 const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');
 // who the teens are, and what stands beside them in K-Pop; what the count leaves out is said with it
-const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어립니다.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생입니다(그룹은 결성한 해의 나이테에 섭니다).` : ''}`); };
+const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(nb(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어립니다.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생입니다(그룹은 결성한 해의 나이테에 섭니다).` : ''}`)); };
 // everybody in one field, oldest first, a dot each: the teens are the last dots. The page draws it as an SVG (a pattern, so 853 dots cost a line), the link picture on a canvas.
 const FIELD = (least) => { const n = FOUND.people.length; let cols = least; while (cols < least + 9 && n % cols && n % cols < FOUND.teens.length) cols++;      // wide enough that the last row holds every teen
   const at = (i) => [i % cols, Math.floor(i / cols)], t = FOUND.teens.length; return { cols, rowsN: Math.ceil(n / cols), full: Math.floor(n / cols), rest: n % cols, teens: FOUND.teens.map((x, i) => ({ x, at: at(n - 1 - i), main: x.cat === FOUND.teenCat })) }; };
 function peopleField() {
-  const F = FIELD(43), u = 10, w = F.cols * u, h = F.rowsN * u, say = `나이순으로 세운 ${N(FOUND.people.length)}명. 맨 끝의 ${numCount(FOUND.teens.length)} 명이 십 대이고, 밝은 ${numCount(FOUND.teenTop)} 명이 ${teenWho}입니다.`;
-  return `<figure class="field"><svg viewBox="0 -4 ${w} ${h + 8}" role="img" aria-label="${esc(say)}"><defs><pattern id="pf" width="${u}" height="${u}" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.1" fill="currentColor" opacity=".42"/></pattern></defs><rect width="${w}" height="${F.full * u}" fill="url(#pf)"/>${F.rest ? `<rect y="${F.full * u}" width="${F.rest * u}" height="${u}" fill="url(#pf)"/>` : ''}${F.teens.map((t) => `<circle cx="${t.at[0] * u + 5}" cy="${t.at[1] * u + 5}" r="4.6" fill="${t.main ? BONE : 'currentColor'}"/>`).join('')}</svg><figcaption>${digits(say)}</figcaption></figure>`;
+  const F = FIELD(43), u = 10, w = F.cols * u, h = F.rowsN * u, n = FOUND.people.length, o = FOUND.old100.length, say = fieldSay();
+  // the dots from one place in the row to another, as up to three rectangles filled with a pattern of dots (so 853 dots cost a few lines)
+  const span = (a, b, id) => { const out = [], r0 = Math.floor(a / F.cols), r1 = Math.floor(b / F.cols), c0 = a % F.cols, c1 = b % F.cols, rect = (x, y, ww, hh) => { if (ww > 0 && hh > 0) out.push(`<rect x="${x * u}" y="${y * u}" width="${ww * u}" height="${hh * u}" fill="url(#${id})"/>`); };
+    if (r0 === r1) rect(c0, r0, c1 - c0, 1); else { rect(c0, r0, F.cols - c0, 1); rect(0, r0 + 1, F.cols, r1 - r0 - 1); rect(0, r1, c1, 1); } return out.join(''); };
+  const dots = (id, r, op) => `<pattern id="${id}" width="${u}" height="${u}" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="${r}" fill="currentColor" opacity="${op}"/></pattern>`;
+  return `<figure class="field"><svg viewBox="0 -4 ${w} ${h + 8}" role="img" aria-label="${esc(say)}"><defs>${dots('pfo', 2.9, '.92')}${dots('pf', 2.1, '.42')}</defs>${span(0, o, 'pfo')}${span(o, n, 'pf')}${F.teens.map((t) => `<circle cx="${t.at[0] * u + 5}" cy="${t.at[1] * u + 5}" r="4.6" fill="${t.main ? BONE : 'currentColor'}"/>`).join('')}</svg><figcaption>${digits(nb(say))}</figcaption></figure>`;
 }
+
 const nameLink = (root, x) => `<a href="${root}n/${x.id}/">${esc(x.n)}</a>`;
 // 대부와 유재석이 / 넷플릭스와 원피스가: the two names of a ring, each a link, with the particles their last letters ask for
 const pairSay = (root, m, end) => { const [a, b] = FOUND.pairOf(m); return `${nameLink(root, a)}${wa(a.n).slice(a.n.length)} ${nameLink(root, b)}${end ? ga(b.n).slice(b.n.length) : ''}`; };
@@ -302,7 +310,7 @@ function foundPage() {
   const lowest = F.lowest, highest = F.share[0];
   const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
 <h1>이 나무에서만 보이는 것</h1><p class="lead">GenRank의 AI 추천 순위에 이름마다 태어난 해를 붙이면 순위만으로는 보이지 않던 것이 보입니다. ${WEEK}에 나무에 선 이름 <span class="n">${N(model.total)}</span>개로 센 것과, 그 숫자를 이루는 이름들입니다. 주마다 다시 셉니다.</p>
-${teenOn ? `<h2 id="teens">${digits(FOUND_SAYS[0])}</h2>${peopleField()}
+${teenOn ? `<h2 id="teens">${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}
 <p>${teenText()} <span class="n">${Y1 - 19}</span>년 이후에 태어난 사람을 십 대로 셌습니다. 사람은 태어난 해를 찾은 가수, 배우, 운동선수, 학자, 정치인, 기업인을 모두 더한 수입니다. 태어난 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있습니다.</p>${rows(root, F.teens)}` : ''}
 <h2 id="older">${digits(`${ageCount(Y1 - F.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`)}</h2>
 <p>올해 ${ageCount(Y1 - F.halfY)} 살이 된 <span class="n">${F.halfY}</span>년생보다 나중에 태어난 이름이 <span class="n">${N(F.halfN)}</span>개로, 나무에 선 이름의 절반을 넘습니다. 영화는 개봉한 해, 앱은 나온 해, 사람은 태어난 해로 셌습니다. 첫 화면에서 사람을 나무에 올리면 그 사람보다 어린 이름이 몇 개인지 알려 줍니다.</p>
@@ -440,13 +448,15 @@ function weBlock(root, chg) {
   const hub = ex.find((p) => p.who === WE_SAY.me) || ex[0];
   const exRow = (p) => { const { who, y } = p, g = gz(y), k = by[y - Y0], t = (top[y] || []).slice(0, 2), c = chg[y]; return `<li><span class="k">${dot(y)}${esc(who)}</span><span class="ln"><b class="nm"><span class="n">${y}</span>년 <span class="hj">${g.stem}${g.branch}</span> · ${g.animal}띠</b><span class="ac"><a class="cap" href="${root}y/${y}/" aria-label="${y}년 나이테 열기">${WE_SAY.open}</a></span></span>${p !== hub ? `<span class="tie">${marked(tieOf(p, hub, WE_SAY))}</span>` : ''}<span class="age">${marked(ageSay(p, WE_DATA, WE_SAY))}</span><span class="mt">${k ? `${esc(WE_SAY.sameOf.replace('{who}', wa(who)))} ${t.map(([n, id, kind]) => `${esc(kind)} <a href="${root}n/${id}/">${esc(n)}</a>`).join(' · ')}${k > t.length ? marked(WE_SAY.more.replace('{n}', k - t.length)) : ''}` : WE_SAY.none}${c ? ' · ' + marked(WE_SAY.week.replace('{a}', c[0]).replace('{b}', c[1])) : ''}</span></li>`; };
   const exFinds = findsOf(ex, WE_SAY, by, Y0, Y1).map(([, a, b, text]) => `<li>${dot(a)}${dot(b)}<span>${marked(text)}</span></li>`).join('');
-  const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><p class="small" id="wes">${WE_SAY.s0}</p>`, { cls: 'we-top' });
+  // the year field stands right under the question while the page asks it (nobody on the tree yet); once a ring is lit the form goes under the tree, where the next person is added, and the line about the tree takes its place
+  const askForm = `<form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
+<p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other aria-label="호칭 직접 쓰기" hidden>직접</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
+<p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p><p class="st" id="wer" role="status" aria-live="polite" hidden></p></form>`;
+  const top0 = doc(`<p class="we-b"><b>동갑내기 <span class="hj">同甲</span></b><a href="#home">나무 전체 보기</a></p><h2 id="weh">${WE_SAY.h0}</h2><div class="we-slot"><p class="small" id="wes">${WE_SAY.s0}</p><div class="we-ask" id="wea">${askForm}</div></div>`, { cls: 'we-top' });
   const one = ex.filter((p) => p === hub), seatWho = WE_ROLES[1];      // the tree the 'what the receiver sees' example opens: 나 alone, with 엄마's place kept empty
   const sheet = doc(`<p class="keep we-probe" id="wep" hidden><button type="button" class="cap" data-act="prev">${WE_SAY.pprev}</button><button type="button" class="cap" data-act="next">${WE_SAY.pnext}</button><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
-<form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
-<p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other aria-label="호칭 직접 쓰기" hidden>직접</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
-<p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p></form>
-<p class="st" id="wer" role="status" aria-live="polite" hidden></p>
+<div id="wefs"></div>
+<p class="small we-pitch" id="wepi">${WE_SAY.s0}</p>
 <p class="small we-hint" id="wei">${WE_SAY.phint}</p>
 <p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <div class="we-send" id="wgo" hidden><p class="we-sh"><b id="wsh">${WE_SAY.cardAskH.replace('{who}', seatWho)}</b><span id="wsw">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p>
@@ -470,7 +480,7 @@ ${(() => { const O = oddOf(TODAY_ISO, odd); return O ? `<div class="we-quiz we-o
 <p class="we-qn"><b class="nm" id="weon"><a href="${root}n/${O.a[1]}/">${esc(O.a[0])}</a> · <a href="${root}n/${O.b[1]}/">${esc(O.b[0])}</a></b><span id="weok">${marked(WE_SAY.odd.replace('{ka}', O.a[2]).replace('{kb}', O.b[2]).replace('{n}', FOUND.mates.length))}</span></p>
 <p class="keep"><button type="button" class="cap" data-act="odd">${WE_SAY.otap}</button><a class="cap" href="${root}found/#mates">${marked(WE_SAY.oall)}</a></p></div>` : ''; })()}
 <p class="small we-priv">나무는 이 기기에만 둡니다. 보내는 링크에는 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내십시오. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}입니다.</p>`, { cls: 'we-sheet' });
-  return `<section class="we" id="we" aria-labelledby="weh" data-root="${root}" data-ex="${esc(WE_EX.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'))}" data-one="${esc(one.map((p) => `${encodeURIComponent(p.who)}.${p.y}`).join('-'))}" data-seat="${seatWho}" data-say="${sayAttr(WE_SAY)}">\n${top0}<div class="we-cv">${still}<canvas width="${V.W * 2}" height="${V.H * 2}" role="slider" tabindex="0" aria-roledescription="나이테 바늘" aria-label="${WE_SAY.alt0}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}" aria-valuetext="${WE_SAY.pup}"></canvas></div>\n${sheet}</section>\n`;
+  return `<section class="we" id="we" aria-labelledby="weh" data-root="${root}" data-ex="${esc(WE_EX.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'))}" data-one="${esc(one.map((p) => `${encodeURIComponent(p.who)}.${p.y}`).join('-'))}" data-seat="${seatWho}" data-ask="1" data-say="${sayAttr(WE_SAY)}">\n${top0}<div class="we-cv">${still}<canvas width="${V.W * 2}" height="${V.H * 2}" role="slider" tabindex="0" aria-roledescription="나이테 바늘" aria-label="${WE_SAY.alt0}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}" aria-valuetext="${WE_SAY.pup}"></canvas></div>\n${sheet}</section>\n`;
 }
 
 // ---------- pages
@@ -493,7 +503,7 @@ function homePage() {
   const oldK = young[young.length - 1], newK = young[0], thick = Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => model.Y0 + i).reduce((m, y) => (L.cnt(y) > L.cnt(m) ? y : m), model.Y0), eldest = model.old[0] || model.names.reduce((m, x) => (x.y < m.y ? x : m));
   const hwan = Y1 - 60, gh = gz(Y1);      // 환갑: sixty years on, a year's 간지 comes round again
   const FD = FOUND, lowK = FD.lowest, highK = FD.share[0];
-  const found = doc(`${teenOn ? `<h2>${digits(FOUND_SAYS[0])}</h2>${peopleField()}<p>${teenText()}</p>${rows(root, FD.teens)}` : '<h2>이 나무에서만 보이는 것</h2>'}
+  const found = doc(`${teenOn ? `<h2>${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}<p>${teenText()}</p>${rows(root, FD.teens)}` : '<h2>이 나무에서만 보이는 것</h2>'}
 <ul class="facts">
 <li><b>${digits(`${ageCount(Y1 - FD.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른입니다.`)}</b> <span class="n">${FD.halfY}</span>년생보다 어린 이름이 <span class="n">${N(model.total)}</span>개 가운데 <span class="n">${N(FD.halfN)}</span>개입니다. <a href="${root}found/#older">태어난 해마다 보기</a></li>
 ${FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span class="n">${N(FD.grown.length)}</span>명 가운데 이십 대는 <span class="n">${FD.grown20.length}</span>명입니다.</b> <a href="${root}found/#grown">가장 어린 사람 보기</a></li>` : ''}
@@ -794,8 +804,8 @@ function images() {
     ctx.font = '118px "Pretendard 900"'; const lead = teenOn ? '십 대는' : '어른은', lw = ctx.measureText(lead).width; ctx.fillText(lead, 58, 388);
     ctx.font = '250px "Sofia Sans Extra Condensed 900"'; ctx.fillText(String(big), 58 + lw + 24, 392); const nw = ctx.measureText(String(big)).width; ctx.font = '118px "Pretendard 900"'; ctx.fillText(teenOn ? '명' : '살부터', 58 + lw + 32 + nw, 388);
     if (teenOn) { ctx.font = '50px "Pretendard 900"'; ctx.fillText(`그중 ${numCount(F.teenTop)} 명이 ${teenWho}`, 64, 486);
-      const G = FIELD(22), u = 14.6, X = 1200 - 64 - G.cols * u, Y = (630 - G.rowsN * u) / 2 + 4; ctx.globalAlpha = 0.42;
-      for (let k = 0; k < F.people.length; k++) { ctx.beginPath(); ctx.arc(X + (k % G.cols + 0.5) * u, Y + (Math.floor(k / G.cols) + 0.5) * u, 3.1, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+      const G = FIELD(22), u = 14.6, X = 1200 - 64 - G.cols * u, Y = (630 - G.rowsN * u) / 2 + 4; 
+      for (let k = 0; k < F.people.length; k++) { const old = k < F.old100.length; ctx.globalAlpha = old ? 0.92 : 0.42; ctx.beginPath(); ctx.arc(X + (k % G.cols + 0.5) * u, Y + (Math.floor(k / G.cols) + 0.5) * u, old ? 4.2 : 3.1, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
       for (const t of G.teens) { ctx.beginPath(); ctx.arc(X + (t.at[0] + 0.5) * u, Y + (t.at[1] + 0.5) * u, 7.2, 0, 7); ctx.fillStyle = t.main ? BONE : g0.pal.fg; ctx.fill(); } ctx.fillStyle = g0.pal.fg; }
     ctx.font = '22px "Pretendard 600"'; ctx.globalAlpha = 0.8; ctx.fillText(`${teenOn ? of.map((x) => x.n).join(' · ') + ' · ' : ''}출처: GenRank.com · ${WEEK}`, 64, 580); ctx.globalAlpha = 1;
   }));
