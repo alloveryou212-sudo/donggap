@@ -22,6 +22,43 @@ export function tieHead(a, b, say) {
   const [o, y] = a.y <= b.y ? [a, b] : [b, a], d = y.y - o.y, p = `${wa(o.who)} ${y.who}`;
   return d === 0 ? tpl(say.th0, { p }) : tpl(say.th, { p, gap: d <= 99 ? `${count(d)} 해` : `${d}해` });
 }
+// 링크가 도착하는 쪽: the roles the page offers have a short Latin key, so a tree's link reads .../to/1998/eomma/ and carries no percent signs.
+// In the link's own list of people a key is written with an underscore before it (_na.1998-_eomma.1974); a role typed by hand travels as it is.
+export const ROLE_KEYS = {
+  나: 'na', 엄마: 'eomma', 아빠: 'appa', 짝: 'jjak', 아이: 'ai', 친구: 'chingu',      // the roles the page offers
+  // roles a visitor is likely to type by hand: their links get a title of their own as well
+  어머니: 'eomeoni', 아버지: 'abeoji', 할머니: 'halmeoni', 할아버지: 'harabeoji', 외할머니: 'oehalmeoni', 외할아버지: 'oeharabeoji',
+  언니: 'eonni', 누나: 'nuna', 오빠: 'oppa', 형: 'hyeong', 동생: 'dongsaeng', 딸: 'ttal', 아들: 'adeul', 남편: 'nampyeon', 아내: 'anae',
+  이모: 'imo', 고모: 'gomo', 삼촌: 'samchon', 사촌: 'sachon', 조카: 'joka', 선배: 'seonbae', 후배: 'hubae', 동료: 'dongnyo', 선생님: 'seonsaengnim',
+};
+export const roleOfKey = (k) => Object.keys(ROLE_KEYS).find((r) => ROLE_KEYS[r] === k) || null;
+// how far the other one's ring lies from 나's, as a link's path says it: 24 (older than 나), m30 (younger), 0 (the same ring)
+export const gapSeg = (d) => (d < 0 ? `m${-d}` : String(d));
+// the words of a gap as the headline says them: 스물네 해, 126해, 동갑
+export const gapWords = (d, same) => (d === 0 ? same : d <= 99 ? `${count(d)} 해` : `${d}해`);
+// the line that names the day: 설날(2월 7일)이 36일 남았습니다. 모이기 전에 보내 두기 좋습니다. (M: what momentOf returned)
+export const momentSay = (M, say) => (!M ? say.dayNone : M.left > 1 ? tpl(say.day, { name: (M.show ? tpl(say.dayDate, M) : M.name) + ga(M.name).slice(M.name.length), n: M.left, why: M.why }) : M.left === 1 ? tpl(say.dayEve, M) : M.left === 0 ? tpl(say.dayOn, M) : M.why);
+// What a chat writes under a tree's link, and the short address that says it. The build writes these same words into the page each address opens.
+// 묻는 카드: seat is the place kept empty, y the year of the ring the tree began with. say.seatH: '{who} 자리가 비어 있습니다'
+export function askCard(seat, y, say) { const k = ROLE_KEYS[seat]; return { path: `to/${y}/${k ? k + '/' : ''}`, title: k ? tpl(say.seatH, { who: seat }) : say.cardAsk0, desc: tpl(say.cardAskD, { y }) }; }
+// 답하는 카드: other is the one who came on, hub the ring they joined. A role without a key is not named: 두 나이테, 스물네 해
+export function tieCard(other, hub, say) {
+  const d = hub.y - other.y, k = hub.who === say.me && other.who !== say.me ? ROLE_KEYS[other.who] : null;
+  return k ? { path: `tie/${k}/${gapSeg(d)}/`, title: tieHead(other, hub, say), desc: tieOf(other, hub, say), gap: Math.abs(d) } : { path: `tie/x/${Math.abs(d)}/`, title: tpl(say.cardTieX, { gap: gapWords(Math.abs(d), say.same) }), desc: say.backText, gap: Math.abs(d) };
+}
+// The day a tree is good to send before. days: [{ on: 'MM-DD' (every year) or 'YYYY-MM-DD' (that year only), name, lead: days before it is named, tail: days after, why }]
+// Returns the nearest such day whose window holds `iso` (today), with how many days are left (0 on the day, negative after), or null.
+export function momentOf(iso, days) {
+  const [Y, M, D] = iso.split('-').map(Number), t0 = Date.UTC(Y, M - 1, D); let best = null;
+  for (const d of days || []) {
+    const p = d.on.split('-').map(Number), fixed = p.length === 3;
+    for (const y of fixed ? [p[0]] : [Y, Y + 1]) {
+      const [m, dd] = fixed ? [p[1], p[2]] : p, left = Math.round((Date.UTC(y, m - 1, dd) - t0) / 86400000);
+      if (left <= d.lead && left >= -(d.tail || 0) && (!best || Math.abs(left) < Math.abs(best.left))) best = { name: d.name, why: d.why, show: d.show, left, m, d: dd };
+    }
+  }
+  return best;
+}
 // people: [{ who, y }]; say: the sentences; by: names on each ring from Y0 on; now: this year. Returns [[weight, year, year, sentence]]: the three closest ties, then how far the tree's ends stand apart.
 export function findsOf(people, say, by, Y0, now) {
   const out = [];

@@ -3,6 +3,8 @@
 const { JSDOM, ResourceLoader } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const DIR = path.resolve(process.argv[2] || 'dist'), html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8'), BASE = 'https://site.invalid/donggap/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SHORT = /"short":true/.test(fs.readFileSync(path.join(DIR, 'js/we.js'), 'utf8'));      // this build's links go by the short addresses (to/1984/eomma/)
+const metaOf = (rel, prop) => { const f = path.join(DIR, rel, 'index.html'); if (!fs.existsSync(f)) return null; const m = new RegExp(`<meta property="og:${prop}" content="([^"]*)"`).exec(fs.readFileSync(f, 'utf8')); return m ? m[1].replace(/&amp;/g, '&') : null; };
 class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) return Promise.reject(new Error('outside: ' + url)); const p = path.join(DIR, decodeURIComponent(url.slice(BASE.length).split(/[?#]/)[0])); return fs.existsSync(p) ? Promise.resolve(fs.readFileSync(p)) : Promise.reject(new Error('missing ' + p)); } }
 const errs = []; const ok = (name, cond, extra = '') => { console.log((cond ? 'ok   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) errs.push('FAIL ' + name); };
 async function open(hash = '', store = {}, opt = {}) {
@@ -89,8 +91,8 @@ async function open(hash = '', store = {}, opt = {}) {
     ok('the light arrives: the headline and the line are about the two', P.text('#weh') === '엄마와 나, 스물네 해' && P.text('#wes') === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && P.$('#we').dataset.tie === '1' && P.state().lights === 0 && P.state().band === null, `${P.text('#weh')} / ${P.text('#wes')}`);
     ok('it is kept on this device, the address drops the kept place, and the box is gone', P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960$/.test(P.w.location.href) && !P.shown('#web'), P.w.location.href);
     ok('the tree can be sent back (the first button under the question), or handed on with the next place kept empty', P.text('[data-act="share"]') === '이어 심은 나무 돌려보내기' && P.shown('#wgo') && P.shown('[data-act="back"]') && P.text('[data-act="back"]') === '이어 심은 나무 돌려보내기' && P.text('[data-act="pass"]') === '아빠 자리를 비워 보내기' && !P.shown('#wei') === false, `${P.text('[data-act="share"]')} / ${P.text('[data-act="pass"]')}`);
-    await P.click('[data-act="back"]'); await sleep(30); ok('돌려보내기 writes the address of the tree with the new ring on it, with no place kept', P.shown('#wgm') && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960(?!&)/.test(P.text('#wgm')), P.text('#wgm'));
-    await P.click('[data-act="pass"]'); await sleep(30); ok('보내기 with a kept place writes an address that carries the tree and the place', P.shown('#wgm') && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960&to=%EC%95%84%EB%B9%A0/.test(P.text('#wgm')) && /아빠 자리가 비어 있는 나무입니다/.test(P.text('#wgm')), P.text('#wgm'));
+    await P.click('[data-act="back"]'); await sleep(30); ok('돌려보내기 writes the address of the tree with the new ring on it, with no place kept', P.shown('#wgm') && (SHORT ? /\/tie\/eomma\/24\/#we=_na\.1984-_eomma\.1960(?!&)/ : /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960(?!&)/).test(P.text('#wgm')), P.text('#wgm'));
+    await P.click('[data-act="pass"]'); await sleep(30); ok('보내기 with a kept place writes an address that carries the tree and the place', P.shown('#wgm') && (SHORT ? /\/to\/1984\/appa\/#we=_na\.1984-_eomma\.1960&to=_appa/ : /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960&to=%EC%95%84%EB%B9%A0/).test(P.text('#wgm')) && /아빠 자리가 비어 있는 나무입니다/.test(P.text('#wgm')), P.text('#wgm'));
     P.w.close(); }
   // 9c. the tree comes back with one more ring: it is put on this device's tree, with the light
   { const P = await open('#we=%EB%82%98.1984-%EC%97%84%EB%A7%88.1960', { 'dg-we': '%EB%82%98.1984' });
@@ -172,5 +174,31 @@ async function open(hash = '', store = {}, opt = {}) {
     const Q = await open('', { 'dg-q': JSON.stringify({ d: iso(-3), p: 1990, s: 9 }) }); ok('a run broken by a missed day starts again', !/이어서/.test(Q.text('#wqs'))); await Q.click(Q.d.querySelector('#wqo [data-y]')); ok('and counts from one', JSON.parse(Q.w.localStorage.getItem('dg-q')).s === 1); Q.w.close();
     const R = await open('', { 'dg-q': '{broken' }); ok('a spoiled record is ignored', R.state().quiz.done === null); R.w.close(); }
   { const dom = new JSDOM(html), d = dom.window.document; ok('first HTML: the question of the build\'s day stands in words, with four years', !!d.querySelector('#wqn').textContent && d.querySelectorAll('#wqo [data-y]').length === 4, d.querySelector('#wq').textContent.replace(/\s+/g, ' ').slice(0, 90)); }
+  // 10. the card a link arrives as: what the sender is shown is what the page the link opens says
+  { const P = await open('', { 'dg-we': '%EB%82%98.1984' });
+    ok('one ring on: the card that will arrive is shown, with whose place is kept, the ring it is lit on, and a line about the day', P.shown('#wgo') && P.text('#wsh') === '엄마에게 이렇게 도착합니다' && P.text('#wst') === '엄마 자리가 비어 있습니다' && /^1984년 나이테가 켜진 나무입니다\./.test(P.text('#wsd')) && P.text('#wsw').length > 8, `${P.text('#wsh')} / ${P.text('#wst')} / ${P.text('#wsd')} / ${P.text('#wsw')}`);
+    ok('sending is the one filled button; looking at the receiver\'s screen is not', P.$('[data-act="pass"]').classList.contains('go') && !P.$('[data-act="peek"]').classList.contains('go') && !P.$('[data-act="back"]').classList.contains('go'));
+    ok('the page that link opens says the same title and line, over the picture of that ring', metaOf('to/1984/eomma', 'title') === P.text('#wst') && metaOf('to/1984/eomma', 'description') === P.text('#wsd') && /to\/1984\/og\.png$/.test(metaOf('to/1984/eomma', 'image') || ''), `${metaOf('to/1984/eomma', 'title')} / ${metaOf('to/1984/eomma', 'image')}`);
+    await P.click(P.d.querySelector('[data-who="아빠"]'));
+    ok('another place: the card follows the chip', P.text('#wsh') === '아빠에게 이렇게 도착합니다' && P.text('#wst') === '아빠 자리가 비어 있습니다' && P.text('[data-act="pass"]') === '아빠 자리를 비워 보내기' && metaOf('to/1984/appa', 'title') === P.text('#wst'), `${P.text('#wsh')} / ${P.text('#wst')}`);
+    await P.click('[data-act="pass"]'); await sleep(30);
+    ok('보내기: the address', P.shown('#wgm') && (SHORT ? /\/donggap\/to\/1984\/appa\/(?!#)/ : /#we=%EB%82%98\.1984&to=%EC%95%84%EB%B9%A0/).test(P.text('#wgm')), P.text('#wgm'));
+    await P.click('[data-other]'); P.$('#wen').value = '사돈'; P.$('#wen').dispatchEvent(new P.w.Event('input', { bubbles: true })); await sleep(40);
+    ok('a role typed by hand that has no page of its own: the card says a place is kept without naming it', P.text('#wsh') === '사돈에게 이렇게 도착합니다' && P.text('#wst') === '한 자리가 비어 있습니다' && metaOf('to/1984', 'title') === P.text('#wst'), `${P.text('#wsh')} / ${P.text('#wst')}`);
+    P.$('#wen').value = '할머니'; P.$('#wen').dispatchEvent(new P.w.Event('input', { bubbles: true })); await sleep(40);
+    ok('a family role typed by hand has its page: 할머니 자리가 비어 있습니다', P.text('#wst') === '할머니 자리가 비어 있습니다' && metaOf('to/1984/halmeoni', 'title') === P.text('#wst'), P.text('#wst'));
+    P.w.close(); }
+  { const P = await open('#we=_na.1984&to=_eomma');
+    ok('a short link is read: 나 1984 stands, 엄마\'s place is kept', P.state().mode === 'got' && P.state().seat === '엄마' && P.state().people.length === 1 && P.state().people[0].who === '나' && P.text('#weh') === '엄마 자리가 비어 있습니다', JSON.stringify(P.state().people));
+    await P.type('1960'); await sleep(1700);
+    ok('on the way back the card is about the two: the headline, the line, and sending back is the filled button', P.text('#wsh') === '보낸 사람에게 이렇게 돌아갑니다' && P.text('#wst') === '엄마와 나, 스물네 해' && P.text('#wsd') === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && P.$('[data-act="back"]').classList.contains('go') && !P.$('[data-act="pass"]').classList.contains('go'), `${P.text('#wsh')} / ${P.text('#wst')} / ${P.text('#wsd')}`);
+    ok('the page that link opens says the same, over the picture of twenty-four rings', metaOf('tie/eomma/24', 'title') === P.text('#wst') && metaOf('tie/eomma/24', 'description') === P.text('#wsd') && /tie\/og\/24\.png$/.test(metaOf('tie/eomma/24', 'image') || ''), `${metaOf('tie/eomma/24', 'title')} / ${metaOf('tie/eomma/24', 'image')}`);
+    P.w.close(); }
+  { const P = await open('#we=_na.1990&to=_ai'); await P.type('2020'); await sleep(1700);
+    ok('a younger one: 나와 아이, 서른 해, and its page', P.text('#wst') === '나와 아이, 서른 해' && metaOf('tie/ai/m30', 'title') === P.text('#wst') && metaOf('tie/ai/m30', 'description') === P.text('#wsd'), `${P.text('#wst')} / ${P.text('#wsd')}`); P.w.close(); }
+  { const P = await open('#we=' + encodeURIComponent('나') + '.1990&to=' + encodeURIComponent('사돈')); await P.type('1950'); await sleep(1700);
+    ok('a role without a page on the way back: the card counts the rings without naming it', P.text('#wst') === '두 나이테, 마흔 해' && metaOf('tie/x/40', 'title') === P.text('#wst'), `${P.text('#wst')} / ${P.text('#wsd')}`); P.w.close(); }
+  { let n = 0, bad = 0; for (const d of ['to', 'tie']) { const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory()) walk(path.join(dir, f.name)); else if (f.name === 'index.html') { n++; const h = fs.readFileSync(path.join(dir, f.name), 'utf8'); if (!/<meta property="og:title" content="[^"]+">/.test(h) || !/<meta property="og:image" content="[^"]+\.png">/.test(h) || !/location\.replace\(/.test(h) || !/<meta name="robots" content="noindex">/.test(h)) bad++; } } }; walk(path.join(DIR, d)); }
+    ok('every page a link opens has a title, a picture and the way on to the tree', n > 10000 && bad === 0, `${n} pages, ${bad} incomplete`); }
   console.log(errs.length ? `\n${errs.length} problem(s):\n` + errs.join('\n') : '\nall ok'); process.exit(errs.length ? 1 : 0);
 })();

@@ -5,19 +5,26 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords } from './we-finds.js';
+import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
-const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site }
+const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
+                           //   short: links go by the short addresses (to/1998/eomma/), days: the days a tree is good to send before, week: the source line of a link's picture, brand: the mark on it }
 const MAX = 8;
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* private mode */ } } };
 // words with numbers or 한자 in them: digits go in the digits' face (.n), 한자 in the serif (.hj), as the pages set them
 const fill = (el, text) => { el.textContent = ''; for (const part of String(text).split(/(\d[\d,]*|[\u4e00-\u9fff]+)/)) { if (!part) continue; if (/^\d/.test(part) || /^[\u4e00-\u9fff]/.test(part)) { const n = document.createElement('span'); n.className = /^\d/.test(part) ? 'n' : 'hj'; n.textContent = part; el.append(n); } else el.append(part); } return el; };
 const digits = (v) => v.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/\D/g, '').slice(0, 4);
-const clean = (who) => String(who || '').replace(/[.\-\s#&=<>"']+/g, '').slice(0, 6);
-const parse = (s) => String(s || '').split('-').map((x) => { const i = x.lastIndexOf('.'); let who = ''; try { who = clean(decodeURIComponent(x.slice(0, i))); } catch { /* a broken link */ } return { who, y: +x.slice(i + 1), w: 1 }; }).filter((p) => p.who && Number.isInteger(p.y) && p.y >= D.Y0 && p.y <= D.Y1).slice(0, MAX);
+const clean = (who) => String(who || '').replace(/[.\-\s#&=<>"'_]+/g, '').slice(0, 6);
+// a role in a link: _eomma is 엄마 (a short link's key); anything else is the role as it was typed
+const roleIn = (raw) => { let t = ''; try { t = decodeURIComponent(raw); } catch { return ''; } return (/^_[a-z]+$/.test(t) && roleOfKey(t.slice(1))) || clean(t); };
+const roleOut = (who) => (ROLE_KEYS[who] ? '_' + ROLE_KEYS[who] : encodeURIComponent(who));
+const parse = (s) => String(s || '').split('-').map((x) => { const i = x.lastIndexOf('.'); return { who: roleIn(x.slice(0, i)), y: +x.slice(i + 1), w: 1 }; }).filter((p) => p.who && Number.isInteger(p.y) && p.y >= D.Y0 && p.y <= D.Y1).slice(0, MAX);
 const pack = (people) => people.map((p) => `${encodeURIComponent(p.who)}.${p.y}`).join('-');
+const packShort = (people) => people.map((p) => `${roleOut(p.who)}.${p.y}`).join('-');
 const fromHash = () => { const m = /[#&]we=([^&]*)/.exec(location.hash || ''); return m ? parse(m[1]) : []; };
-const seatFromHash = () => { const m = /[#&]to=([^&]*)/.exec(location.hash || ''); if (!m) return null; try { return clean(decodeURIComponent(m[1])) || null; } catch { return null; } };      // the place the link keeps empty
+const seatFromHash = () => { const m = /[#&]to=([^&]*)/.exec(location.hash || ''); return m ? roleIn(m[1]) || null : null; };      // the place the link keeps empty
+const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const same = (a, b) => a.who === b.who && a.y === b.y, has = (list, p) => list.some((x) => same(x, p));
 
 function mount(el) {
@@ -25,7 +32,7 @@ function mount(el) {
   const say = JSON.parse(el.dataset.say), root = el.dataset.root || './', q = (s) => el.querySelector(s);
   const cv = q('canvas'), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
   const head = q('#weh'), sub = q('#wes'), week = q('#wew'), banner = q('#web'), bannerText = q('#webt'), ask = q('#weq'), form = q('#wef'), yIn = q('#wey'), nIn = q('#wen'), status = q('#wer');
-  const list = q('#wel'), finds = q('#wed'), acts = q('#wek'), told = q('#wem'), passRow = q('#wgo'), passBtn = q('[data-act=pass]'), peekBtn = q('[data-act=peek]'), backBtn = q('[data-act=back]'), passTold = q('#wgm'), shareBtn = q('[data-act=share]'), chips = [...el.querySelectorAll('[data-who]')], ROLES = chips.map((c) => c.dataset.who), other = q('[data-other]');
+  const list = q('#wel'), finds = q('#wed'), acts = q('#wek'), told = q('#wem'), passRow = q('#wgo'), passBtn = q('[data-act=pass]'), peekBtn = q('[data-act=peek]'), backBtn = q('[data-act=back]'), passTold = q('#wgm'), sendHead = q('#wsh'), sendWhen = q('#wsw'), sendCv = q('#wsc'), sendTitle = q('#wst'), sendDesc = q('#wsd'), sendUrl = q('#wsu'), shareBtn = q('[data-act=share]'), chips = [...el.querySelectorAll('[data-who]')], ROLES = chips.map((c) => c.dataset.who), other = q('[data-other]');
   const still = !!(self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let people = [], mode = '', pick = null, colour = 1, armOn = 0, sheen = 0.6, spin = 0, raf = 0, last = 0, queue = [], inked = false, quiz = null, done = null, gw = 0;
   // the needle: probe is the ring it was set down on (its band opens: pw), fading are the rings it left, hot is the ring under a finger or the pointer right now
@@ -104,11 +111,35 @@ function mount(el) {
     ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); li.append(mt); return li;
   };
   const note = (text) => { fill(status, text || ''); status.hidden = !text; };
+  // ---------- the card a tree's link arrives as: the picture a chat shows above the link, and the two lines it writes under it.
+  // The build draws its picture files with this same code and writes these same words into the page the link opens, so what stands here is what arrives.
+  const sctx = sendCv && sendCv.getContext ? sendCv.getContext('2d') : null; let cardKey = '';
+  const hubOf = () => people.find((p) => p.who === say.me) || people[0];
+  // on the way back: the one who came on, and the ring they joined (나 where 나 stands on the tree)
+  const pairBack = () => { const hub = hubOf(), j = joined && people.includes(joined.p) && people.includes(joined.to) ? joined : null, o = j ? (j.p === hub ? j.to : j.p) : people[people.length - 1] === hub ? people[people.length - 2] : people[people.length - 1]; return o && o !== hub ? [o, hub] : null; };
+  const arrive = (to, back) => { if (to) return askCard(to, hubOf().y, say); const pr = back ? pairBack() : null; return pr ? tieCard(pr[0], pr[1], say) : null; };
+  const card = () => {
+    if (!passRow || passRow.hidden || !sendCv) return;
+    const room = people.length < MAX, back = turned || !room, r = role(), A = arrive(back ? null : r, back);
+    passBtn.classList.toggle('go', !back); backBtn.classList.toggle('go', back);
+    const key = [back ? 'b' : 'a', A ? A.path : '', inked ? 1 : 0, todayISO()].join('|'); if (key === cardKey) return; cardKey = key;
+    const M = back ? null : momentOf(todayISO(), D.days);
+    fill(sendHead, back ? say.cardBackH : tpl(say.cardAskH, { who: r }));
+    fill(sendWhen, back ? say.cardBackS : momentSay(M, say));
+    fill(sendTitle, A ? A.title : say.shareTitle); fill(sendDesc, A ? A.desc : tpl(say.shareText, { n: people.length })); if (sendUrl) sendUrl.textContent = (D.site || location.host || '').replace(/\/.*$/, '');
+    if (sctx) {
+      sctx.setTransform(sendCv.width / CARD_W, 0, 0, sendCv.height / CARD_H, 0, 0);
+      const brand = { brand: D.brand[0], hj: D.brand[1], text: inked };
+      if (back) { const g = A ? A.gap : 0; drawTie(sctx, { ...brand, gap: g, big: gapWords(g, say.same), lines: [g ? say.cardTieL1 : say.cardTieL0, g > 1 ? tpl(say.cardTieL2, { n: g - 1 }) : ''] }); }
+      else { const y = hubOf().y; drawAsk(sctx, { ...brand, y, Y0: D.Y0, Y1: D.Y1, by: D.by, names: (D.top[y] || []).slice(0, 2).map((t) => t[0]), who: hubOf().who, seat: say.cardSeat, lines: [say.cardAskL1, say.cardAskL2], src: D.week }); }
+    }
+    sendCv.setAttribute('aria-label', back ? tpl(say.cardAltB, { t: A ? A.title : '' }) : tpl(say.cardAltA, { y: hubOf().y }));
+  };
   const asking = () => {
     const r = role(); fill(ask, mine().length || r !== say.me ? tpl(say.q1, { who: eun(r) }) : say.q0); for (const c of chips) c.setAttribute('aria-pressed', String(!nIn.value && c.dataset.who === r));
     // or the next person puts their own ring on: the tree goes to them by link with their place kept empty
     // (a tree that came by link and got a ring here can first of all be sent back)
-    if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); }
+    if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); card(); }
   };
   // ---------- the needle reads the ring it rests on: the year and its animal in the heading, how many names were born that year and the first two under it
   const pRow = q('#wep'), pOpen = q('#wepo'), pStand = q('[data-act=stand]'), hint = q('#wei');
@@ -210,9 +241,16 @@ function mount(el) {
   nIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); yIn.focus(); } });
   list.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b || mode === 'ex') return; if (mode === 'got') turned = true; if (mode !== 'peek') mode = ''; unprobe(); unjoin(); people.splice(+b.dataset.rm, 1); save(); render(); kick(); });
   const example = () => { queue = parse(el.dataset.ex); people = []; mode = 'ex'; pick = null; seat = null; unprobe(); unjoin(); if (still) { people = queue.splice(0); colour = 0; armOn = 1; armY = people[people.length - 1].y; render(); paint(); return; } const step = () => { const p0 = queue.shift(); if (!p0 || mode !== 'ex') return; const p = { ...p0, w: 0 }; people.push(p); join(p); spin = 2200; render(); kick(); if (queue.length) setTimeout(step, 460); }; step(); };
+  // A link's address. With short links (D.short) it opens a small page of its own, so that a chat shows this tree's own title and picture over it:
+  // to/1998/eomma/ for 나 alone with 엄마's place kept, tie/eomma/24/#we=.. on the way back; the people ride in the address only where the path cannot say them.
+  const linkOf = (base, to, back) => {
+    if (!D.short) return `${base}#we=${pack(people)}${to ? `&to=${encodeURIComponent(to)}` : ''}`;
+    const A = arrive(to, back), tail = `#we=${packShort(people)}${to ? `&to=${roleOut(to)}` : ''}`, alone = to && ROLE_KEYS[to] && people.length === 1 && people[0].who === say.me;
+    return `${base}${A ? A.path : ''}${alone ? '' : tail}`;
+  };
   // to: the place kept empty for whoever gets the link (their own year is theirs to put in). Without it the tree goes as it stands.
   const share = (to, near) => {
-    const base = D.site ? `https://${D.site}/` : location.origin + location.pathname, url = `${base}#we=${pack(people)}${to ? `&to=${encodeURIComponent(to)}` : ''}`, text = to ? tpl(say.passText, { who: to }) : turned ? say.backText : tpl(say.shareText, { n: people.length }), out = to || near ? passTold : told;
+    const base = D.site ? `https://${D.site}/` : location.origin + location.pathname, url = linkOf(base, to, near), text = to ? tpl(say.passText, { who: to }) : turned ? say.backText : tpl(say.shareText, { n: people.length }), out = to || near ? passTold : told;
     const done = (t) => { fill(out, t); out.hidden = false; };
     const sent = to ? say.passed : turned ? say.sentBack : say.sent, copied = to ? tpl(say.passCopied, { who: to }) : turned ? say.copiedBack : say.copied, plain = tpl(to ? say.passLink : say.link, { url, who: to });
     const copy = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url).then(() => done(copied), () => done(plain)) : done(plain));
@@ -336,7 +374,7 @@ function mount(el) {
   addEventListener('hashchange', () => { if (fromHash().length) { load(); kick(); } });
   addEventListener('resize', paint);
   // a canvas does not wait for a font: the names are written once the page's faces have come (or have failed to)
-  const ink = () => { inked = true; paint(); };
+  const ink = () => { inked = true; paint(); card(); };
   if (document.fonts && document.fonts.load) Promise.all(['900 16px "DG Gothic"', '900 16px "DG Serif"', '900 16px "DG Digits"'].map((f) => document.fonts.load(f, '가1甲'))).then(ink, ink); else ink();
   if (!people.length && !still) { spin = 1800; kick(); }
   // a first visit: the tree stands in its colours for a moment, then the example comes on ring by ring (unless the visitor is already typing)
