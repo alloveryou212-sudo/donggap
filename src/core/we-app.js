@@ -25,7 +25,7 @@ function mount(el) {
   const say = JSON.parse(el.dataset.say), root = el.dataset.root || './', q = (s) => el.querySelector(s);
   const cv = q('canvas'), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
   const head = q('#weh'), sub = q('#wes'), week = q('#wew'), banner = q('#web'), bannerText = q('#webt'), ask = q('#weq'), form = q('#wef'), yIn = q('#wey'), nIn = q('#wen'), status = q('#wer');
-  const list = q('#wel'), finds = q('#wed'), acts = q('#wek'), told = q('#wem'), passRow = q('#wgo'), passBtn = q('[data-act=pass]'), passTold = q('#wgm'), shareBtn = q('[data-act=share]'), chips = [...el.querySelectorAll('[data-who]')], ROLES = chips.map((c) => c.dataset.who), other = q('[data-other]');
+  const list = q('#wel'), finds = q('#wed'), acts = q('#wek'), told = q('#wem'), passRow = q('#wgo'), passBtn = q('[data-act=pass]'), peekBtn = q('[data-act=peek]'), backBtn = q('[data-act=back]'), passTold = q('#wgm'), shareBtn = q('[data-act=share]'), chips = [...el.querySelectorAll('[data-who]')], ROLES = chips.map((c) => c.dataset.who), other = q('[data-other]');
   const still = !!(self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let people = [], mode = '', pick = null, colour = 1, armOn = 0, sheen = 0.6, spin = 0, raf = 0, last = 0, queue = [], inked = false, quiz = null, done = null, gw = 0;
   // the needle: probe is the ring it was set down on (its band opens: pw), fading are the rings it left, hot is the ring under a finger or the pointer right now
@@ -43,7 +43,7 @@ function mount(el) {
   const unjoin = () => { fronts = []; pulses = []; joined = null; for (const p of people) p.j = false; };
   const band = () => {      // the years the next ring may still be: every year before a digit is typed (a dotted ring wanders), a century, ten years, then the ring itself
     if (typed && typed.length < 4) { const lo = Math.max(D.Y0, +typed.padEnd(4, '0')), hi = Math.min(D.Y1, +typed.padEnd(4, '9')); return lo <= hi ? [lo, hi] : null; }
-    if (!typed && waiting()) { if (still) return [D.Y0, D.Y1]; const y = D.Y0 + (D.Y1 - D.Y0) * (0.5 - 0.5 * Math.cos(sweep / 9500 * 2 * Math.PI + 1.9)); return [y, y]; }
+    if (!typed && waiting()) { if (still) return [D.Y0, D.Y1]; const y = D.Y0 + (D.Y1 - D.Y0) * (0.5 - 0.5 * Math.cos(sweep / 14000 * 2 * Math.PI + 1.02)); return [y, y]; }      // it sets off near 1930 and takes fourteen seconds there and back
     return null;
   };
 
@@ -107,7 +107,8 @@ function mount(el) {
   const asking = () => {
     const r = role(); fill(ask, mine().length || r !== say.me ? tpl(say.q1, { who: eun(r) }) : say.q0); for (const c of chips) c.setAttribute('aria-pressed', String(!nIn.value && c.dataset.who === r));
     // or the next person puts their own ring on: the tree goes to them by link with their place kept empty
-    if (passRow) { passRow.hidden = !(mode === '' && people.length > 0 && people.length < MAX); if (!passRow.hidden) fill(passBtn, tpl(say.pass, { who: r })); }
+    // (a tree that came by link and got a ring here can first of all be sent back)
+    if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); }
   };
   // ---------- the needle reads the ring it rests on: the year and its animal in the heading, how many names were born that year and the first two under it
   const pRow = q('#wep'), pOpen = q('#wepo'), pStand = q('[data-act=stand]'), hint = q('#wei');
@@ -134,7 +135,7 @@ function mount(el) {
   };
   const row = () => {
     if (pRow) { pRow.hidden = !probe; if (probe) { pOpen.setAttribute('href', `${root}y/${probe.y}/`); fill(pOpen, tpl(say.openAll, { y: probe.y })); pStand.hidden = mine().length >= MAX || mine().some((p) => p.y === probe.y && p.who === role()); fill(pStand, tpl(say.pstand, { who: role() })); } }
-    if (hint) hint.hidden = !!probe;
+    if (hint) hint.hidden = !!probe || waiting();      // while a place waits for its year, the page asks only for that
     if (cv) { const y = needleAt(); cv.setAttribute('aria-valuenow', y == null ? D.Y1 : y); if (y == null) cv.setAttribute('aria-valuetext', say.pup); else { const g = gz(y); cv.setAttribute('aria-valuetext', tpl(say.pval, { y, ko: g.ko, animal: g.animal, k: D.by[y - D.Y0] || 0 })); } }
   };
   const setHot = (y, buzz) => {
@@ -210,8 +211,8 @@ function mount(el) {
   list.addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b || mode === 'ex') return; if (mode === 'got') turned = true; if (mode !== 'peek') mode = ''; unprobe(); unjoin(); people.splice(+b.dataset.rm, 1); save(); render(); kick(); });
   const example = () => { queue = parse(el.dataset.ex); people = []; mode = 'ex'; pick = null; seat = null; unprobe(); unjoin(); if (still) { people = queue.splice(0); colour = 0; armOn = 1; armY = people[people.length - 1].y; render(); paint(); return; } const step = () => { const p0 = queue.shift(); if (!p0 || mode !== 'ex') return; const p = { ...p0, w: 0 }; people.push(p); join(p); spin = 2200; render(); kick(); if (queue.length) setTimeout(step, 460); }; step(); };
   // to: the place kept empty for whoever gets the link (their own year is theirs to put in). Without it the tree goes as it stands.
-  const share = (to) => {
-    const base = D.site ? `https://${D.site}/` : location.origin + location.pathname, url = `${base}#we=${pack(people)}${to ? `&to=${encodeURIComponent(to)}` : ''}`, text = to ? tpl(say.passText, { who: to }) : turned ? say.backText : tpl(say.shareText, { n: people.length }), out = to ? passTold : told;
+  const share = (to, near) => {
+    const base = D.site ? `https://${D.site}/` : location.origin + location.pathname, url = `${base}#we=${pack(people)}${to ? `&to=${encodeURIComponent(to)}` : ''}`, text = to ? tpl(say.passText, { who: to }) : turned ? say.backText : tpl(say.shareText, { n: people.length }), out = to || near ? passTold : told;
     const done = (t) => { fill(out, t); out.hidden = false; };
     const sent = to ? say.passed : turned ? say.sentBack : say.sent, copied = to ? tpl(say.passCopied, { who: to }) : turned ? say.copiedBack : say.copied, plain = tpl(to ? say.passLink : say.link, { url, who: to });
     const copy = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url).then(() => done(copied), () => done(plain)) : done(plain));
@@ -232,6 +233,7 @@ function mount(el) {
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
     if (act === 'share') share();
+    else if (act === 'back') share(null, true);      // the tree goes back to whoever sent it, with the new ring on it
     else if (act === 'pass') share(role());      // the tree goes on with the next person's place kept empty
     else if (act === 'peek' && people.length) peek(people, role());
     else if (act === 'peek0') peek(parse(el.dataset.one), el.dataset.seat);

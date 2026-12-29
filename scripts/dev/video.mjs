@@ -241,67 +241,106 @@ function yearAt(t) {
   return { end: 1 };
 }
 
-// ---------- 우리 나이테: the video's first part
+// ---------- 우리 나이테: the video's first part. Two phones: 나's (A), and 엄마's (B), which gets the tree with her place kept empty.
 const NIGHT = '#0B0A09';
 const WE = WEV ? (() => {
   const cvY = WEV.cv.y, cvH = WEV.cv.h, shY = cvY + cvH;      // the tree's canvas and the sheet under it, in page points
-  const fam = WEV.family.map(([who, y]) => ({ who, y })), quiz = quizOf(WEV.day, WED.quiz, WED.Y1);
+  const fam = WEV.family.map(([who, y]) => ({ who, y })), quiz = quizOf(WEV.day, WED.quiz, WED.Y1), Y0 = WED.Y0, YB = WED.Y1;
   if (quiz.n !== WEV.quiz.n || quiz.y !== WEV.quiz.y) throw new Error(`the day's question is ${quiz.n} here and ${WEV.quiz.n} in the pictures: build dist from the data the pictures were taken of`);
   // times, in seconds. A year is typed as a tap on the field and four digits; the fourth puts the ring on, as the page does.
   const digits = (s) => [0.36, 0.68, 1.0, 1.32].map((d) => s + d);
-  const t = { ex: 1.3, exStep: 0.46, p1: 4.2, p2: 7.8, p3: 9.9, role: 12.0, letters: [12.45, 12.75, 13.05], p4: 13.5, toFinds: 16.8, finds: 18.0, toQuiz: 21.4, quiz: 22.3, pick: 23.0, toTree: 25.3, tree: 26.1, toShare: 27.9, share: 29.1, send: 29.5, toGot: 31.2, got: 31.6, toBack: 34.2, back: 34.6, open: 35.1, toYear: 35.4, end: 35.75 };
-  const d1 = digits(t.p1), d2 = digits(t.p2), d3 = digits(t.p3), d4 = digits(t.p4);
-  // where the page is scrolled to: the finds under the day's question; the question with the lower half of the tree; the buttons under the list; the list
-  const B = WEV.box, Q = WEV.boxQ, bottom = (key) => shY + WEV.sheet[key].h - H;
-  const sy = { finds: Math.min(bottom('p4'), shY + B.wq.y + B.wq.h - 27), quiz: Math.max(0, shY + Q.wq.y + Q.wq.h + 24 - H), share: Math.min(bottom('q'), shY + Q.acts.y - 560), list: shY + Q.open.y - 330 };
+  const durOf = (a, b) => Math.max(640, Math.min(1300, 540 + Math.abs(a - b) * 14)) / 1000, reach = (a, b) => durOf(a, b) * 1.45;      // how long the light takes from a new ring to the ring it joins (join() in src/core/we-app.js)
+  const t = { ex: 1.3, exStep: 0.46, p1: 4.2, toPass: 7.3, pass: 8.0, send: 8.4, toB: 10.0, b: 10.4, bType: 12.5, toRows: 18.0, rows: 18.8, back: 20.6, toA: 22.1, a: 22.5, grow: 23.0, p3: 26.2, role: 29.6, letters: [30.05, 30.35, 30.65], p4: 31.1, toFinds: 35.0, finds: 36.0, toQuiz: 39.2, quiz: 40.1, pick: 40.8, toTree: 43.0, tree: 43.8, toList: 45.6, list: 46.4, open: 46.9, toYear: 47.2, end: 47.55 };
+  const d1 = digits(t.p1), dB = digits(t.bType), d3 = digits(t.p3), d4 = digits(t.p4);
+  const lit = { b: dB[3] + reach(fam[1].y, fam[0].y), grow: t.grow + reach(fam[1].y, fam[0].y), p3: d3[3] + reach(fam[2].y, fam[0].y), p4: d4[3] + reach(fam[3].y, fam[0].y) };      // when each light arrives, and the line is written
+  // where the page is scrolled to
+  const B = WEV.box, BB = WEV.boxB, Q = WEV.boxQ, bottom = (key) => Math.max(0, shY + WEV.sheet[key].h - H);
+  const sy = { pass: Math.max(0, shY + B.pass.y + B.pass.h + 150 - H), rows: Math.min(bottom('joined'), shY + BB.list.y - 300), finds: Math.min(bottom('p4'), shY + B.finds.y - 150), quiz: Math.min(bottom('q'), shY + Q.wq.y - 150), list: shY + Q.open.y - 330 };
   // the page's own easing (frame() in src/core/we-app.js), stepped once per frame of the video
-  const events = [...WEV.example.map((p, k) => ({ t: t.ex + k * t.exStep, push: p, spin: 2200 })), { t: d1[3], clear: true, push: fam[0], spin: 2600 }, { t: d2[3], push: fam[1], spin: 2600 }, { t: d3[3], push: fam[2], spin: 2600 }, { t: d4[3], push: fam[3], spin: 2600 }, { t: t.pick, done: true, spin: 2000 }];
-  const sim = (() => {
-    const dt = 1000 / FPS, out = []; let people = [], colour = 1, armOn = 0, sheen = 0.6, spin = 1800, gw = 0, done = false, k = 0;
+  const simulate = (events, init) => {
+    const dt = 1000 / FPS, out = [], S = { people: [], colour: 1, armOn: 0, armY: null, sheen: 0.6, spin: 1800, gw: 0, done: false, fronts: [], pulses: [], typed: '', who: '나', seat: null, sa: Y0, sb: YB, sAl: 0, sweep: 0, ...init }; let k = 0;
     const ease = (v, to, tau) => { const n = v + (to - v) * (1 - Math.exp(-dt / tau)); return Math.abs(to - n) < 0.002 ? to : n; };
+    const band = () => { if (S.typed && S.typed.length < 4) { const lo = Math.max(Y0, +S.typed.padEnd(4, '0')), hi = Math.min(YB, +S.typed.padEnd(4, '9')); return lo <= hi ? [lo, hi] : null; } if (!S.typed && S.seat) { const y = Y0 + (YB - Y0) * (0.5 - 0.5 * Math.cos(S.sweep / 14000 * 2 * Math.PI + 1.02)); return [y, y]; } return null; };
     for (let f = 0; f <= Math.ceil(t.end * FPS); f++) {
-      while (k < events.length && events[k].t <= f / FPS + 1e-9) { const e = events[k++]; if (e.clear) people = []; if (e.push) { if (!people.length) colour = 1; people.push({ ...e.push, w: 0 }); } if (e.done) done = true; spin = e.spin; }
-      colour = ease(colour, people.length ? 0 : 1, 420); armOn = ease(armOn, people.length ? 1 : 0, 520); for (const p of people) p.w = ease(p.w, 1, 360); gw = ease(gw, done ? 1 : 0, 360);
-      if (spin > 0) { spin -= dt; sheen += dt * 0.0019 * Math.min(1, spin / 900 + 0.2); }
-      out.push({ people: people.map((p) => ({ ...p })), colour, armOn, sheen, gw });
+      while (k < events.length && events[k].t <= f / FPS + 1e-9) {
+        const e = events[k++];
+        if (e.clear) { S.people = []; S.fronts = []; S.pulses = []; }
+        if (e.push) {
+          if (!S.people.length) S.colour = 1;
+          const p = { ...e.push, w: 0 }, to = S.people.length ? S.people.find((x) => x.who === '나') || S.people.reduce((m, x) => (Math.abs(x.y - p.y) < Math.abs(m.y - p.y) ? x : m)) : null;
+          S.people.push(p); if (to) { p.j = true; S.fronts.push({ p, from: p.y, to: to.y, f: p.y, t: -0.45, dur: durOf(p.y, to.y) * 1000 }); } S.seat = null; S.typed = '';
+        }
+        if (e.typed != null) { S.typed = e.typed; if (e.who) S.who = e.who; }
+        if (e.done) S.done = true; if (e.spin) S.spin = e.spin;
+      }
+      const last = S.people[S.people.length - 1];
+      S.colour = ease(S.colour, S.people.length ? 0 : 1, 420); S.armOn = ease(S.armOn, last ? 1 : 0, 520); if (last) S.armY = S.armY == null || S.armOn < 0.02 ? last.y : ease(S.armY, last.y, 150);
+      for (const p of S.people) p.w = ease(p.w, 1, 360); S.gw = ease(S.gw, S.done ? 1 : 0, 360);
+      let arrived = false; for (const fr of S.fronts) { fr.t += dt / fr.dur; const u = Math.max(0, Math.min(1, fr.t)), e2 = u < 0.5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2; fr.f = fr.from + (fr.to - fr.from) * e2; if (fr.t >= 1) { fr.p.j = false; S.pulses.push({ y: fr.to, a: 1 }, { y: fr.from, a: 1 }); arrived = true; } }
+      if (arrived) { S.fronts = S.fronts.filter((fr) => fr.t < 1); S.spin = Math.max(S.spin, 1500); }
+      for (const p of S.pulses) p.a = ease(p.a, 0, 520); S.pulses = S.pulses.filter((p) => p.a > 0.012);
+      const want = band(); S.sAl = ease(S.sAl, want ? 1 : 0, want ? 150 : 220);
+      if (want) { if (S.sAl < 0.03) { S.sa = want[0]; S.sb = want[1]; } else { S.sa = ease(S.sa, want[0], 110); S.sb = ease(S.sb, want[1], 110); } if (want[0] === want[1] && S.seat) S.sweep += dt; }
+      if (S.spin > 0) { S.spin -= dt; S.sheen += dt * 0.0019 * Math.min(1, S.spin / 900 + 0.2); }
+      const stood = S.people.filter((p) => !p.j && p.w > 0.5).map((p) => p.y), spans = stood.length > 1 ? [[Math.min(...stood), Math.max(...stood)]] : []; for (const fr of S.fronts) if (fr.t > 0) spans.push([fr.from, fr.f]);
+      out.push({ people: S.people.map((p) => ({ who: p.who, y: p.y, w: p.w })), colour: S.colour, armOn: S.armOn, armY: S.armY, sheen: S.sheen, gw: S.gw, spans, fronts: S.fronts.filter((fr) => fr.t > 0 && fr.t < 1).map((fr) => ({ f: fr.f, al: Math.min(1, fr.t * 8, (1 - fr.t) * 8) })), pulse: S.pulses.map((p) => ({ ...p })),
+        seat: S.sAl > 0.01 ? { a: S.sa, b: S.sb, al: S.sAl, label: (S.seat || S.who) === '나' ? '내 자리' : `${S.seat || S.who} 자리` } : null });
     }
     return out;
-  })();
-  const there = { people: fam.map((p) => ({ ...p, w: 1 })), colour: 0, armOn: 1, sheen: 0.6, gw: 0 };      // the tree as the other phone opens it
-  // which pictures stand at a time: the lines above the tree and the sheet under it change when a ring is put on; the form changes as it is typed in
-  const key = (x) => (x < t.ex ? 'first' : x < d1[3] ? 'ex' : x < d2[3] ? 'p1' : x < d3[3] ? 'p2' : x < d4[3] ? 'p3' : x < t.pick ? 'p4' : x < t.send ? 'q' : 'share');
-  const typed = [[d1[0], 0], [d1[1], 1], [d1[2], 2], [d1[3], null], [d2[0], 3], [d2[1], 4], [d2[2], 5], [d2[3], null], [d3[0], 6], [d3[1], 7], [d3[2], 8], [d3[3], null], [t.role + 0.08, 9], [t.letters[0], 10], [t.letters[1], 11], [t.letters[2], 12], [d4[0], 13], [d4[1], 14], [d4[2], 15], [d4[3], null]];
-  const form = (x) => { let f = null; for (const [at, i] of typed) if (x >= at) f = i; return f; };
+  };
+  const typing = (ds, who) => [{ t: ds[0], typed: String(who.y).slice(0, 1), who: who.who }, { t: ds[1], typed: String(who.y).slice(0, 2) }, { t: ds[2], typed: String(who.y).slice(0, 3) }];
+  // A, 나's phone: the example, 나's ring; (the tree goes to 엄마 and comes back) 엄마's ring is put on; 아빠 and 할머니 are typed in; the day's question
+  const simA = simulate([...WEV.example.map((p, k) => ({ t: t.ex + k * t.exStep, push: p, spin: 2200 })), ...typing(d1, fam[0]), { t: d1[3], clear: true, push: fam[0], spin: 2600 }, { t: t.grow, push: fam[1], spin: 2400 },
+    ...typing(d3, fam[2]), { t: d3[3], push: fam[2], spin: 2600 }, ...typing(d4, fam[3]), { t: d4[3], push: fam[3], spin: 2600 }, { t: t.pick, done: true, spin: 2000 }].sort((a, b) => a.t - b.t), {});
+  // B, 엄마's phone: 나's ring is lit and 엄마's place is empty until her year goes in
+  const simB = simulate([...typing(dB, fam[1]), { t: dB[3], push: fam[1], spin: 2600 }], { people: [{ ...fam[0], w: 1 }], colour: 0, armOn: 1, armY: fam[0].y, seat: fam[1].who, spin: 0 });
+  // which pictures stand at a time: the lines above the tree, the sheet under it, and the form as it is typed in
+  const topA = (x) => (x < t.ex ? 'first' : x < d1[3] ? 'ex' : x < t.grow ? 'p1' : x < lit.grow ? 'joining' : x < d3[3] ? 'p2' : x < lit.p3 ? 'p3j' : x < d4[3] ? 'p3' : x < lit.p4 ? 'p4j' : 'p4');
+  const sheetA = (x) => (x < t.ex ? 'first' : x < d1[3] ? 'ex' : x < t.send ? 'p1' : x < t.a ? 'pass' : x < t.grow ? 'p1' : x < d3[3] ? 'p2' : x < d4[3] ? 'p3' : x < t.pick ? 'p4' : 'q');
+  const topB = (x) => (x < dB[3] ? 'seat' : x < lit.b ? 'joining' : 'joined'), sheetB = (x) => (x < dB[3] ? 'seat' : x < t.back ? 'joined' : 'back');
+  const formAt = (at, what) => { const i = WEV.form.findIndex((f) => f.at === at && f.what === what); if (i < 0) throw new Error(`no picture of the form at ${at} with ${what}`); return i; };
+  const y1 = String(fam[0].y), y2 = String(fam[1].y), y3 = String(fam[2].y), y4 = String(fam[3].y), r4 = 'role:' + fam[3].who;
+  const typedA = [[d1[0], formAt('ex', y1.slice(0, 1))], [d1[1], formAt('ex', y1.slice(0, 2))], [d1[2], formAt('ex', y1.slice(0, 3))], [d1[3], null],
+    [d3[0], formAt('p2', y3.slice(0, 1))], [d3[1], formAt('p2', y3.slice(0, 2))], [d3[2], formAt('p2', y3.slice(0, 3))], [d3[3], null],
+    [t.role + 0.08, formAt('p3', 'role:')], ...[...fam[3].who].map((_, i) => [t.letters[i], formAt('p3', 'role:' + fam[3].who.slice(0, i + 1))]), [d4[0], formAt('p3', r4 + ' ' + y4.slice(0, 1))], [d4[1], formAt('p3', r4 + ' ' + y4.slice(0, 2))], [d4[2], formAt('p3', r4 + ' ' + y4.slice(0, 3))], [d4[3], null]];
+  const typedB = [[dB[0], formAt('seat', y2.slice(0, 1))], [dB[1], formAt('seat', y2.slice(0, 2))], [dB[2], formAt('seat', y2.slice(0, 3))], [dB[3], null]];
+  const formOf = (list) => (x) => { let f = null; for (const [at, i] of list) if (x >= at) f = i; return f; };
   const mid = (b) => ({ x: b.x + b.w / 2, y: shY + b.y + b.h / 2 });
-  const taps = [[t.p1, mid(B.wey), 0], [t.p2, mid(B.wey), 0], [t.p3, mid(B.wey), 0], [t.role, mid(B.other), 0], [t.p4, mid(B.weyRole), 0], [t.pick, mid(B.pick), sy.quiz], [t.send, mid(Q.share), sy.share], [t.open, mid(Q.open), sy.list]];
-  return { cvY, cvH, shY, t, sy, sim, there, key, form, taps, quiz, d: [d1, d2, d3, d4] };
+  const tapsA = [[t.p1, mid(B.wey), 0], [t.send, mid(B.pass), sy.pass], [t.p3, mid(B.wey2), 0], [t.role, mid(B.other), 0], [t.p4, mid(B.weyRole), 0], [t.pick, mid(B.pick), sy.quiz], [t.open, mid(Q.open), sy.list]];
+  const tapsB = [[t.bType, mid(BB.wey), 0], [t.back, mid(BB.share), sy.rows]];
+  return { cvY, cvH, shY, t, sy, simA, simB, topA, sheetA, topB, sheetB, formA: formOf(typedA), formB: formOf(typedB), tapsA, tapsB, quiz, lit };
 })() : null;
 function treeAt(t) {
-  const T0 = WE.t, S = WE.sy, e = (a, b) => ease(span(t, a, b));
-  const scroll = t < T0.toFinds ? 0 : t < T0.finds ? lerp(0, S.finds, e(T0.toFinds, T0.finds)) : t < T0.toQuiz ? S.finds : t < T0.quiz ? lerp(S.finds, S.quiz, e(T0.toQuiz, T0.quiz)) : t < T0.toTree ? S.quiz : t < T0.tree ? lerp(S.quiz, 0, e(T0.toTree, T0.tree)) : t < T0.toShare ? 0 : t < T0.share ? lerp(0, S.share, e(T0.toShare, T0.share)) : S.share;
-  const own = (sy = scroll) => ({ tree: true, top: WE.key(t), sheet: WE.key(t), form: WE.form(t), sim: WE.sim[Math.min(WE.sim.length - 1, Math.round(t * FPS))], ghost: WE.quiz, sy });
-  const got = { tree: true, top: 'got', sheet: 'got', form: null, sim: WE.there, ghost: null, sy: 0 };
-  let tap = null; for (const [at, pt, sy] of WE.taps) if (t >= at - 0.05 && t < at + 0.4) tap = { x: pt.x, y: pt.y - sy, k: span(t, at - 0.05, at + 0.4), dark: false };
-  if (t < T0.toGot) return { layers: [own()], tap };
-  if (t < T0.got) return { layers: [{ ...own(), alpha: 1 }, { ...got, alpha: ease(span(t, T0.toGot, T0.got)) }] };
-  if (t < T0.toBack) return { layers: [got] };
-  if (t < T0.back) return { layers: [{ ...got, alpha: 1 }, { ...own(S.list), alpha: ease(span(t, T0.toBack, T0.back)) }] };
-  if (t < T0.toYear) return { layers: [own(S.list)], tap };
-  return { layers: [{ ...own(S.list), alpha: 1 }, { cv: PY0.cv, sy: 0, alpha: ease(span(t, T0.toYear, T0.end)) }] };
+  const T0 = WE.t, S = WE.sy, e = (a, b) => ease(span(t, a, b)), at = (sim) => sim[Math.min(sim.length - 1, Math.round(t * FPS))];
+  const scrollA = t < T0.toPass ? 0 : t < T0.pass ? lerp(0, S.pass, e(T0.toPass, T0.pass)) : t < T0.a ? S.pass : t < T0.toFinds ? 0 : t < T0.finds ? lerp(0, S.finds, e(T0.toFinds, T0.finds)) : t < T0.toQuiz ? S.finds : t < T0.quiz ? lerp(S.finds, S.quiz, e(T0.toQuiz, T0.quiz)) : t < T0.toTree ? S.quiz : t < T0.tree ? lerp(S.quiz, 0, e(T0.toTree, T0.tree)) : t < T0.toList ? 0 : t < T0.list ? lerp(0, S.list, e(T0.toList, T0.list)) : S.list;
+  const scrollB = t < T0.toRows ? 0 : t < T0.rows ? lerp(0, S.rows, e(T0.toRows, T0.rows)) : S.rows;
+  const own = { tree: true, top: WE.topA(t), sheet: WE.sheetA(t), form: WE.formA(t), sim: at(WE.simA), ghost: WE.quiz, sy: scrollA };
+  const hers = { tree: true, top: WE.topB(t), sheet: WE.sheetB(t), form: WE.formB(t), sim: at(WE.simB), ghost: null, sy: scrollB };
+  const tapOf = (list, scroll) => { for (const [a, pt] of list) if (t >= a - 0.05 && t < a + 0.4) return { x: pt.x, y: pt.y - scroll, k: span(t, a - 0.05, a + 0.4), dark: false }; return null; };
+  if (t < T0.toB) return { layers: [own], tap: tapOf(WE.tapsA, scrollA) };
+  if (t < T0.b) return { layers: [{ ...own, alpha: 1 }, { ...hers, alpha: e(T0.toB, T0.b) }] };
+  if (t < T0.toA) return { layers: [hers], tap: tapOf(WE.tapsB, scrollB) };
+  if (t < T0.a) return { layers: [{ ...hers, alpha: 1 }, { ...own, alpha: e(T0.toA, T0.a) }] };
+  if (t < T0.toYear) return { layers: [own], tap: tapOf(WE.tapsA, scrollA) };
+  return { layers: [{ ...own, alpha: 1 }, { cv: PY0.cv, sy: 0, alpha: ease(span(t, T0.toYear, T0.end)) }] };
 }
 // the whole video: the tree first, then a ring opened from it
 const SHIFT = WE ? WE.t.end - T_.hero : 0, END_T = T_.end + SHIFT;
 const screenAt = (t) => (WE && t < WE.t.end ? treeAt(t) : yearAt(t - SHIFT));
 const CAPTIONS = WE ? [
-  [0.25, 3.9, `AI가 이번 주에 추천한 이름 ${model.total.toLocaleString('en-US')}개가 선 나무`],
-  [4.2, 7.5, '태어난 해를 넣으면 내 나이테만 켜집니다'],
-  [7.8, 16.5, '식구를 한 명씩 같은 나무에 올리면'],
-  [16.8, 21.2, '환갑, 띠동갑, 같은 간지를 찾아 줍니다'],
-  [21.5, 25.1, '날마다 한 문제, 이 이름은 몇 년생일까요'],
-  [25.4, 27.7, '오늘의 이름도 점선 나이테로 나무에 섭니다'],
-  [28.0, 31.0, '나무는 링크 하나로 건너갑니다'],
-  [31.5, 34.1, '받은 사람은 그 나무를 보고 자기 나무를 만듭니다'],
-  [34.5, WE.t.end + (T_.scroll + 0.6 - T_.hero), '나이테를 열면 그 해에 태어난 이름이 섭니다'],
+  [0.25, 3.9, '식구가 링크로 이어 심는 나이테'],
+  [4.2, 7.1, '태어난 해를 넣으면 내 나이테가 켜집니다'],
+  [7.4, 9.9, '엄마 자리를 비워 링크로 보냅니다'],
+  [10.5, WE.t.bType - 0.1, '엄마의 휴대폰, 엄마 자리가 비어 있습니다'],
+  [WE.t.bType + 0.1, WE.lit.b - 0.1, '엄마가 태어난 해를 넣는 순간'],
+  [WE.lit.b + 0.1, WE.t.toRows - 0.2, '빛이 번져 두 나이테가 이어집니다'],
+  [WE.t.toRows + 0.1, WE.t.toA - 0.1, '두 사람의 한 줄을 읽고, 나무를 돌려보냅니다'],
+  [WE.t.a + 0.1, WE.t.p3 - 0.2, '돌아온 링크를 열면 내 나무에도 켜집니다'],
+  [WE.t.p3 + 0.1, WE.t.toFinds - 0.2, '식구를 한 명씩 더 올리면'],
+  [WE.t.toFinds + 0.1, WE.t.toQuiz - 0.2, '환갑, 띠동갑, 같은 간지를 찾아 줍니다'],
+  [WE.t.toQuiz + 0.1, WE.t.toTree - 0.2, '날마다 한 문제, 이 이름은 몇 년생일까요'],
+  [WE.t.toTree + 0.1, WE.t.toList - 0.2, '오늘의 이름도 점선 나이테로 나무에 섭니다'],
+  [WE.t.toList + 0.2, WE.t.end + (T_.scroll + 0.6 - T_.hero), '나이테를 열면 그 해에 태어난 이름이 섭니다'],
   ...CAPTIONS_YEAR.slice(2).map(([a, b, text]) => [a + SHIFT, b + SHIFT, text]),
 ] : CAPTIONS_YEAR;
 
@@ -319,7 +358,7 @@ function treeLayer(l) {
     const s = l.sim, k = SW / WE_VIEW.W, on = s.people.map((p) => ({ who: p.who, y: p.y, w: p.w, names: (WED.top[p.y] || []).slice(0, 2).map((n) => n[0]) }));
     if (l.ghost && s.gw > 0.004 && s.people.length && !s.people.some((p) => p.y === l.ghost.y)) on.push({ who: '', y: l.ghost.y, w: s.gw, ghost: true, names: [l.ghost.n] });      // the day's name, once answered
     tx.setTransform(k, 0, 0, k, 0, 0);
-    drawWe(tx, { ...WE_VIEW, Y0: WED.Y0, Y1: WED.Y1, by: WED.by, text: true, people: on, colour: s.colour, armOn: s.armOn, armYear: s.people.length ? s.people[s.people.length - 1].y : null, sheen: s.sheen, todayWord: '오늘의 이름' });
+    drawWe(tx, { ...WE_VIEW, Y0: WED.Y0, Y1: WED.Y1, by: WED.by, text: true, people: on, colour: s.colour, armOn: s.armOn, armYear: s.armY, sheen: s.sheen, todayWord: '오늘의 이름', spans: s.spans, fronts: s.fronts, pulse: s.pulse, seat: s.seat });
     bx.drawImage(treeCv, 0, Y(WE.cvY));
   }
   // the sheet; while something is typed, the form's own picture lies in the form's place and what follows moves with its height

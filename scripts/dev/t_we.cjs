@@ -78,6 +78,7 @@ async function open(hash = '', store = {}, opt = {}) {
     await P.click('[data-act="new"]'); ok('내 나무 새로 만들기 starts an empty tree of one\'s own', P.state().people.length === 0 && P.state().mode === ''); P.w.close(); }
   // 9b. 이어 심는 나무: a link that keeps a place empty. The receiver's year lights a ring, a light runs to the ring that stood first, and one line is said about the two.
   { const P = await open('#we=%EB%82%98.1984&to=%EC%97%84%EB%A7%88');
+    ok('a kept place: the needle\'s hint steps aside, and the box stands under the question', !P.shown('#wei') && !!(P.$('#wef').compareDocumentPosition(P.$('#web')) & 4));
     ok('a kept place: the page says whose place is empty and asks for that year', P.state().mode === 'got' && P.state().seat === '엄마' && P.text('#weh') === '엄마 자리가 비어 있습니다' && /보낸 사람이 엄마 자리를 비워 두었습니다/.test(P.text('#wes')) && P.text('#weq') === '엄마는 몇 년생이에요?' && /1명이 먼저 서 있고 엄마 자리가 비어 있습니다\. 호칭은 보낸 사람이 부르는 그대로입니다\./.test(P.text('#webt')) && P.chips().join(' ') === '나 엄마* 아빠 짝 아이 친구', `${P.text('#weh')} / ${P.text('#weq')} / ${P.text('#webt')}`);
     await sleep(400); ok('a dotted ring wanders over the tree while the place is empty', P.state().band && P.state().band[0] === P.state().band[1], JSON.stringify(P.state().band));
     const i = P.$('#wey'); for (const v of ['1', '19', '196']) { i.value = v; i.dispatchEvent(new P.w.Event('input', { bubbles: true })); await sleep(700); if (v === '19') ok('two digits: the place may be anywhere in that century', JSON.stringify(P.state().band) === '[1900,1999]', JSON.stringify(P.state().band)); }
@@ -87,7 +88,8 @@ async function open(hash = '', store = {}, opt = {}) {
     await sleep(1700);
     ok('the light arrives: the headline and the line are about the two', P.text('#weh') === '엄마와 나, 스물네 해' && P.text('#wes') === '엄마가 만 스물네 살이 되던 해에 내가 태어났습니다.' && P.$('#we').dataset.tie === '1' && P.state().lights === 0 && P.state().band === null, `${P.text('#weh')} / ${P.text('#wes')}`);
     ok('it is kept on this device, the address drops the kept place, and the box is gone', P.w.localStorage.getItem('dg-we') === '%EB%82%98.1984-%EC%97%84%EB%A7%88.1960' && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960$/.test(P.w.location.href) && !P.shown('#web'), P.w.location.href);
-    ok('the tree can be sent back, or handed on with the next place kept empty', P.text('[data-act="share"]') === '이어 심은 나무 돌려보내기' && P.shown('#wgo') && P.text('[data-act="pass"]') === '아빠 자리를 비워 보내기', `${P.text('[data-act="share"]')} / ${P.text('[data-act="pass"]')}`);
+    ok('the tree can be sent back (the first button under the question), or handed on with the next place kept empty', P.text('[data-act="share"]') === '이어 심은 나무 돌려보내기' && P.shown('#wgo') && P.shown('[data-act="back"]') && P.text('[data-act="back"]') === '이어 심은 나무 돌려보내기' && P.text('[data-act="pass"]') === '아빠 자리를 비워 보내기' && !P.shown('#wei') === false, `${P.text('[data-act="share"]')} / ${P.text('[data-act="pass"]')}`);
+    await P.click('[data-act="back"]'); await sleep(30); ok('돌려보내기 writes the address of the tree with the new ring on it, with no place kept', P.shown('#wgm') && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960(?!&)/.test(P.text('#wgm')), P.text('#wgm'));
     await P.click('[data-act="pass"]'); await sleep(30); ok('보내기 with a kept place writes an address that carries the tree and the place', P.shown('#wgm') && /#we=%EB%82%98\.1984-%EC%97%84%EB%A7%88\.1960&to=%EC%95%84%EB%B9%A0/.test(P.text('#wgm')) && /아빠 자리가 비어 있는 나무입니다/.test(P.text('#wgm')), P.text('#wgm'));
     P.w.close(); }
   // 9c. the tree comes back with one more ring: it is put on this device's tree, with the light
@@ -116,7 +118,7 @@ async function open(hash = '', store = {}, opt = {}) {
     await P.type('1960'); ok('a full tree: the ring for the kept place is refused, with what to do', P.state().people.length === 8 && /8명까지/.test(P.text('#wer')) && P.state().mode === 'got', P.text('#wer')); P.w.close(); }
   // 9g. a look at what the receiver will see: nothing put in there is kept
   { const P = await open('', { 'dg-we': '%EB%82%98.1984' });
-    ok('with one ring on, the next person can be asked by link, and the screen they get can be looked at', P.shown('#wgo') && P.text('[data-act="pass"]') === '엄마 자리를 비워 보내기' && P.shown('[data-act="peek"]'));
+    ok('with one ring on, the next person can be asked by link, and the screen they get can be looked at', P.shown('#wgo') && P.text('[data-act="pass"]') === '엄마 자리를 비워 보내기' && P.shown('[data-act="peek"]') && !P.shown('[data-act="back"]'));
     await P.click('[data-act="peek"]');
     ok('받는 화면 미리 보기: the tree with the place empty, and a box that says nothing here is kept', P.state().mode === 'peek' && P.state().seat === '엄마' && P.text('#weh') === '엄마 자리가 비어 있습니다' && /받는 사람에게 보일 화면입니다\. 여기에서 넣는 해는 간직하지 않습니다\./.test(P.text('#webt')) && P.shown('[data-act="mine"]') && !P.shown('#wgo'), P.text('#webt'));
     await P.type('1960'); await sleep(1700);

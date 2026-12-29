@@ -115,8 +115,8 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-y{box-sizing:border-box;width:2.35em;margin:0;padding:0;border:0;border-bottom:2px solid;border-radius:0;background:transparent;color:inherit;caret-color:currentColor;font:900 3.1em/1.05 "DG Digits","Arial Narrow","Roboto Condensed",sans-serif;letter-spacing:.02em;outline:0;-webkit-appearance:none;appearance:none}
 .we-y::placeholder{color:inherit;opacity:.26}.we-y:focus-visible{border-bottom-width:4px}
 .we-u{font-weight:900;font-size:1.2em;padding-bottom:.42em;margin-right:auto}.we-in .cap{margin-bottom:.35em}
-.we-ban{margin:0 0 1.05em;padding:.7em .95em .75em;border:var(--ln) solid;border-radius:.9em;font-size:.867em;line-height:1.55}.we-ban .keep{margin:.6em 0 .1em}
-.we-wk{margin:1.1em 0 0;font-weight:900;font-size:.867em}
+.we-ban{margin:1em 0 0;padding:.7em .95em .75em;border:var(--ln) solid;border-radius:.9em;font-size:.867em;line-height:1.55}.we-ban .keep{margin:.6em 0 .1em}
+.we-wk{margin:1em 0 0;font-size:max(.8em,12px);line-height:1.6;opacity:.86}
 .we-finds{list-style:none;margin:1.1em 0 0;padding:0}.we-finds li{display:flex;align-items:baseline;gap:.3em;padding:.3em 0;line-height:1.5}.we-finds li>span{margin-left:.3em}
 .sw{display:inline-block;flex:none;width:.72em;height:.72em;border-radius:50%}.sw.rim{box-shadow:0 0 0 1px #F2EEE4}
 .we-list{list-style:none;margin:1em 0 0;padding:0;border-top:var(--ln) solid rgba(242,238,228,.36)}

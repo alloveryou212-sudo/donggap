@@ -402,16 +402,16 @@ function weBlock(root, chg) {
   const one = ex.filter((p) => p === hub), seatWho = WE_ROLES[1];      // the tree the 'what the receiver sees' example opens: 나 alone, with 엄마's place kept empty
   const sheet = doc(`<p class="keep we-probe" id="wep" hidden><button type="button" class="cap" data-act="prev">${WE_SAY.pprev}</button><button type="button" class="cap" data-act="next">${WE_SAY.pnext}</button><a class="cap" id="wepo" href="${root}y/${Y1}/"><span class="n">${Y1}</span>년 나이테 열기</a><button type="button" class="cap" data-act="stand">${WE_SAY.pstand.replace('{who}', WE_SAY.me)}</button><button type="button" class="cap" data-act="lift">${WE_SAY.plift}</button></p>
 <p class="small we-hint" id="wei">${WE_SAY.phint}</p>
-<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
 <form id="wef" novalidate><label id="weq" for="wey">${WE_SAY.q0}</label>
 <p class="we-chips">${WE_ROLES.map((r, i) => `<button type="button" class="cap" data-who="${r}" aria-pressed="${i === 0}"${i ? ' hidden' : ''}>${r}</button>`).join('')}<button type="button" class="cap" data-other aria-label="호칭 직접 쓰기" hidden>직접</button><input id="wen" class="we-n" type="text" maxlength="6" placeholder="호칭" aria-label="호칭 직접 쓰기" autocomplete="off" hidden></p>
 <p class="we-in"><input id="wey" class="we-y" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1984" autocomplete="off" enterkeyhint="done" aria-describedby="wer"><span class="we-u">년생</span><button type="submit" class="cap">나이테 켜기</button></p></form>
 <p class="st" id="wer" role="status" aria-live="polite" hidden></p>
-<p class="keep we-or" id="wgo" hidden><button type="button" class="cap" data-act="pass">${WE_SAY.pass.replace('{who}', seatWho)}</button><button type="button" class="cap" data-act="peek">받는 화면 미리 보기</button></p>
+<p class="we-ban" id="web" hidden><span id="webt"></span><span class="keep"><button type="button" class="cap" data-act="merge" hidden>두 나무 합치기</button><button type="button" class="cap" data-act="keep" hidden>이 기기에 간직하기</button><button type="button" class="cap" data-act="new" hidden>내 나무 새로 만들기</button><button type="button" class="cap" data-act="mine" hidden>돌아가기</button><button type="button" class="cap" data-act="old" hidden>전에 있던 나무로 바꾸기</button></span></p>
+<p class="keep we-or" id="wgo" hidden><button type="button" class="cap" data-act="back" hidden>${WE_SAY.backBtn}</button><button type="button" class="cap" data-act="pass">${WE_SAY.pass.replace('{who}', seatWho)}</button><button type="button" class="cap" data-act="peek">받는 화면 미리 보기</button></p>
 <p class="st" id="wgm" role="status" aria-live="polite" hidden></p>
-<p class="we-wk" id="wew" hidden></p>
 <ul class="we-finds" id="wed" hidden></ul>
 <ol class="we-list" id="wel" hidden></ol>
+<p class="we-wk" id="wew" hidden></p>
 <p class="keep" id="wek"><button type="button" class="cap" data-act="share" hidden>${WE_SAY.shareBtn}</button><button type="button" class="cap" data-act="ex">다섯 식구 보기로 세워 보기</button><button type="button" class="cap" data-act="peek0">자리가 빈 나무를 받으면: 보기</button><button type="button" class="cap" data-act="clear" hidden>나무 비우기</button></p>
 <p class="st" id="wem" role="status" aria-live="polite" hidden></p>
 <div id="wex"><h3>보기: 다섯 식구를 한 나무에 세우면</h3><ul class="we-finds">${exFinds}</ul><ol class="we-list">${ex.map(exRow).join('')}</ol></div>
