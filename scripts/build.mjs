@@ -277,6 +277,15 @@ const FOUND = (() => {
   const old100 = people.filter((x) => x.y < Y1 - 100);      // born more than a hundred years ago: the other end of the row the teens close
   return { old100, people, teens, teenCat, teenTop, idols, grown, grown20, halfY, halfN: after(halfY), after, firsts, yMax, younger, firstsUndated, fresh, med, RECENT, share, lowest, thisYear: fresh.filter((x) => x.y === Y1), before2000: fresh.filter((x) => x.y < 2000), mates, pairOf, withPerson, twoWorks, mixed, kindsOn, tti };
 })();
+// 8. the people AI recommends, field by field: each GenRank category of people with at least twenty dated names, most of them inside the tree's years
+//    (so 역사적 인물, whose names stand in the pith, is left out). In order of the youngest person: the field whose youngest is oldest comes first.
+const PF = (() => { const by = new Map(); for (const x of FOUND.people) { if (!by.has(x.cat)) by.set(x.cat, []); by.get(x.cat).push(x); }
+  return [...by].map(([cat, list]) => { list.sort((p, q) => p.y - q.y || p.r - q.r); const top = Math.max(...list.map((x) => x.y)), his = list.filter((x) => x.y === top).sort((p, q) => p.r - q.r);
+    return { cat, catKey: (list.find((x) => x.catKey) || {}).catKey || null, list, n: list.length, med: lowerMedian(list.map((x) => x.y)), lo: list[0], hi: his[0], his }; })
+    .filter((f) => f.n >= 20 && f.list.filter((x) => x.y >= model.Y0).length >= f.n * 0.6).sort((p, q) => p.hi.y - q.hi.y || q.n - p.n || (p.cat < q.cat ? -1 : 1)); })();
+// the one said out loud: a field of thirty or more whose youngest person is forty or older
+const PF_LEAD = PF.find((f) => f.n >= 30 && Y1 - f.hi.y >= 40) || null;
+const pfLeadSay = PF_LEAD ? `AI가 추천한 ${PF_LEAD.cat} 분야 ${N(PF_LEAD.n)}명 가운데 ${ageCount(Y1 - PF_LEAD.hi.y)} 살 아래는 0명` : null;
 // people and everything else, each set in order of age: the year in the middle of each
 const OTHERS = model.names.filter((x) => x.b !== '출생'), MED_P = lowerMedian(FOUND.people.map((x) => x.y)), MED_T = lowerMedian(OTHERS.map((x) => x.y));
 // the findings, each in one line of plain words (a page's title, its description, the headings and the link picture say the same line)
@@ -284,7 +293,7 @@ const WHO_OF = { 트로트: '트로트 가수', 'K-Pop': 'K-Pop 가수' }, teenW
 const teenOn = FOUND.teens.length >= 3 && FOUND.teenTop * 2 > FOUND.teens.length;      // said only while it is so: some teens, and more than half of them of one kind
 const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}명 가운데 십 대는 ${numCount(FOUND.teens.length)} 명, 그중 ${numCount(FOUND.teenTop)} 명이 ${teenWho}` : null,
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
-  FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
+  pfLeadSay || (FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null)].filter(Boolean);
 const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)
 const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 큰 점 ${numCount(FOUND.teens.length)} 명이 십 대예요. 그 가운데 흰 ${numCount(FOUND.teenTop)} 명이 ${teenWho}예요.`;
 const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');
@@ -306,6 +315,12 @@ const nameLink = (root, x) => `<a href="${root}n/${x.id}/">${esc(x.n)}</a>`;
 // 대부와 유재석이 / 넷플릭스와 원피스가: the two names of a ring, each a link, with the particles their last letters ask for
 const pairSay = (root, m, end) => { const [a, b] = FOUND.pairOf(m); return `${nameLink(root, a)}${wa(a.n).slice(a.n.length)} ${nameLink(root, b)}${end ? ga(b.n).slice(b.n.length) : ''}`; };
 const pct = (a, b) => (b ? (Math.round(1000 * a / b) / 10).toString() : '0');
+// a field's name, as a link to its ranks on GenRank
+const pfCat = (f) => (f.catKey ? `<a class="x" href="${esc(grCat(f.catKey))}" target="_blank" rel="noopener" aria-label="GenRank에서 ${esc(f.cat)} 분야 순위 보기">${esc(f.cat)}</a>` : esc(f.cat));
+// one field's people on one line: a mark for each person at the year of birth, between the tree's first ring and its last (whoever was born before the first ring is not drawn)
+const pfStrip = (f) => { const W = 340, H = 15, cw = W / (Y1 - model.Y0 + 1), w = Math.max(cw - 0.5, 0.8).toFixed(2), cnt = new Map(); let d = '';
+  for (const x of f.list) if (x.y >= model.Y0 && x.y <= Y1) { const k = (cnt.get(x.y) || 0) + 1; cnt.set(x.y, k); if (k <= 4) d += `M${((x.y - model.Y0) * cw).toFixed(2)} ${(H - 1 - k * 3.3).toFixed(2)}h${w}v2.7h-${w}z`; }
+  return `<svg class="pfs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(f.cat)} 분야 ${f.n}명이 태어난 해"><path d="M0 ${H - 0.5}h${W}" stroke="currentColor" stroke-opacity=".3" stroke-width=".6" fill="none"/><path d="${d}" fill="currentColor"/></svg>`; };
 function foundPage() {
   const root = '../', g0 = gz(Y1), F = FOUND, top = (list, n = 10) => list.slice(0, n);
   const decade = (y) => (y < 1900 ? '1900년 전' : `${Math.floor(y / 10) * 10}년대`), byDec = new Map(); for (const x of F.fresh.slice().sort((p, q) => p.y - q.y)) byDec.set(decade(x.y), (byDec.get(decade(x.y)) || 0) + 1);
@@ -318,7 +333,9 @@ ${teenOn ? `<h2 id="teens">${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}
 <p>올해 ${ageCount(Y1 - F.halfY)} 살이 된 <span class="n">${F.halfY}</span>년생보다 나중에 태어난 이름이 <span class="n">${N(F.halfN)}</span>개로, 나무에 선 이름의 절반을 넘어요. 영화는 개봉한 해, 앱은 나온 해, 사람은 태어난 해로 셌어요. </p>
 <p>사람만 세면 반대예요. 사람 <span class="n">${N(F.people.length)}</span>명을 나이순으로 세우면 한가운데가 <span class="n">${MED_P}</span>년생(올해 ${ageCount(Y1 - MED_P)} 살)이고, 영화, 책, 게임, 제품, 회사, 그룹처럼 사람이 아닌 이름 <span class="n">${N(OTHERS.length)}</span>개는 한가운데가 <span class="n">${MED_T}</span>년(${ageCount(Y1 - MED_T)} 살)이에요. <span class="n">${F.halfY}</span>년생보다 어린 사람은 <span class="n">${N(F.people.length)}</span>명 가운데 <span class="n">${N(F.people.filter((x) => x.y > F.halfY).length)}</span>명이에요. 첫 화면에 태어난 해를 넣으면 그 해가 두 무리 사이 어디에 서는지 그림으로 나와요.</p>
 <ul class="cats">${[1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010].map((y) => `<li><a href="${root}y/${y}/"><span class="n">${y}</span>년생</a>보다 어린 이름 <span class="n">${N(F.after(y))}</span>개 · <span class="n">${pct(F.after(y), model.total)}</span>% (사람 <span class="n">${N(F.people.filter((x) => x.y > y).length)}</span>명 · <span class="n">${pct(F.people.filter((x) => x.y > y).length, F.people.length)}</span>%, 사람이 아닌 이름 <span class="n">${N(OTHERS.filter((x) => x.y > y).length)}</span>개 · <span class="n">${pct(OTHERS.filter((x) => x.y > y).length, OTHERS.length)}</span>%)</li>`).join('')}</ul>
-${F.grown.length ? `<h2 id="grown">정치인, 과학자, 예술가, 기업인 <span class="n">${N(F.grown.length)}</span>명 가운데 이십 대는 <span class="n">${F.grown20.length}</span>명</h2>
+${PF_LEAD ? `<h2 id="fields"><a id="grown"></a>${digits(pfLeadSay)}</h2>
+<p>GenRank의 ${pfCat(PF_LEAD)} 분야에 올랐고 태어난 해를 찾은 사람 <span class="n">${N(PF_LEAD.n)}</span>명 가운데 가장 어린 사람이 <span class="n">${PF_LEAD.hi.y}</span>년생(올해 ${ageCount(Y1 - PF_LEAD.hi.y)} 살)이에요: ${PF_LEAD.his.map((x) => nameLink(root, x)).join(', ')}. 세상을 떠난 사람도 들어 있어요. 사람이 오른 분야 <span class="n">${PF.length}</span>개를, 가장 어린 사람의 나이가 많은 분야부터 적었어요. 줄 위의 점 하나가 한 사람이고 왼쪽 끝이 <span class="n">${model.Y0}</span>년, 오른쪽 끝이 <span class="n">${Y1}</span>년이에요. 그 전에 태어난 사람은 줄에 그리지 않았어요. 태어난 해를 찾은 사람이 스무 명 이상인 분야만 적었어요. 첫 화면에 태어난 해를 넣으면 분야마다 나보다 어린 사람이 몇 명인지 나와요.</p>
+<ol class="pfl">${PF.map((f) => `<li><p><b>${pfCat(f)}</b> <span class="n">${N(f.n)}</span>명 · 가운데 ${numY(f.med)}년생 · 가장 어린 사람 <span class="n">${f.hi.y}</span>년생 ${nameLink(root, f.hi)}${f.his.length > 1 ? ` 외 <span class="n">${f.his.length - 1}</span>명` : ''} · 가장 먼저 태어난 사람 ${numY(f.lo.y)}년생 ${nameLink(root, f.lo)}</p>${pfStrip(f)}</li>`).join('')}</ol>` : F.grown.length ? `<h2 id="grown">정치인, 과학자, 예술가, 기업인 <span class="n">${N(F.grown.length)}</span>명 가운데 이십 대는 <span class="n">${F.grown20.length}</span>명</h2>
 <p>GenRank의 네 분야(정치인 및 공직자, 과학 및 학계, 예술가 및 문화 인물, 기업인 및 창업가)에 올랐고 태어난 해를 찾은 사람이에요. 세상을 떠난 사람도 들어 있어요. <span class="n">${Y1 - 29}</span>년 이후에 태어난 사람을 이십 대로 셌어요.</p><h3>네 분야에서 가장 어린 사람</h3>${rows(root, F.grown.slice().sort((p, q) => q.y - p.y || p.r - q.r).slice(0, 5))}` : ''}
 ${F.mates.length ? `<h2 id="mates">갈래가 다른 <span class="n">1</span>위끼리 동갑인 해가 <span class="n">${N(F.mates.length)}</span>해</h2>
 <p>GenRank의 순위표는 분야마다 따로 있어서, 영화의 <span class="n">1</span>위와 사람의 <span class="n">1</span>위가 몇 살 차이인지는 보이지 않아요. 분야 <span class="n">1</span>위 이름을 태어난 해의 나이테에 세우면, 갈래가 다른 <span class="n">1</span>위가 한 나이테에 함께 서는 해가 <span class="n">${N(F.mates.length)}</span>해 나와요. 그 나이테들에 선 <span class="n">1</span>위 이름은 모두 <span class="n">${N(F.mates.reduce((a, m) => a + m.names.length, 0))}</span>개예요.${F.withPerson ? ` <a href="${root}y/${F.withPerson.y}/"><span class="n">${F.withPerson.y}</span>년</a> 나이테에는 ${pairSay(root, F.withPerson, true)} 함께 섰어요.` : ''}${F.twoWorks ? ` <a href="${root}y/${F.twoWorks.y}/"><span class="n">${F.twoWorks.y}</span>년</a> 나이테에는 ${pairSay(root, F.twoWorks, true)} 함께 섰어요.` : ''}${F.mixed ? ` 가장 여러 갈래가 만난 나이테는 <a href="${root}y/${F.mixed.y}/"><span class="n">${F.mixed.y}</span>년</a>으로, ${numCount(F.kindsOn(F.mixed))} 갈래의 <span class="n">1</span>위 <span class="n">${N(F.mixed.names.length)}</span>개가 함께 섰어요.` : ''} 태어난 해를 찾은 <span class="n">1</span>위 이름만 셌어요.</p>
@@ -352,6 +369,7 @@ const WE_SAY = {
   me: '나',
   // my place: where a year stands among the people AI recommends, and among everything else it recommends (works, products, companies, groups)
   pl2: 'AI가 추천한 사람은 {t}명 가운데 {n}명, 사람이 아닌 이름은 {u}개 가운데 {m}개가 {who}보다 어려요.', mMed: 'AI가 추천하는 사람은 가운데가 {p}년생이고, 사람이 아닌 이름은 가운데가 {t}년에 나왔어요.',
+  pfH: '분야로 나누면', pf0: '{cat} 분야 {n}명 가운데 {who}보다 어린 사람은 0명이에요.', pfN: '{cat} 분야 {n}명 가운데 {m}명이 {who}보다 어려요.', pfAll: '{cat} 분야 {n}명은 모두 {who}보다 어려요.', pfHi: '가장 어린 사람 · {y}년생', pfLo: '가장 먼저 태어난 사람 · {y}년생', pfMore: ' 외 {k}명', pfBC: '기원전 {y}', pfAlt: '{cat} 분야 {n}명이 태어난 해. {who}보다 어린 사람 {m}명.', pfGr: 'GenRank에서 {cat} 분야 순위 보기', pfAllA: '분야 {k}개 모두 보기',
   mH: 'AI가 추천한 이름들 사이, {who} 자리', mP: '사람 {t}명', mT: '사람이 아닌 이름 {t}개', mPB: '먼저 태어난 {n}명', mPA: '더 어린 {n}명', mTB: '먼저 나온 {n}개', mTA: '더 어린 {n}개',
   mAlt: '해마다 센 두 그림. 위는 AI가 추천한 사람 {p}명, 아래는 사람이 아닌 이름 {t}개. {y}년에 선 금의 오른쪽이 {who}보다 어린 이름: 사람 {pa}명, 사람이 아닌 이름 {ta}개.',
   fMe: '흰 금이 {my} 자리예요. 금 뒤의 {n}명이 {who}보다 어려요.', fMe0: '흰 금이 {my} 자리예요. {who}보다 어린 사람은 여기에 없어요.',
@@ -432,12 +450,13 @@ function weBlock(root, chg) {
   const sayable = (x) => /^[가-힣0-9 ]+$/.test(x.n) && [...x.n].length <= 10, pairs = FOUND.mates.map((m) => [m.y, ...FOUND.pairOf(m)]), told = (x) => WORKS_K.has(x.k) || x.k === '사람', good = pairs.filter(([, a, b]) => sayable(a) && sayable(b) && (told(a) || told(b)));      // and one of the two is a film, show, book, comic, game, act or person
   const odd = (good.length >= 5 ? good : pairs).map(([y, a, b]) => [y, [a.n, a.id, a.k], [b.n, b.id, b.k]]);
   for (const [, a, b] of odd) { use('pk', a[0] + b[0]); use('ps', a[0] + b[0] + a[2] + b[2]); }
-  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, py: Array.from({ length: Y1 - Y0 + 1 }, (_, i) => FOUND.people.filter((x) => x.y === Y0 + i).length), pold: FOUND.people.filter((x) => x.y < Y0).length, mates: FOUND.mates.length, old: model.old.length, src: SRC + '/', medP: MED_P, medT: MED_T, site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
+  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, py: Array.from({ length: Y1 - Y0 + 1 }, (_, i) => FOUND.people.filter((x) => x.y === Y0 + i).length), pold: FOUND.people.filter((x) => x.y < Y0).length, mates: FOUND.mates.length, old: model.old.length, src: SRC + '/', medP: MED_P, medT: MED_T, pf: PF.map((f) => [f.cat, f.catKey, f.list.map((x) => x.y), [f.hi.n, f.hi.id, f.his.length], [f.lo.n, f.lo.id]]), site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
   // the faces the script and the canvas write in
   use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll, WE_SAY.pstand, WE_SAY.plift, WE_SAY.pprev, WE_SAY.pnext, WE_SAY.oring, WE_SAY.otap, WE_SAY.oall].join(''));
   for (const [k, v] of Object.entries(WE_SAY)) if (/^(q(right|wrong|ans|mate|same|later|earlier|none)|b:.*)$/.test(k)) use('pk', v + '와과,');      // the quiz's answer is set in the heaviest face
   use('pk', [WE_SAY.seatH, WE_SAY.th, WE_SAY.th0, WE_SAY.seat, WE_SAY.seatMe, WE_SAY.pass, WE_SAY.shareBtn, WE_SAY.backBtn, NUMERALS, '해와과,'].join(''));      // 엄마 자리가 비어 있어요 · 엄마와 나, 스물네 해 · 엄마 자리
   use('pk', [WE_SAY.mH, WE_SAY.mP, WE_SAY.mT, WE_SAY.mPB, WE_SAY.mPA, WE_SAY.mTB, WE_SAY.mTA, WE_SAY.mMed, WE_SAY.next, '내0123456789,'].join(''));
+  use('pk', WE_SAY.pfH); use('ps', [WE_SAY.pf0, WE_SAY.pfN, WE_SAY.pfAll, WE_SAY.pfHi, WE_SAY.pfLo, WE_SAY.pfMore, WE_SAY.pfBC, WE_SAY.pfAllA, PF.map((f) => f.cat + f.hi.n + f.lo.n).join('')].join(''));      // 분야마다 내 자리: the field's name and its youngest and oldest person
   use('pk', '이름이 없어요.');      // the card with no name (src/core/screens/card.js)
   use('ps', NUMERALS + '살이세가내제네만해');      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
   // the card a link arrives as: its picture's words (drawn on a canvas), the title and line a chat writes under it, and the line that names the day
@@ -476,6 +495,7 @@ function weBlock(root, chg) {
 <div class="we-mc"><svg id="wmc" viewBox="0 0 340 96" preserveAspectRatio="none" role="img" aria-label=""></svg><i id="wmk" aria-hidden="true"></i><span class="a0 n" aria-hidden="true">${Y0}</span><span class="a1 n" aria-hidden="true">${Y1}</span></div>
 <p class="we-mr"><b id="wmt"></b><span id="wmtb"></span><span class="on" id="wmta"></span></p>
 <p class="we-ml" id="wml"></p>
+<div class="we-pf" id="wpf" hidden></div>
 <p class="small we-ms">태어난 해를 찾은 이름 <span class="n">${N(model.total)}</span>개를 해마다 센 값이에요. 그림은 <span class="n">${Y0}</span>년부터이고, 위와 아래는 눈금이 따로예요. <a href="${root}found/#older">해마다 센 표 보기</a></p></div>
 <div class="we-send" id="wgo" hidden><p class="we-sh"><b id="wsh">${WE_SAY.cardAskH.replace('{who}', seatWho)}</b><span id="wsw">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p>
 <div class="we-card"><canvas id="wsc" width="${CARD_W}" height="${CARD_H}" role="img" aria-label="${esc(WE_SAY.cardAltA.replace('{y}', hub.y))}"></canvas><p class="we-ct"><b id="wst">${WE_SAY.seatH.replace('{who}', seatWho)}</b></p><p class="we-cd" id="wsd">${marked(askCard(seatWho, hub.y, WE_SAY).desc)}</p><p class="we-cu" id="wsu">${esc((SITE_HOST || arg('share-site', '')).replace(/\/.*$/, ''))}</p></div>
@@ -522,7 +542,7 @@ function homePage() {
   const found = doc(`${teenOn ? `<h2>${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}<p class="small" id="fme" hidden></p><ol class="teens">${FD.teens.map(teenLi).join('')}</ol>` : '<h2>이 나무에서만 보이는 것</h2>'}
 <ul class="facts">
 <li><b>${digits(`${ageCount(Y1 - FD.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른이에요.`)}</b> <span class="n">${FD.halfY}</span>년생보다 어린 이름이 <span class="n">${N(model.total)}</span>개 가운데 <span class="n">${N(FD.halfN)}</span>개예요. <a href="${root}found/#older">태어난 해마다 보기</a></li>
-${FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span class="n">${N(FD.grown.length)}</span>명 가운데 이십 대는 <span class="n">${FD.grown20.length}</span>명이에요.</b> <a href="${root}found/#grown">가장 어린 사람 보기</a></li>` : ''}
+${PF_LEAD ? `<li><b>${digits(`${pfLeadSay}이에요.`)}</b> 가장 어린 사람: <span class="n">${PF_LEAD.hi.y}</span>년생 ${PF_LEAD.his.slice(0, 2).map((x) => `<a href="${root}n/${x.id}/">${nameHtml(x.n)}</a>`).join(', ')}. <a href="${root}found/#fields">분야마다 보기</a></li>` : FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span class="n">${N(FD.grown.length)}</span>명 가운데 이십 대는 <span class="n">${FD.grown20.length}</span>명이에요.</b> <a href="${root}found/#grown">가장 어린 사람 보기</a></li>` : ''}
 </ul><p class="small">태어난 해를 찾은 이름만 셌어요. 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있어요. 순위는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>의 ${WEEK} AI 추천 순위예요. <a href="${root}found/">센 것과 그 이름 모두 보기</a></p>`, { id: 'facts', style: 'padding-top:1.3em' });
   const when = doc(`<h2>새해 인사와 생신 전날에 열어요</h2><p>안부를 전하고 싶은데 할 말이 마땅치 않은 사람이 열어요. 내 나이테를 켜고 받을 사람의 자리를 비워 보내면, 받은 사람이 제 태어난 해를 넣어야 나무가 이어지므로 답장이 돌아와요. <span id="whn">${marked(momentSay(momentOf(TODAY_ISO, WE_DAYS), WE_SAY))}</span></p><p>생일이라면 그 사람이 몇 년생인지 넣고, 동갑인 영화나 책, 앱을 하나 골라 카드에 담아 보내요. 환갑도 같아요. 올해 <span class="n">${Y1}</span>년 ${gh.ko}년은 <span class="n">${hwan}</span>년생이 예순 해를 돌아 제 해를 다시 맞는 해예요.</p><p class="keep"><a class="cap" href="#we">내 나이테 켜고 자리 비워 보내기</a><a class="cap" href="#home">생일인 사람의 해 넣기</a><a class="cap" href="${root}y/${hwan}/">환갑을 맞은 <span class="n">${hwan}</span>년 나이테</a></p>`, { id: 'when', style: 'padding-top:0' });
   // why come back: the tree is built again every week, and the year typed here is kept on this device

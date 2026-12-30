@@ -122,6 +122,16 @@ export function placeOf(y, D) {
   D.by.forEach((n, i) => { const yy = D.Y0 + i, p = (D.py && D.py[i]) || 0, t = n - p; if (yy < y) { pb += p; tb += t; } else if (yy > y) { pa += p; ta += t; } else { ps = p; ts = t; } });
   return { people: pb + pa + ps, pb, pa, ps, things: tb + ta + ts, tb, ta, ts };
 }
+// 분야마다 내 자리: the people AI recommends, field by field (fields: [[GenRank category, its key, years ascending, [youngest name, id, how many share that year], [oldest name, id]], ..]).
+// For one year of birth: the field where the smallest share is younger than that year, and the field where the largest share is.
+// Returns one or two of { f, n, m: how many are younger, s: how many were born that same year, kind: 'none' | 'all' | 'some' }.
+export function fieldPicks(y, fields) {
+  const rows = (fields || []).map((f) => { let m = 0, s = 0; for (const v of f[2]) { if (v > y) m++; else if (v === y) s++; } const n = f[2].length; return { f, n, m, s, kind: m === 0 ? 'none' : m === n ? 'all' : 'some' }; });
+  if (!rows.length) return [];
+  const less = (a, b) => a.m * b.n - b.m * a.n;      // a's share of younger people against b's, without dividing
+  const elder = rows.reduce((a, b) => (less(b, a) < 0 || (less(b, a) === 0 && b.n > a.n) ? b : a)), young = rows.reduce((a, b) => (less(b, a) > 0 || (less(b, a) === 0 && b.n > a.n) ? b : a));
+  return elder === young || young.m === 0 ? [elder] : elder.m === elder.n ? [young] : [elder, young];
+}
 // AI가 추천한 사람은 853명 가운데 45명, 사람이 아닌 이름은 3,330개 가운데 2,606개가 나보다 어려요. Both counts in one line: the two together are the finding.
 export function placeSay(p, D, say) {
   const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US');

@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf, fieldPicks } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -145,7 +145,7 @@ function mount(el) {
   // ---------- my place: every year as a column, the people AI recommends above the line and its other names below it, and a line at the year of the tree's own person.
   // Left of the line was born first, right of it is younger. The same person's place is marked in the field of people further down the page.
   const nextBtn = q('#wnx'); if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); if (passRow && passRow.scrollIntoView) passRow.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); if (passBtn && passBtn.focus) passBtn.focus({ preventScroll: true }); });
-  const mineBox = q('#wmi'), mineSvg = q('#wmc'), mineKey = q('#wmk'), NS = 'http://www.w3.org/2000/svg';
+  const mineBox = q('#wmi'), mineSvg = q('#wmc'), mineKey = q('#wmk'), pfBox = q('#wpf'), NS = 'http://www.w3.org/2000/svg';
   const field = document.querySelector('#facts .field svg'), fieldMe = document.getElementById('fme');
   const svgEl = (name, at) => { const n = document.createElementNS(NS, name); for (const k in at) n.setAttribute(k, at[k]); return n; };
   const ownOf = () => { const me = store.get('dg-we-me'); return (me && people.find((x) => x.who === me)) || hubOf() || null; };      // the person this device's tree belongs to
@@ -171,6 +171,24 @@ function mount(el) {
       fill(q('#wmp'), tpl(say.mP, { t: n(a.people) })); fill(q('#wmpb'), tpl(say.mPB, { n: n(a.pb) })); fill(q('#wmpa'), tpl(say.mPA, { n: n(a.pa) }));
       fill(q('#wmt'), tpl(say.mT, { t: n(a.things) })); fill(q('#wmtb'), tpl(say.mTB, { n: n(a.tb) })); fill(q('#wmta'), tpl(say.mTA, { n: n(a.ta) }));
       fill(q('#wml'), tpl(say.mMed, { p: D.medP, t: D.medT }));      // why the two rows lean apart: the year in the middle of each
+      // 분야마다 내 자리: the field of people where the fewest are younger than this person and the field where the most are, each with its people on one line (a mark a person)
+      if (pfBox) { const picks = D.pf ? fieldPicks(hub.y, D.pf) : []; pfBox.textContent = ''; pfBox.hidden = !picks.length;
+        if (picks.length) { const h = document.createElement('b'); h.textContent = say.pfH; pfBox.append(h); }
+        const yr = (v) => (v < 0 ? tpl(say.pfBC, { y: -v }) : String(v)), sw = Math.max(cw - 0.5, 0.8).toFixed(2), SH = 20;
+        for (const r of picks) {
+          const [cat, ck, ys, hi, lo] = r.f, line = document.createElement('p'), [pre, post] = tpl(r.kind === 'none' ? say.pf0 : r.kind === 'all' ? say.pfAll : say.pfN, { cat: '\u0001', n: r.n, m: r.m, who: hub.who }).split('\u0001');
+          const c = document.createElement(ck ? 'a' : 'span'); c.textContent = cat; if (ck) { c.className = 'x'; c.setAttribute('href', `${D.src}c/${ck}`); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); c.setAttribute('aria-label', tpl(say.pfGr, { cat })); }
+          line.className = 'we-pl'; if (pre) line.append(fill(document.createElement('span'), pre)); line.append(c, fill(document.createElement('span'), post));
+          const sv = svgEl('svg', { class: 'we-ps', viewBox: `0 0 ${W} ${SH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': tpl(say.pfAlt, { cat, n: r.n, m: r.m, who: hub.who }) }), cnt = {}; let o = '', yg = '', sm = '';
+          for (const v of ys) { if (v < D.Y0 || v > D.Y1) continue; const k = cnt[v] = (cnt[v] || 0) + 1; if (k > 5) continue; const d = `M${xOf(v).toFixed(2)} ${(SH - 1 - k * 3.4).toFixed(2)}h${sw}v2.8h-${sw}z`; if (v > hub.y) yg += d; else if (v < hub.y) o += d; else sm += d; }
+          const at = (xOf(hub.y) + cw / 2).toFixed(2);
+          sv.append(svgEl('line', { x1: 0, x2: W, y1: SH - 0.5, y2: SH - 0.5, stroke: 'currentColor', 'stroke-opacity': 0.28, 'stroke-width': 0.6 }), svgEl('path', { d: o, fill: 'currentColor', 'fill-opacity': 0.42 }), svgEl('path', { d: yg, fill: lit }), svgEl('path', { d: sm, fill: '#F4EFE6' }), svgEl('line', { x1: at, x2: at, y1: 0, y2: SH, stroke: '#F4EFE6', 'stroke-width': 1.3 }));
+          pfBox.append(line, sv);
+          const edge = r.kind === 'none' ? [say.pfHi, ys[ys.length - 1], hi] : r.kind === 'all' ? [say.pfLo, ys[0], lo] : null;      // who stands nearest this person's side of the line
+          if (edge) { const nt = document.createElement('p'), a = document.createElement('a'); nt.className = 'we-pn'; a.setAttribute('href', `${root}n/${edge[2][1]}/`); a.textContent = edge[2][0]; nt.append(fill(document.createElement('span'), tpl(edge[0], { y: yr(edge[1]) }) + ' '), a); if (r.kind === 'none' && hi[2] > 1) nt.append(fill(document.createElement('span'), tpl(say.pfMore, { k: hi[2] - 1 }))); pfBox.append(nt); }
+        }
+        if (picks.length) { const more = document.createElement('p'), a = fill(document.createElement('a'), tpl(say.pfAllA, { k: D.pf.length })); more.className = 'we-pa'; a.setAttribute('href', `${root}found/#fields`); more.append(a); pfBox.append(more); }
+      }
       if (!still) { mineBox.classList.remove('in'); void mineBox.offsetWidth; mineBox.classList.add('in'); }
     } if (!hub) mineBox.dataset.k = ''; }
     // the field of people under the first screen: a white line at that person's place, and everybody younger in brighter dots

@@ -70,6 +70,7 @@ html[data-dir=up]::view-transition-old(root){animation-name:dg-out-down}html[dat
 #fi{box-sizing:border-box;display:block;width:100%;margin:0;padding:.12em 0 .18em;border:0;border-bottom:.12em solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.6em/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.03em;outline:0;-webkit-appearance:none;appearance:none}
 #fi:focus-visible{border-bottom-width:.2em;margin-bottom:-.08em}#fi::placeholder{color:inherit;opacity:.38}#fi::-webkit-search-cancel-button{-webkit-appearance:none}
 #fs{display:block;min-height:1.65em;margin:.5em 0 0;font-size:max(.833em,12px)}#fr:empty{display:none}
+.pfl{list-style:none;margin:.8em 0 0;padding:0;border-top:var(--ln) solid}.pfl li{padding:.6em 0 .55em;border-bottom:var(--ln) solid}.pfl p{margin:0;font-size:max(.867em,12px);line-height:1.7}.pfl b{font-weight:900}.pfs{display:block;width:100%;height:clamp(16px,4.6cqw,26px);margin:.35em 0 0;overflow:visible}
 .yrs{list-style:none;margin:.7em 0 0;padding:0;border-top:var(--ln) solid}.yrs li{padding:.5em 0 .46em;border-bottom:var(--ln) solid;line-height:1.75}.yrs .yr{display:inline-block;min-width:5.6em;text-decoration:none}.yrs .yr b{font-weight:900}.yrs .kd{font-size:max(.8em,12px);opacity:.78;text-decoration:none}`,
     // what to do with a ring's names (a year's page) and what only this tree shows (the first page): rows like a list of names, with a button or a field in them
     acts: `.w h3{font-weight:900;font-size:.867em;line-height:1.5;margin:1.7em 0 0}.w h3+.rows{margin-top:.5em}
@@ -149,6 +150,10 @@ button.cap{-webkit-appearance:none;appearance:none;margin:0;background:none;colo
 .we-mc{position:relative;margin:.3em 0 .3em;padding-top:1.5em}.we-mc svg{display:block;width:100%;height:clamp(84px,25cqw,150px);overflow:visible}
 .we-mc>span{position:absolute;top:1.6em;font-size:12px;line-height:1;opacity:.55}.we-mc>.a0{left:0}.we-mc>.a1{right:0}.we-mc>i{position:absolute;top:0;left:50%;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:max(.767em,12px);line-height:1.5em;white-space:nowrap;font-variant-numeric:tabular-nums}.we-mc>i.r{transform:translateX(-96%)}.we-mc>i.l{transform:translateX(-4%)}
 .we .we-ml{margin:.6em 0 0;font-size:1em;line-height:1.55;font-weight:900;letter-spacing:-.02em}.we .we-ms{margin:.35em 0 0;opacity:.78}
+.we-pf{margin:.95em 0 .1em;padding:.75em 0 0;border-top:var(--ln) solid rgba(242,238,228,.2)}.we-pf>b{display:block;font-weight:900;font-size:max(.8em,12px);line-height:1.5;opacity:.78}
+.we .we-pl{margin:.3em 0 0;font-size:1em;line-height:1.55;letter-spacing:-.02em}.we .we-pl+.we-ps{margin-top:.4em}.we-ps{display:block;width:100%;height:clamp(20px,5.9cqw,34px);overflow:visible}.we-ps+.we-pl{margin-top:.9em}
+.we .we-pn{margin:.3em 0 0;font-size:max(.8em,12px);line-height:1.5;opacity:.82}.we-pn+.we-pl{margin-top:.9em}.we .we-pa{margin:.8em 0 0;font-size:max(.8em,12px);line-height:1.5}
+@media (prefers-reduced-motion:no-preference){.we-mine.in .we-ps{animation:wmin .9s .12s cubic-bezier(.2,.7,.2,1) both}}
 @media (prefers-reduced-motion:no-preference){.we-mine.in .we-mc svg{animation:wmin .9s cubic-bezier(.2,.7,.2,1) both}}@keyframes wmin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .we-send{margin:1.3em 0 0;padding:1.05em 0 0;border-top:var(--ln) solid rgba(242,238,228,.36)}
 .we-sh{margin:0 0 .75em}.we-sh>b{display:block;font-weight:900;font-size:1.267em;letter-spacing:-.03em;line-height:1.3}.we-sh>span{display:block;margin:.28em 0 0;font-size:max(.8em,12px);line-height:1.55;opacity:.82}
