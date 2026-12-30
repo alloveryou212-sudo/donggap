@@ -10,6 +10,12 @@ const path = require('path');
 const SITE = path.join(__dirname, '..', 'site');
 const read = (file) => fs.readFileSync(path.join(SITE, file), 'utf8');
 const DATA = read('data.json');
+// Every number below is counted from the data as it is, and the page's clock is set to a day in the data's week:
+// the tests hold in any week and any year, so a new week (or a new year) is never held back by a stale expectation.
+const WEEK = JSON.parse(DATA).week;      // '2026-12-27'
+const WEEK_YEAR = +WEEK.slice(0, 4);
+require('vm').runInThisContext(read('record.js'));      // the page's own words for an age (DG_RECORD.ageWord)
+const R = globalThis.DG_RECORD;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let failed = 0;
@@ -19,7 +25,7 @@ function ok(name, condition, detail = '') {
   console.log((condition ? 'ok   ' : 'FAIL ') + name + (condition || !detail ? '' : '\n       ' + String(detail).slice(0, 400)));
 }
 
-/** Open one page of the site. options: file, hash, store (what the browser kept), data ('ok' | 'slow' | 'fail' | 'fail-once'). */
+/** Open one page of the site. options: file, hash, store (what the browser kept), data ('ok' | 'slow' | 'fail' | 'fail-once'), today ('2027-01-01': the page's clock). */
 function open(options = {}) {
   const file = options.file || 'index.html';
   const depth = file.split('/').length - 1;
@@ -32,6 +38,9 @@ function open(options = {}) {
     url: 'https://site.invalid/donggap/' + file.replace(/index\.html$/, '') + (options.hash || ''),
     pretendToBeVisual: true,
     beforeParse(w) {
+      const RealDate = w.Date;
+      const now = new RealDate((options.today || WEEK) + 'T09:00:00+09:00').getTime();
+      w.Date = class extends RealDate { constructor(...args) { if (args.length) super(...args); else super(now); } static now() { return now; } };
       w.matchMedia = () => ({ matches: true });      // reduced motion: the needle goes straight to its place
       w.scrollTo = () => {};
       for (const [key, value] of Object.entries(options.store || {})) w.localStorage.setItem(key, value);
@@ -74,7 +83,8 @@ function open(options = {}) {
     P.type('#y', '1984');
     await sleep(20);
     const s = P.state();
-    ok('1984: a record of 43 rings, the needle at twenty', s.birth === 1984 && s.max === 42 && s.age === 20 && P.rings() === 42, JSON.stringify(s) + ' rings ' + P.rings());
+    const MAX = WEEK_YEAR - 1984;      // the age of the last ring: 42 in 2026
+    ok(`1984: a record of ${MAX + 1} rings, the needle at twenty`, s.birth === 1984 && s.max === MAX && s.age === 20 && P.rings() === MAX, JSON.stringify(s) + ' rings ' + P.rings());
     ok('1984: the headline names the year of twenty, the line counts its names', P.text('#h') === '스무 살이던 2004년' && /^AI가 지금도 추천하는 그해의 이름은 \d+개예요\.$/.test(P.text('#s')), `${P.text('#h')} / ${P.text('#s')}`);
     const rows = [...P.d.querySelectorAll('#nm li')];
     ok('1984: six names of 2004', rows.length === 6 && new Set(rows.map((li) => li.querySelector('.k').textContent)).size >= 4, rows.length);
@@ -90,9 +100,9 @@ function open(options = {}) {
     ok('태어난 해: the names of the birth year, and the people born then', P.state().age === 0 && P.text('#h') === '태어난 1984년' && /같은 해에 태어난 사람 \d+명/.test(P.text('#nm')), P.text('#h'));
     P.click('#up');
     ok('+ moves one year', P.state().age === 1 && P.text('#h') === '한 살이던 1985년');
-    P.click('#jump button[data-a="42"]');
-    ok('올해: the last ring', P.state().age === 42 && P.text('#h') === '올해, 마흔두 살', P.text('#h'));
-    P.click('#jump button[data-a="20"]');
+    P.click(`#jump button[data-a="${MAX}"]:not(.day)`);
+    ok('올해: the last ring', P.state().age === MAX && P.text('#h') === `올해, ${R.ageWord(MAX)}`, P.text('#h'));
+    P.click('#jump button[data-a="20"]:not(.day)');
     P.click('#more');
     ok('나머지 보기 shows every name of the year', P.d.querySelectorAll('#nm li').length > 6 && !P.shown('#more'));
 
@@ -102,27 +112,50 @@ function open(options = {}) {
     P.click(day);
     ok('오늘의 테 moves the needle there', P.state().age === s.dailyAge);
 
-    // this week on this record
-    ok('this week: how many names newly stand on this record', P.shown('#wkb') && /이번 주 이 판에 새로 선 이름 [\d,]+개 보기/.test(P.text('#wkb')) && /이 판에 [\d,]+개가 새로 서고 [\d,]+개가 내려갔어요/.test(P.text('#wkn')), P.text('#wkb'));
-    P.click('#wkb');
-    const fresh = [...P.d.querySelectorAll('#wkl li')];
-    ok('this week: the new names are listed with the age they stand at', P.shown('#wkl') && fresh.length >= 2 && /살|태어난 해/.test(fresh[0].querySelector('.k').textContent) && /이번 주 새로 듦/.test(fresh[0].textContent), fresh[0] && fresh[0].textContent);
+    // this week on this record: counted from the data, so a quiet week (nothing new on this record) passes too
+    let newOnRecord = 0;
+    for (let year = 1984; year <= WEEK_YEAR; year++) newOnRecord += P.w.DG_REC.pick(year).filter((x) => x.isNew).length;
+    const said = /이 판에 ([\d,]+)개가 새로 서고 [\d,]+개가 내려갔어요/.exec(P.text('#wkn'));
+    ok('this week: the line says how many names newly stand on this record and how many left it', !!said && +said[1].replace(/,/g, '') === newOnRecord, `${P.text('#wkn')} / counted ${newOnRecord}`);
+    if (newOnRecord) {
+      ok('this week: a button offers the new names', P.shown('#wkb') && /이번 주 이 판에 새로 선 이름 [\d,]+개 보기/.test(P.text('#wkb')), P.text('#wkb'));
+      P.click('#wkb');
+      const fresh = [...P.d.querySelectorAll('#wkl li')];
+      ok('this week: the new names are listed with the age they stand at', P.shown('#wkl') && fresh.length === Math.min(12, newOnRecord) + (newOnRecord > 12 ? 1 : 0) && /살|태어난 해/.test(fresh[0].querySelector('.k').textContent) && /이번 주 새로 듦/.test(fresh[0].textContent), `${fresh.length} rows, shown ${P.shown('#wkl')}: ${fresh[0] && fresh[0].textContent}`);
+    } else {
+      ok('this week: with nothing new on this record there is no button for it', !P.shown('#wkb'));
+    }
 
-    // a year with nothing on it (this week nothing AI recommends came out in 1900)
-    const Old = open({ hash: '#y=1900' });
-    await sleep(20);
-    Old.w.DG_REC.to(0);
-    ok('1900: an empty year says so and offers the nearest year that has names', Old.w.DG_REC.pick(1900).length === 0 && /그해에 나온 것은 없어요/.test(Old.text('#s')) && Old.shown('#near') && /이름이 있는 가장 가까운 해로/.test(Old.text('#near')), Old.text('#s'));
-    Old.click('#near');
-    ok('1900: that button goes to a year with names', Old.w.DG_REC.pick(1900 + Old.state().age).length > 0 && !Old.shown('#near'), Old.text('#h'));
-    ok('1900: the record holds 127 rings and nothing threw', Old.state().max === 126 && Old.errors.length === 0, Old.errors.join('|'));
+    // a year with nothing on it: the first birth year in which nothing AI recommends this week came out (1900 in the week of 2026-12-27)
+    let empty = null;
+    for (let year = 1900; year <= WEEK_YEAR - 30 && empty === null; year++) if (!P.w.DG_REC.pick(year).length) empty = year;
+    if (empty !== null) {
+      const Old = open({ hash: '#y=' + empty });
+      await sleep(20);
+      Old.w.DG_REC.to(0);
+      ok(`${empty}: an empty year says so and offers the nearest year that has names`, /그해에 나온 것은 없어요/.test(Old.text('#s')) && Old.shown('#near') && /이름이 있는 가장 가까운 해로/.test(Old.text('#near')), Old.text('#s'));
+      Old.click('#near');
+      ok(`${empty}: that button goes to a year with names`, Old.w.DG_REC.pick(empty + Old.state().age).length > 0 && !Old.shown('#near'), Old.text('#h'));
+      ok(`${empty}: the record holds a ring for every year since, and nothing threw`, Old.state().max === WEEK_YEAR - empty && Old.errors.length === 0, Old.errors.join('|'));
+    } else {
+      ok('this week no year is without a name: nothing to say about an empty year', true);
+    }
+
+    // new year's day, before the first week of the new year has been measured: the record already has its new ring
+    {
+      const N = open({ hash: '#y=1984', today: `${WEEK_YEAR + 1}-01-01` });
+      await sleep(20);
+      const n = N.state();
+      N.click(`#jump button[data-a="${MAX + 1}"]:not(.day)`);
+      ok(`on 1 January ${WEEK_YEAR + 1} the 1984 record has one ring more, and 올해 is ${WEEK_YEAR + 1}`, n.max === MAX + 1 && n.age === 20 && N.state().age === MAX + 1 && N.text('#h') === `올해, ${R.ageWord(MAX + 1)}` && N.errors.length === 0, `${JSON.stringify(n)} ${N.text('#h')} ${N.errors.join('|')}`);
+    }
 
     // ---------------------------------------------------------- another person's twenty
     P.click('#jump button[data-a="20"]');
     ok('the question about another person stands under my record, with a likely year as the grey example', P.shown('#ask') && P.$('#ay').placeholder === '1956');
     P.type('#ay', '1960');
     await sleep(10);
-    ok('엄마 1960: her twenty, its few names, two numbers side by side', /엄마가 스무 살이던 1980년/.test(P.text('#vs')) && /뿐이에요/.test(P.text('#vs')) && P.d.querySelectorAll('#vs .pair p').length === 2 && /내 쪽이 [\d.]+배 많아요\. AI가 덜 아는 엄마의 스무 살은 엄마가 알아요\./.test(P.text('#vs')), P.text('#vs'));
+    ok('엄마 1960: her twenty, its few names, two numbers side by side', /엄마가 스무 살이던 1980년/.test(P.text('#vs')) && /그해의 이름은 [\d,]+개(뿐이에요|예요)\.|그해에 나온 것은 없어요\./.test(P.text('#vs')) && P.d.querySelectorAll('#vs .pair p').length === 2 && /내 쪽이 [\d.]+배 많아요\. AI가 덜 아는 엄마의 스무 살은 엄마가 알아요\./.test(P.text('#vs')), P.text('#vs'));
     P.click('#send');
     await sleep(20);
     const asked = P.$('#sheet input') ? P.$('#sheet input').value : '';
@@ -240,7 +273,7 @@ function open(options = {}) {
       const list = JSON.parse((/<script type="application\/ld\+json">(.+?)<\/script>/.exec(y1984) || [, 'null'])[1]);
       const rows = [...y1984.matchAll(/<a class="n" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].slice(0, 6);
       ok('y/1984/ carries its names as a list for search engines, the same six as on the page',
-        list && list['@type'] === 'ItemList' && list.numberOfItems === 60 && list.itemListElement.length === 6
+        list && list['@type'] === 'ItemList' && list.numberOfItems === +((/그해의 이름은 ([\d,]+)개/.exec(y1984) || [])[1] || '').replace(/,/g, '') && list.itemListElement.length === 6
         && rows.length === 6 && list.itemListElement.every((item, i) => item.url === rows[i][1] && item.position === i + 1), list && list.itemListElement.length);
     }
     ok('every birth year has a link picture', years.every((y) => fs.existsSync(path.join(SITE, 'og', `${y}.png`))) && fs.existsSync(path.join(SITE, 'og', 'home.png')));

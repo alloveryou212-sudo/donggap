@@ -106,12 +106,17 @@ for (const d of DEVICES) {
   await sleep(250);
   check('pressing a ring near the rim moves the needle there', (await state()).age >= 36, await state());
   await page.locator('#jump button', { hasText: '스무 살' }).click();
-  await page.locator('#wkb').scrollIntoViewIfNeeded();
-  await page.locator('#wkb').click();
-  await sleep(200);
-  await page.locator('#wkl').screenshot({ path: path.join(dir, '06-this-week.jpg'), type: 'jpeg', quality: 82 });
-  m = await measure();
-  check('이번 주: the names that newly stand on this record open in a list, each with the age it stands at', await shown('#wkl') && /이번 주 새로 듦/.test(await text('#wkl')) && fits(m), less(m));
+  if (await shown('#wkb')) {
+    await page.locator('#wkb').scrollIntoViewIfNeeded();
+    await page.locator('#wkb').click();
+    await sleep(200);
+    await page.locator('#wkl').screenshot({ path: path.join(dir, '06-this-week.jpg'), type: 'jpeg', quality: 82 });
+    m = await measure();
+    check('이번 주: the names that newly stand on this record open in a list, each with the age it stands at', await shown('#wkl') && /이번 주 새로 듦/.test(await text('#wkl')) && fits(m), less(m));
+  } else {      // a quiet week: nothing new stands on this record, and the page offers no list
+    m = await measure();
+    check('이번 주: nothing new stands on this record this week, and the line says so', /이 판에 0개가 새로 서고/.test(await text('#wkn')) && fits(m), { said: await text('#wkn'), ...less(m) });
+  }
 
   // ---- 4. somebody else's twenty, asking, and what they write
   await page.locator('#ay').scrollIntoViewIfNeeded();
@@ -181,14 +186,18 @@ for (const d of DEVICES) {
   await page.locator('#retry').click();
   await sleep(6500);
   check('다시 받기: the data comes and the record plays', (await state()).ready === true && (await state()).age === 20 && !(await shown('#st')), await state());
-  await page.goto(`${BASE}y/1900/`, { waitUntil: 'networkidle' });
-  await sleep(5200);
-  await page.locator('#jump button:not(.day)', { hasText: '태어난 해' }).click();
-  await sleep(300);
-  await top();
-  await snap('14-empty-year.jpg');
-  m = await measure();
-  check('a year with nothing on it says so and offers the nearest year that has names', /그해에 나온 것은 없어요/.test(await text('#s')) && await shown('#near') && fits(m), { s: await text('#s'), ...less(m) });
+  // the first birth year in which nothing AI recommends this week came out (1900 in the week of 2026-12-27)
+  const empty = await page.evaluate(() => { for (let year = 1900; year <= 1990; year++) if (!window.DG_REC.pick(year).length) return year; return null; });
+  if (empty !== null) {
+    await page.goto(`${BASE}y/${empty}/`, { waitUntil: 'networkidle' });
+    await sleep(5200);
+    await page.locator('#jump button:not(.day)', { hasText: '태어난 해' }).click();
+    await sleep(300);
+    await top();
+    await snap('14-empty-year.jpg');
+    m = await measure();
+    check('a year with nothing on it says so and offers the nearest year that has names', /그해에 나온 것은 없어요/.test(await text('#s')) && await shown('#near') && fits(m), { year: empty, s: await text('#s'), ...less(m) });
+  }
 
   // ---- 7. the other pages
   await page.goto(`${BASE}about/`, { waitUntil: 'networkidle' });
