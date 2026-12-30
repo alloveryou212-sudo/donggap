@@ -2,17 +2,17 @@
 
 `.github/workflows/check.yml`이 지은 사이트를 실제 브라우저(WebKit, Chromium, Firefox)로 열어, 눌러 보고 재어 본 결과입니다. 점검 코드는 `scripts/dev/browser-check.mjs`이고, 이 글은 그 결과 파일(`report.json`)에서 `node scripts/dev/check-report.mjs`로 만들었습니다.
 
-- 확인한 때: 2026-12-30 09:50 (KST)
-- 확인한 커밋: `c522b20`
-- 결과: 다섯 화면에서 항목 376개 가운데 376개 통과
+- 확인한 때: 2026-12-30 13:15 (KST)
+- 확인한 커밋: `10a5915`
+- 결과: 다섯 화면에서 항목 386개 가운데 386개 통과
 
 | 화면 | 브라우저와 크기 | 통과 / 항목 |
 |---|---|---:|
-| 아이폰 크기 (WebKit, 터치) | webkit 27.2, 390x844 @2, touch | 82 / 82 |
-| PC (Chromium) | chromium 161.0.8219.4, 1440x900 @1 | 81 / 81 |
-| PC (Firefox) | firefox 162.0.1, 1280x800 @1 | 81 / 81 |
-| 작은 휴대폰 (WebKit, 터치) | webkit 27.2, 320x568 @2, touch | 52 / 52 |
-| 안드로이드 크기 (Chromium, 터치) | chromium 161.0.8219.4, 360x780 @3, touch | 80 / 80 |
+| 아이폰 크기 (WebKit, 터치) | webkit 27.2, 390x844 @2, touch | 84 / 84 |
+| PC (Chromium) | chromium 161.0.8219.4, 1440x900 @1 | 83 / 83 |
+| PC (Firefox) | firefox 162.0.1, 1280x800 @1 | 83 / 83 |
+| 작은 휴대폰 (WebKit, 터치) | webkit 27.2, 320x568 @2, touch | 54 / 54 |
+| 안드로이드 크기 (Chromium, 터치) | chromium 161.0.8219.4, 360x780 @3, touch | 82 / 82 |
 
 ## 첫 화면에서 잰 자리
 
@@ -32,17 +32,17 @@
 
 | 화면 | 너비 | 본문 글자 | 가장 작은 글자 | 잰 누르는 자리 | 가장 낮은 것 | 가장 좁은 것 | 가로 넘침 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 아이폰 크기 (WebKit, 터치) | 390px | 15px | 12px | 42개 | 49.4px | 44px | 없음 |
-| PC (Chromium) | 1440px | 18.7px | 12px | 42개 | 56.6px | 44px | 없음 |
-| PC (Firefox) | 1280px | 16.6px | 12px | 42개 | 52.5px | 44px | 없음 |
-| 작은 휴대폰 (WebKit, 터치) | 320px | 14px | 12px | 42개 | 46.9px | 44px | 없음 |
-| 안드로이드 크기 (Chromium, 터치) | 360px | 14px | 12px | 42개 | 46.9px | 44px | 없음 |
+| 아이폰 크기 (WebKit, 터치) | 390px | 15px | 12px | 43개 | 49.4px | 44px | 없음 |
+| PC (Chromium) | 1440px | 18.7px | 12px | 43개 | 56.6px | 44px | 없음 |
+| PC (Firefox) | 1280px | 16.6px | 12px | 43개 | 52.5px | 44px | 없음 |
+| 작은 휴대폰 (WebKit, 터치) | 320px | 14px | 12px | 43개 | 46.9px | 44px | 없음 |
+| 안드로이드 크기 (Chromium, 터치) | 360px | 14px | 12px | 43개 | 46.9px | 44px | 없음 |
 
 ## 항목 하나하나
 
 화면마다 같은 순서로 확인했습니다. 이름은 점검 코드에 적힌 그대로입니다.
 
-### 아이폰 크기 (WebKit, 터치): 82 / 82
+### 아이폰 크기 (WebKit, 터치): 84 / 84
 
 - 통과: home opens and the script lays the field over the digits
 - 통과: first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example
@@ -104,6 +104,8 @@
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
 - 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
+- 통과: 우리 나이테: under my place the people are told field by field: the field where nobody is younger than 1984 and the field where the most are, each with its people on a line and a link to its ranks on GenRank
+- 통과: 우리 나이테: a birthday can be kept beside a ring (four digits, on this device only): the tree counts the days to it, tells the age it brings and offers a calendar file; an emptied box forgets it
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -127,7 +129,7 @@
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
 - 통과: 우리 나이테: the steps above ran without a script error or a failed request
 
-### PC (Chromium): 81 / 81
+### PC (Chromium): 83 / 83
 
 - 통과: home opens and the script lays the field over the digits
 - 통과: first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example
@@ -188,6 +190,8 @@
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
 - 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
+- 통과: 우리 나이테: under my place the people are told field by field: the field where nobody is younger than 1984 and the field where the most are, each with its people on a line and a link to its ranks on GenRank
+- 통과: 우리 나이테: a birthday can be kept beside a ring (four digits, on this device only): the tree counts the days to it, tells the age it brings and offers a calendar file; an emptied box forgets it
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -211,7 +215,7 @@
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
 - 통과: 우리 나이테: the steps above ran without a script error or a failed request
 
-### PC (Firefox): 81 / 81
+### PC (Firefox): 83 / 83
 
 - 통과: home opens and the script lays the field over the digits
 - 통과: first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example
@@ -272,6 +276,8 @@
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
 - 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
+- 통과: 우리 나이테: under my place the people are told field by field: the field where nobody is younger than 1984 and the field where the most are, each with its people on a line and a link to its ranks on GenRank
+- 통과: 우리 나이테: a birthday can be kept beside a ring (four digits, on this device only): the tree counts the days to it, tells the age it brings and offers a calendar file; an emptied box forgets it
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -295,7 +301,7 @@
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
 - 통과: 우리 나이테: the steps above ran without a script error or a failed request
 
-### 작은 휴대폰 (WebKit, 터치): 52 / 52
+### 작은 휴대폰 (WebKit, 터치): 54 / 54
 
 - 통과: first page: each kind has its front name with its GenRank page, and nothing is kept yet
 - 통과: 1998: under the names, the things to do
@@ -327,6 +333,8 @@
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
 - 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
+- 통과: 우리 나이테: under my place the people are told field by field: the field where nobody is younger than 1984 and the field where the most are, each with its people on a line and a link to its ranks on GenRank
+- 통과: 우리 나이테: a birthday can be kept beside a ring (four digits, on this device only): the tree counts the days to it, tells the age it brings and offers a calendar file; an emptied box forgets it
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -350,7 +358,7 @@
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
 - 통과: 우리 나이테: the steps above ran without a script error or a failed request
 
-### 안드로이드 크기 (Chromium, 터치): 80 / 80
+### 안드로이드 크기 (Chromium, 터치): 82 / 82
 
 - 통과: home opens and the script lays the field over the digits
 - 통과: first visit: the year is an example, a line says it can be changed, and the capsule asks for a year instead of opening the example
@@ -410,6 +418,8 @@
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
 - 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
+- 통과: 우리 나이테: under my place the people are told field by field: the field where nobody is younger than 1984 and the field where the most are, each with its people on a line and a link to its ranks on GenRank
+- 통과: 우리 나이테: a birthday can be kept beside a ring (four digits, on this device only): the tree counts the days to it, tells the age it brings and offers a calendar file; an emptied box forgets it
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it

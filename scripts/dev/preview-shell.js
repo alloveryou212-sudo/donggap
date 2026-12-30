@@ -104,6 +104,7 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target && e.target.closest ? e.target.closest('a') : null; if (!a) return;
     const href = a.getAttribute('href') != null ? a.getAttribute('href') : a.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (href == null) return;
+    if (/^data:text\/calendar/.test(href)) { e.preventDefault(); toast('달력 파일은 실제 사이트에서 받을 수 있어요'); return; }      // the frame of the preview hands out no files
     const to = resolve(href); if (!to) return;
     e.preventDefault(); open(to.path, to.hash);
   });      // on the way up: a press that the site's own script has answered (the capsule beside an example year) is left alone
