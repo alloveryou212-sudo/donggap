@@ -1,0 +1,1469 @@
+{
+ "commit": "424e6a94dd7ad4445b5297aaecf2b7767064b106",
+ "run": "52862933792",
+ "when": "2026-12-30T23:35:06.886Z",
+ "checks": {
+  "iphone": [
+   {
+    "name": "first visit: the question and the year field are in the first screen",
+    "pass": true,
+    "got": {
+     "field": [
+      222,
+      290
+     ],
+     "fold": 844
+    }
+   },
+   {
+    "name": "first visit: nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the page's own fonts are loaded",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900"
+    ]
+   },
+   {
+    "name": "1984: the needle runs outward and stops at twenty",
+    "pass": true,
+    "got": {
+     "mid": 8,
+     "end": 20,
+     "h": "스무 살이던 2004년"
+    }
+   },
+   {
+    "name": "1984: with the record on, nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "1984: the words on the band read at 10px or larger",
+    "pass": true,
+    "got": {
+     "px": 13.8,
+     "text": "스무 살 · 2004 甲申 · 내 머리 속의 지우개"
+    }
+   },
+   {
+    "name": "1984: the record is whole on a wide screen, and bleeds off both edges of a phone",
+    "pass": true,
+    "got": [
+     -27,
+     187,
+     445
+    ]
+   },
+   {
+    "name": "1984: six names, each with its GenRank page and that category's ranking next to it",
+    "pass": true,
+    "got": {
+     "name": "https://www.genrank.com/ko-kr/e/%EB%82%B4-%EB%A8%B8%EB%A6%AC-%EC%86%8D%EC%9D%98-%EC%A7%80%EC%9A%B0%EA%B0%9C",
+     "links": [
+      "https://www.genrank.com/ko-kr/c/content-film-korean",
+      "https://www.wikidata.org/wiki/Q496564"
+     ]
+    }
+   },
+   {
+    "name": "태어난 해: the centre ring, the names of the birth year",
+    "pass": true,
+    "got": "태어난 1984년"
+   },
+   {
+    "name": "오늘의 테: another year of this record every day",
+    "pass": true,
+    "got": {
+     "daily": 39,
+     "h": "서른아홉 살이던 2023년"
+    }
+   },
+   {
+    "name": "pressing a ring near the rim moves the needle there",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 39,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "이번 주: the names that newly stand on this record open in a list, each with the age it stands at",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마 1960: her twenty, two numbers side by side, the button that asks her",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
+    "pass": true,
+    "got": "http://127.0.0.1:44017/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+   },
+   {
+    "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 1980년, 뭐가 기억나세요?",
+     "st": "이번 주 순위를 받아 오는 중이에요."
+    }
+   },
+   {
+    "name": "her page: her record, the needle at twenty, the place to write",
+    "pass": true,
+    "got": {
+     "birth": 1960,
+     "age": 20,
+     "max": 66,
+     "mode": "ask",
+     "who": "엄마",
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 45,
+     "ready": true
+    }
+   },
+   {
+    "name": "letters she types that the small font does not hold: the fuller face is fetched only then",
+    "pass": true,
+    "got": {
+     "before": "unloaded",
+     "after": "loaded"
+    }
+   },
+   {
+    "name": "what she writes stands on the record",
+    "pass": true,
+    "got": {
+     "band": "스무 살 · 1980 庚申 · 조용필 창밖의 여자 …",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the answer that came back: her words on her record",
+    "pass": true,
+    "got": "엄마의 스무 살, 1980년"
+   },
+   {
+    "name": "back on the first screen another day: my year is remembered and the needle is on today's ring",
+    "pass": true,
+    "got": {
+     "s": {
+      "birth": 1984,
+      "age": 39,
+      "max": 42,
+      "mode": "me",
+      "who": null,
+      "mem": [],
+      "other": null,
+      "daily": true,
+      "dailyAge": 39,
+      "ready": true
+     },
+     "eb": "오늘 틀어 드리는 해 · 2023년 癸卯 · 토끼띠 해"
+    }
+   },
+   {
+    "name": "받아 둔 판: her record stands under mine",
+    "pass": true,
+    "got": {
+     "got": "엄마 1960 · 조용필 창밖의 여자",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "when the data does not come: the built page still shows its year, and a line offers to try again",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 2004년",
+     "st": "이번 주 순위를 받아 오지 못했어요. 연결을 확인하고 다시 받아 보세요. 다시 받기"
+    }
+   },
+   {
+    "name": "다시 받기: the data comes and the record plays",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 20,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "a year with nothing on it says so and offers the nearest year that has names",
+    "pass": true,
+    "got": {
+     "year": 1900,
+     "s": "AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "만든 방법: the page that names the sources opens and fits",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "h": "만든 방법과 자료의 출처"
+    }
+   },
+   {
+    "name": "a year's address with no page answers 404 and is handed on to the first screen (an impossible year: the question)",
+    "pass": false,
+    "got": {
+     "status": 404,
+     "url": "https://alloveryou212-sudo.github.io/donggap/#y=3000",
+     "h": null
+    }
+   },
+   {
+    "name": "any other address that does not exist gets the 404 page with a way home",
+    "pass": true,
+    "got": 404
+   },
+   {
+    "name": "nothing was thrown in any page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "se320": [
+   {
+    "name": "first visit: the question and the year field are in the first screen",
+    "pass": true,
+    "got": {
+     "field": [
+      212,
+      270
+     ],
+     "fold": 568
+    }
+   },
+   {
+    "name": "first visit: nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the page's own fonts are loaded",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900"
+    ]
+   },
+   {
+    "name": "1984: the needle runs outward and stops at twenty",
+    "pass": true,
+    "got": {
+     "mid": 8,
+     "end": 20,
+     "h": "스무 살이던 2004년"
+    }
+   },
+   {
+    "name": "1984: with the record on, nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "1984: the words on the band read at 10px or larger",
+    "pass": true,
+    "got": {
+     "px": 11.3,
+     "text": "스무 살 · 2004 甲申 · 내 머리 속의 지우개"
+    }
+   },
+   {
+    "name": "1984: the record is whole on a wide screen, and bleeds off both edges of a phone",
+    "pass": true,
+    "got": [
+     -22,
+     202,
+     365
+    ]
+   },
+   {
+    "name": "1984: six names, each with its GenRank page and that category's ranking next to it",
+    "pass": true,
+    "got": {
+     "name": "https://www.genrank.com/ko-kr/e/%EB%82%B4-%EB%A8%B8%EB%A6%AC-%EC%86%8D%EC%9D%98-%EC%A7%80%EC%9A%B0%EA%B0%9C",
+     "links": [
+      "https://www.genrank.com/ko-kr/c/content-film-korean",
+      "https://www.wikidata.org/wiki/Q496564"
+     ]
+    }
+   },
+   {
+    "name": "태어난 해: the centre ring, the names of the birth year",
+    "pass": true,
+    "got": "태어난 1984년"
+   },
+   {
+    "name": "오늘의 테: another year of this record every day",
+    "pass": true,
+    "got": {
+     "daily": 39,
+     "h": "서른아홉 살이던 2023년"
+    }
+   },
+   {
+    "name": "pressing a ring near the rim moves the needle there",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 39,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "이번 주: the names that newly stand on this record open in a list, each with the age it stands at",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마 1960: her twenty, two numbers side by side, the button that asks her",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
+    "pass": true,
+    "got": "http://127.0.0.1:44017/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+   },
+   {
+    "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 1980년, 뭐가 기억나세요?",
+     "st": "이번 주 순위를 받아 오는 중이에요."
+    }
+   },
+   {
+    "name": "her page: her record, the needle at twenty, the place to write",
+    "pass": true,
+    "got": {
+     "birth": 1960,
+     "age": 20,
+     "max": 66,
+     "mode": "ask",
+     "who": "엄마",
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 45,
+     "ready": true
+    }
+   },
+   {
+    "name": "letters she types that the small font does not hold: the fuller face is fetched only then",
+    "pass": true,
+    "got": {
+     "before": "unloaded",
+     "after": "loaded"
+    }
+   },
+   {
+    "name": "what she writes stands on the record",
+    "pass": true,
+    "got": {
+     "band": "스무 살 · 1980 庚申 · 조용필 창밖의 여자 …",
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the answer that came back: her words on her record",
+    "pass": true,
+    "got": "엄마의 스무 살, 1980년"
+   },
+   {
+    "name": "back on the first screen another day: my year is remembered and the needle is on today's ring",
+    "pass": true,
+    "got": {
+     "s": {
+      "birth": 1984,
+      "age": 39,
+      "max": 42,
+      "mode": "me",
+      "who": null,
+      "mem": [],
+      "other": null,
+      "daily": true,
+      "dailyAge": 39,
+      "ready": true
+     },
+     "eb": "오늘 틀어 드리는 해 · 2023년 癸卯 · 토끼띠 해"
+    }
+   },
+   {
+    "name": "받아 둔 판: her record stands under mine",
+    "pass": true,
+    "got": {
+     "got": "엄마 1960 · 조용필 창밖의 여자",
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "when the data does not come: the built page still shows its year, and a line offers to try again",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 2004년",
+     "st": "이번 주 순위를 받아 오지 못했어요. 연결을 확인하고 다시 받아 보세요. 다시 받기"
+    }
+   },
+   {
+    "name": "다시 받기: the data comes and the record plays",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 20,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "a year with nothing on it says so and offers the nearest year that has names",
+    "pass": true,
+    "got": {
+     "year": 1900,
+     "s": "AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.",
+     "sideways": 0,
+     "smallest": 12,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "만든 방법: the page that names the sources opens and fits",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "h": "만든 방법과 자료의 출처"
+    }
+   },
+   {
+    "name": "a year's address with no page answers 404 and is handed on to the first screen (an impossible year: the question)",
+    "pass": false,
+    "got": {
+     "status": 404,
+     "url": "https://alloveryou212-sudo.github.io/donggap/#y=3000",
+     "h": null
+    }
+   },
+   {
+    "name": "any other address that does not exist gets the 404 page with a way home",
+    "pass": true,
+    "got": 404
+   },
+   {
+    "name": "nothing was thrown in any page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "android": [
+   {
+    "name": "first visit: the question and the year field are in the first screen",
+    "pass": true,
+    "got": {
+     "field": [
+      219,
+      287
+     ],
+     "fold": 785
+    }
+   },
+   {
+    "name": "first visit: nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the page's own fonts are loaded",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900"
+    ]
+   },
+   {
+    "name": "1984: the needle runs outward and stops at twenty",
+    "pass": true,
+    "got": {
+     "mid": 8,
+     "end": 20,
+     "h": "스무 살이던 2004년"
+    }
+   },
+   {
+    "name": "1984: with the record on, nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "1984: the words on the band read at 10px or larger",
+    "pass": true,
+    "got": {
+     "px": 12.7,
+     "text": "스무 살 · 2004 甲申 · 내 머리 속의 지우개"
+    }
+   },
+   {
+    "name": "1984: the record is whole on a wide screen, and bleeds off both edges of a phone",
+    "pass": true,
+    "got": [
+     -25,
+     183,
+     410
+    ]
+   },
+   {
+    "name": "1984: six names, each with its GenRank page and that category's ranking next to it",
+    "pass": true,
+    "got": {
+     "name": "https://www.genrank.com/ko-kr/e/%EB%82%B4-%EB%A8%B8%EB%A6%AC-%EC%86%8D%EC%9D%98-%EC%A7%80%EC%9A%B0%EA%B0%9C",
+     "links": [
+      "https://www.genrank.com/ko-kr/c/content-film-korean",
+      "https://www.wikidata.org/wiki/Q496564"
+     ]
+    }
+   },
+   {
+    "name": "태어난 해: the centre ring, the names of the birth year",
+    "pass": true,
+    "got": "태어난 1984년"
+   },
+   {
+    "name": "오늘의 테: another year of this record every day",
+    "pass": true,
+    "got": {
+     "daily": 39,
+     "h": "서른아홉 살이던 2023년"
+    }
+   },
+   {
+    "name": "pressing a ring near the rim moves the needle there",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 39,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "이번 주: the names that newly stand on this record open in a list, each with the age it stands at",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마 1960: her twenty, two numbers side by side, the button that asks her",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
+    "pass": true,
+    "got": "http://127.0.0.1:44017/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+   },
+   {
+    "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 1980년, 뭐가 기억나세요?",
+     "st": "이번 주 순위를 받아 오는 중이에요."
+    }
+   },
+   {
+    "name": "her page: her record, the needle at twenty, the place to write",
+    "pass": true,
+    "got": {
+     "birth": 1960,
+     "age": 20,
+     "max": 66,
+     "mode": "ask",
+     "who": "엄마",
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 45,
+     "ready": true
+    }
+   },
+   {
+    "name": "letters she types that the small font does not hold: the fuller face is fetched only then",
+    "pass": true,
+    "got": {
+     "before": "unloaded",
+     "after": "loaded"
+    }
+   },
+   {
+    "name": "what she writes stands on the record",
+    "pass": true,
+    "got": {
+     "band": "스무 살 · 1980 庚申 · 조용필 창밖의 여자 …",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the answer that came back: her words on her record",
+    "pass": true,
+    "got": "엄마의 스무 살, 1980년"
+   },
+   {
+    "name": "back on the first screen another day: my year is remembered and the needle is on today's ring",
+    "pass": true,
+    "got": {
+     "s": {
+      "birth": 1984,
+      "age": 39,
+      "max": 42,
+      "mode": "me",
+      "who": null,
+      "mem": [],
+      "other": null,
+      "daily": true,
+      "dailyAge": 39,
+      "ready": true
+     },
+     "eb": "오늘 틀어 드리는 해 · 2023년 癸卯 · 토끼띠 해"
+    }
+   },
+   {
+    "name": "받아 둔 판: her record stands under mine",
+    "pass": true,
+    "got": {
+     "got": "엄마 1960 · 조용필 창밖의 여자",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "when the data does not come: the built page still shows its year, and a line offers to try again",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 2004년",
+     "st": "이번 주 순위를 받아 오지 못했어요. 연결을 확인하고 다시 받아 보세요. 다시 받기"
+    }
+   },
+   {
+    "name": "다시 받기: the data comes and the record plays",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 20,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "a year with nothing on it says so and offers the nearest year that has names",
+    "pass": true,
+    "got": {
+     "year": 1900,
+     "s": "AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "만든 방법: the page that names the sources opens and fits",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "h": "만든 방법과 자료의 출처"
+    }
+   },
+   {
+    "name": "a year's address with no page answers 404 and is handed on to the first screen (an impossible year: the question)",
+    "pass": false,
+    "got": {
+     "status": 404,
+     "url": "https://alloveryou212-sudo.github.io/donggap/#y=3000",
+     "h": null
+    }
+   },
+   {
+    "name": "any other address that does not exist gets the 404 page with a way home",
+    "pass": true,
+    "got": 404
+   },
+   {
+    "name": "nothing was thrown in any page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "tablet": [
+   {
+    "name": "first visit: the question and the year field are in the first screen",
+    "pass": true,
+    "got": {
+     "field": [
+      246,
+      314
+     ],
+     "fold": 1024
+    }
+   },
+   {
+    "name": "first visit: nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the page's own fonts are loaded",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900"
+    ]
+   },
+   {
+    "name": "1984: the needle runs outward and stops at twenty",
+    "pass": true,
+    "got": {
+     "mid": 8,
+     "end": 20,
+     "h": "스무 살이던 2004년"
+    }
+   },
+   {
+    "name": "1984: with the record on, nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "1984: the words on the band read at 10px or larger",
+    "pass": true,
+    "got": {
+     "px": 17.4,
+     "text": "스무 살 · 2004 甲申 · 내 머리 속의 지우개"
+    }
+   },
+   {
+    "name": "1984: the record is whole on a wide screen, and bleeds off both edges of a phone",
+    "pass": true,
+    "got": [
+     104,
+     217,
+     560
+    ]
+   },
+   {
+    "name": "1984: six names, each with its GenRank page and that category's ranking next to it",
+    "pass": true,
+    "got": {
+     "name": "https://www.genrank.com/ko-kr/e/%EB%82%B4-%EB%A8%B8%EB%A6%AC-%EC%86%8D%EC%9D%98-%EC%A7%80%EC%9A%B0%EA%B0%9C",
+     "links": [
+      "https://www.genrank.com/ko-kr/c/content-film-korean",
+      "https://www.wikidata.org/wiki/Q496564"
+     ]
+    }
+   },
+   {
+    "name": "태어난 해: the centre ring, the names of the birth year",
+    "pass": true,
+    "got": "태어난 1984년"
+   },
+   {
+    "name": "오늘의 테: another year of this record every day",
+    "pass": true,
+    "got": {
+     "daily": 39,
+     "h": "서른아홉 살이던 2023년"
+    }
+   },
+   {
+    "name": "pressing a ring near the rim moves the needle there",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 39,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "이번 주: the names that newly stand on this record open in a list, each with the age it stands at",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마 1960: her twenty, two numbers side by side, the button that asks her",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
+    "pass": true,
+    "got": "http://127.0.0.1:44017/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+   },
+   {
+    "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 1980년, 뭐가 기억나세요?",
+     "st": "이번 주 순위를 받아 오는 중이에요."
+    }
+   },
+   {
+    "name": "her page: her record, the needle at twenty, the place to write",
+    "pass": true,
+    "got": {
+     "birth": 1960,
+     "age": 20,
+     "max": 66,
+     "mode": "ask",
+     "who": "엄마",
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 45,
+     "ready": true
+    }
+   },
+   {
+    "name": "letters she types that the small font does not hold: the fuller face is fetched only then",
+    "pass": true,
+    "got": {
+     "before": "unloaded",
+     "after": "loaded"
+    }
+   },
+   {
+    "name": "what she writes stands on the record",
+    "pass": true,
+    "got": {
+     "band": "스무 살 · 1980 庚申 · 조용필 창밖의 여자 …",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the answer that came back: her words on her record",
+    "pass": true,
+    "got": "엄마의 스무 살, 1980년"
+   },
+   {
+    "name": "back on the first screen another day: my year is remembered and the needle is on today's ring",
+    "pass": true,
+    "got": {
+     "s": {
+      "birth": 1984,
+      "age": 39,
+      "max": 42,
+      "mode": "me",
+      "who": null,
+      "mem": [],
+      "other": null,
+      "daily": true,
+      "dailyAge": 39,
+      "ready": true
+     },
+     "eb": "오늘 틀어 드리는 해 · 2023년 癸卯 · 토끼띠 해"
+    }
+   },
+   {
+    "name": "받아 둔 판: her record stands under mine",
+    "pass": true,
+    "got": {
+     "got": "엄마 1960 · 조용필 창밖의 여자",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "when the data does not come: the built page still shows its year, and a line offers to try again",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 2004년",
+     "st": "이번 주 순위를 받아 오지 못했어요. 연결을 확인하고 다시 받아 보세요. 다시 받기"
+    }
+   },
+   {
+    "name": "다시 받기: the data comes and the record plays",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 20,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "a year with nothing on it says so and offers the nearest year that has names",
+    "pass": true,
+    "got": {
+     "year": 1900,
+     "s": "AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "만든 방법: the page that names the sources opens and fits",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "h": "만든 방법과 자료의 출처"
+    }
+   },
+   {
+    "name": "a year's address with no page answers 404 and is handed on to the first screen (an impossible year: the question)",
+    "pass": false,
+    "got": {
+     "status": 404,
+     "url": "https://alloveryou212-sudo.github.io/donggap/#y=3000",
+     "h": null
+    }
+   },
+   {
+    "name": "any other address that does not exist gets the 404 page with a way home",
+    "pass": true,
+    "got": 404
+   },
+   {
+    "name": "nothing was thrown in any page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "desk1440": [
+   {
+    "name": "first visit: the question and the year field are in the first screen",
+    "pass": true,
+    "got": {
+     "field": [
+      277,
+      345
+     ],
+     "fold": 900
+    }
+   },
+   {
+    "name": "first visit: nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the page's own fonts are loaded",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900"
+    ]
+   },
+   {
+    "name": "1984: the needle runs outward and stops at twenty",
+    "pass": true,
+    "got": {
+     "mid": 8,
+     "end": 20,
+     "h": "스무 살이던 2004년"
+    }
+   },
+   {
+    "name": "1984: with the record on, nothing runs off the side, type 12px or larger, everything to press 44px or more",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "1984: the words on the band read at 10px or larger",
+    "pass": true,
+    "got": {
+     "px": 21.1,
+     "text": "스무 살 · 2004 甲申 · 내 머리 속의 지우개"
+    }
+   },
+   {
+    "name": "1984: the record is whole on a wide screen, and bleeds off both edges of a phone",
+    "pass": true,
+    "got": [
+     652,
+     84,
+     680
+    ]
+   },
+   {
+    "name": "1984: six names, each with its GenRank page and that category's ranking next to it",
+    "pass": true,
+    "got": {
+     "name": "https://www.genrank.com/ko-kr/e/%EB%82%B4-%EB%A8%B8%EB%A6%AC-%EC%86%8D%EC%9D%98-%EC%A7%80%EC%9A%B0%EA%B0%9C",
+     "links": [
+      "https://www.genrank.com/ko-kr/c/content-film-korean",
+      "https://www.wikidata.org/wiki/Q496564"
+     ]
+    }
+   },
+   {
+    "name": "태어난 해: the centre ring, the names of the birth year",
+    "pass": true,
+    "got": "태어난 1984년"
+   },
+   {
+    "name": "오늘의 테: another year of this record every day",
+    "pass": true,
+    "got": {
+     "daily": 39,
+     "h": "서른아홉 살이던 2023년"
+    }
+   },
+   {
+    "name": "pressing a ring near the rim moves the needle there",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 39,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "이번 주: the names that newly stand on this record open in a list, each with the age it stands at",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마 1960: her twenty, two numbers side by side, the button that asks her",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
+    "pass": true,
+    "got": "http://127.0.0.1:44017/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+   },
+   {
+    "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 1980년, 뭐가 기억나세요?",
+     "st": "이번 주 순위를 받아 오는 중이에요."
+    }
+   },
+   {
+    "name": "her page: her record, the needle at twenty, the place to write",
+    "pass": true,
+    "got": {
+     "birth": 1960,
+     "age": 20,
+     "max": 66,
+     "mode": "ask",
+     "who": "엄마",
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 45,
+     "ready": true
+    }
+   },
+   {
+    "name": "letters she types that the small font does not hold: the fuller face is fetched only then",
+    "pass": true,
+    "got": {
+     "before": "unloaded",
+     "after": "loaded"
+    }
+   },
+   {
+    "name": "what she writes stands on the record",
+    "pass": true,
+    "got": {
+     "band": "스무 살 · 1980 庚申 · 조용필 창밖의 여자 …",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "the answer that came back: her words on her record",
+    "pass": true,
+    "got": "엄마의 스무 살, 1980년"
+   },
+   {
+    "name": "back on the first screen another day: my year is remembered and the needle is on today's ring",
+    "pass": true,
+    "got": {
+     "s": {
+      "birth": 1984,
+      "age": 39,
+      "max": 42,
+      "mode": "me",
+      "who": null,
+      "mem": [],
+      "other": null,
+      "daily": true,
+      "dailyAge": 39,
+      "ready": true
+     },
+     "eb": "오늘 틀어 드리는 해 · 2023년 癸卯 · 토끼띠 해"
+    }
+   },
+   {
+    "name": "받아 둔 판: her record stands under mine",
+    "pass": true,
+    "got": {
+     "got": "엄마 1960 · 조용필 창밖의 여자",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "when the data does not come: the built page still shows its year, and a line offers to try again",
+    "pass": true,
+    "got": {
+     "h": "스무 살이던 2004년",
+     "st": "이번 주 순위를 받아 오지 못했어요. 연결을 확인하고 다시 받아 보세요. 다시 받기"
+    }
+   },
+   {
+    "name": "다시 받기: the data comes and the record plays",
+    "pass": true,
+    "got": {
+     "birth": 1984,
+     "age": 20,
+     "max": 42,
+     "mode": "me",
+     "who": null,
+     "mem": [],
+     "other": null,
+     "daily": false,
+     "dailyAge": 39,
+     "ready": true
+    }
+   },
+   {
+    "name": "a year with nothing on it says so and offers the nearest year that has names",
+    "pass": true,
+    "got": {
+     "year": 1900,
+     "s": "AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.",
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowRowLinks": []
+    }
+   },
+   {
+    "name": "만든 방법: the page that names the sources opens and fits",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "h": "만든 방법과 자료의 출처"
+    }
+   },
+   {
+    "name": "a year's address with no page answers 404 and is handed on to the first screen (an impossible year: the question)",
+    "pass": false,
+    "got": {
+     "status": 404,
+     "url": "https://alloveryou212-sudo.github.io/donggap/#y=3000",
+     "h": null
+    }
+   },
+   {
+    "name": "any other address that does not exist gets the 404 page with a way home",
+    "pass": true,
+    "got": 404
+   },
+   {
+    "name": "nothing was thrown in any page",
+    "pass": true,
+    "got": []
+   }
+  ]
+ },
+ "sizes": {
+  "iphone": {
+   "viewport": [
+    390,
+    844
+   ],
+   "field": [
+    222,
+    290
+   ],
+   "record": [
+    -27,
+    306,
+    445
+   ],
+   "smallest": 13
+  },
+  "se320": {
+   "viewport": [
+    320,
+    568
+   ],
+   "field": [
+    212,
+    270
+   ],
+   "record": [
+    -22,
+    286,
+    365
+   ],
+   "smallest": 12
+  },
+  "android": {
+   "viewport": [
+    360,
+    780
+   ],
+   "field": [
+    219,
+    287
+   ],
+   "record": [
+    -25,
+    303,
+    410
+   ],
+   "smallest": 13
+  },
+  "tablet": {
+   "viewport": [
+    768,
+    1024
+   ],
+   "field": [
+    246,
+    314
+   ],
+   "record": [
+    104,
+    336,
+    560
+   ],
+   "smallest": 13
+  },
+  "desk1440": {
+   "viewport": [
+    1440,
+    900
+   ],
+   "field": [
+    277,
+    345
+   ],
+   "record": [
+    652,
+    84,
+    680
+   ],
+   "smallest": 13
+  }
+ }
+}
