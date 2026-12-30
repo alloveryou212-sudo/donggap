@@ -285,7 +285,7 @@ write('404.html', shell('없는 쪽이에요 · 동갑내기 同甲', '찾는 �
   if (!m) return;
   var rest = location.hash.slice(1);
   var kind = m[1] === 'ask' ? 'ask' : /(^|&)(who|m)=/.test(rest) ? 're' : 'y';
-  var target = '${SITE_URL}#' + kind + '=' + m[2] + (rest ? '&' + rest : '');
+  var target = location.pathname.slice(0, m.index + 1) + '#' + kind + '=' + m[2] + (rest ? '&' + rest : '');      // the site's own root, wherever it is served
   document.getElementById('go').href = target;
   location.replace(target);
 })();
