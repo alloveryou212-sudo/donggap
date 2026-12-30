@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf, fieldPicks, dayOfDigits, nextBirthday, birthdaySay, icsOf } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, rowSay, ghostYear, placeOf, fieldPicks, dayOfDigits, nextBirthday, birthdaySay, icsOf } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -108,7 +108,8 @@ function mount(el) {
     const open = document.createElement('a'); open.className = 'cap'; open.setAttribute('href', `${root}y/${p.y}/`); open.setAttribute('aria-label', tpl(say.openAll, { y: p.y })); open.textContent = say.open;
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'cap'; rm.dataset.rm = i; rm.textContent = say.rm; rm.setAttribute('aria-label', `${p.who} ${say.rm}`);
     const ln = document.createElement('span'); ln.className = 'ln';
-    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), placeSay(p, D, say)); age.className = 'age'; li.append(age, mt);
+    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const told = !fixed && mode === '' && mineBox && p === ownOf();      // the tree's own person is told above the list, with the chart: the row does not say it again
+    if (!told) { const age = fill(document.createElement('span'), rowSay(p, D, say)); age.className = 'age'; li.append(age); } li.append(mt);
     const md = !fixed && mode === '' ? bdOf(p) : null;      // 생일 3월 14일 · 74일 남았어요. 같은 날 태어난 이름: 알베르트 아인슈타인 (1879년)
     if (md) { const n = nextBirthday(md, todayISO()), mate = D.bd && D.bd[md], b = document.createElement('span'); b.className = 'bd'; b.append(fill(document.createElement('span'), tpl(n.left ? say.bdRow : say.bdRow0, { m: n.m, d: n.d, n: n.left }) + (n.shift ? ' ' + say.bdLeap : '')));
       if (mate) { const a = document.createElement('a'); a.setAttribute('href', `${root}n/${mate[1]}/`); a.textContent = mate[0]; b.append(` ${say.bdMate} `, a, ' ', fill(document.createElement('span'), tpl(say.bdMateY, { y: mate[2] }))); } li.append(b); }
@@ -169,7 +170,7 @@ function mount(el) {
     sendCv.setAttribute('aria-label', back ? tpl(say.cardAltB, { t: A ? A.title : '' }) : tpl(say.cardAltA, { y: hubOf().y }));
   };
   const asking = () => {
-    const r = role(); fill(ask, mine().length || r !== say.me ? tpl(say.q1, { who: eun(r) }) : say.q0); for (const c of chips) c.setAttribute('aria-pressed', String(!nIn.value && c.dataset.who === r));
+    const r = role(); fill(ask, mine().length || r !== say.me ? tpl(say.q1, { who: eun(r) }) : say.q0); { const h = mine().length ? hubOf() : null; yIn.setAttribute('placeholder', h && r !== say.me ? String(ghostYear(r, h.y, D.Y0, D.Y1)) : say.ph || '1984'); } /* the faint example in the field is a year this person might have */ for (const c of chips) c.setAttribute('aria-pressed', String(!nIn.value && c.dataset.who === r));
     // or the next person puts their own ring on: the tree goes to them by link with their place kept empty
     // (a tree that came by link and got a ring here can first of all be sent back)
     if (passRow) { const room = people.length < MAX; passRow.hidden = !(mode === '' && people.length > 0 && (room || turned)); passBtn.hidden = peekBtn.hidden = !room; backBtn.hidden = !turned; if (room) fill(passBtn, tpl(say.pass, { who: r })); card();
@@ -295,12 +296,13 @@ function mount(el) {
     for (const b of banner.querySelectorAll('[data-act]')) { const a = b.dataset.act; b.hidden = !(a === 'keep' || a === 'new' ? mode === 'got' && !own.length : a === 'merge' ? mode === 'got' && own.length > 0 : a === 'mine' ? (mode === 'got' && own.length > 0) || mode === 'peek' : a === 'old' ? mode === '' && aside : false); }
     list.textContent = ''; people.forEach((p, i) => list.append(rowOf(p, i, ex))); list.hidden = !people.length;
     finds.textContent = ''; for (const [, a, b, text] of findsOf(people, say, D.by, D.Y0, D.Y1)) { const li = document.createElement('li'), t = document.createElement('span'); li.append(dotOf(a), dotOf(b), fill(t, text)); finds.append(li); } finds.hidden = !finds.children.length;
-    { const seen = new Set(); let a = 0, b = 0; for (const p of people) { if (seen.has(p.y)) continue; seen.add(p.y); const c = D.chg[p.y]; if (c) { a += c[0]; b += c[1]; } } week.hidden = !(n && (a || b)); if (!week.hidden) fill(week, tpl(say.wk, { a, b })); }
+    { const seen = new Set(); let a = 0, b = 0; for (const p of people) { if (seen.has(p.y)) continue; seen.add(p.y); const c = D.chg[p.y]; if (c) { a += c[0]; b += c[1]; } } week.hidden = !(n > 1 && (a || b)); /* one ring: its own row has just said it */ if (!week.hidden) fill(week, tpl(say.wk, { a, b })); }
     for (const b of acts.querySelectorAll('[data-act]')) b.hidden = b.dataset.act === 'ex' || b.dataset.act === 'peek0' ? n > 0 || ex : !n;
     acts.hidden = ex || mode === 'peek'; if (shareBtn) fill(shareBtn, turned ? say.backBtn : say.shareBtn);
     if (passTold && mode !== '') passTold.hidden = true;
-    for (const c of chips) c.hidden = !n && c.dataset.who !== say.me;
-    if (!n) nIn.value = ''; nIn.hidden = !n || !nIn.value; other.hidden = !n || !nIn.hidden; told.hidden = true; asking();
+    { const kept = waiting(); for (const c of chips) c.hidden = kept || (!n && c.dataset.who !== say.me);      // a place is kept for the one who opened the link: the page asks for that year only, with no other role to pick
+      if (!n || kept) nIn.value = ''; nIn.hidden = !n || kept || !nIn.value; other.hidden = !n || kept || !nIn.hidden; }
+    told.hidden = true; asking();
     if (cv) cv.setAttribute('aria-label', people.length ? tpl(say.alt, { list: people.map((p) => `${p.who} ${p.y}`).join(', ') }) : say.alt0);
     birthdays(); row();
   };

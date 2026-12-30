@@ -163,6 +163,15 @@ export function fieldPicks(y, fields) {
   return elder === young || young.m === 0 ? [elder] : elder.m === elder.n ? [young] : [elder, young];
 }
 // AI가 추천한 사람은 853명 가운데 45명, 사람이 아닌 이름은 3,330개 가운데 2,606개가 나보다 어려요. Both counts in one line: the two together are the finding.
+// In a person's own row the count is told short, with the people only (the tree's own person has the two rows of the chart above the list).
+export function rowSay(p, D, say) {
+  const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US');
+  if (!a.people || !say.pl1) return ageSay(p, D, say);
+  return tpl(a.pa ? say.pl1 : say.pl10, { t: n(a.people), n: n(a.pa), who: p.who });
+}
+// The year that stands faintly in the field as an example, for the person asked next: a mother's some thirty years before the tree's own person, a child's thirty after, a friend's the same.
+const GHOST = { 엄마: -28, 아빠: -30, 어머니: -28, 아버지: -30, 할머니: -56, 할아버지: -58, 외할머니: -56, 외할아버지: -58, 이모: -26, 고모: -26, 삼촌: -24, 선생님: -20, 언니: -3, 누나: -3, 오빠: -3, 형: -3, 선배: -2, 남편: -2, 아내: 2, 짝: 2, 동생: 3, 후배: 2, 아이: 30, 딸: 30, 아들: 30, 조카: 26 };
+export const ghostYear = (role, y, Y0, Y1) => Math.min(Y1, Math.max(Y0, y + (GHOST[role] || 0)));
 export function placeSay(p, D, say) {
   const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US');
   if (!a.people || !say.pl2) return ageSay(p, D, say);
