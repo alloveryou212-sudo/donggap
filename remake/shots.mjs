@@ -37,6 +37,7 @@ for (const d of DEVICES) {
   await page.goto(BASE, { waitUntil: 'networkidle' }); await page.evaluate(() => document.fonts.ready); await sleep(300);
   await snap('1-first.jpg'); let m = await measure();
   check('first visit: the question and the year field are in the first screen, nothing runs off the side', await text('#h') === '몇 년생이세요?' && m.field[1] < m.fold && m.sideways <= 0, m);
+  report.first = report.first || {}; report.first[d.id] = { field: m.field, fold: m.fold, rec: m.rec, smallest: m.smallest };
   check('first visit: type is 12px or larger and everything to press is 44px or more', m.smallest >= 12 && m.lowTap.length === 0, { smallest: m.smallest, low: m.lowTap });
   check('the page\'s own fonts are loaded', m.fonts.some((f) => /DG Gothic/.test(f)) && m.fonts.some((f) => /DG Digits/.test(f)), m.fonts);
 
@@ -51,7 +52,7 @@ for (const d of DEVICES) {
   check('태어난 해: the centre ring, and the people born the same year', (await st()).age === 0 && /같은 해에 태어난 사람/.test(await text('#nm')), await text('#h'));
   await page.locator('#sl').focus(); for (let i = 0; i < 17; i++) await page.keyboard.press('ArrowRight'); await sleep(200);
   check('the slider moves the needle a year at a time', (await st()).age === 17 && await text('#h') === '열일곱 살이던 2001년', await text('#h')); await snap('5-seventeen.jpg');
-  const box = await page.locator('#rec').boundingBox(); await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5 - box.width * 0.44); await sleep(200);
+  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(150); const box = await page.locator('#rec').boundingBox(); await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5 - box.width * 0.44); await sleep(200);
   check('pressing a ring near the rim goes to a late year', (await st()).age >= 38, (await st()).age);
   await page.locator('#jump button[data-a="20"]').click(); await sleep(150);
 

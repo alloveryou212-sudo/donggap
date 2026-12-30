@@ -30,9 +30,11 @@
 
   // --- what to show first from a year: one of each kind in turn, the best rank of each first
   const ORDER = ['영화', '음악', '방송', '게임', '만화', '책', '채널', '소프트웨어', '회사와 단체'];
+  // within a kind, the categories a visitor here is likeliest to have met come first (한국 영화 before 볼리우드), then the rank
+  const near = (cat) => (/^(한국|K-)|예능|웹툰|웹소설|발라드|인디 음악|트로트|OST/.test(cat) ? 0 : /할리우드|애니메이션|PC 게임|모바일 게임|콘솔 게임|드라마 시리즈|유튜브|순문학|아동 도서|앱|플랫폼|브라우저|검색 엔진|운영체제|J팝|록 및|팝 아티스트|브랜드|기업 및 회사/.test(cat) ? 1 : 2);
   function pick(y) {
     const groups = new Map(); for (const x of worksOf(y)) { if (!groups.has(x.k)) groups.set(x.k, []); groups.get(x.k).push(x); }
-    const keys = [...groups.keys()].sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99); for (const k of keys) groups.get(k).sort((a, b) => a.r - b.r);
+    const keys = [...groups.keys()].sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99); for (const k of keys) groups.get(k).sort((a, b) => near(a.cat) - near(b.cat) || a.r - b.r);
     const out = []; for (let i = 0; out.length < worksOf(y).length; i++) for (const k of keys) { const x = groups.get(k)[i]; if (x) out.push(x); }
     return out;
   }
@@ -44,7 +46,8 @@
   const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
 
   // --- the record
-  const R0 = 80, R1 = 468, BAND = 56, svg = $('#rec');
+  const R0 = 80, R1 = 468, BAND = 62, FS = 31, svg = $('#rec');
+  const PIVOT = [398, 486];
   const geo = () => { const A = Math.max(1, S.max), s = (R1 - R0 - BAND) / A; return { s, r: (i) => (i < S.age ? R0 + (i + 0.5) * s : i === S.age ? R0 + S.age * s + BAND / 2 : R0 + BAND + (i - 0.5) * s) }; };
   function build() {
     while (svg.lastChild && svg.lastChild.nodeName !== 'title') svg.removeChild(svg.lastChild);
@@ -60,7 +63,7 @@
       const defs = el('defs'); defs.append(el('path', { id: 'arc' })); svg.append(defs);
       const t = el('text', { class: 'bt', id: 'bt' }); t.append(el('textPath', { href: '#arc', startOffset: '50%', 'text-anchor': 'middle', id: 'btp' })); svg.append(t);
       const g = gz(S.birth); svg.append(el('circle', { r: R0 - 8, class: 'label', fill: g.pal.bg, stroke: g.ink ? '#F2EEE4' : 'none' }), el('text', { class: 'ly', y: 4, fill: g.pal.fg }, String(S.birth)), el('text', { class: 'lh', y: 36, fill: g.pal.fg }, g.han));
-      svg.append(el('line', { id: 'arm', class: 'arm' }), el('circle', { id: 'head', class: 'head', r: 13 }), el('circle', { cx: 452, cy: 468, r: 20, class: 'pivot' }));
+      svg.append(el('line', { id: 'arm', class: 'arm' }), el('circle', { id: 'head', class: 'head', r: 13 }), el('circle', { cx: PIVOT[0], cy: PIVOT[1], r: 20, class: 'pivot' }));
     }
   }
   function draw() {
@@ -70,12 +73,12 @@
     const g = gz(S.birth + S.age), r = G.r(S.age), band = $('#band');
     band.setAttribute('r', r.toFixed(1)); band.setAttribute('stroke', g.pal.bg); band.setAttribute('stroke-width', BAND);
     for (const [id, d] of [['#be1', -BAND / 2], ['#be2', BAND / 2]]) { const e = $(id); e.setAttribute('r', (r + d).toFixed(1)); e.setAttribute('stroke-opacity', g.ink ? 0.85 : 0); }
-    const ar = r - 10; $('#arc').setAttribute('d', `M${-ar} 0A${ar} ${ar} 0 0 1 ${ar} 0`);
+    const ar = r - 11; $('#arc').setAttribute('d', `M0 ${ar}A${ar} ${ar} 0 1 1 0 ${-ar}A${ar} ${ar} 0 1 1 0 ${ar}`);      // from the bottom, round by the left, over the top: the middle of the path is the top
     const first = S.mem[0] && S.age === Math.min(20, S.max) ? S.mem.join(' · ') : (pick(S.birth + S.age)[0] || {}).n || '';
-    const label = `${ageWord(S.age)} · ${S.birth + S.age} ${g.han}${first ? ' · ' + first : ''}`;
-    $('#btp').textContent = label.length > 34 ? label.slice(0, 33) + '…' : label; $('#bt').setAttribute('fill', g.pal.fg);
+    const room = Math.floor(2 * Math.PI * ar * 0.72 / FS), lead = `${ageWord(S.age)} · ${S.birth + S.age} ${g.han}`, label = first && (lead + ' · ' + first).length <= room ? lead + ' · ' + first : first && lead.length + 6 <= room ? lead + ' · ' + first.slice(0, room - lead.length - 4) + '…' : lead.length <= room ? lead : `${S.birth + S.age} ${g.han}`;
+    $('#btp').textContent = label; $('#bt').setAttribute('fill', g.pal.fg);
     const th = 38 * Math.PI / 180, x = Math.cos(th) * r, y = Math.sin(th) * r, arm = $('#arm'), head = $('#head');
-    arm.setAttribute('x1', 452); arm.setAttribute('y1', 468); arm.setAttribute('x2', x.toFixed(1)); arm.setAttribute('y2', y.toFixed(1)); head.setAttribute('cx', x.toFixed(1)); head.setAttribute('cy', y.toFixed(1));
+    arm.setAttribute('x1', PIVOT[0]); arm.setAttribute('y1', PIVOT[1]); arm.setAttribute('x2', x.toFixed(1)); arm.setAttribute('y2', y.toFixed(1)); head.setAttribute('cx', x.toFixed(1)); head.setAttribute('cy', y.toFixed(1));
   }
 
   // --- the words under the record
@@ -118,7 +121,7 @@
   function open(birth, opt) {
     Object.assign(S, { birth, max: NOW - birth, mode: 'me', who: null, from: null, mem: [], all: false }, opt || {});
     document.body.dataset.mode = S.mode; document.body.classList.add('on'); build(); jumps();
-    $('#now').hidden = false; $('#f').hidden = S.mode !== 'me'; $('#ask').hidden = S.mode !== 'me'; $('#wr').hidden = S.mode !== 'ask'; $('#sheet').hidden = true;
+    $('#now').hidden = false; $('#f').hidden = true; $('#again').hidden = false; $('#again').textContent = S.mode === 'me' ? '다른 해 넣기' : '내 판 틀기'; $('#ask').hidden = S.mode !== 'me'; $('#wr').hidden = S.mode !== 'ask'; $('#sheet').hidden = true;
     if (S.mode === 'me') { $('#y').value = birth; try { localStorage.setItem('dg-rec', String(birth)); } catch (e) { /* private mode: nothing is kept */ } }
     play(Math.min(20, S.max));
   }
@@ -159,7 +162,7 @@
     let kept = null; try { kept = localStorage.getItem('dg-rec'); } catch (e) { kept = null; }
     if (valid(kept || '')) return open(+kept);
     stop(); S.birth = null; S.mode = 'me'; delete document.body.dataset.mode; document.body.classList.remove('on'); build();      // nobody's record yet: the question, the field, sixty rings in five colours
-    $('#now').hidden = true; $('#ask').hidden = true; $('#wr').hidden = true; $('#f').hidden = false; $('#eb').hidden = true; $('#h').textContent = H0; $('#s').textContent = S0;
+    $('#now').hidden = true; $('#ask').hidden = true; $('#wr').hidden = true; $('#f').hidden = false; $('#again').hidden = true; $('#eb').hidden = true; $('#h').textContent = H0; $('#s').textContent = S0;
   }
 
   // --- wiring
@@ -171,6 +174,7 @@
   $('#dn').addEventListener('click', () => to(S.age - 1)); $('#up').addEventListener('click', () => to(S.age + 1));
   $('#jump').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) to(+b.dataset.a); });
   $('#more').addEventListener('click', () => { S.all = true; say(); });
+  $('#again').addEventListener('click', () => { try { localStorage.removeItem('dg-rec'); } catch (e) { /* nothing was kept */ } $('#y').value = ''; if (location.hash) location.hash = ''; else route(); $('#y').focus(); });
   svg.addEventListener('pointerdown', (e) => { if (S.birth == null) return $('#y').focus(); const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return; const x = (e.clientX - m.e) / m.a, y = (e.clientY - m.f) / m.d, r = Math.hypot(x, y), G = geo(); let best = 0, d = 1e9; for (let i = 0; i <= S.max; i++) { const k = Math.abs(G.r(i) - r); if (k < d) { d = k; best = i; } } if (r <= R1 + 20) to(best); });
   const whoBox = $('#who'); let whoNow = WHO[0];
   for (const w of WHO) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = w; b.setAttribute('aria-pressed', String(w === whoNow)); whoBox.append(b); }
