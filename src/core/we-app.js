@@ -154,22 +154,19 @@ function mount(el) {
     const key = hub ? `${hub.who}.${hub.y}.${people.map((x) => x.y).join('.')}` : '';
     if (mineBox) { mineBox.hidden = !hub; if (hub && mineBox.dataset.k !== key && D.py) {
       mineBox.dataset.k = key;
-      const a = placeOf(hub.y, D), W = 340, H = 96, lead = 8, cw = (W - lead - 3) / D.by.length, PH = 40, mid = H / 2, gap = 4;
-      const pmax = Math.max(1, ...D.py), tmax = Math.max(1, ...D.by.map((v, i) => v - (D.py[i] || 0))), xOf = (y) => lead + 3 + (y - D.Y0) * cw;
+      const a = placeOf(hub.y, D), W = 340, H = 96, lead = 0, cw = (W - lead) / D.by.length, PH = 40, mid = H / 2, gap = 4;
+      const pmax = Math.max(1, ...D.py), tmax = Math.max(1, ...D.by.map((v, i) => v - (D.py[i] || 0))), xOf = (y) => lead + (y - D.Y0) * cw;
       let po = '', pa = '', to = '', ta = '', me = '';
       D.by.forEach((v, i) => { const y = D.Y0 + i, pp = D.py[i] || 0, t = v - pp, x = xOf(y).toFixed(2), w = Math.max(cw - 0.5, 0.8).toFixed(2);
         if (pp) { const h = Math.max(1.4, pp / pmax * PH).toFixed(2), d = `M${x} ${(mid - gap - h).toFixed(2)}h${w}v${h}h-${w}z`; if (y > hub.y) pa += d; else if (y < hub.y) po += d; else me += d; }
         if (t) { const h = Math.max(1.4, t / tmax * PH).toFixed(2), d = `M${x} ${mid + gap}h${w}v${h}h-${w}z`; if (y > hub.y) ta += d; else if (y < hub.y) to += d; else me += d; } });
       const s = swatch(hub.y), lit = s.rim ? '#F4EFE6' : s.bg;      // the younger side takes the colour of that person's ring (a black ring: the paper's white)
       mineSvg.textContent = '';
-      // the names from before the tree's first ring: an outlined block at the left edge of each row
-      if (D.pold) mineSvg.append(svgEl('rect', { x: 0.5, y: mid - gap - PH * 0.7, width: lead - 1, height: PH * 0.7, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 0.8 }));
-      if ((D.old || 0) > (D.pold || 0)) mineSvg.append(svgEl('rect', { x: 0.5, y: mid + gap, width: lead - 1, height: PH * 0.45, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 0.8 }));
       mineSvg.append(svgEl('path', { d: po + to, fill: 'currentColor', 'fill-opacity': 0.34 }), svgEl('path', { d: pa + ta, fill: lit }), svgEl('path', { d: me, fill: '#F4EFE6' }));
       mineSvg.append(svgEl('line', { x1: 0, x2: W, y1: mid, y2: mid, stroke: 'currentColor', 'stroke-opacity': 0.28, 'stroke-width': 0.6 }));
       for (const x of people) { const at = (xOf(x.y) + cw / 2).toFixed(2), own = x === hub; mineSvg.append(svgEl('line', { x1: at, x2: at, y1: own ? 0 : mid - gap - PH * 0.5, y2: own ? H : mid + gap + PH * 0.5, stroke: '#F4EFE6', 'stroke-opacity': own ? 1 : 0.55, 'stroke-width': own ? 1.3 : 0.8 })); }
       mineSvg.setAttribute('aria-label', tpl(say.mAlt, { p: n(a.people), t: n(a.things), y: hub.y, who: hub.who, pa: n(a.pa), ta: n(a.ta) }));
-      const pct = (xOf(hub.y) + cw / 2) / W * 100; mineKey.textContent = `${hub.who} ${hub.y}`; mineKey.style.left = pct.toFixed(2) + '%'; mineKey.className = pct > 80 ? 'r' : pct < 14 ? 'l' : '';
+      const pct = (xOf(hub.y) + cw / 2) / W * 100; fill(mineKey, `${hub.who} ${hub.y}`); mineKey.style.left = pct.toFixed(2) + '%'; mineKey.className = pct > 80 ? 'r' : pct < 14 ? 'l' : '';
       fill(q('#wmh'), tpl(say.mH, { who: my }));
       fill(q('#wmp'), tpl(say.mP, { t: n(a.people) })); fill(q('#wmpb'), tpl(say.mPB, { n: n(a.pb) })); fill(q('#wmpa'), tpl(say.mPA, { n: n(a.pa) }));
       fill(q('#wmt'), tpl(say.mT, { t: n(a.things) })); fill(q('#wmtb'), tpl(say.mTB, { n: n(a.tb) })); fill(q('#wmta'), tpl(say.mTA, { n: n(a.ta) }));
@@ -182,7 +179,7 @@ function mount(el) {
       if (hub) { const a = placeOf(hub.y, D), cols = +field.dataset.cols, u = +field.dataset.u || 10, tot = a.people, from = a.pb + a.ps, first = field.querySelector(':scope > circle');
         const rect = (x, y, w, h) => { if (w > 0 && h > 0) field.insertBefore(svgEl('rect', { class: 'me', x: x * u, y: y * u, width: w * u, height: h * u, fill: 'url(#pfy)' }), first); };
         if (from < tot) { const r0 = Math.floor(from / cols), r1 = Math.floor(tot / cols), c0 = from % cols, c1 = tot % cols; if (r0 === r1) rect(c0, r0, c1 - c0, 1); else { rect(c0, r0, cols - c0, 1); rect(0, r0 + 1, cols, r1 - r0 - 1); rect(0, r1, c1, 1); } }
-        const i = Math.min(a.pb, tot - 1), lx = (i % cols) * u + (a.pb >= tot ? u : 0), ly = Math.floor(i / cols) * u; field.insertBefore(svgEl('line', { class: 'me', x1: lx, x2: lx, y1: ly - 1.5, y2: ly + u + 1.5, stroke: '#F4EFE6', 'stroke-width': 2.2, 'stroke-linecap': 'round' }), first);
+        const i = Math.min(from, tot - 1), lx = (i % cols) * u + (from >= tot ? u : 0), ly = Math.floor(i / cols) * u; field.insertBefore(svgEl('line', { class: 'me', x1: lx, x2: lx, y1: ly - 3, y2: ly + u + 3, stroke: '#F4EFE6', 'stroke-width': 2.6, 'stroke-linecap': 'round' }), first);
         if (fieldMe) fill(fieldMe, tpl(a.pa ? say.fMe : say.fMe0, { my, who: hub.who, n: n(a.pa) })); }
     }
   };
