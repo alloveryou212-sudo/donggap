@@ -147,7 +147,10 @@ export function icsOf(list, iso, url, say) {
       b.md === '02-29' ? 'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'RRULE:FREQ=YEARLY', `SUMMARY:${title}`, `DESCRIPTION:${esc(tpl(say.icsD, { who: b.who }))} ${url}`, `URL:${url}`, 'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
   }
-  out.push('END:VCALENDAR'); return out.join('\r\n') + '\r\n';
+  // a line of a calendar file holds 75 octets at most: a longer one goes on in the next line after one space, and no letter is cut in two
+  const bytes = (c) => { const n = c.codePointAt(0); return n < 0x80 ? 1 : n < 0x800 ? 2 : n < 0x10000 ? 3 : 4; };
+  const fold = (line) => { let o = '', n = 0; for (const c of line) { const k = bytes(c); if (n + k > 75) { o += '\r\n '; n = 1; } o += c; n += k; } return o; };
+  out.push('END:VCALENDAR'); return out.map(fold).join('\r\n') + '\r\n';
 }
 // 분야마다 내 자리: the people AI recommends, field by field (fields: [[GenRank category, its key, years ascending, [youngest name, id, how many share that year], [oldest name, id]], ..]).
 // For one year of birth: the field where the smallest share is younger than that year, and the field where the largest share is.

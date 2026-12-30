@@ -115,7 +115,7 @@ class Files extends ResourceLoader { fetch(url) { if (!url.startsWith(BASE)) ret
     await PV.open(PV.pathOf(key)); if (PV.at() !== PV.pathOf(key)) { bad.push(`${key}: did not open`); continue; }
     const scope = home.hidden ? view : home;
     for (const img of scope.querySelectorAll('img')) if (!fs.existsSync(path.join(DIR, img.getAttribute('src')))) bad.push(`${key}: picture ${img.getAttribute('src')} missing`);
-    const todo = [...scope.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    const todo = [...scope.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     for (const href of todo) {
       links++; const to = PV.resolve(href);
       if (!to) { const h = new URL(href).host; ext.set(h, (ext.get(h) || 0) + 1); continue; }
