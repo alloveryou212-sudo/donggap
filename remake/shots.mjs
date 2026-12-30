@@ -61,7 +61,9 @@ for (const d of DEVICES) {
   check('엄마 1960: her twenty, two numbers side by side, the button that asks her', /엄마가 스무 살이던 1980년/.test(await text('#vs')) && /AI가 덜 아는 엄마의 스무 살은 엄마가 알아요/.test(await text('#vs')) && m.sideways <= 0 && m.lowTap.length === 0, { t: (await text('#vs')).slice(0, 160), low: m.lowTap, sideways: m.sideways });
   await page.locator('#peek').click(); await sleep(6200); await snap('7-asked.jpg');
   check('the screen she gets: her record, the needle at twenty, the question', (await st()).mode === 'ask' && (await st()).age === 20 && await text('#h') === '스무 살이던 1980년, 뭐가 기억나세요?', await text('#h'));
-  await page.locator('.memo').first().scrollIntoViewIfNeeded(); await page.locator('.memo').first().click(); await page.keyboard.type('조용필 창밖의 여자', { delay: 30 }); await page.locator('.memo').nth(1).click(); await page.keyboard.type('명동 음악다방', { delay: 30 }); await page.keyboard.press('Tab'); await sleep(300);
+  const allFace = () => page.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].find((x) => /AC00/i.test(x.unicodeRange)); return f ? f.status : 'none'; }); const before = await allFace();
+  await page.locator('.memo').first().scrollIntoViewIfNeeded(); await page.locator('.memo').first().click(); await page.keyboard.type('조용필 창밖의 여자', { delay: 30 }); await page.locator('.memo').nth(1).click(); await page.keyboard.type('떡볶이와 통기타', { delay: 30 }); await page.keyboard.press('Tab'); await sleep(900);
+  const after = await allFace(); check('letters she types that the small font does not hold: the fuller face is fetched only then', before === 'unloaded' && after === 'loaded', { before, after });
   await page.evaluate(() => window.scrollTo(0, 0)); await sleep(200); await snap('8-written.jpg'); await snap('8-written-full.jpg', { fullPage: true }); m = await measure();
   check('what she writes stands on the record', /조용필 창밖의 여자/.test(await text('#btp')) && m.sideways <= 0, await text('#btp'));
   const back = await page.evaluate(() => { const S = window.DG_REC.state(); return '#re=' + S.birth + '&who=' + encodeURIComponent(S.who) + '&from=1984&m=' + encodeURIComponent(S.mem.join('|')); });

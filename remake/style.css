@@ -1,5 +1,7 @@
 /* 동갑내기: one dark stage, bone-white type, five pigment colours. Phone first; two more layouts below (narrow phones, wide screens). */
 @font-face { font-family: "DG Gothic"; font-weight: 900; font-display: swap; src: url(fonts/dg-gothic-900.woff2) format("woff2"); }
+/* what a visitor types cannot be cut ahead: this face holds the everyday syllables and is fetched only when a letter is not in the small face declared after it */
+@font-face { font-family: "DG Gothic"; font-weight: 700; font-display: swap; src: url(fonts/dg-gothic-700-all.woff2) format("woff2"); unicode-range: U+AC00-D7A3; }
 @font-face { font-family: "DG Gothic"; font-weight: 700; font-display: swap; src: url(fonts/dg-gothic-700.woff2) format("woff2"); }
 @font-face { font-family: "DG Gothic"; font-weight: 500; font-display: swap; src: url(fonts/dg-gothic-500.woff2) format("woff2"); }
 @font-face { font-family: "DG Digits"; font-weight: 900; font-display: swap; src: url(fonts/dg-digits-900.woff2) format("woff2"); }
@@ -47,7 +49,7 @@ body:not(.on) .sheen { animation-duration: 16s; }
 .label { stroke-width: 1.5; }
 .ly { font: 900 46px "DG Digits", "DG Gothic", sans-serif; text-anchor: middle; }
 .lh { font: 900 24px "DG Serif", serif; text-anchor: middle; }
-.bt { font: 700 31px "DG Gothic", sans-serif; }
+.bt { font: 700 31px "DG Gothic", "DG Serif", sans-serif; }
 .arm { stroke: #f2eee4; stroke-width: 7; stroke-linecap: round; }
 .head { fill: #f2eee4; stroke: #0b0a09; stroke-width: 3; }
 .pivot { fill: #2a2723; stroke: #f2eee4; stroke-width: 3; }
@@ -70,7 +72,7 @@ input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; background
 .line { min-height: 44px; padding: 0; border: 0; border-bottom: 1.5px solid var(--bone); background: none; font-weight: 700; font-size: 15px; }
 .mem { margin: 18px 0 0; padding: 16px 18px; border: 1.5px solid var(--bone); border-radius: 18px; }
 .mem b { display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: var(--mute); }
-.mem p { margin: 0; font-weight: 900; font-size: 24px; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.mem p { margin: 0; font-weight: 700; font-size: 24px; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .youth { margin: 18px 0 0; font-size: 15px; color: var(--soft); }
 
 .ask, .write, .facts { padding: 34px var(--pad) 32px; border-top: 1px solid var(--line); }
