@@ -2,16 +2,24 @@
 #   1. the simulated-browser tests (test/test.cjs)
 #   2. real browsers, WebKit and Chromium, at five sizes (test/shots.mjs): three phones, a tablet, a desktop
 # The pictures and report.json go to a branch of their own, `checks`, which is overwritten on every run.
+#
+# Started with what=video it records the demo video instead (test/video.mjs: the real site in Chromium, frame by frame)
+# and keeps it on the branch `demo-video`, which is overwritten on every run too.
 name: check
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "check: the tests and the pictures. video: record the demo video."
+        default: check
 permissions:
   contents: write
 concurrency:
-  group: check
+  group: check-${{ inputs.what }}
   cancel-in-progress: true
 jobs:
   browsers:
+    if: inputs.what != 'video'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -43,3 +51,46 @@ jobs:
           git commit -q -m "pictures of the site from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" checks
           echo "::notice::$(ls -R | grep -c '\.jpg$') pictures kept on the branch checks"
+
+  video:
+    if: inputs.what == 'video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Get the browser and ffmpeg
+        run: |
+          npm i --no-save playwright@1   # only here: the site itself does not depend on it
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -q ffmpeg
+      - name: Record the site frame by frame
+        run: node test/video.mjs out/video
+      - name: Put the frames together
+        if: always()
+        run: |
+          mkdir -p out/keep
+          cp out/video/video.json out/keep/ 2>/dev/null || true
+          cp out/video/failed.jpg out/keep/ 2>/dev/null || true
+          if ls out/video/f00000.jpg >/dev/null 2>&1; then
+            ffmpeg -loglevel error -y -framerate 25 -i out/video/f%05d.jpg -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart out/keep/donggap-demo.mp4
+            ffmpeg -loglevel error -y -i out/keep/donggap-demo.mp4 -vf "fps=1/2,scale=270:480,tile=8x4" -q:v 4 out/keep/sheet-%02d.jpg
+          fi
+          ls -la out/keep
+      - name: Keep the video on the branch `demo-video`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out/keep
+          if [ -z "$(ls -A .)" ]; then echo "::notice::Nothing was recorded."; exit 0; fi
+          git init -q -b demo-video
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "The demo video of ${GITHUB_SHA::7}, recorded by test/video.mjs"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" demo-video
