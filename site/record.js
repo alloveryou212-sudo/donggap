@@ -175,11 +175,11 @@
   /** x: { n: name, y: year, k: kind, cat, key, r: rank, b: how it began, slug, isNew, last: rank last week, qid }. lead: words for the left column. */
   function rowInner(x, lead) {
     const page = x.slug ? `${GENRANK}/e/${encodeURIComponent(x.slug)}` : `${GENRANK}/c/${x.key}`;
-    let meta = `${x.y}년 ${esc(x.b)} · <a href="${GENRANK}/c/${esc(x.key)}"${out}>AI 추천 ${esc(x.cat)} ${x.r}위</a>`;
-    if (x.isNew) meta += ' · 이번 주 새로 듦';
-    else if (x.last && x.last !== x.r) meta += ` · 지난주 ${x.last}위`;
-    if (x.qid) meta += ` · <a href="${WIKIDATA}${esc(x.qid)}"${out}>해의 근거</a>`;
-    return `<span class="k">${esc(lead || kindWord(x.k))}</span><a class="n" href="${esc(page)}"${out}>${esc(x.n)}</a><span class="m">${meta}</span>`;
+    const change = x.isNew ? ' · 이번 주 새로 듦' : x.last && x.last !== x.r ? ` · 지난주 ${x.last}위` : '';
+    const source = x.qid ? ` · <a href="${WIKIDATA}${esc(x.qid)}"${out}>해의 근거</a>` : '';
+    return `<span class="k">${esc(lead || kindWord(x.k))}</span><a class="n" href="${esc(page)}"${out}>${esc(x.n)}</a>`
+      + `<span class="m"><a href="${GENRANK}/c/${esc(x.key)}"${out}>AI 추천 ${esc(x.cat)} ${x.r}위</a>${change}</span>`
+      + `<span class="m">${x.y}년 ${esc(x.b)}${source}</span>`;
   }
 
   root.DG_RECORD = { gz, count, ageWord, radii, ringAt, bandWords, inner, order, rowInner, esc, R_EDGE, PALETTE, GENRANK };

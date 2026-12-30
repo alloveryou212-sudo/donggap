@@ -20,7 +20,7 @@
 
   // Every page of the site says where the site's own files are (data.json, the other pages) and what it is:
   // the first screen, the page of one birth year (y/1984/), or the page a person is asked on (ask/1960/).
-  const BASE = new URL(document.body.dataset.base || './', location.href.split('#')[0]).href;
+  const BASE = new URL(document.body.dataset.base || './', document.baseURI.split('#')[0]).href;
   const PAGE = { view: document.body.dataset.view || '', year: +document.body.dataset.year || null };
   // Inside a frame (a preview) this page's address is not one anybody else can open.
   const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -637,6 +637,7 @@
     to, open, pick, youth, load, keptRecords,
   };
 
+  if (FRAMED) $('.foot').hidden = true;      // a preview frame shows this one page only
   if (!art.querySelector('circle')) draw();      // a year's page arrives with its record already drawn; the first screen draws the empty one
   load();
 })();
