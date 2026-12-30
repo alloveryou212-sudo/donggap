@@ -1,15 +1,15 @@
 {
   "name": "donggap",
   "version": "1.0.0",
-  "description": "동갑내기: 식구가 링크로 이어 심는 나이테. AI가 이번 주에 추천한 이름을 태어난 해의 나이테에 세웁니다",
+  "description": "동갑내기: 태어난 해를 넣으면 살아온 해만큼 나이테가 선 판이 돌고, 바늘이 스무 살에서 멈춥니다. 그해에 나온 것 가운데 AI가 지금도 추천하는 이름을 보여 줍니다 (출처: GenRank.com)",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "preview": "node scripts/build.mjs && node scripts/dev/preview.mjs dist preview",
-    "test": "node scripts/dev/t_preview.cjs preview && node scripts/dev/t_we.cjs dist"
+    "build": "node build.mjs",
+    "test": "node test/test.cjs",
+    "start": "node serve.mjs",
+    "data": "node scripts/fetch-genrank.mjs && node scripts/match-years.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "@napi-rs/canvas": "^1.2.1",
     "@resvg/resvg-js": "^2.6.2"
   },
   "type": "module",

@@ -1,9 +1,11 @@
-# Builds the site and puts it on GitHub Pages: after a change to the code, after each weekly run, or by hand.
+# Puts site/ on GitHub Pages exactly as it is in the repository: after a change on main, after each weekly run, or by hand.
+# Nothing is built here. The pages, the data and the link pictures in site/ are made by build.mjs (in the weekly job, or by hand)
+# and committed, so what is served is what the repository shows.
 # (Settings > Pages > Source must be "GitHub Actions".)
 name: pages
 on:
   push:
-    branches: [main]          # a change to the code or the pages
+    branches: [main]
   workflow_run:
     workflows: [weekly]       # new data: the weekly job's own commit does not start a push run, so this does
     types: [completed]
@@ -23,25 +25,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: npm ci
-      - run: python3 -m pip install fonttools brotli pillow   # pillow: the cards and link pictures are saved in 256 colours, a third of the weight
       - uses: actions/configure-pages@v5
-        id: pages
-      - name: Build the site
-        env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}/
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}   # the about page links the code and says where to report a wrong year
-        run: node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest

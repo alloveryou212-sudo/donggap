@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'dg-fetch-'));
 for (const d of ['scripts/lib', 'scripts/dev', 'data/cache/weeks']) fs.mkdirSync(path.join(T, d), { recursive: true });
-for (const f of ['scripts/fetch-genrank.mjs', 'scripts/lib/http.mjs', 'scripts/lib/paths.mjs', 'scripts/lib/env.mjs', 'scripts/dev/mock-net.mjs', 'data/kinds.json']) fs.copyFileSync(path.join(ROOT, f), path.join(T, f));
+for (const f of ['scripts/fetch-genrank.mjs', 'scripts/lib/http.mjs', 'scripts/lib/paths.mjs', 'scripts/dev/mock-net.mjs', 'data/kinds.json']) fs.copyFileSync(path.join(ROOT, f), path.join(T, f));
 // last week: whole, 100 categories and 5,000 names
 const cats = {}; for (let i = 0; i < 100; i++) cats['content-x' + i] = { key: 'content-x' + i, name: 'x', rankings: [...Array(50)].map((_, j) => ({ id: `p${i}-${j}`, slug: 's', name: 'n', rank: j + 1 })) };
 fs.writeFileSync(path.join(T, 'data/cache/weeks/2026-12-13.json'), JSON.stringify({ week_start: '2026-12-13', fetched: {}, categories: cats, complete: true }));
