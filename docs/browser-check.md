@@ -2,8 +2,8 @@
 
 `.github/workflows/check.yml`이 지은 사이트를 실제 브라우저(WebKit, Chromium, Firefox)로 열어, 눌러 보고 재어 본 결과입니다. 점검 코드는 `scripts/dev/browser-check.mjs`이고, 이 글은 그 결과 파일(`report.json`)에서 `node scripts/dev/check-report.mjs`로 만들었습니다.
 
-- 확인한 때: 2026-12-30 07:43 (KST)
-- 확인한 커밋: `f29aebe`
+- 확인한 때: 2026-12-30 09:50 (KST)
+- 확인한 커밋: `c522b20`
 - 결과: 다섯 화면에서 항목 376개 가운데 376개 통과
 
 | 화면 | 브라우저와 크기 | 통과 / 항목 |
@@ -103,6 +103,7 @@
 - 통과: 우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
+- 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -120,8 +121,7 @@
 - 통과: 바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens
 - 통과: 바늘: dragging across the rings moves it with the pointer, and letting go sets it down there
 - 통과: 바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person's
-- 통과: 뜻밖의 동갑: today's pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it
-- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names, their ranks and where the year was read; and a person on the tree is told how many names are younger
+- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names and their ranks on GenRank; the visitor's own place is marked in that field, and each person on the tree is told how many people are younger
 - 통과: 휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured
 - 통과: 주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
@@ -187,6 +187,7 @@
 - 통과: 우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
+- 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -204,8 +205,7 @@
 - 통과: 바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens
 - 통과: 바늘: dragging across the rings moves it with the pointer, and letting go sets it down there
 - 통과: 바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person's
-- 통과: 뜻밖의 동갑: today's pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it
-- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names, their ranks and where the year was read; and a person on the tree is told how many names are younger
+- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names and their ranks on GenRank; the visitor's own place is marked in that field, and each person on the tree is told how many people are younger
 - 통과: 휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured
 - 통과: 주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
@@ -271,6 +271,7 @@
 - 통과: 우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
+- 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -288,8 +289,7 @@
 - 통과: 바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens
 - 통과: 바늘: dragging across the rings moves it with the pointer, and letting go sets it down there
 - 통과: 바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person's
-- 통과: 뜻밖의 동갑: today's pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it
-- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names, their ranks and where the year was read; and a person on the tree is told how many names are younger
+- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names and their ranks on GenRank; the visitor's own place is marked in that field, and each person on the tree is told how many people are younger
 - 통과: 휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured
 - 통과: 주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
@@ -326,6 +326,7 @@
 - 통과: 우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
+- 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -343,8 +344,7 @@
 - 통과: 바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens
 - 통과: 바늘: dragging across the rings moves it with the pointer, and letting go sets it down there
 - 통과: 바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person's
-- 통과: 뜻밖의 동갑: today's pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it
-- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names, their ranks and where the year was read; and a person on the tree is told how many names are younger
+- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names and their ranks on GenRank; the visitor's own place is marked in that field, and each person on the tree is told how many people are younger
 - 통과: 휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured
 - 통과: 주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words
@@ -409,6 +409,7 @@
 - 통과: 우리 나이테: left alone, the example family comes on ring by ring, the lights go off, and nothing is kept
 - 통과: 우리 나이테: the whole block with the example, as a picture
 - 통과: 우리 나이테: typing 1984 clears the example; the tree shows its colours once more, the lights go off and one blue ring stays lit
+- 통과: 우리 나이테: with one ring lit the page says where that year stands among the people AI recommends, draws both rows of years under the tree (after the question for the next person) with a line at 1984, and the card to send follows
 - 통과: 우리 나이테: 짝 1988 by its chip, then 엄마 1960: the tree says 띠동갑 and counts the names between its ends
 - 통과: 우리 나이테: a ring's row opens that ring, and Back returns to the tree as it stood
 - 통과: 우리 나이테: the page opened again shows the kept tree at once, and 보내기 gives an address that carries it
@@ -426,8 +427,7 @@
 - 통과: 바늘: a tap on the tree sets the needle on that ring; the heading reads the year, the line under it the names born then, and the ring opens
 - 통과: 바늘: dragging across the rings moves it with the pointer, and letting go sets it down there
 - 통과: 바늘: the arrow keys move it a ring at a time, and 세우기 makes that ring the next person's
-- 통과: 뜻밖의 동갑: today's pair of first-ranked names stands in the first HTML, and its button sets the needle on their ring with both names written on it
-- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names, their ranks and where the year was read; and a person on the tree is told how many names are younger
+- 통과: 이 나무에서만 보이는 사실: right under the tree, the teens among everybody AI recommends, a dot each, with their names and their ranks on GenRank; the visitor's own place is marked in that field, and each person on the tree is told how many people are younger
 - 통과: 휴대폰 마감: the smallest letters and the smallest things to press on the first page, measured
 - 통과: 주소: six kinds of page open directly at their own addresses, each with its own title, description and link picture
 - 통과: 빈 결과: a ring with no names, a name that is not on the tree and an address that does not exist each say so in words

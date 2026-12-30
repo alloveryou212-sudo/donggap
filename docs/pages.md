@@ -23,8 +23,8 @@
 | [/](https://alloveryou212-sudo.github.io/donggap/) | 동갑내기 同甲: 식구가 이어 심는 나이테, 우리와 동갑인 AI 추천 이름 | 내 나이테를 켜고 엄마 자리를 비워 링크로 보내면, 엄마가 제 해를 넣는 순간 두 나이테가 이어지고 "엄마가… | `og.png` |
 | [/y/1998/](https://alloveryou212-sudo.github.io/donggap/y/1998/) | 1998년생 호랑이띠와 동갑인 이름 43개: 무인년 \| 동갑내기 | 1998년(무인년, 노란 호랑이의 해)에 태어나 이번 주에도 AI가 추천하는 이름 43개: 가리온, 구글, … | `y/1998/og.png` |
 | [/y/1972/](https://alloveryou212-sudo.github.io/donggap/y/1972/) | 1972년생 쥐띠와 동갑인 이름 17개: 임자년 \| 동갑내기 | 1972년(임자년, 검은 쥐의 해)에 태어나 이번 주에도 AI가 추천하는 이름 17개: 대부, 서태지, 에미… | `y/1972/og.png` |
-| [/k/film/](https://alloveryou212-sudo.github.io/donggap/k/film/) | 영화의 나이: 이름의 절반은 2007년 이후에 태어났습니다 \| 동갑내기 | AI가 이번 주에 추천한 영화 이름 410개를 나이순으로 세웠습니다. 중간 나이테는 2007년, 가장 오래된… | `k/film/og.png` |
-| [/k/books/](https://alloveryou212-sudo.github.io/donggap/k/books/) | 책의 나이: 이름의 절반은 2003년 이후에 태어났습니다 \| 동갑내기 | AI가 이번 주에 추천한 책 이름 279개를 나이순으로 세웠습니다. 중간 나이테는 2003년, 가장 오래된 … | `k/books/og.png` |
+| [/k/film/](https://alloveryou212-sudo.github.io/donggap/k/film/) | 영화의 나이: 이름의 절반은 2007년 이후에 태어났어요 \| 동갑내기 | AI가 이번 주에 추천한 영화 이름 410개를 나이순으로 세웠어요. 중간 나이테 2007년, 가장 오래된 이… | `k/film/og.png` |
+| [/k/books/](https://alloveryou212-sudo.github.io/donggap/k/books/) | 책의 나이: 이름의 절반은 2003년 이후에 태어났어요 \| 동갑내기 | AI가 이번 주에 추천한 책 이름 279개를 나이순으로 세웠어요. 중간 나이테 2003년, 가장 오래된 이름… | `k/books/og.png` |
 | [/n/기생충/](https://alloveryou212-sudo.github.io/donggap/n/%EA%B8%B0%EC%83%9D%EC%B6%A9/) | 기생충: 2019년생, 기해년 돼지띠 \| 동갑내기 | 기생충: 2019년 개봉. 이번 주 AI 추천 한국 영화 1위. 동갑은 간단, 겨울왕국 2, 결제선생 외. … | `y/2019/og.png` |
 | [/n/대부/](https://alloveryou212-sudo.github.io/donggap/n/%EB%8C%80%EB%B6%80/) | 대부: 1972년생, 임자년 쥐띠 \| 동갑내기 | 대부: 1972년 개봉. 이번 주 AI 추천 할리우드 1위. 동갑은 서태지, 에미넴, 유재석 외. 출처: G… | `y/1972/og.png` |
 | [/found/](https://alloveryou212-sudo.github.io/donggap/found/) | AI가 추천한 사람 853명 가운데 십 대는 다섯 명, 그중 네 명이 트로트 가수 \| 동갑내기 | AI 추천 순위에 태어난 해를 붙여 세면 보이는 것. AI가 추천한 사람 853명 가운데 십 대는 다섯 명,… | `found/og.png` |
@@ -45,12 +45,12 @@
 
 | 주소 | 대화방에 뜨는 제목 | 그 아래 한 줄 | 그림 |
 |---|---|---|---|
-| [/to/1998/eomma/](https://alloveryou212-sudo.github.io/donggap/to/1998/eomma/) | 엄마 자리가 비어 있습니다 | 1998년 나이테가 켜진 나무입니다. 엄마 자리에 태어난 해를 넣으면 두 나이테가 이어집니다. | `to/1998/og.png` |
-| [/to/1984/appa/](https://alloveryou212-sudo.github.io/donggap/to/1984/appa/) | 아빠 자리가 비어 있습니다 | 1984년 나이테가 켜진 나무입니다. 아빠 자리에 태어난 해를 넣으면 두 나이테가 이어집니다. | `to/1984/og.png` |
-| [/to/1998/](https://alloveryou212-sudo.github.io/donggap/to/1998/) | 한 자리가 비어 있습니다 | 1998년 나이테가 켜진 나무입니다. 빈자리에 태어난 해를 넣으면 두 나이테가 이어집니다. | `to/1998/og.png` |
-| [/tie/eomma/24/](https://alloveryou212-sudo.github.io/donggap/tie/eomma/24/) | 엄마와 나, 스물네 해 | 엄마가 만 스물네 살이 되던 해에 내가 태어났습니다. | `tie/og/24.png` |
-| [/tie/ai/m30/](https://alloveryou212-sudo.github.io/donggap/tie/ai/m30/) | 나와 아이, 서른 해 | 내가 만 서른 살이 되던 해에 아이가 태어났습니다. | `tie/og/30.png` |
-| [/tie/x/40/](https://alloveryou212-sudo.github.io/donggap/tie/x/40/) | 두 나이테, 마흔 해 | 마흔 해를 사이에 둔 두 나이테가 이어졌습니다. 열면 우리 나무에 새 나이테가 켜집니다. | `tie/og/40.png` |
+| [/to/1998/eomma/](https://alloveryou212-sudo.github.io/donggap/to/1998/eomma/) | 엄마 자리가 비어 있어요 | 1998년 나이테가 켜진 나무예요. 엄마 자리에 태어난 해를 넣으면 두 나이테가 이어져요. | `to/1998/og.png` |
+| [/to/1984/appa/](https://alloveryou212-sudo.github.io/donggap/to/1984/appa/) | 아빠 자리가 비어 있어요 | 1984년 나이테가 켜진 나무예요. 아빠 자리에 태어난 해를 넣으면 두 나이테가 이어져요. | `to/1984/og.png` |
+| [/to/1998/](https://alloveryou212-sudo.github.io/donggap/to/1998/) | 한 자리가 비어 있어요 | 1998년 나이테가 켜진 나무예요. 빈자리에 태어난 해를 넣으면 두 나이테가 이어져요. | `to/1998/og.png` |
+| [/tie/eomma/24/](https://alloveryou212-sudo.github.io/donggap/tie/eomma/24/) | 엄마와 나, 스물네 해 | 엄마가 만 스물네 살이 되던 해에 내가 태어났어요. | `tie/og/24.png` |
+| [/tie/ai/m30/](https://alloveryou212-sudo.github.io/donggap/tie/ai/m30/) | 나와 아이, 서른 해 | 내가 만 서른 살이 되던 해에 아이가 태어났어요. | `tie/og/30.png` |
+| [/tie/x/40/](https://alloveryou212-sudo.github.io/donggap/tie/x/40/) | 두 나이테, 마흔 해 | 마흔 해를 사이에 둔 두 나이테가 이어졌어요. 열면 우리 나무에 새 나이테가 켜져요. | `tie/og/40.png` |
 
 제목과 한 줄은 `src/core/we-finds.js`의 `askCard`와 `tieCard`가 쓰고, 그림은 `src/core/we-card.js`의 `drawAsk`와 `drawTie`가 그립니다. 첫 화면도 보내기 전에 같은 함수로 같은 카드를 보여 줍니다.
 
@@ -62,7 +62,7 @@
 
 ```html
 <title>1998년생 호랑이띠와 동갑인 이름 43개: 무인년 | 동갑내기</title>
-<meta name="description" content="1998년(무인년, 노란 호랑이의 해)에 태어나 이번 주에도 AI가 추천하는 이름 43개: 가리온, 구글, 드렁큰 타이거, 라 우수르파도라 외. 같은 나이테에 선 이름이 동갑입니다. 출처: GenRank.com, 2026년 12월 27일 주.">
+<meta name="description" content="1998년(무인년, 노란 호랑이의 해)에 태어나 이번 주에도 AI가 추천하는 이름 43개: 가리온, 구글, 드렁큰 타이거, 라 우수르파도라 외. 같은 나이테에 선 이름이 동갑이에요. 출처: GenRank.com, 2026년 12월 27일 주.">
 <meta property="og:title" content="1998년생 호랑이띠와 동갑인 이름 43개: 무인년 | 동갑내기">
 <meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/y/1998/og.png">
 <link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/y/1998/">
@@ -71,9 +71,9 @@
 `dist/k/film/index.html` (주소 `/k/film/`)
 
 ```html
-<title>영화의 나이: 이름의 절반은 2007년 이후에 태어났습니다 | 동갑내기</title>
-<meta name="description" content="AI가 이번 주에 추천한 영화 이름 410개를 나이순으로 세웠습니다. 중간 나이테는 2007년, 가장 오래된 이름은 Man with a Movie Camera(1929년), 가장 어린 나이테는 2026년(이름 12개)입니다. 출처: GenRank.com, 2026년 12월 27일 주.">
-<meta property="og:title" content="영화의 나이: 이름의 절반은 2007년 이후에 태어났습니다 | 동갑내기">
+<title>영화의 나이: 이름의 절반은 2007년 이후에 태어났어요 | 동갑내기</title>
+<meta name="description" content="AI가 이번 주에 추천한 영화 이름 410개를 나이순으로 세웠어요. 중간 나이테 2007년, 가장 오래된 이름 Man with a Movie Camera(1929년), 가장 어린 나이테 2026년(이름 12개). 출처: GenRank.com, 2026년 12월 27일 주.">
+<meta property="og:title" content="영화의 나이: 이름의 절반은 2007년 이후에 태어났어요 | 동갑내기">
 <meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/k/film/og.png">
 <link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/k/film/">
 ```
