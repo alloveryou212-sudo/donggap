@@ -50,7 +50,12 @@ const sorted = week.names.slice().sort((a, b) => a.y - b.y || a.r - b.r || a.n.l
 const rows = sorted.map((n) => [n.n, n.y, n.k, cat(n.cat, n.catKey), n.r, n.b, n.slug || '', n.new ? 1 : 0, lastRank.get(n.i + '|' + n.cat) || 0, n.qid || '']);
 const left = (week.left || []).map((n) => [n.n, n.y, n.k, cat(n.cat, n.catKey || ''), n.b]);
 const WEEK = week.week.start;
-const NOW = +WEEK.slice(0, 4);
+// The year of the last ring: the year of the data's week, or the next one once the calendar in Korea has turned
+// (the first days of January, before the first week of the year is measured). The page does the same with the visitor's clock.
+// TODAY=2027-01-01 node build.mjs builds as on that day (for trying a new year ahead of time).
+const WEEK_YEAR = +WEEK.slice(0, 4);
+const today = process.env.TODAY ? new Date(process.env.TODAY + 'T09:00:00+09:00') : new Date();
+const NOW = Math.max(WEEK_YEAR, Math.min(WEEK_YEAR + 1, new Date(today.getTime() + 9 * 3600e3).getUTCFullYear()));
 
 const line = (list) => '[\n' + list.map((row) => JSON.stringify(row)).join(',\n') + '\n]';
 write('data.json', `{"source":"GenRank.com (names and ranks), Wikidata (years)","week":${JSON.stringify(WEEK)},"cats":${JSON.stringify(cats)},\n"names":${line(rows)},\n"left":${line(left)}}\n`);
@@ -155,7 +160,7 @@ for (let birth = FIRST_YEAR; birth <= NOW; birth++) {
     folder: 'y', view: 'y', year: birth, names,
     title: twenty ? `${birth}년생의 스무 살은 ${at}년 · 동갑내기 同甲` : `${birth}년생의 판, ${R.ageWord(stop)}까지 · 동갑내기 同甲`,
     ogTitle: twenty ? `${birth}년생의 스무 살, ${at}년` : `${birth}년생의 판`,
-    description: `${birth}년생(${born.han}, ${born.animal}띠)${twenty ? `이 스무 살이던 ${at}년` : `의 ${at}년`}에 나온 것 가운데 AI가 지금도 추천하는 이름은 ${num(names.length)}개예요.${shown ? ` ${shown} 등.` : ''} 스무 살 무렵 열한 해에는 ${num(youth(birth))}개. 출처: GenRank.com`,
+    description: `${birth}년생(${born.han}, ${born.animal}띠)${twenty ? `이 스무 살${at === NOW ? '인' : '이던'} ${at}년` : `의 ${at}년`}에 나온 것 가운데 AI가 지금도 추천하는 이름은 ${num(names.length)}개예요.${shown ? ` ${shown} 등.` : ''} 스무 살 무렵 열한 해에는 ${num(youth(birth))}개. 출처: GenRank.com`,
     eyebrow: `${at}년 ${there.han} · ${there.animal}띠 해`,
     headline: stop === 0 ? `태어난 ${at}년` : at === NOW ? `올해, ${R.ageWord(stop)}` : `${R.ageWord(stop)}이던 ${at}년`,
     sub: countLine(names.length, false),
@@ -164,13 +169,14 @@ for (let birth = FIRST_YEAR; birth <= NOW; birth++) {
 
   // ask/1960/: the page a person is asked on (only when their twenty has come)
   if (twenty) {
+    const question = at === NOW ? '스무 살인 올해, 뭐가 좋아요?' : `스무 살이던 ${at}년, 뭐가 기억나세요?`;      // twenty this year: asked in the present
     write(`ask/${birth}/index.html`, page({
       folder: 'ask', view: 'ask', year: birth, names,
-      title: `스무 살이던 ${at}년, 뭐가 기억나세요? · 동갑내기 同甲`,
-      ogTitle: `스무 살이던 ${at}년, 뭐가 기억나세요?`,
+      title: `${question} · 동갑내기 同甲`,
+      ogTitle: question,
       description: `${birth}년생의 스무 살을 묻는 판이에요. ${countLine(names.length, true)} 그때 좋아한 것을 적으면 판 위에 올라가요. 출처: GenRank.com`,
       eyebrow: `${at}년 ${there.han} · ${there.animal}띠 해`,
-      headline: `스무 살이던 ${at}년, 뭐가 기억나세요?`,
+      headline: question,
       sub: countLine(names.length, true),
     }));
     pages.push(`ask/${birth}/`);
@@ -270,7 +276,20 @@ write('about/index.html', shell('만든 방법과 자료의 출처 · 동갑내�
 
 write('404.html', shell('없는 쪽이에요 · 동갑내기 同甲', '찾는 쪽이 없어요. 첫 화면에서 태어난 해를 넣어 보세요.', SITE_URL, `<h1>없는 쪽이에요</h1>
 <p>주소가 바뀌었거나 잘못 적힌 것 같아요. 태어난 해는 ${FIRST_YEAR}년부터 ${NOW}년까지 넣을 수 있어요.</p>
-<p><a href="${SITE_URL}">첫 화면에서 판 틀기</a></p>`));
+<p><a id="go" href="${SITE_URL}">첫 화면에서 판 틀기</a></p>
+<script>
+// A year's address whose page has not been made yet (the first days of a new year) still opens:
+// it is handed on to the first screen, which reads the same address in its short form (#y=, #ask=, #re=).
+(function () {
+  var m = /\\/(y|ask)\\/(\\d{4})\\/?$/.exec(location.pathname);
+  if (!m) return;
+  var rest = location.hash.slice(1);
+  var kind = m[1] === 'ask' ? 'ask' : /(^|&)(who|m)=/.test(rest) ? 're' : 'y';
+  var target = '${SITE_URL}#' + kind + '=' + m[2] + (rest ? '&' + rest : '');
+  document.getElementById('go').href = target;
+  location.replace(target);
+})();
+</script>`));
 
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

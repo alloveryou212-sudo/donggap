@@ -60,6 +60,7 @@ GENRANK_API_KEY=... npm run data     # scripts/fetch-genrank.mjs, scripts/match-
 | 만들어진 쪽 | `site/y/1984/index.html`(1984년생의 판), `site/ask/1960/index.html`(1960년생이 스무 살을 질문받는 쪽). 234쪽이 저장소에 그대로 있습니다 |
 | 판을 그리는 코드 | `site/record.js`의 `inner()`. 화면, 링크 그림, 만들어진 쪽이 같은 함수를 씁니다 |
 | 느린 응답, 받지 못함, 빈 해 | `site/app.js`의 `load()`와 `showState()`, `say()`의 가장 가까운 해 버튼 |
+| 새 주, 새해가 와도 | `test/test.cjs`는 숫자를 자료에서 세어 견주고 화면의 시계를 자료의 주에 맞춥니다. 꾸민 다음 주, 새 이름이 없는 주, 1월 1일로 돌려 봐도 통과합니다. 1월 1일에는 `build.mjs`가 한 해를 더한 쪽을 만들고, 아직 없는 해의 주소는 `site/404.html`이 첫 화면으로 이어 줍니다 |
 | 다시 올 까닭 | `site/app.js`의 `ageOfTheDay()`(오늘의 테), `showWeek()`(이번 주 새로 선 이름), `keepRecord()`(받아 둔 판) |
 | 링크 그림 | `site/og/1984.png`. `build.mjs`의 `picture()`가 그립니다 |
 | 실제 브라우저 점검 | `test/shots.mjs`. WebKit과 Chromium, 다섯 화면 크기. 결과 사진은 `docs/` |

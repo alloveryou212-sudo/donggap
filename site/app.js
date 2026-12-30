@@ -145,7 +145,7 @@
     const ageW = R.ageWord(S.age);
 
     let headline;
-    if (S.mode === 'ask' && atStop) headline = `${ageW}이던 ${year}년, 뭐가 기억나세요?`;
+    if (S.mode === 'ask' && atStop) headline = year === NOW ? `${ageW}인 올해, 뭐가 좋아요?` : `${ageW}이던 ${year}년, 뭐가 기억나세요?`;
     else if (S.mode === 're' && atStop) headline = `${ui(who)} ${ageW}, ${year}년`;
     else if (S.age === 0) headline = `${who ? ui(who) + ' ' : ''}태어난 ${year}년`;
     else if (year === NOW) headline = `올해, ${who ? who + eun(who) + ' ' : ''}${ageW}`;
@@ -360,7 +360,7 @@
       openTheirs.dataset.kind = 're';
       return;
     }
-    add('h3', '', `${who}${iga(who)} 스무 살이던 ${at}년`);
+    add('h3', '', at === NOW ? `${who}${iga(who)} 스무 살인 올해, ${at}년` : `${who}${iga(who)} 스무 살이던 ${at}년`);
     add('p', 'sub', list.length ? `AI가 지금도 추천하는 그해의 이름은 ${num(list.length)}개${list.length <= 9 ? '뿐이에요' : '예요'}.` : 'AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.');
     const ol = add('ol', 'names');
     for (const x of list.slice(0, 6)) ol.append(row(x));
@@ -577,7 +577,8 @@
     const address = addressOf(e.target.dataset.kind || 'ask', { y: o.y, who: o.who, from: S.birth });
     if (e.target.id === 'send') {
       keepRecord({ who: o.who, y: o.y, m: [] });
-      send(`${o.who}, 스무 살이던 ${o.y + 20}년에 뭐가 좋았어요? AI는 그해를 잘 몰라서 ${o.who}한테 물어봐요.`, address, `${o.who}${iga(o.who)} 받는 화면 보기`);
+      const asking = o.y + 20 === NOW ? `${o.who}, 스무 살인 올해 뭐가 좋아요?` : `${o.who}, 스무 살이던 ${o.y + 20}년에 뭐가 좋았어요?`;
+      send(`${asking} AI는 그해를 잘 몰라서 ${o.who}한테 물어봐요.`, address, `${o.who}${iga(o.who)} 받는 화면 보기`);
     }
     if (e.target.id === 'peek') go(address.route);
   });
@@ -594,7 +595,7 @@
     e.preventDefault();
     if (!S.mem.length) return sheet('한 가지만 적어도 돼요. 적은 말이 판 위에 올라가요.');
     const address = addressOf('re', { y: S.birth, who: S.who, from: S.from, m: S.mem.join('|') });
-    send(`스무 살이던 ${S.birth + stopAge()}년에 좋아한 것을 적었어.`, address, '보낸 사람이 받는 화면 보기');
+    send(S.birth + stopAge() === NOW ? '스무 살인 올해 좋아하는 것을 적었어.' : `스무 살이던 ${S.birth + stopAge()}년에 좋아한 것을 적었어.`, address, '보낸 사람이 받는 화면 보기');
   });
   window.addEventListener('hashchange', () => {
     const text = fromAddress();

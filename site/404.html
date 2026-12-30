@@ -16,7 +16,20 @@
 <main class="doc">
 <h1>없는 쪽이에요</h1>
 <p>주소가 바뀌었거나 잘못 적힌 것 같아요. 태어난 해는 1900년부터 2026년까지 넣을 수 있어요.</p>
-<p><a href="https://alloveryou212-sudo.github.io/donggap/">첫 화면에서 판 틀기</a></p>
+<p><a id="go" href="https://alloveryou212-sudo.github.io/donggap/">첫 화면에서 판 틀기</a></p>
+<script>
+// A year's address whose page has not been made yet (the first days of a new year) still opens:
+// it is handed on to the first screen, which reads the same address in its short form (#y=, #ask=, #re=).
+(function () {
+  var m = /\/(y|ask)\/(\d{4})\/?$/.exec(location.pathname);
+  if (!m) return;
+  var rest = location.hash.slice(1);
+  var kind = m[1] === 'ask' ? 'ask' : /(^|&)(who|m)=/.test(rest) ? 're' : 'y';
+  var target = 'https://alloveryou212-sudo.github.io/donggap/#' + kind + '=' + m[2] + (rest ? '&' + rest : '');
+  document.getElementById('go').href = target;
+  location.replace(target);
+})();
+</script>
 </main>
 </body>
 </html>

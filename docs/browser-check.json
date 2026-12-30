@@ -1,7 +1,7 @@
 {
- "commit": "356f9569cdf419231cdc0a359353c3e903523734",
- "run": "52853055298",
- "when": "2026-12-30T22:40:05.815Z",
+ "commit": "ec4996103c295cfcd33aba4b8401091f52c4edb5",
+ "run": "52858520745",
+ "when": "2026-12-30T23:05:28.661Z",
  "checks": {
   "iphone": [
    {
@@ -135,7 +135,7 @@
    {
     "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
     "pass": true,
-    "got": "http://127.0.0.1:42179/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+    "got": "http://127.0.0.1:33085/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
    },
    {
     "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
@@ -401,7 +401,7 @@
    {
     "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
     "pass": true,
-    "got": "http://127.0.0.1:42179/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+    "got": "http://127.0.0.1:33085/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
    },
    {
     "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
@@ -667,7 +667,7 @@
    {
     "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
     "pass": true,
-    "got": "http://127.0.0.1:42179/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+    "got": "http://127.0.0.1:33085/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
    },
    {
     "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
@@ -933,7 +933,7 @@
    {
     "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
     "pass": true,
-    "got": "http://127.0.0.1:42179/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+    "got": "http://127.0.0.1:33085/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
    },
    {
     "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",
@@ -1199,7 +1199,7 @@
    {
     "name": "엄마에게 스무 살 묻기: the address of her asking page is handed over",
     "pass": true,
-    "got": "http://127.0.0.1:42179/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
+    "got": "http://127.0.0.1:33085/ask/1960/#who=%EC%97%84%EB%A7%88&from=1984"
    },
    {
     "name": "her page before the data comes: the question, her record and a line that the ranking is on its way",

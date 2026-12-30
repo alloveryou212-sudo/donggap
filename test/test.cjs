@@ -3,7 +3,7 @@
 // the answer back, a slow or failed download, an empty year, and what the built pages say before the script runs.
 //
 // usage: node build.mjs && node test/test.cjs       (or: npm test)
-const { JSDOM } = require('jsdom');
+const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,6 +14,9 @@ const DATA = read('data.json');
 // the tests hold in any week and any year, so a new week (or a new year) is never held back by a stale expectation.
 const WEEK = JSON.parse(DATA).week;      // '2026-12-27'
 const WEEK_YEAR = +WEEK.slice(0, 4);
+// The year the pages were built for: the week's year, or the next one when they were built after the new year began (build.mjs).
+const YEAR = Math.max(...fs.readdirSync(path.join(SITE, 'y')).map(Number));
+const TODAY = YEAR > WEEK_YEAR ? `${YEAR}-01-01` : WEEK;
 require('vm').runInThisContext(read('record.js'));      // the page's own words for an age (DG_RECORD.ageWord)
 const R = globalThis.DG_RECORD;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,11 +38,12 @@ function open(options = {}) {
   let calls = 0;
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
-    url: 'https://site.invalid/donggap/' + file.replace(/index\.html$/, '') + (options.hash || ''),
+    ...(options.url ? { virtualConsole: new VirtualConsole() } : {}),      // a page that sends the visitor on: jsdom does not follow, and need not say so
+    url: options.url || 'https://site.invalid/donggap/' + file.replace(/index\.html$/, '') + (options.hash || ''),
     pretendToBeVisual: true,
     beforeParse(w) {
       const RealDate = w.Date;
-      const now = new RealDate((options.today || WEEK) + 'T09:00:00+09:00').getTime();
+      const now = new RealDate((options.today || TODAY) + 'T09:00:00+09:00').getTime();
       w.Date = class extends RealDate { constructor(...args) { if (args.length) super(...args); else super(now); } static now() { return now; } };
       w.matchMedia = () => ({ matches: true });      // reduced motion: the needle goes straight to its place
       w.scrollTo = () => {};
@@ -83,7 +87,7 @@ function open(options = {}) {
     P.type('#y', '1984');
     await sleep(20);
     const s = P.state();
-    const MAX = WEEK_YEAR - 1984;      // the age of the last ring: 42 in 2026
+    const MAX = YEAR - 1984;      // the age of the last ring: 42 in 2026
     ok(`1984: a record of ${MAX + 1} rings, the needle at twenty`, s.birth === 1984 && s.max === MAX && s.age === 20 && P.rings() === MAX, JSON.stringify(s) + ' rings ' + P.rings());
     ok('1984: the headline names the year of twenty, the line counts its names', P.text('#h') === '스무 살이던 2004년' && /^AI가 지금도 추천하는 그해의 이름은 \d+개예요\.$/.test(P.text('#s')), `${P.text('#h')} / ${P.text('#s')}`);
     const rows = [...P.d.querySelectorAll('#nm li')];
@@ -114,7 +118,7 @@ function open(options = {}) {
 
     // this week on this record: counted from the data, so a quiet week (nothing new on this record) passes too
     let newOnRecord = 0;
-    for (let year = 1984; year <= WEEK_YEAR; year++) newOnRecord += P.w.DG_REC.pick(year).filter((x) => x.isNew).length;
+    for (let year = 1984; year <= YEAR; year++) newOnRecord += P.w.DG_REC.pick(year).filter((x) => x.isNew).length;
     const said = /이 판에 ([\d,]+)개가 새로 서고 [\d,]+개가 내려갔어요/.exec(P.text('#wkn'));
     ok('this week: the line says how many names newly stand on this record and how many left it', !!said && +said[1].replace(/,/g, '') === newOnRecord, `${P.text('#wkn')} / counted ${newOnRecord}`);
     if (newOnRecord) {
@@ -128,7 +132,7 @@ function open(options = {}) {
 
     // a year with nothing on it: the first birth year in which nothing AI recommends this week came out (1900 in the week of 2026-12-27)
     let empty = null;
-    for (let year = 1900; year <= WEEK_YEAR - 30 && empty === null; year++) if (!P.w.DG_REC.pick(year).length) empty = year;
+    for (let year = 1900; year <= YEAR - 30 && empty === null; year++) if (!P.w.DG_REC.pick(year).length) empty = year;
     if (empty !== null) {
       const Old = open({ hash: '#y=' + empty });
       await sleep(20);
@@ -136,13 +140,21 @@ function open(options = {}) {
       ok(`${empty}: an empty year says so and offers the nearest year that has names`, /그해에 나온 것은 없어요/.test(Old.text('#s')) && Old.shown('#near') && /이름이 있는 가장 가까운 해로/.test(Old.text('#near')), Old.text('#s'));
       Old.click('#near');
       ok(`${empty}: that button goes to a year with names`, Old.w.DG_REC.pick(empty + Old.state().age).length > 0 && !Old.shown('#near'), Old.text('#h'));
-      ok(`${empty}: the record holds a ring for every year since, and nothing threw`, Old.state().max === WEEK_YEAR - empty && Old.errors.length === 0, Old.errors.join('|'));
+      ok(`${empty}: the record holds a ring for every year since, and nothing threw`, Old.state().max === YEAR - empty && Old.errors.length === 0, Old.errors.join('|'));
     } else {
       ok('this week no year is without a name: nothing to say about an empty year', true);
     }
 
-    // new year's day, before the first week of the new year has been measured: the record already has its new ring
+    // somebody who is twenty this year is asked in the present, on the page and on the built page alike
     {
+      const K = open({ hash: `#ask=${YEAR - 20}&who=%EC%95%84%EC%9D%B4&from=1984` });
+      await sleep(20);
+      const built = read(`ask/${YEAR - 20}/index.html`);
+      ok(`${YEAR - 20}년생, twenty this year: the question is about this year`, K.text('#h') === '스무 살인 올해, 뭐가 좋아요?' && /<title>스무 살인 올해, 뭐가 좋아요\? · 동갑내기 同甲<\/title>/.test(built) && K.errors.length === 0, K.text('#h') + K.errors.join('|'));
+    }
+
+    // new year's day, before the first week of the new year has been measured: the record already has its new ring
+    if (YEAR === WEEK_YEAR) {
       const N = open({ hash: '#y=1984', today: `${WEEK_YEAR + 1}-01-01` });
       await sleep(20);
       const n = N.state();
@@ -279,6 +291,13 @@ function open(options = {}) {
     ok('every birth year has a link picture', years.every((y) => fs.existsSync(path.join(SITE, 'og', `${y}.png`))) && fs.existsSync(path.join(SITE, 'og', 'home.png')));
     const sitemap = read('sitemap.xml');
     ok('the sitemap lists every page', (sitemap.match(/<loc>/g) || []).length === pages.length + 2, (sitemap.match(/<loc>/g) || []).length);
+    {
+      // an address of a year whose page is not there (yet) is handed on to the first screen by the 404 page
+      const lost = open({ file: '404.html', url: 'https://alloveryou212-sudo.github.io/donggap/ask/2031/#who=%EC%97%84%EB%A7%88&from=1984' });
+      ok('the 404 page hands a year\'s address on to the first screen', lost.$('#go').href === 'https://alloveryou212-sudo.github.io/donggap/#ask=2031&who=%EC%97%84%EB%A7%88&from=1984', lost.$('#go').href);
+      const gone = open({ file: '404.html', url: 'https://alloveryou212-sudo.github.io/donggap/nothing/here' });
+      ok('any other missing address gets the plain 404 page with the way home', gone.$('#go').href === 'https://alloveryou212-sudo.github.io/donggap/' && /없는 쪽이에요/.test(gone.text('h1')), gone.$('#go').href);
+    }
     ok('the first screen, the about page and the 404 page are there', /몇 년생이세요/.test(read('index.html')) && /위키데이터/.test(read('about/index.html')) && /없는 쪽/.test(read('404.html')));
   }
 
