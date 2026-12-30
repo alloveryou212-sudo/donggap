@@ -93,7 +93,7 @@
     const ol = $('#nm'); ol.textContent = ''; const show = S.all ? list : list.slice(0, 6);
     for (const x of show) {
       const li = document.createElement('li'), k = document.createElement('span'), a = document.createElement('a'), m = document.createElement('span');
-      k.className = 'k'; k.textContent = x.k; a.textContent = x.n; a.href = x.slug ? `${SRC}/e/${encodeURIComponent(x.slug)}` : `${SRC}/c/${x.key}`; a.target = '_blank'; a.rel = 'noopener';
+      k.className = 'k'; k.textContent = kindWord(x.k); a.textContent = x.n; a.href = x.slug ? `${SRC}/e/${encodeURIComponent(x.slug)}` : `${SRC}/c/${x.key}`; a.target = '_blank'; a.rel = 'noopener';
       m.className = 'm'; m.textContent = `${y}년 ${x.b} · AI 추천 ${x.cat} ${x.r}위${x.nw ? ' · 이번 주 새로 듦' : ''}`; li.append(k, a, m); ol.append(li);
     }
     if (S.age === 0) { const p = PEOPLE.filter((x) => x.y === S.birth).sort((a, b) => a.r - b.r); if (p.length) { const li = document.createElement('li'); li.className = 'peer'; li.textContent = `같은 해에 태어난 사람 ${p.length}명: ${p.slice(0, 4).map((x) => x.n).join(', ')}${p.length > 4 ? ' 외' : ''}`; ol.append(li); } }
@@ -135,7 +135,7 @@
     const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; box.append(e); return e; };
     add('h3', '', at > NOW ? `${who}${eun(who)} ${at}년에 스무 살이 돼요` : `${who}${iga(who)} 스무 살이던 ${at}년`);
     add('p', 'sub', list.length ? `AI가 지금도 추천하는 그해의 이름은 ${num(list.length)}개${list.length <= 9 ? '뿐이에요' : '예요'}.` : 'AI가 지금 추천하는 이름 가운데 그해에 나온 것은 없어요.');
-    const ol = add('ol', 'names'); for (const x of list.slice(0, 4)) { const li = document.createElement('li'), k = document.createElement('span'), a = document.createElement('a'), m = document.createElement('span'); k.className = 'k'; k.textContent = x.k; a.textContent = x.n; a.href = x.slug ? `${SRC}/e/${encodeURIComponent(x.slug)}` : `${SRC}/c/${x.key}`; a.target = '_blank'; a.rel = 'noopener'; m.className = 'm'; m.textContent = `AI 추천 ${x.cat} ${x.r}위`; li.append(k, a, m); ol.append(li); }
+    const ol = add('ol', 'names'); for (const x of list.slice(0, 6)) { const li = document.createElement('li'), k = document.createElement('span'), a = document.createElement('a'), m = document.createElement('span'); k.className = 'k'; k.textContent = kindWord(x.k); a.textContent = x.n; a.href = x.slug ? `${SRC}/e/${encodeURIComponent(x.slug)}` : `${SRC}/c/${x.key}`; a.target = '_blank'; a.rel = 'noopener'; m.className = 'm'; m.textContent = `AI 추천 ${x.cat} ${x.r}위`; li.append(k, a, m); ol.append(li); }
     const pair = add('div', 'pair'), cell = (label, n) => { const d = document.createElement('p'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = num(n); s.textContent = label; d.append(b, s); pair.append(d); };
     cell(`${ui(who)} 스무 살 무렵`, theirs); cell('내 스무 살 무렵', mine);
     const ratio = theirs && mine ? Math.max(mine, theirs) / Math.min(mine, theirs) : 0;
@@ -143,19 +143,25 @@
     const send = add('button', 'big', `${who}에게 스무 살 묻기`); send.type = 'button'; send.id = 'send';
     const peek = add('button', 'line', '받는 화면 미리 보기'); peek.type = 'button'; peek.id = 'peek';
   }
+  const kindWord = (k) => (k === '회사와 단체' ? '회사·단체' : k);
+  const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   const linkOf = (o) => location.href.split('#')[0] + '#' + Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
-  function sheet(text, url) {
-    const box = $('#sheet'); box.hidden = false; box.textContent = ''; const p = document.createElement('p'); p.textContent = text; const i = document.createElement('input'); i.readOnly = true; i.value = url; i.setAttribute('aria-label', '보낼 주소'); box.append(p, i);
-    i.addEventListener('focus', () => i.select()); box.scrollIntoView && box.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+  function sheet(text, url, go) {
+    const box = $('#sheet'); box.hidden = false; box.textContent = ''; const p = document.createElement('p'); p.textContent = text; box.append(p);
+    if (go) { const b = document.createElement('button'); b.type = 'button'; b.className = 'line'; b.textContent = go[0]; b.addEventListener('click', () => { box.hidden = true; nav(go[1]); }); box.append(b); }
+    else if (url) { const i = document.createElement('input'); i.readOnly = true; i.value = url; i.setAttribute('aria-label', '보낼 주소'); box.append(i); i.addEventListener('focus', () => i.select()); } box.scrollIntoView && box.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   }
-  async function send(text, url) {
+  async function send(text, url, see) {
+    if (FRAMED) return sheet('미리보기 안에서는 주소가 밖으로 나가지 않아요. 공개 사이트에서는 이 버튼이 대화방으로 주소를 보내요.', url, [see, url.split('#')[1]]);
     if (navigator.share) { try { await navigator.share({ text, url }); return sheet('보냈어요. 같은 주소를 아래에 적어 둘게요.', url); } catch (e) { /* closed without sending: show the address instead */ } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); sheet('주소를 복사했어요. 대화방에 붙여 넣으세요.', url); } catch (e) { sheet('아래 주소를 길게 눌러 복사해 보내세요.', url); }
   }
 
   // --- what the address says
-  function route() {
-    const q = new URLSearchParams(location.hash.slice(1)), ask = q.get('ask'), re = q.get('re'), y = q.get('y'), who = clean(q.get('who'), 6) || '엄마', from = valid(q.get('from') || '') ? +q.get('from') : null;
+  let last = null;      // what was opened last, written the way an address writes it
+  function route(str) {
+    if (str == null) str = location.hash.slice(1); last = str;
+    const q = new URLSearchParams(str), ask = q.get('ask'), re = q.get('re'), y = q.get('y'), who = clean(q.get('who'), 6) || '엄마', from = valid(q.get('from') || '') ? +q.get('from') : null;
     if (valid(ask || '')) return open(+ask, { mode: 'ask', who, from });
     if (valid(re || '')) return open(+re, { mode: 're', who, from, mem: (q.get('m') || '').split('|').map((t) => clean(t, 24)).filter(Boolean).slice(0, 3) });
     if (valid(y || '')) return open(+y);
@@ -167,14 +173,14 @@
 
   // --- wiring
   const H0 = $('#h').textContent, S0 = $('#s').textContent;
-  const wk = new Date(D.week + 'T00:00:00+09:00'); $('#wk').textContent = `${wk.getFullYear()}년 ${wk.getMonth() + 1}월 ${wk.getDate()}일 주`;
-  $('#y').addEventListener('input', (e) => { const v = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); if (!complain($('#ye'), v) && valid(v)) { e.target.blur(); location.hash = 'y=' + v; } });
-  $('#f').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#y').value; if (valid(v)) { if (location.hash === '#y=' + v) open(+v); else location.hash = 'y=' + v; } else { const b = $('#ye'); b.hidden = false; b.textContent = v ? `${FIRST}년부터 ${NOW}년까지 넣을 수 있어요.` : '태어난 해 네 자리를 넣어 주세요.'; } });
+  { const [wy, wm, wd] = D.week.split('-').map(Number), yr = document.createElement('span'); yr.className = 'yr'; yr.textContent = `${wy}년 `; $('#wk').textContent = ''; $('#wk').append(yr, `${wm}월 ${wd}일 주`); }      // read from the date's own digits, so it says the same day in every time zone
+  $('#y').addEventListener('input', (e) => { const v = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); if (!complain($('#ye'), v) && valid(v)) { e.target.blur(); nav('y=' + v); } });
+  $('#f').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#y').value; if (valid(v)) nav('y=' + v); else { const b = $('#ye'); b.hidden = false; b.textContent = v ? `${FIRST}년부터 ${NOW}년까지 넣을 수 있어요.` : '태어난 해 네 자리를 넣어 주세요.'; } });
   $('#sl').addEventListener('input', (e) => to(+e.target.value));
   $('#dn').addEventListener('click', () => to(S.age - 1)); $('#up').addEventListener('click', () => to(S.age + 1));
   $('#jump').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) to(+b.dataset.a); });
   $('#more').addEventListener('click', () => { S.all = true; say(); });
-  $('#again').addEventListener('click', () => { try { localStorage.removeItem('dg-rec'); } catch (e) { /* nothing was kept */ } $('#y').value = ''; if (location.hash) location.hash = ''; else route(); $('#y').focus(); });
+  $('#again').addEventListener('click', () => { try { localStorage.removeItem('dg-rec'); } catch (e) { /* nothing was kept */ } $('#y').value = ''; nav(''); $('#y').focus(); });
   svg.addEventListener('pointerdown', (e) => { if (S.birth == null) return $('#y').focus(); const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return; const x = (e.clientX - m.e) / m.a, y = (e.clientY - m.f) / m.d, r = Math.hypot(x, y), G = geo(); let best = 0, d = 1e9; for (let i = 0; i <= S.max; i++) { const k = Math.abs(G.r(i) - r); if (k < d) { d = k; best = i; } } if (r <= R1 + 20) to(best); });
   const whoBox = $('#who'); let whoNow = WHO[0];
   for (const w of WHO) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = w; b.setAttribute('aria-pressed', String(w === whoNow)); whoBox.append(b); }
@@ -183,11 +189,13 @@
   whoBox.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setWho(b.textContent); const v = $('#ay').value; if (valid(v)) other(whoNow, +v); } });
   $('#ay').addEventListener('input', (e) => { const v = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); if (!complain($('#ae'), v) && valid(v)) { e.target.blur(); other(whoNow, +v); } });
   $('#af').addEventListener('submit', (e) => { e.preventDefault(); const v = $('#ay').value; if (valid(v)) other(whoNow, +v); });
-  $('#vs').addEventListener('click', (e) => { if (!S.other) return; const o = S.other, url = linkOf({ ask: o.y, who: o.who, from: S.birth }); if (e.target.id === 'send') send(`${o.who}, 스무 살이던 ${o.y + 20}년에 뭐가 좋았어요? AI는 그해를 잘 몰라서 ${o.who}한테 물어봐요.`, url); if (e.target.id === 'peek') location.hash = url.split('#')[1]; });
+  $('#vs').addEventListener('click', (e) => { if (!S.other) return; const o = S.other, url = linkOf({ ask: o.y, who: o.who, from: S.birth }); if (e.target.id === 'send') send(`${o.who}, 스무 살이던 ${o.y + 20}년에 뭐가 좋았어요? AI는 그해를 잘 몰라서 ${o.who}한테 물어봐요.`, url, `${o.who}${iga(o.who)} 받는 화면 보기`); if (e.target.id === 'peek') nav(url.split('#')[1]); });
   const memos = [...document.querySelectorAll('.memo')];
   for (const m of memos) m.addEventListener('input', () => { S.mem = memos.map((x) => clean(x.value, 24)).filter(Boolean); draw(); say(); });
-  $('#wf').addEventListener('submit', (e) => { e.preventDefault(); const who = S.who, url = linkOf({ re: S.birth, who, from: S.from, m: S.mem.join('|') }); if (!S.mem.length) return sheet('한 가지만 적어도 돼요. 적은 말이 판 위에 올라가요.', url); send(`스무 살이던 ${S.birth + Math.min(20, S.max)}년에 좋아한 것을 적었어.`, url); });
-  window.addEventListener('hashchange', () => { route(); window.scrollTo && window.scrollTo(0, 0); });
+  $('#wf').addEventListener('submit', (e) => { e.preventDefault(); const who = S.who, url = linkOf({ re: S.birth, who, from: S.from, m: S.mem.join('|') }); if (!S.mem.length) return sheet('한 가지만 적어도 돼요. 적은 말이 판 위에 올라가요.'); send(`스무 살이던 ${S.birth + Math.min(20, S.max)}년에 좋아한 것을 적었어.`, url, '보낸 사람이 받는 화면 보기'); });
+  // moving inside the page does not wait for the address: it opens the record at once, then writes the address where the browser lets it
+  function nav(str) { route(str); try { if (location.hash.slice(1) !== str) location.hash = str; } catch (e) { /* a frame that keeps its address: the page still moved */ } if (window.scrollTo) window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== last) { route(h); if (window.scrollTo) window.scrollTo(0, 0); } });
 
   // --- two things only this record shows, counted from this week's data
   (function facts() {
@@ -199,6 +207,10 @@
     li(`이번 주 순위에 새로 든 이름은 ${num(N.filter((x) => x.nw).length)}개, 빠진 이름은 ${num(LEFT.length)}개예요. 판은 일요일마다 새 주의 순위로 바뀌어요.`);
   })();
 
-  setWho(whoNow); route();
+  setWho(whoNow);
+  // where the page is shown inside a viewer that reloads it on a new version, what was open comes back (window.claude.hot); elsewhere it just starts
+  const hot = window.claude && window.claude.hot, start = (d) => { if (d && d.route) { route(d.route); if (S.birth != null && d.age != null) { stop(); to(d.age, true); } } else route(); };
+  if (hot && hot.snapshot) hot.snapshot(() => ({ route: last || '', age: S.age }));
+  if (hot && hot.ready) hot.ready(start); else start({});
   window.DG_REC = { state: () => ({ birth: S.birth, age: S.age, max: S.max, mode: S.mode, who: S.who, mem: S.mem.slice(), other: S.other }), to, open, pick, youth };
 })();
