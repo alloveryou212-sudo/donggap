@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, thingsSay, placeOf } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -170,7 +170,7 @@ function mount(el) {
       fill(q('#wmh'), tpl(say.mH, { who: my }));
       fill(q('#wmp'), tpl(say.mP, { t: n(a.people) })); fill(q('#wmpb'), tpl(say.mPB, { n: n(a.pb) })); fill(q('#wmpa'), tpl(say.mPA, { n: n(a.pa) }));
       fill(q('#wmt'), tpl(say.mT, { t: n(a.things) })); fill(q('#wmtb'), tpl(say.mTB, { n: n(a.tb) })); fill(q('#wmta'), tpl(say.mTA, { n: n(a.ta) }));
-      fill(q('#wml'), (people.length === 1 ? '' : placeSay(hub, D, say) + ' ') + thingsSay(hub, D, say));
+      fill(q('#wml'), tpl(say.mMed, { p: D.medP, t: D.medT }));      // why the two rows lean apart: the year in the middle of each
       if (!still) { mineBox.classList.remove('in'); void mineBox.offsetWidth; mineBox.classList.add('in'); }
     } if (!hub) mineBox.dataset.k = ''; }
     // the field of people under the first screen: a white line at that person's place, and everybody younger in brighter dots
@@ -205,7 +205,7 @@ function mount(el) {
     if (waiting()) { put(head, tpl(say.seatH, { who: seat })); put(sub, tpl(say.seatS, { who: seat })); }      // a place is kept: the page asks for that ring before anything else
     else if (!n) { put(head, say.h0); put(sub, ex ? say.exb : say.s0); }
     else if (pair && pair.p.j) { const g = gz(pair.p.y); put(head, tpl(say.h1, { y: pair.p.y, adj: g.el.adj, animal: g.animal })); put(sub, tpl(say.s1j, { who: pair.p.who })); }      // the new ring opens; the light is on its way
-    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, placeSay(lp, D, say)); }      // AI가 추천한 사람 853명 가운데 나보다 어린 사람은 45명뿐이에요.
+    else if (n === 1) { const g = gz(lp.y); put(head, tpl(say.h1, { y: lp.y, adj: g.el.adj, animal: g.animal })); put(sub, placeSay(lp, D, say)); }      // AI가 추천한 사람은 853명 가운데 45명, 사람이 아닌 이름은 3,330개 가운데 2,606개가 나보다 어려요.
     else if (n === 2) { put(head, tieHead(people[0], people[1], say)); put(sub, tieOf(people[0], people[1], say)); }      // two rings: the line about the two
     else { put(head, say.h2); put(sub, pair ? tieOf(pair.p, pair.to, say) : tpl(say.s2, { n })); }
     el.dataset.tie = pair && !pair.p.j ? '1' : '';

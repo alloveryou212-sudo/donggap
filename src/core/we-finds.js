@@ -122,16 +122,11 @@ export function placeOf(y, D) {
   D.by.forEach((n, i) => { const yy = D.Y0 + i, p = (D.py && D.py[i]) || 0, t = n - p; if (yy < y) { pb += p; tb += t; } else if (yy > y) { pa += p; ta += t; } else { ps = p; ts = t; } });
   return { people: pb + pa + ps, pb, pa, ps, things: tb + ta + ts, tb, ta, ts };
 }
-// AI가 추천한 사람 853명 가운데 나보다 어린 사람은 45명뿐이에요. With few people before a year it says that side; in between, how many are younger.
+// AI가 추천한 사람은 853명 가운데 45명, 사람이 아닌 이름은 3,330개 가운데 2,606개가 나보다 어려요. Both counts in one line: the two together are the finding.
 export function placeSay(p, D, say) {
-  const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US'), t = n(a.people), who = p.who;
-  if (!a.people || !say.plFew) return ageSay(p, D, say);
-  if (!a.pa) return tpl(say.plNone, { t, who });
-  if (a.pa * 4 <= a.people) return tpl(say.plFew, { t, who, n: n(a.pa) });
-  if (a.pb * 4 <= a.people) return tpl(say.plOld, { t, who, n: n(a.pb) });
-  return tpl(say.plMid, { t, who, n: n(a.pa) });
+  const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US');
+  if (!a.people || !say.pl2) return ageSay(p, D, say);
+  return tpl(say.pl2, { t: n(a.people), n: n(a.pa), u: n(a.things), m: n(a.ta), who: p.who });
 }
-// 영화, 제품, 회사처럼 사람이 아닌 이름 3,330개 가운데는 2,606개가 나보다 어려요.
-export function thingsSay(p, D, say) { const a = placeOf(p.y, D), n = (v) => v.toLocaleString('en-US'), young = a.ta >= a.tb; return tpl(young ? say.thY : say.thO, { t: n(a.things), who: p.who, n: n(young ? a.ta : a.tb) }); }
 // AI가 추천한 이름 4,183개 가운데 3,618개가 엄마보다 어려요. A child is told the other side: how many came first.
 export function ageSay(p, D, say) { const a = agesOf(p.y, D), young = a.after >= a.before, n = (v) => v.toLocaleString('en-US'); return tpl(young ? say.ageY : say.ageO, { who: p.who, t: n(a.total), n: n(young ? a.after : a.before) }); }
