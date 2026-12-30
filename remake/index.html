@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동갑내기 同甲 · 스무 살을 트는 판</title>
+<meta name="description" content="태어난 해를 넣으면 살아온 해만큼 나이테가 선 판이 돌고, 바늘이 스무 살에서 멈춥니다. 그해에 나온 것 가운데 AI가 지금도 추천하는 이름을 보여 줍니다. 출처: GenRank.com">
+<meta name="theme-color" content="#0b0a09">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">동갑내기 <span class="han">同甲</span></a>
+  <p class="src">출처 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · <span id="wk">이번 주</span></p>
+</header>
+
+<main>
+<section class="hero" id="hero" aria-live="polite">
+  <p class="eyebrow" id="eb" hidden></p>
+  <h1 id="h">몇 년생이세요?</h1>
+  <p class="sub" id="s">태어난 해를 넣으면 살아온 해만큼 나이테가 선 판이 돌아요. 바늘은 스무 살에서 멈춰요.</p>
+
+  <form class="yf" id="f" novalidate>
+    <label for="y" id="yl">태어난 해 네 자리</label>
+    <span class="yrow"><input id="y" name="y" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="1984" aria-describedby="ye"><span class="unit">년생</span><button class="go" type="submit">판 틀기</button></span>
+    <p class="err" id="ye" role="alert" hidden></p>
+  </form>
+
+  <div class="deck" id="deck">
+    <svg id="rec" viewBox="-500 -500 1000 1000" role="img" aria-labelledby="rect"><title id="rect">나이테가 선 판. 가운데가 태어난 해이고 바깥으로 한 해씩 나이를 먹어요.</title></svg>
+  </div>
+
+  <div class="now" id="now" hidden>
+    <div class="scrub" id="scrub">
+      <p class="chips" id="jump"></p>
+      <p class="range"><button type="button" class="step" id="dn" aria-label="한 살 어리게">−</button><input type="range" id="sl" min="0" max="20" step="1" value="20" aria-label="나이"><button type="button" class="step" id="up" aria-label="한 살 많게">+</button></p>
+    </div>
+    <ol class="names" id="nm"></ol>
+    <p class="more"><button type="button" class="line" id="more" hidden></button></p>
+    <div class="mem" id="mem" hidden></div>
+    <p class="youth" id="yo"></p>
+  </div>
+</section>
+
+<section class="ask" id="ask" hidden>
+  <h2 id="ah">다른 사람의 스무 살</h2>
+  <p class="sub" id="as">엄마, 아빠, 짝, 친구의 태어난 해를 넣어 보세요. 그 사람이 스무 살이던 해를 틀어 드려요.</p>
+  <form class="yf small" id="af" novalidate>
+    <p class="chips" id="who"></p>
+    <label for="ay" id="al">엄마의 태어난 해</label>
+    <span class="yrow"><input id="ay" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="1960"><span class="unit">년생</span><button class="go" type="submit">틀기</button></span>
+    <p class="err" id="ae" role="alert" hidden></p>
+  </form>
+  <div class="vs" id="vs" hidden></div>
+</section>
+
+<section class="write" id="wr" hidden>
+  <h2 id="wh">그때 좋아한 것을 적어 주세요</h2>
+  <p class="sub" id="ws">노래, 영화, 자주 간 곳, 무엇이든 좋아요. 적은 말은 판 위에 올라가고, 돌려보내는 링크에만 담겨요.</p>
+  <form id="wf" novalidate>
+    <input class="memo" maxlength="24" autocomplete="off" aria-label="기억나는 것 하나">
+    <input class="memo" maxlength="24" autocomplete="off" aria-label="기억나는 것 둘">
+    <input class="memo" maxlength="24" autocomplete="off" aria-label="기억나는 것 셋">
+    <button class="big" type="submit">적어서 돌려보내기</button>
+  </form>
+</section>
+
+<div class="sheet" id="sheet" hidden role="status"></div>
+
+<section class="facts" id="facts">
+  <h2>이 판에서만 보이는 것</h2>
+  <ul id="fl"><li>AI가 지금 추천하는 이름을 그것이 나온 해에 올려 두었어요. 해를 넣으면 내가 그 나이였을 때 나온 것이 보여요.</li></ul>
+  <p class="small">이름과 순위는 GenRank.com이 매주 재는 AI 추천 순위에서 왔고, 나온 해는 위키데이터에서 찾았어요. AI 추천 순위는 품질이나 판매 순위가 아니에요. 판은 이 기기에만 두고, 보내는 링크에는 호칭과 태어난 해, 적은 말만 들어가요.</p>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

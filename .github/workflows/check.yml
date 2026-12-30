@@ -1,18 +1,16 @@
-# Opens the built site in real browsers (Chromium, WebKit, Firefox), takes pictures of the pages at phone, tablet and desktop
-# sizes, and types a year into the first screen the way a person would. Run by hand only: nothing starts it on its own.
-# It reads nothing from GenRank and needs no secret: it builds from the data already in the repository.
+# On this branch (remake): opens the new first screen (remake/) in real browsers, WebKit and Chromium, at three phone sizes and one desktop
+# size, walks through it and keeps the pictures. Run by hand only. It reads nothing from GenRank and needs no secret.
 # The pictures and report.json go to a branch of their own, `checks`, which is overwritten on every run.
-# A check that fails is written into report.json and shown as a warning; the run itself fails only when the script breaks.
 name: check
 on:
   workflow_dispatch:
     inputs:
       live:
-        description: 'Open the pages at this address (the public site) instead of the build made here'
+        description: 'not used on this branch'
         required: false
         default: ''
       only:
-        description: 'Keep to these devices, e.g. iphone,se320'
+        description: 'not used on this branch'
         required: false
         default: ''
 permissions:
@@ -23,31 +21,18 @@ concurrency:
 jobs:
   browsers:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: npm ci
-      - run: python3 -m pip install fonttools brotli pillow   # pillow: the cards and link pictures are saved in 256 colours, a third of the weight
-      - name: Build the site
-        run: node scripts/build.mjs
-      - name: Build it once more from a made-up next week, to see the pages of a week in which names came and went
-        run: node scripts/dev/fake-week.mjs data/site.json out/site-week.json && node scripts/build.mjs --data out/site-week.json --out dist/_week --no-images
       - name: Get the browsers
         run: |
           npm i --no-save playwright@1   # only here: the site itself does not depend on it
-          npx playwright install --with-deps chromium webkit firefox
-      - name: Open the pages, take the pictures, try the year field
-        env:
-          LIVE_URL: ${{ inputs.live }}
-          ONLY: ${{ inputs.only }}
-        run: node scripts/dev/browser-check.mjs dist out/shots
+          npx playwright install --with-deps chromium webkit
+      - name: Open the new first screen, walk through it, take the pictures
+        run: node remake/shots.mjs out/shots
       - name: Keep the pictures on the branch `checks`
         if: always()
         env:
@@ -59,6 +44,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "pictures from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git commit -q -m "pictures of the remake from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" checks
           echo "::notice::$(ls -R | grep -c '\.jpg$') pictures kept on the branch checks"
