@@ -235,6 +235,14 @@ function open(options = {}) {
     ok('every built page has its address, its link picture, its headline and its record in the markup', whole === pages.length, `${whole} of ${pages.length}`);
     const y1984 = read('y/1984/index.html');
     ok('y/1984/ reads without the script: title, headline, six names with their links', /<title>1984년생의 스무 살은 2004년 · 동갑내기 同甲<\/title>/.test(y1984) && /<!--h-->스무 살이던 2004년<!--\/h-->/.test(y1984) && (y1984.match(/<li><span class="k">/g) || []).length === 6 && /genrank\.com\/ko-kr\/e\//.test(y1984));
+    {
+      // the list of names that search engines read: valid JSON, the same names and GenRank addresses as the rows on the page
+      const list = JSON.parse((/<script type="application\/ld\+json">(.+?)<\/script>/.exec(y1984) || [, 'null'])[1]);
+      const rows = [...y1984.matchAll(/<a class="n" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].slice(0, 6);
+      ok('y/1984/ carries its names as a list for search engines, the same six as on the page',
+        list && list['@type'] === 'ItemList' && list.numberOfItems === 60 && list.itemListElement.length === 6
+        && rows.length === 6 && list.itemListElement.every((item, i) => item.url === rows[i][1] && item.position === i + 1), list && list.itemListElement.length);
+    }
     ok('every birth year has a link picture', years.every((y) => fs.existsSync(path.join(SITE, 'og', `${y}.png`))) && fs.existsSync(path.join(SITE, 'og', 'home.png')));
     const sitemap = read('sitemap.xml');
     ok('the sitemap lists every page', (sitemap.match(/<loc>/g) || []).length === pages.length + 2, (sitemap.match(/<loc>/g) || []).length);

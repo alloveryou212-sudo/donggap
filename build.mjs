@@ -84,6 +84,25 @@ function fill(html, name, text) {
  * One page, made from site/index.html: the same markup and scripts, with its own head and with the record,
  * the headline and the names already in the page, so it reads before the script runs (and without it).
  */
+/** The names of a page as a list a search engine can read (schema.org ItemList): every name with its page on GenRank. */
+function listForSearch(name, url, names) {
+  const list = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    url,
+    isBasedOn: R.GENRANK,
+    numberOfItems: names.length,
+    itemListElement: names.slice(0, 6).map((x, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: x.n,
+      url: x.slug ? `${R.GENRANK}/e/${encodeURIComponent(x.slug)}` : `${R.GENRANK}/c/${x.key}`,
+    })),
+  };
+  return JSON.stringify(list).replace(/</g, '\\u003c');
+}
+
 function page({ folder, view, year, title, description, ogTitle, eyebrow, headline, sub, names }) {
   const url = `${SITE_URL}${folder}/${year}/`;
   const head = `
@@ -96,6 +115,7 @@ function page({ folder, view, year, title, description, ogTitle, eyebrow, headli
 <meta property="og:image" content="${SITE_URL}og/${year}.png">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${listForSearch(ogTitle, url, names)}</script>
 `;
   const stop = Math.min(20, NOW - year);
   const first = names[0] ? names[0].n : '';

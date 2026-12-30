@@ -63,6 +63,8 @@ GENRANK_API_KEY=... npm run data     # scripts/fetch-genrank.mjs, scripts/match-
 | 다시 올 까닭 | `site/app.js`의 `ageOfTheDay()`(오늘의 테), `showWeek()`(이번 주 새로 선 이름), `keepRecord()`(받아 둔 판) |
 | 링크 그림 | `site/og/1984.png`. `build.mjs`의 `picture()`가 그립니다 |
 | 실제 브라우저 점검 | `test/shots.mjs`. WebKit과 Chromium, 다섯 화면 크기. 결과 사진은 `docs/` |
+| 검색에 읽히는 것 | 쪽마다 다른 제목, 설명, 주소(`canonical`), 링크 그림, 이름 목록(`application/ld+json`의 ItemList). `build.mjs`의 `page()`와 `listForSearch()`. `site/sitemap.xml`에 236쪽 |
+| 시연 영상을 찍는 코드 | `test/video.mjs`. 실제 브라우저에서 사이트를 한 장면씩 찍습니다 |
 
 ## 화면
 
