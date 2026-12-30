@@ -77,7 +77,7 @@ jobs:
           cp out/video/video.json out/keep/ 2>/dev/null || true
           cp out/video/failed.jpg out/keep/ 2>/dev/null || true
           if ls out/video/f00000.jpg >/dev/null 2>&1; then
-            ffmpeg -loglevel error -y -framerate 25 -i out/video/f%05d.jpg -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart out/keep/donggap-demo.mp4
+            ffmpeg -loglevel error -y -framerate 25 -i out/video/f%05d.jpg -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart out/keep/donggap-demo.mp4
             ffmpeg -loglevel error -y -i out/keep/donggap-demo.mp4 -vf "fps=1/2,scale=270:480,tile=8x4" -q:v 4 out/keep/sheet-%02d.jpg
           fi
           ls -la out/keep

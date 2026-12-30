@@ -1,21 +1,32 @@
 // Records the demo video from the real site in a real browser (Chromium, a 432 x 768 phone screen, 1080 x 1920 frames).
 // The page's clock is stepped one frame at a time, so the needle and every scroll land the same in every run.
 // A line of caption sits under the page (it is put there only for the recording; the site has none).
+// The pages are the files of site/ in this repository, answered at the site's public address,
+// so the addresses the page hands out to send read as they do for a visitor.
 //
 // usage: node test/video.mjs out/video      then: ffmpeg -framerate 25 -i out/video/f%05d.jpg -c:v libx264 -pix_fmt yuv420p out/video/donggap.mp4
 //        (.github/workflows/check.yml does both when it is started with what=video, and keeps the video on the branch `demo-video`)
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { serve } from '../serve.mjs';
+import { fileURLToPath } from 'node:url';
 
 const OUT = path.resolve(process.argv[2] || 'out/video');
 fs.mkdirSync(OUT, { recursive: true });
 const FPS = 25, TICK = 1000 / FPS;      // 40 ms of the page's clock for every frame
-const { url: BASE, close } = await serve(0);
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
+const BASE = 'https://alloveryou212-sudo.github.io/donggap/';
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin });
+await context.route('**/*', (route) => {      // nothing is read from the network: every request is answered from site/
+  const url = new URL(route.request().url());
+  if (!url.href.startsWith(BASE)) return route.abort();
+  let file = path.join(SITE, decodeURIComponent(url.pathname.slice(new URL(BASE).pathname.length)));
+  if (url.pathname.endsWith('/')) file = path.join(file, 'index.html');
+  if (!file.startsWith(SITE) || !fs.existsSync(file)) return route.fulfill({ status: 404, path: path.join(SITE, '404.html') });
+  return route.fulfill({ path: file });
+});
 const page = await context.newPage();
 await page.clock.install({ time: new Date('2026-12-31T08:59:59+09:00') });
 await page.clock.pauseAt(new Date('2026-12-31T09:00:00+09:00'));      // from here the page's time moves only when a frame is taken
@@ -113,7 +124,7 @@ async function scenes() {
   const record = await page.locator('#rec').boundingBox();
   await tapAt(record.x + record.width * 0.86, record.y + record.height * 0.43);
   await hold(2.4);
-  await show('#jump', 400, 0.8);
+  await show('#rec', 8, 0.8);      // the record and the buttons under it together
   await caption('오늘의 테: 날마다 내 판의 다른 해를 틀어 줘요.');
   await tap('#jump .day');
   await hold(2.8);
@@ -166,7 +177,9 @@ async function scenes() {
   await hold(3.4);
   await show('#wr', 200, 1.4);
   await tap('#wf .big');
-  await hold(1.6);
+  await hold(0.4);
+  await show('#sheet', 330, 0.8);
+  await hold(2.0);
 
   // ---- 7. the answer comes back and stays next to my record
   const answer = await page.evaluate(() => { const S = window.DG_REC.state(); return `y/${S.birth}/#who=${encodeURIComponent(S.who)}&from=1984&m=${encodeURIComponent(S.mem.join('|'))}`; });
@@ -199,7 +212,6 @@ try { await scenes(); } catch (error) {
 }
 
 await browser.close();
-close();
 fs.writeFileSync(path.join(OUT, 'video.json'), JSON.stringify({ fps: FPS, frames: count, seconds: +(count / FPS).toFixed(1), captions: marks, ...(failure ? { failure } : {}) }, null, 1));
 console.log(`${count} frames, ${(count / FPS).toFixed(1)} seconds`);
 if (failure) { console.error(failure); process.exit(1); }
