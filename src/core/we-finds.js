@@ -122,6 +122,33 @@ export function placeOf(y, D) {
   D.by.forEach((n, i) => { const yy = D.Y0 + i, p = (D.py && D.py[i]) || 0, t = n - p; if (yy < y) { pb += p; tb += t; } else if (yy > y) { pa += p; ta += t; } else { ps = p; ts = t; } });
   return { people: pb + pa + ps, pb, pa, ps, things: tb + ta + ts, tb, ta, ts };
 }
+// 식구 생일. A birthday is typed as four digits (0314); it is kept as 'MM-DD'. Returns null when there is no such day (February 29 is a day).
+export const dayOfDigits = (v) => { if (!/^\d{4}$/.test(v)) return null; const m = +v.slice(0, 2), d = +v.slice(2), max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; return m >= 1 && m <= 12 && d >= 1 && d <= max ? `${v.slice(0, 2)}-${v.slice(2)}` : null; };
+// The next time a birthday comes round, seen from today (iso: 'YYYY-MM-DD'): how many days are left (0 on the day), the year it falls in, and the day.
+// In a year without February 29 that birthday is kept on February 28.
+export function nextBirthday(md, iso) {
+  const [Y, M, D] = iso.split('-').map(Number), [m, d] = md.split('-').map(Number), t0 = Date.UTC(Y, M - 1, D);
+  const dayIn = (y) => (m === 2 && d === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 28 : d);
+  let y = Y, t = Date.UTC(y, m - 1, dayIn(y)); if (t < t0) { y = Y + 1; t = Date.UTC(y, m - 1, dayIn(y)); }
+  return { left: Math.round((t - t0) / 86400000), year: y, m, d: dayIn(y), shift: dayIn(y) !== d };
+}
+// 엄마 생일 3월 14일까지 74일 남았어요. 그날 만 예순일곱 살이 돼요. (p: { who, y }, md: 'MM-DD'; the age is the full years that birthday completes)
+export function birthdaySay(p, md, iso, say) {
+  const n = nextBirthday(md, iso), age = n.year - p.y, o = { who: p.who === say.me ? say.my : p.who, m: n.m, d: n.d, n: n.left, age: age <= 99 ? `${count(age)} 살이` : `${age}세가` };
+  return tpl(n.left === 0 ? say.bd0 : n.left === 1 ? say.bd1 : say.bdN, o) + (age >= 1 ? ' ' + tpl(n.left === 0 ? say.bdAge0 : say.bdAge, o) : '') + (n.shift && say.bdLeap ? ' ' + say.bdLeap : '');
+}
+// A calendar file of the birthdays: one event a year each, with a reminder the morning before. list: [{ who, y, md }]; iso: today; url: the page the event leads back to.
+export function icsOf(list, iso, url, say) {
+  const pad = (v) => String(v).padStart(2, '0'), ymd = (t) => `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}`, esc = (t) => String(t).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//donggap//birthdays//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const b of list) {
+    const n = nextBirthday(b.md, iso), day = new Date(Date.UTC(n.year, n.m - 1, n.d)), next = new Date(Date.UTC(n.year, n.m - 1, n.d + 1)), title = esc(tpl(say.icsT, { who: b.who }));
+    out.push('BEGIN:VEVENT', `UID:${b.y}-${b.md}-${[...b.who].map((c) => c.codePointAt(0).toString(16)).join('')}@donggap`, `DTSTAMP:${iso.replace(/-/g, '')}T000000Z`, `DTSTART;VALUE=DATE:${ymd(day)}`, `DTEND;VALUE=DATE:${ymd(next)}`,
+      b.md === '02-29' ? 'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'RRULE:FREQ=YEARLY', `SUMMARY:${title}`, `DESCRIPTION:${esc(tpl(say.icsD, { who: b.who }))} ${url}`, `URL:${url}`, 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+  }
+  out.push('END:VCALENDAR'); return out.join('\r\n') + '\r\n';
+}
 // 분야마다 내 자리: the people AI recommends, field by field (fields: [[GenRank category, its key, years ascending, [youngest name, id, how many share that year], [oldest name, id]], ..]).
 // For one year of birth: the field where the smallest share is younger than that year, and the field where the largest share is.
 // Returns one or two of { f, n, m: how many are younger, s: how many were born that same year, kind: 'none' | 'all' | 'some' }.

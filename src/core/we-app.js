@@ -5,7 +5,7 @@
 // Everything it shows comes with this script: names per year, the best-ranked names of each year, what the week changed.
 import { gz } from './ganzhi.js';
 import { drawWe, yearAt, WE_VIEW, WE_WIDE, swatch } from './we-draw.js';
-import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf, fieldPicks } from './we-finds.js';
+import { findsOf, quizOf, matesOf, oddOf, nearest, tieOf, tieHead, tpl, eun, wa, ga, ROLE_KEYS, roleOfKey, momentOf, momentSay, askCard, tieCard, gapWords, ageSay, placeSay, placeOf, fieldPicks, dayOfDigits, nextBirthday, birthdaySay, icsOf } from './we-finds.js';
 import { drawAsk, drawTie, CARD_W, CARD_H } from './we-card.js';
 
 const D = /*WE*/null;      // { Y0, Y1, by, top: { year: [[name, id], ..] }, chg: { year: [new, left] }, quiz: [[name, id, year, kind, born-word], ..], odd: [[year, [name, id, kind], [name, id, kind]], ..], mates: how many such years, site,
@@ -108,8 +108,41 @@ function mount(el) {
     const open = document.createElement('a'); open.className = 'cap'; open.setAttribute('href', `${root}y/${p.y}/`); open.setAttribute('aria-label', tpl(say.openAll, { y: p.y })); open.textContent = say.open;
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'cap'; rm.dataset.rm = i; rm.textContent = say.rm; rm.setAttribute('aria-label', `${p.who} ${say.rm}`);
     const ln = document.createElement('span'); ln.className = 'ln';
-    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), placeSay(p, D, say)); age.className = 'age'; li.append(age, mt); return li;
+    ac.append(open); if (!fixed) ac.append(rm); ln.append(yr, ac); li.append(who, ln); if (tie) li.append(tie); const age = fill(document.createElement('span'), placeSay(p, D, say)); age.className = 'age'; li.append(age, mt);
+    const md = !fixed && mode === '' ? bdOf(p) : null;      // 생일 3월 14일 · 74일 남았어요. 같은 날 태어난 이름: 알베르트 아인슈타인 (1879년)
+    if (md) { const n = nextBirthday(md, todayISO()), mate = D.bd && D.bd[md], b = document.createElement('span'); b.className = 'bd'; b.append(fill(document.createElement('span'), tpl(n.left ? say.bdRow : say.bdRow0, { m: n.m, d: n.d, n: n.left }) + (n.shift ? ' ' + say.bdLeap : '')));
+      if (mate) { const a = document.createElement('a'); a.setAttribute('href', `${root}n/${mate[1]}/`); a.textContent = mate[0]; b.append(` ${say.bdMate} `, a, ' ', fill(document.createElement('span'), tpl(say.bdMateY, { y: mate[2] }))); } li.append(b); }
+    return li;
   };
+  // ---------- 식구 생일: a birthday (month and day) may be kept beside each ring. It stays on this device and never goes into a link.
+  // The tree counts the days to the nearest one, names what was born on that same day, and hands out a calendar file, so that the day itself brings its owner back.
+  const bdBox = q('#wbd'), bdLine = q('#wbdl'), bdBtn = q('#wbdb'), bdCal = q('#wbdc'), bdEd = q('#wbde'), bdRows = q('#wbdr'), bdNote = q('#wbdn');
+  const bdKey = (p) => `${p.who}.${p.y}`;
+  let bds = (() => { try { const v = JSON.parse(store.get('dg-we-bd') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })(), bdOpen = false, bdFor = '';
+  const bdOf = (p) => { const v = bds[bdKey(p)]; return typeof v === 'string' && /^\d\d-\d\d$/.test(v) ? v : null; };
+  const bdSave = () => { const keep = {}; for (const p of people) { const v = bdOf(p); if (v) keep[bdKey(p)] = v; } bds = keep; store.set('dg-we-bd', Object.keys(keep).length ? JSON.stringify(keep) : ''); };      // only the people on the tree keep a birthday
+  const birthdays = () => {
+    if (!bdBox) return; const own = mode === '' && people.length > 0; bdBox.hidden = !own; if (!own) { bdOpen = false; bdFor = ''; return; }
+    const today = todayISO(), set = people.filter((p) => bdOf(p)).map((p) => ({ p, md: bdOf(p), n: nextBirthday(bdOf(p), today) })).sort((a, b) => a.n.left - b.n.left);
+    bdLine.hidden = !set.length; bdLine.textContent = '';
+    if (set.length) { const s = set[0]; bdLine.append(fill(document.createElement('b'), birthdaySay(s.p, s.md, today, say)));      // the nearest birthday, and within thirty days the ring to pick a card from
+      if (s.n.left <= 30) { const a = fill(document.createElement('a'), tpl(say.bdCard, { y: s.p.y })); a.setAttribute('href', `${root}y/${s.p.y}/`); bdLine.append(' ', a); } }
+    fill(bdBtn, set.length ? say.bdBtn1 : say.bdBtn); bdBtn.setAttribute('aria-expanded', String(bdOpen));
+    bdCal.hidden = !set.length;      // the calendar file: every birthday once a year, with a reminder the morning before
+    if (set.length) bdCal.setAttribute('href', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsOf(set.map((s) => ({ who: s.p.who === say.me ? say.my : s.p.who, y: s.p.y, md: s.md })), today, D.site ? `https://${D.site}/` : location.origin + location.pathname, say))); else bdCal.removeAttribute('href');
+    bdEd.hidden = !bdOpen; if (!bdOpen) { bdFor = ''; bdNote.hidden = true; return; }
+    const key = people.map(bdKey).join('|'); if (bdFor === key) return; bdFor = key; bdRows.textContent = '';      // one box a person; the boxes stay as they are while a day is typed
+    people.forEach((p, i) => { const li = document.createElement('li'), lab = document.createElement('label'), nm = document.createElement('span'), inp = document.createElement('input');
+      nm.textContent = p.who; inp.className = 'we-bdi'; inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('pattern', '[0-9]*'); inp.setAttribute('maxlength', '4'); inp.setAttribute('placeholder', say.bdPh); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('enterkeyhint', 'done');
+      inp.dataset.bdi = i; inp.setAttribute('aria-label', tpl(say.bdLab, { who: p.who })); inp.value = (bdOf(p) || '').replace('-', ''); lab.append(nm, inp); li.append(lab); bdRows.append(li); });
+  };
+  if (bdBtn) bdBtn.addEventListener('click', () => { bdOpen = !bdOpen; birthdays(); if (bdOpen) { const f = [...bdRows.querySelectorAll('input')].find((x) => !x.value) || bdRows.querySelector('input'); if (f) f.focus(); } });
+  if (bdRows) bdRows.addEventListener('input', (e) => {
+    const inp = e.target.closest ? e.target.closest('[data-bdi]') : null, p = inp ? people[+inp.dataset.bdi] : null; if (!p || mode) return;
+    const v = digits(inp.value); if (inp.value !== v) inp.value = v; bdNote.hidden = true;
+    if (v.length === 4) { const md = dayOfDigits(v); if (!md) { fill(bdNote, say.bdBad); bdNote.hidden = false; return; } bds[bdKey(p)] = md; bdSave(); render(); }      // the fourth digit keeps the day
+    else if (!v.length && bdOf(p)) { delete bds[bdKey(p)]; bdSave(); render(); }      // an emptied box forgets it
+  });
   const note = (text) => { fill(status, text || ''); status.hidden = !text; };
   // ---------- the card a tree's link arrives as: the picture a chat shows above the link, and the two lines it writes under it.
   // The build draws its picture files with this same code and writes these same words into the page the link opens, so what stands here is what arrives.
@@ -177,12 +210,12 @@ function mount(el) {
         const yr = (v) => (v < 0 ? tpl(say.pfBC, { y: -v }) : String(v)), sw = Math.max(cw - 0.5, 0.8).toFixed(2), SH = 20;
         for (const r of picks) {
           const [cat, ck, ys, hi, lo] = r.f, line = document.createElement('p'), [pre, post] = tpl(r.kind === 'none' ? say.pf0 : r.kind === 'all' ? say.pfAll : say.pfN, { cat: '\u0001', n: r.n, m: r.m, who: hub.who }).split('\u0001');
-          const c = document.createElement(ck ? 'a' : 'span'); c.textContent = cat; if (ck) { c.className = 'x'; c.setAttribute('href', `${D.src}c/${ck}`); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); c.setAttribute('aria-label', tpl(say.pfGr, { cat })); }
+          const c = document.createElement(ck ? 'a' : 'span'); c.textContent = tpl(say.pfName, { cat }); if (ck) { c.className = 'x'; c.setAttribute('href', `${D.src}c/${ck}`); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener'); c.setAttribute('aria-label', tpl(say.pfGr, { cat })); }
           line.className = 'we-pl'; if (pre) line.append(fill(document.createElement('span'), pre)); line.append(c, fill(document.createElement('span'), post));
           const sv = svgEl('svg', { class: 'we-ps', viewBox: `0 0 ${W} ${SH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': tpl(say.pfAlt, { cat, n: r.n, m: r.m, who: hub.who }) }), cnt = {}; let o = '', yg = '', sm = '';
           for (const v of ys) { if (v < D.Y0 || v > D.Y1) continue; const k = cnt[v] = (cnt[v] || 0) + 1; if (k > 5) continue; const d = `M${xOf(v).toFixed(2)} ${(SH - 1 - k * 3.4).toFixed(2)}h${sw}v2.8h-${sw}z`; if (v > hub.y) yg += d; else if (v < hub.y) o += d; else sm += d; }
           const at = (xOf(hub.y) + cw / 2).toFixed(2);
-          sv.append(svgEl('line', { x1: 0, x2: W, y1: SH - 0.5, y2: SH - 0.5, stroke: 'currentColor', 'stroke-opacity': 0.28, 'stroke-width': 0.6 }), svgEl('path', { d: o, fill: 'currentColor', 'fill-opacity': 0.42 }), svgEl('path', { d: yg, fill: lit }), svgEl('path', { d: sm, fill: '#F4EFE6' }), svgEl('line', { x1: at, x2: at, y1: 0, y2: SH, stroke: '#F4EFE6', 'stroke-width': 1.3 }));
+          sv.append(svgEl('line', { x1: 0, x2: W, y1: SH - 0.5, y2: SH - 0.5, stroke: 'currentColor', 'stroke-opacity': 0.28, 'stroke-width': 0.6 }), svgEl('path', { d: o, fill: 'currentColor', 'fill-opacity': 0.5 }), svgEl('path', { d: yg, fill: lit }), svgEl('path', { d: sm, fill: '#F4EFE6' }), svgEl('line', { x1: at, x2: at, y1: 0, y2: SH, stroke: '#F4EFE6', 'stroke-width': 1.3 }));
           pfBox.append(line, sv);
           const edge = r.kind === 'none' ? [say.pfHi, ys[ys.length - 1], hi] : r.kind === 'all' ? [say.pfLo, ys[0], lo] : null;      // who stands nearest this person's side of the line
           if (edge) { const nt = document.createElement('p'), a = document.createElement('a'); nt.className = 'we-pn'; a.setAttribute('href', `${root}n/${edge[2][1]}/`); a.textContent = edge[2][0]; nt.append(fill(document.createElement('span'), tpl(edge[0], { y: yr(edge[1]) }) + ' '), a); if (r.kind === 'none' && hi[2] > 1) nt.append(fill(document.createElement('span'), tpl(say.pfMore, { k: hi[2] - 1 }))); pfBox.append(nt); }
@@ -269,7 +302,7 @@ function mount(el) {
     for (const c of chips) c.hidden = !n && c.dataset.who !== say.me;
     if (!n) nIn.value = ''; nIn.hidden = !n || !nIn.value; other.hidden = !n || !nIn.hidden; told.hidden = true; asking();
     if (cv) cv.setAttribute('aria-label', people.length ? tpl(say.alt, { list: people.map((p) => `${p.who} ${p.y}`).join(', ') }) : say.alt0);
-    row();
+    birthdays(); row();
   };
   const save = () => {
     if (mode) return;      // a tree that came by link, or the example, is not this device's tree until its visitor keeps or changes it
@@ -344,7 +377,7 @@ function mount(el) {
     else if (act === 'merge') merge();
     else if (act === 'mine') { load(true); note(''); if (!self.DG_GO && self.history && history.replaceState) history.replaceState(null, '', people.length ? `#we=${pack(people)}` : location.pathname + location.search); kick(); }      // back to what this device holds; nothing is written
     else if (act === 'old') { const old = store.get('dg-we-old'); if (old) { store.set('dg-we-old', pack(people)); people = parse(old); mode = ''; unprobe(); unjoin(); save(); render(); kick(); } }      // the two trees change places: the other one is put aside
-    else if (act === 'clear' || act === 'new') { store.set('dg-we-me', ''); queue = []; mode = ''; people = []; pick = null; seat = null; turned = false; aside = false; unprobe(); unjoin(); save(); render(); kick(); if (act === 'new') yIn.focus(); }
+    else if (act === 'clear' || act === 'new') { store.set('dg-we-me', ''); bds = {}; store.set('dg-we-bd', ''); queue = []; mode = ''; people = []; pick = null; seat = null; turned = false; aside = false; unprobe(); unjoin(); save(); render(); kick(); if (act === 'new') yIn.focus(); }
     else if (act === 'keep') { mode = ''; seat = null; turned = true; save(); render(); }
     else if (act === 'ex') example();
     else if (act === 'stand') { if (probe) { yIn.value = String(probe.y); submit(); } }      // the ring the needle rests on becomes somebody's ring
@@ -436,7 +469,7 @@ function mount(el) {
   el.classList.add('on');
   const fresh = load();
   drawQuiz(); gw = done ? 1 : 0; drawOdd();
-  addEventListener('visibilitychange', () => { if (!document.hidden && qBox && qBox.dataset.day !== day()) { drawQuiz(); drawOdd(); kick(); } });      // a page left open overnight asks the new day's question
+  addEventListener('visibilitychange', () => { if (!document.hidden && qBox && qBox.dataset.day !== day()) { drawQuiz(); drawOdd(); if (Object.keys(bds).length) render(); kick(); } });      // a page left open overnight asks the new day's question
   addEventListener('hashchange', () => { if (fromHash().length) { load(); kick(); } });
   addEventListener('resize', paint);
   // a canvas does not wait for a font: the names are written once the page's faces have come (or have failed to)

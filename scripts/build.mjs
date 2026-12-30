@@ -369,7 +369,9 @@ const WE_SAY = {
   me: '나',
   // my place: where a year stands among the people AI recommends, and among everything else it recommends (works, products, companies, groups)
   pl2: 'AI가 추천한 사람은 {t}명 가운데 {n}명, 사람이 아닌 이름은 {u}개 가운데 {m}개가 {who}보다 어려요.', mMed: 'AI가 추천하는 사람은 가운데가 {p}년생이고, 사람이 아닌 이름은 가운데가 {t}년에 나왔어요.',
-  pfH: '분야로 나누면', pf0: '{cat} 분야 {n}명 가운데 {who}보다 어린 사람은 0명이에요.', pfN: '{cat} 분야 {n}명 가운데 {m}명이 {who}보다 어려요.', pfAll: '{cat} 분야 {n}명은 모두 {who}보다 어려요.', pfHi: '가장 어린 사람 · {y}년생', pfLo: '가장 먼저 태어난 사람 · {y}년생', pfMore: ' 외 {k}명', pfBC: '기원전 {y}', pfAlt: '{cat} 분야 {n}명이 태어난 해. {who}보다 어린 사람 {m}명.', pfGr: 'GenRank에서 {cat} 분야 순위 보기', pfAllA: '분야 {k}개 모두 보기',
+  my: '내', bdBtn: '식구 생일 넣기', bdBtn1: '생일 넣기와 고치기', bdCal: '달력에 넣기', bdHow: '월과 일을 네 자리로 넣어요. 3월 14일이면 0314예요. 생일은 이 기기에만 두고, 보내는 링크에는 넣지 않아요.', bdBad: '없는 날이에요. 3월 14일이면 0314처럼 넣어 주세요.', bdPh: '0314', bdLab: '{who} 생일, 월과 일 네 자리',
+  bdN: '{who} 생일 {m}월 {d}일까지 {n}일 남았어요.', bd1: '내일이 {who} 생일이에요.', bd0: '오늘이 {who} 생일이에요.', bdAge: '그날 만 {age} 돼요.', bdAge0: '만 {age} 됐어요.', bdRow: '생일 {m}월 {d}일 · {n}일 남았어요.', bdRow0: '생일 {m}월 {d}일 · 오늘이에요.', bdLeap: '2월 29일이 없는 해라 2월 28일로 셌어요.', bdMate: '같은 날 태어난 이름:', bdMateY: '({y}년)', bdCard: '{y}년 나이테에서 동갑 카드 고르기', icsT: '{who} 생일', icsD: '동갑내기에서 {who} 나이테 보기', bdCalA: '식구 생일을 달력 파일로 받기. 해마다 생일 전날 아침에 알려 줘요.',
+  pfH: '분야로 나누면', pfName: '{cat} 분야', pf0: '{cat} {n}명 가운데 {who}보다 어린 사람은 0명이에요.', pfN: '{cat} {n}명 가운데 {m}명이 {who}보다 어려요.', pfAll: '{cat} {n}명은 모두 {who}보다 어려요.', pfHi: '가장 어린 사람 · {y}년생', pfLo: '가장 먼저 태어난 사람 · {y}년생', pfMore: ' 외 {k}명', pfBC: '기원전 {y}', pfAlt: '{cat} 분야 {n}명이 태어난 해. {who}보다 어린 사람 {m}명.', pfGr: 'GenRank에서 {cat} 분야 순위 보기', pfAllA: '분야 {k}개 모두 보기',
   mH: 'AI가 추천한 이름들 사이, {who} 자리', mP: '사람 {t}명', mT: '사람이 아닌 이름 {t}개', mPB: '먼저 태어난 {n}명', mPA: '더 어린 {n}명', mTB: '먼저 나온 {n}개', mTA: '더 어린 {n}개',
   mAlt: '해마다 센 두 그림. 위는 AI가 추천한 사람 {p}명, 아래는 사람이 아닌 이름 {t}개. {y}년에 선 금의 오른쪽이 {who}보다 어린 이름: 사람 {pa}명, 사람이 아닌 이름 {ta}개.',
   fMe: '흰 금이 {my} 자리예요. 금 뒤의 {n}명이 {who}보다 어려요.', fMe0: '흰 금이 {my} 자리예요. {who}보다 어린 사람은 여기에 없어요.',
@@ -450,13 +452,17 @@ function weBlock(root, chg) {
   const sayable = (x) => /^[가-힣0-9 ]+$/.test(x.n) && [...x.n].length <= 10, pairs = FOUND.mates.map((m) => [m.y, ...FOUND.pairOf(m)]), told = (x) => WORKS_K.has(x.k) || x.k === '사람', good = pairs.filter(([, a, b]) => sayable(a) && sayable(b) && (told(a) || told(b)));      // and one of the two is a film, show, book, comic, game, act or person
   const odd = (good.length >= 5 ? good : pairs).map(([y, a, b]) => [y, [a.n, a.id, a.k], [b.n, b.id, b.k]]);
   for (const [, a, b] of odd) { use('pk', a[0] + b[0]); use('ps', a[0] + b[0] + a[2] + b[2]); }
-  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, py: Array.from({ length: Y1 - Y0 + 1 }, (_, i) => FOUND.people.filter((x) => x.y === Y0 + i).length), pold: FOUND.people.filter((x) => x.y < Y0).length, mates: FOUND.mates.length, old: model.old.length, src: SRC + '/', medP: MED_P, medT: MED_T, pf: PF.map((f) => [f.cat, f.catKey, f.list.map((x) => x.y), [f.hi.n, f.hi.id, f.his.length], [f.lo.n, f.lo.id]]), site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
+  // 식구 생일: the best-ranked name born on each day of the year (a film on the day it opened, a person on the day of birth)
+  const BD_TOP = Object.fromEntries(Object.entries(DAYS).map(([d, xs]) => { const x = xs.slice().sort((p, q) => p.r - q.r || byGanada(p, q))[0]; return [d, [x.n, x.id, x.y]]; }));
+  for (const k of ['bdBtn', 'bdBtn1', 'bdCal', 'bdN', 'bd1', 'bd0', 'bdAge', 'bdAge0', 'bdLeap', 'bdCard', 'my']) use('pk', WE_SAY[k]);
+  use('ps', [WE_SAY.bdHow, WE_SAY.bdBad, WE_SAY.bdRow, WE_SAY.bdRow0, WE_SAY.bdLeap, WE_SAY.bdMate, WE_SAY.bdMateY, WE_SAY.bdCard, '월일', Object.values(BD_TOP).map((t) => t[0]).join('')].join('')); use('pk', WE_SAY.bdBad);
+  WE_DATA = { Y0, Y1, by, top, chg, quiz, odd, py: Array.from({ length: Y1 - Y0 + 1 }, (_, i) => FOUND.people.filter((x) => x.y === Y0 + i).length), pold: FOUND.people.filter((x) => x.y < Y0).length, mates: FOUND.mates.length, old: model.old.length, src: SRC + '/', medP: MED_P, medT: MED_T, bd: BD_TOP, pf: PF.map((f) => [f.cat, f.catKey, f.list.map((x) => x.y), [f.hi.n, f.hi.id, f.his.length], [f.lo.n, f.lo.id]]), site: SITE_HOST || arg('share-site', ''), short: !!SITE_HOST || has('short-links'), days: WE_DAYS, week: WE_SRC(), brand: WE_BRAND };      // short: a tree's link goes by the short addresses this build writes (to/1998/eomma/); a preview's links lead to the public site, which may not have them yet      // --share-site: where a tree's link should lead when this build has no address of its own (the preview)
   // the faces the script and the canvas write in
   use('pk', [WE_SAY.h0, WE_SAY.h1, WE_SAY.h2, WE_SAY.q0, WE_SAY.q1, WE_SAY.open, WE_SAY.rm, WE_ROLES.join(''), ANIMALS.join(''), ELEMENTS.map((e) => e.adj).join(''), '은는년띠 ·동갑', WE_SAY.qring, WE_SAY.qname, WE_SAY.openAll, WE_SAY.pstand, WE_SAY.plift, WE_SAY.pprev, WE_SAY.pnext, WE_SAY.oring, WE_SAY.otap, WE_SAY.oall].join(''));
   for (const [k, v] of Object.entries(WE_SAY)) if (/^(q(right|wrong|ans|mate|same|later|earlier|none)|b:.*)$/.test(k)) use('pk', v + '와과,');      // the quiz's answer is set in the heaviest face
   use('pk', [WE_SAY.seatH, WE_SAY.th, WE_SAY.th0, WE_SAY.seat, WE_SAY.seatMe, WE_SAY.pass, WE_SAY.shareBtn, WE_SAY.backBtn, NUMERALS, '해와과,'].join(''));      // 엄마 자리가 비어 있어요 · 엄마와 나, 스물네 해 · 엄마 자리
   use('pk', [WE_SAY.mH, WE_SAY.mP, WE_SAY.mT, WE_SAY.mPB, WE_SAY.mPA, WE_SAY.mTB, WE_SAY.mTA, WE_SAY.mMed, WE_SAY.next, '내0123456789,'].join(''));
-  use('pk', WE_SAY.pfH); use('ps', [WE_SAY.pf0, WE_SAY.pfN, WE_SAY.pfAll, WE_SAY.pfHi, WE_SAY.pfLo, WE_SAY.pfMore, WE_SAY.pfBC, WE_SAY.pfAllA, PF.map((f) => f.cat + f.hi.n + f.lo.n).join('')].join(''));      // 분야마다 내 자리: the field's name and its youngest and oldest person
+  use('pk', WE_SAY.pfH); use('ps', [WE_SAY.pfName, WE_SAY.pf0, WE_SAY.pfN, WE_SAY.pfAll, WE_SAY.pfHi, WE_SAY.pfLo, WE_SAY.pfMore, WE_SAY.pfBC, WE_SAY.pfAllA, PF.map((f) => f.cat + f.hi.n + f.lo.n).join('')].join(''));      // 분야마다 내 자리: the field's name and its youngest and oldest person
   use('pk', '이름이 없어요.');      // the card with no name (src/core/screens/card.js)
   use('ps', NUMERALS + '살이세가내제네만해');      // 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
   // the card a link arrives as: its picture's words (drawn on a canvas), the title and line a chat writes under it, and the line that names the day
@@ -503,6 +509,8 @@ function weBlock(root, chg) {
 <p class="st" id="wgm" role="status" aria-live="polite" hidden></p>
 <ol class="we-list" id="wel" hidden></ol>
 <p class="we-wk" id="wew" hidden></p>
+<div class="we-bd" id="wbd" hidden><p class="we-bdl" id="wbdl" hidden></p><p class="keep"><button type="button" class="cap" id="wbdb" aria-expanded="false" aria-controls="wbde">${WE_SAY.bdBtn}</button><a class="cap" id="wbdc" download="donggap-birthdays.ics" aria-label="${WE_SAY.bdCalA}" hidden>${WE_SAY.bdCal}</a></p>
+<div class="we-bde" id="wbde" hidden><ul class="we-bdr" id="wbdr"></ul><p class="st" id="wbdn" role="status" aria-live="polite" hidden></p><p class="we-bdh">${WE_SAY.bdHow}</p></div></div>
 <p class="keep" id="wek"><button type="button" class="cap" data-act="share" hidden>${WE_SAY.shareBtn}</button><button type="button" class="cap" data-act="ex">다섯 식구 보기로 세워 보기</button><button type="button" class="cap" data-act="peek0">자리가 빈 나무를 받으면: 보기</button><button type="button" class="cap" data-act="clear" hidden>나무 비우기</button></p>
 <p class="st" id="wem" role="status" aria-live="polite" hidden></p>
 <div id="wex"><h3>보기: 다섯 식구를 한 나무에 세우면</h3><ul class="we-finds">${exFinds}</ul><ol class="we-list">${ex.map(exRow).join('')}</ol></div>
@@ -514,7 +522,7 @@ ${(() => { const Q = quizOf(TODAY_ISO, quiz, Y1); return Q ? `<div class="we-qui
 <p class="keep" id="wqa" hidden></p>
 <p class="small" id="wqs">${WE_SAY.qnew}</p></div>` : ''; })()}
 
-<p class="small we-priv">나무는 이 기기에만 둬요. 보내는 링크에는 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내세요. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}예요.</p>`, { cls: 'we-sheet' });
+<p class="small we-priv">나무는 이 기기에만 둬요. 보내는 링크에는 호칭과 태어난 해가 그대로 들어가므로, 보아도 되는 사람에게만 보내세요. 생일은 링크에 넣지 않아요. 이름과 순위의 출처는 <a class="x" href="${SRC}/" target="_blank" rel="noopener">GenRank.com</a>, ${WEEK}예요.</p>`, { cls: 'we-sheet' });
   return `<section class="we" id="we" aria-labelledby="weh" data-root="${root}" data-ex="${esc(WE_EX.map(([who, y]) => `${encodeURIComponent(who)}.${y}`).join('-'))}" data-one="${esc(one.map((p) => `${encodeURIComponent(p.who)}.${p.y}`).join('-'))}" data-seat="${seatWho}" data-ask="1" data-say="${sayAttr(WE_SAY)}">\n${top0}<div class="we-cv">${still}<canvas width="${V.W * 2}" height="${V.H * 2}" role="slider" tabindex="0" aria-roledescription="나이테 바늘" aria-label="${WE_SAY.alt0}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}" aria-valuetext="${WE_SAY.pup}"></canvas><a class="we-next" id="wnx" href="#wgo" hidden>${WE_SAY.next.replace('{who}', seatWho)}</a></div>\n${sheet}</section>\n`;
 }
 
