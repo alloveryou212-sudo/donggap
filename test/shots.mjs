@@ -127,13 +127,13 @@ for (const d of DEVICES) {
   check('엄마에게 스무 살 묻기: the address of her asking page is handed over', sent.endsWith(`ask/1960/#who=${MOM}&from=1984`) || /보냈어요|복사/.test(sent), sent);
 
   // the page she lands on, with the data held back for a moment: what is there before it comes
-  await page.route('**/data.json', async (route) => { await sleep(1600); await route.continue(); });
+  await page.route('**/data.json', async (route) => { await sleep(1600); try { await route.continue(); } catch (e) { /* the page moved on meanwhile */ } });
   await page.goto(`${BASE}ask/1960/#who=${MOM}&from=1984`, { waitUntil: 'domcontentloaded' });
   await sleep(900);
   await snap('08-asked-waiting.jpg');
   check('her page before the data comes: the question, her record and a line that the ranking is on its way', await text('#h') === '스무 살이던 1980년, 뭐가 기억나세요?' && await page.evaluate(() => !!document.querySelector('#art #band')) && /받아 오는 중이에요/.test(await text('#st') || ''), { h: await text('#h'), st: await text('#st') });
-  await page.unroute('**/data.json');
   await sleep(7500);
+  await page.unroute('**/data.json');
   await snap('09-asked.jpg');
   check('her page: her record, the needle at twenty, the place to write', (await state()).mode === 'ask' && (await state()).age === 20 && await shown('#wr') && !(await shown('#st')), await state());
   const allFace = () => page.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].find((x) => /AC00/i.test(x.unicodeRange)); return f ? f.status : 'none'; });
