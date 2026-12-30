@@ -64,6 +64,20 @@ GENRANK_API_KEY=... npm run data     # scripts/fetch-genrank.mjs, scripts/match-
 | 링크 그림 | `site/og/1984.png`. `build.mjs`의 `picture()`가 그립니다 |
 | 실제 브라우저 점검 | `test/shots.mjs`. WebKit과 Chromium, 다섯 화면 크기. 결과 사진은 `docs/` |
 
+## 화면
+
+실제 브라우저(WebKit, Chromium)에서 찍은 사진입니다. 다섯 화면 크기(320, 360, 390, 768, 1440px)에서 27가지씩 135개 점검을 통과했습니다: 옆으로 넘침 0, 글자 12px 이상, 누르는 곳 44px 이상. 잰 값은 `docs/browser-check.json`에 있습니다.
+
+| 처음 | 스무 살 | 엄마의 스무 살 | 엄마가 적은 말 |
+| --- | --- | --- | --- |
+| ![첫 화면](docs/phone-first.jpg) | ![1984년생의 스무 살](docs/phone-twenty.jpg) | ![엄마의 스무 살과 내 스무 살](docs/phone-mother.jpg) | ![엄마가 적은 말이 판 위에](docs/phone-written.jpg) |
+
+| 받아 둔 판 | 자료를 못 받았을 때 | 320px 휴대폰 | 태블릿 |
+| --- | --- | --- | --- |
+| ![받아 둔 판](docs/phone-kept.jpg) | ![다시 받기](docs/phone-no-data.jpg) | ![320px](docs/phone-320.jpg) | ![태블릿](docs/tablet-twenty.jpg) |
+
+![PC 화면](docs/desktop-twenty.jpg)
+
 ## 5. 이 판에서만 보이는 것
 
 2026년 12월 27일 주의 자료로 센 것입니다. 사이트 아래쪽에 매주 다시 세어 적습니다.
