@@ -251,12 +251,15 @@ const WE = WEV ? (() => {
   const digits = (s) => [0.36, 0.68, 1.0, 1.32].map((d) => s + d);
   const durOf = (a, b) => Math.max(640, Math.min(1300, 540 + Math.abs(a - b) * 14)) / 1000, reach = (a, b) => durOf(a, b) * 1.45;      // how long the light takes from a new ring to the ring it joins (join() in src/core/we-app.js)
   const t = { ex: 1.3, exStep: 0.46, p1: 4.2, toPass: 7.3, pass: 8.0, send: 8.4, toB: 10.0, b: 10.4, bType: 12.5, toRows: 18.7, rows: 19.5, back: 21.1, toA: 22.6, a: 23.0, grow: 23.5, p3: 26.7, role: 30.1, letters: [30.55, 30.85, 31.15], p4: 31.6, toFinds: 35.5, finds: 36.5, toQuiz: 39.7, quiz: 40.6, pick: 41.3, toTree: 43.5, tree: 44.3, toList: 46.1, list: 46.9, open: 47.4, toYear: 47.7, end: 48.05 };
+  // my place: after the first ring is lit the page is scrolled to the two rows of years and held there; everything after it moves on by that long
+  const MINE = WEV.box.mine ? 3.6 : 0; for (const k of Object.keys(t)) if (!['ex', 'exStep', 'p1'].includes(k)) t[k] = Array.isArray(t[k]) ? t[k].map((v) => v + MINE) : t[k] + MINE;
+  t.toMine = t.p1 + 1.32 + 1.1; t.mine = t.toMine + 0.8;
   const d1 = digits(t.p1), dB = [0.4, 0.9, 1.45, 2.0].map((d) => t.bType + d), d3 = digits(t.p3), d4 = digits(t.p4);      // 엄마 types slowly: the place is seen narrowing
   const lit = { b: dB[3] + reach(fam[1].y, fam[0].y), grow: t.grow + reach(fam[1].y, fam[0].y), p3: d3[3] + reach(fam[2].y, fam[0].y), p4: d4[3] + reach(fam[3].y, fam[0].y) };      // when each light arrives, and the line is written
   // where the page is scrolled to
   const B = WEV.box, BB = WEV.boxB, Q = WEV.boxQ, bottom = (key) => Math.max(0, shY + WEV.sheet[key].h - H);
   const backB = BB.back || BB.share;      // the button that sends the tree back
-  const sy = { pass: Math.max(0, shY + B.pass.y + B.pass.h + 150 - H), rows: Math.min(bottom('joined'), shY + backB.y - 250), finds: Math.min(bottom('p4'), shY + B.finds.y - 150), quiz: Math.min(bottom('q'), shY + Q.wq.y - 150), list: shY + Q.open.y - 330 };
+  const sy = { mine: B.mine ? Math.max(0, shY + B.mine.y - 150) : 0, pass: Math.max(0, shY + B.pass.y + B.pass.h + 150 - H), rows: Math.min(bottom('joined'), shY + backB.y - 250), finds: Math.min(bottom('p4'), shY + B.finds.y - 150), quiz: Math.min(bottom('q'), shY + Q.wq.y - 150), list: shY + Q.open.y - 330 };
   // the page's own easing (frame() in src/core/we-app.js), stepped once per frame of the video
   const simulate = (events, init) => {
     const dt = 1000 / FPS, out = [], S = { people: [], colour: 1, armOn: 0, armY: null, sheen: 0.6, spin: 1800, gw: 0, done: false, fronts: [], pulses: [], typed: '', who: '나', seat: null, sa: Y0, sb: YB, sAl: 0, sweep: 0, ...init }; let k = 0;
@@ -314,7 +317,7 @@ const WE = WEV ? (() => {
 })() : null;
 function treeAt(t) {
   const T0 = WE.t, S = WE.sy, e = (a, b) => ease(span(t, a, b)), at = (sim) => sim[Math.min(sim.length - 1, Math.round(t * FPS))];
-  const scrollA = t < T0.toPass ? 0 : t < T0.pass ? lerp(0, S.pass, e(T0.toPass, T0.pass)) : t < T0.a ? S.pass : t < T0.toFinds ? 0 : t < T0.finds ? lerp(0, S.finds, e(T0.toFinds, T0.finds)) : t < T0.toQuiz ? S.finds : t < T0.quiz ? lerp(S.finds, S.quiz, e(T0.toQuiz, T0.quiz)) : t < T0.toTree ? S.quiz : t < T0.tree ? lerp(S.quiz, 0, e(T0.toTree, T0.tree)) : t < T0.toList ? 0 : t < T0.list ? lerp(0, S.list, e(T0.toList, T0.list)) : S.list;
+  const scrollA = t < T0.toMine ? 0 : t < T0.mine ? lerp(0, S.mine, e(T0.toMine, T0.mine)) : t < T0.toPass ? S.mine : t < T0.pass ? lerp(S.mine, S.pass, e(T0.toPass, T0.pass)) : t < T0.a ? S.pass : t < T0.toFinds ? 0 : t < T0.finds ? lerp(0, S.finds, e(T0.toFinds, T0.finds)) : t < T0.toQuiz ? S.finds : t < T0.quiz ? lerp(S.finds, S.quiz, e(T0.toQuiz, T0.quiz)) : t < T0.toTree ? S.quiz : t < T0.tree ? lerp(S.quiz, 0, e(T0.toTree, T0.tree)) : t < T0.toList ? 0 : t < T0.list ? lerp(0, S.list, e(T0.toList, T0.list)) : S.list;
   const scrollB = t < T0.toRows ? 0 : t < T0.rows ? lerp(0, S.rows, e(T0.toRows, T0.rows)) : S.rows;
   const own = { tree: true, top: WE.topA(t), sheet: WE.sheetA(t), form: WE.formA(t), sim: at(WE.simA), ghost: WE.quiz, sy: scrollA };
   const hers = { tree: true, top: WE.topB(t), sheet: WE.sheetB(t), form: WE.formB(t), sim: at(WE.simB), ghost: null, sy: scrollB };
@@ -331,9 +334,10 @@ const SHIFT = WE ? WE.t.end - T_.hero : 0, END_T = T_.end + SHIFT;
 const screenAt = (t) => (WE && t < WE.t.end ? treeAt(t) : yearAt(t - SHIFT));
 const CAPTIONS = WE ? [
   [0.25, 3.9, '식구가 링크로 이어 심는 나이테'],
-  [4.2, 7.1, '태어난 해를 넣으면 내 나이테가 켜져요'],
-  [7.4, 9.9, '엄마 자리를 비워 링크로 보내요'],
-  [10.5, WE.t.bType - 0.1, '엄마의 휴대폰, 엄마 자리가 비어 있어요'],
+  [4.2, WE.t.toMine - 0.15, '태어난 해를 넣으면 내 나이테가 켜져요'],
+  ...(WE.sy.mine ? [[WE.t.toMine + 0.15, WE.t.toPass - 0.2, 'AI가 추천한 이름들 사이, 내 자리가 나와요']] : []),
+  [WE.t.toPass + 0.1, WE.t.toB - 0.1, '엄마 자리를 비워 링크로 보내요'],
+  [WE.t.toB + 0.5, WE.t.bType - 0.1, '엄마의 휴대폰, 엄마 자리가 비어 있어요'],
   [WE.t.bType + 0.1, WE.lit.b - 0.1, '엄마가 태어난 해를 넣는 순간'],
   [WE.lit.b + 0.1, WE.t.toRows - 0.2, '빛이 번져 두 나이테가 이어져요'],
   [WE.t.toRows + 0.1, WE.t.toA - 0.1, '두 사람의 한 줄을 읽고, 나무를 돌려보내요'],

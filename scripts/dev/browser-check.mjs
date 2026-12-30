@@ -606,7 +606,7 @@ async function videoTree(dev, d, browser, step) {
       const top = async (key) => { fs.writeFileSync(path.join(dir, `vid-we-top-${key}.png`), await p.locator('#we .we-top').screenshot({ type: 'png' })); v.top[key] = await hOf('#we .we-top'); };
       // a state the page rests in: its words above the tree, and everything under the tree
       const keep = async (key) => {
-        await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); scrollTo(0, 0); }); await sleep(250); await top(key);
+        await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); scrollTo(0, 0); }); await sleep(1000); await top(key);
         fs.writeFileSync(path.join(dir, `vid-we-sheet-${key}.png`), await p.locator('#we .we-sheet').screenshot({ type: 'png' })); v.sheet[key] = { h: await hOf('#we .we-sheet'), form: await rect('#wef') };
       };
       // the form alone, as something is typed into it
@@ -627,7 +627,7 @@ async function videoTree(dev, d, browser, step) {
       await p.evaluate(() => localStorage.removeItem('dg-we')); await A.open(BASE + '/');
       await p.waitForFunction(() => self.DG_WE.state().mode === 'ex' && self.DG_WE.state().people.length === 5, null, { timeout: 9000 }); await sleep(2600); v.example = (await A.state()).people; await A.keep('ex');
       // 나 puts a ring on, then sends the tree with 엄마's place kept empty
-      await A.year('ex', VID_FAMILY[0][1]); await A.keep('p1'); v.box.wey = await A.rect('#wey'); v.box.pass = await A.rect('#we [data-act="pass"]'); v.passLabel = await A.text('#we [data-act="pass"]');
+      await A.year('ex', VID_FAMILY[0][1]); await A.keep('p1'); v.box.wey = await A.rect('#wey'); v.box.pass = await A.rect('#we [data-act="pass"]'); v.box.mine = await A.rect('#wmi'); v.passLabel = await A.text('#we [data-act="pass"]');
       await A.copies(); await A.tap('#we [data-act="pass"]'); await sleep(400); v.passTold = await p.evaluate(() => { const e = document.querySelector('#wgm'); return e.hidden ? '' : e.textContent; }); await A.keep('pass'); v.box.passTold = await A.rect('#wgm');
       // the other phone: the tree with the place empty; 엄마's year goes in, digit by digit; the light is on its way; the two rings are joined
       await B.open(BASE + '/#we=' + enc([VID_FAMILY[0]]) + '&to=' + encodeURIComponent(VID_FAMILY[1][0])); await sleep(700); await B.keep('seat');
