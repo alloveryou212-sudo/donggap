@@ -204,8 +204,14 @@ for (const d of DEVICES) {
   await snap('15-about.jpg');
   m = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth - innerWidth, h: document.querySelector('h1').textContent }));
   check('만든 방법: the page that names the sources opens and fits', m.h === '만든 방법과 자료의 출처' && m.sideways <= 0, m);
-  const missing = await page.goto(`${BASE}y/3000/`, { waitUntil: 'networkidle' });
-  check('an address that does not exist gets the 404 page with a way home', missing.status() === 404 && /없는 쪽이에요/.test(await text('h1')), missing.status());
+  // a year's address that has no page: the server answers 404, and the 404 page hands the address on to the first screen
+  const missing = await page.goto(`${BASE}y/3000/`, { waitUntil: 'commit' });
+  await page.waitForURL(/#y=3000$/, { timeout: 15000 }).catch(() => {});
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await sleep(400);
+  check('a year\'s address with no page answers 404 and is handed on to the first screen (an impossible year: the question)', missing.status() === 404 && /#y=3000$/.test(page.url()) && await text('#h') === '몇 년생이세요?', { status: missing.status(), url: page.url().replace(BASE, ''), h: await text('#h') });
+  const nowhere = await page.goto(`${BASE}nothing/here`, { waitUntil: 'networkidle' });
+  check('any other address that does not exist gets the 404 page with a way home', nowhere.status() === 404 && /없는 쪽이에요/.test(await text('h1')), nowhere.status());
   check('nothing was thrown in any page', errors.length === 0, errors.slice(0, 4));
 
   report.checks[d.id] = checks;

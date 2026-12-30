@@ -69,7 +69,7 @@ GENRANK_API_KEY=... npm run data     # scripts/fetch-genrank.mjs, scripts/match-
 
 ## 화면
 
-실제 브라우저(WebKit, Chromium)에서 찍은 사진입니다. 다섯 화면 크기(320, 360, 390, 768, 1440px)에서 27가지씩 135개 점검을 통과했습니다: 옆으로 넘침 0, 글자 12px 이상, 누르는 곳 44px 이상. 잰 값은 `docs/browser-check.json`에 있습니다.
+실제 브라우저(WebKit, Chromium)에서 찍은 사진입니다. 다섯 화면 크기(320, 360, 390, 768, 1440px)에서 28가지씩 140개 점검을 통과했습니다: 옆으로 넘침 0, 글자 12px 이상, 누르는 곳 44px 이상. 잰 값은 `docs/browser-check.json`에 있습니다.
 
 | 처음 | 스무 살 | 엄마의 스무 살 | 엄마가 적은 말 |
 | --- | --- | --- | --- |
