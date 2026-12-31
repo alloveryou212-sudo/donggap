@@ -39,12 +39,12 @@ a{color:inherit}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
 #slot{position:relative;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #card{position:absolute;display:block;touch-action:none}
-#word{position:absolute;right:16px;top:0;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--red);transform:rotate(-8deg);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
-#word.small{font-size:min(19vw,84px);color:var(--ink)}
-#word.soft{font-size:min(13vw,56px);letter-spacing:-.05em}
+#word{position:absolute;right:16px;top:0;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--ink);transform:rotate(-7deg);transform-origin:100% 100%;opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
+#word.small{font-size:min(19vw,84px)}
+#word.soft{font-size:min(13vw,56px);letter-spacing:-.05em;color:var(--red)}
 #word.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.5,.3,1)}
 #word.off{opacity:0;transition:opacity .25s}
-@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.7)}}
+@keyframes stamp{from{opacity:0;transform:rotate(-7deg) scale(1.7)}}
 #replies{flex:none;min-height:153px;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .28s}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;flex:none;border-top:1px solid var(--hair);font-weight:500;font-size:18px;letter-spacing:-.02em;padding:0 2px}
 .row:last-child{border-bottom:1px solid var(--hair)}
@@ -369,7 +369,9 @@ function leave(P) {      // the card and the screen as the hand leaves them
   }
   requestAnimationFrame(() => { slot.style.transition = ''; });
 }
-function showWord(v) { const [t, cls] = WORD[v], st = $('#stage'); word.style.top = Math.round(st.offsetTop + st.clientHeight * 0.03) + 'px'; word.textContent = t; word.className = cls + ' on'; }
+// the word of the hand lands in the empty air above the thing, where mom's line comes next
+const P0 = () => { const a = app.getBoundingClientRect(), b = slot.getBoundingClientRect(); return { x: b.left - a.left, y: b.top - a.top }; };
+function showWord(v) { const [t, cls] = WORD[v]; word.textContent = t; word.className = cls; word.style.top = Math.round(P0().y - word.offsetHeight * (v === 'slap' ? 0.86 : 1.02)) + 'px'; void word.offsetWidth; word.className = (cls + ' on').trim(); }
 function strike(v, line) {
   S.busy = true; S.verdict = v; S.line = line; S.step = 'strike'; app.classList.add('hush'); word.className = '';
   const P = setup(v, Math.random()), p = P.plan, x = fx.getContext('2d'), fired = {}, t0 = performance.now(); if (v === 'slap') S.slaps++;
