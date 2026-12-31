@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>등짝: 지르기 전에 엄마한테 먼저</title>
+<meta name="claude:search" content="등짝은 물건을 사기 직전에 장바구니 캡처를 엄마에게 보여 주는 화면입니다. 엄마가 한 가지를 묻고, 대답을 들은 뒤 빨간 고무장갑 낀 손이 천천히 올라가 찰싹 때리거나 톡 치거나 쓰다듬고 한마디를 합니다. 맞은 캡처를 그림으로 친구에게 보낼 수 있습니다. 초안이며 자료 출처는 GenRank.com입니다.">
+<meta name="description" content="지르기 전에 엄마한테 먼저. 장바구니 캡처를 보여 주면 엄마 손이 올라갑니다.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="preload" href="fonts/dj-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dj-serif-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"DJ Sans";font-weight:500;src:url(fonts/dj-sans-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DJ Sans";font-weight:700;src:url(fonts/dj-sans-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DJ Sans";font-weight:900;src:url(fonts/dj-sans-900.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DJ Serif";font-weight:700;src:url(fonts/dj-serif-700.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:"DJ Serif";font-weight:700;src:url(fonts/dj-serif-700-l.woff2) format("woff2");font-display:swap;unicode-range:U+0020-007E,U+00B7,U+2018-201D,U+2026}
+:root{--ink:#141312;--paper:#f4f1ea;--red:#e2383d;--mute:#8b8780;--hair:rgba(20,19,18,.14);--sans:"DJ Sans",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--serif:"DJ Serif","Noto Serif KR","Apple SD Gothic Neo",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 24px calc(10px + env(safe-area-inset-bottom));will-change:transform;transform-origin:50% 46%}
+#app.broken{transform:translateY(7px) rotate(-2deg)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;flex:none}
+.mark{font:700 20px/1 var(--serif);letter-spacing:-.02em}
+#snd{font-weight:500;font-size:13px;color:var(--mute);min-height:44px;padding-left:14px}
+#say{flex:none;min-height:124px;padding-top:10px;transition:opacity .28s}
+#who{margin:0;font-weight:500;font-size:12px;letter-spacing:.16em;color:var(--mute)}
+#momq{margin:8px 0 0;font:700 33px/1.26 var(--serif);letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
+#momq.shout{font:900 38px/1.17 var(--sans);letter-spacing:-.045em}
+#momq.in{animation:in .32s cubic-bezier(.2,.8,.2,1)}
+#momq.shout.in{animation:slam .34s cubic-bezier(.2,1.4,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes slam{from{opacity:0;transform:scale(1.12) translateY(-4px)}}
+#hint{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mute);min-height:20px}
+#hint button{color:var(--ink);font-weight:700;border-bottom:1px solid var(--ink);min-height:30px}
+#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#slot{position:relative;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#card{position:absolute;display:block;touch-action:none}
+#word{position:absolute;right:-6px;top:4%;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--red);transform:rotate(-8deg);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
+#word.small{font-size:min(19vw,84px);color:var(--ink)}
+#word.soft{font-size:min(13vw,56px);letter-spacing:-.05em}
+#word.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.5,.3,1)}
+#word.off{opacity:0;transition:opacity .25s}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.7)}}
+#replies{flex:none;transition:opacity .28s}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-top:1px solid var(--hair);font-weight:500;font-size:18px;letter-spacing:-.02em;padding:0 2px}
+.row:last-child{border-bottom:1px solid var(--hair)}
+.row i{font-style:normal;color:#b9b5ad;font-size:17px;transition:transform .15s}
+.row:active i{transform:translateX(4px)}
+.row.quiet{font-size:15px;color:var(--mute);min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px}
+.chip{min-height:44px;padding:0 15px;border:1px solid rgba(20,19,18,.24);border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.02em}
+.chip:active,.row:active{opacity:.55}
+.price{display:flex;gap:10px;align-items:center;min-height:54px;border-top:1px solid var(--hair)}
+.price input{flex:1;min-width:0;font:500 18px var(--sans);border:0;background:none;color:var(--ink);outline:0;padding:0 2px;height:44px}
+.price button{font-weight:700;font-size:15px;min-height:44px;padding:0 4px;border-bottom:1px solid var(--ink)}
+#app.hush #say,#app.hush #replies{opacity:0;pointer-events:none}
+.foot{flex:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:8px;font-size:11.5px;color:#a39f97;min-height:30px}
+.foot button{font-size:11.5px;color:#a39f97;min-height:30px;border-bottom:1px dotted #a39f97}
+.foot a{text-decoration:none}
+#fx,#glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#glass{z-index:4}
+#veil{position:fixed;inset:0;background:rgba(20,19,18,.32);z-index:20}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:22px 24px calc(18px + env(safe-area-inset-bottom));max-height:88svh;overflow:auto;box-shadow:0 -10px 40px rgba(20,19,18,.16);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sheet h2{margin:0 0 14px;font:700 21px/1.3 var(--serif);letter-spacing:-.03em}
+#sheet p{margin:0 0 12px;font-size:14px;line-height:1.6;color:#55514b}
+#sheet dl{margin:0 0 6px}
+#sheet dt{display:inline-block;font-weight:700;font-size:11.5px;letter-spacing:.04em;padding:3px 8px;border-radius:999px;margin:10px 0 6px}
+#sheet dt.joke{border:1px solid var(--ink)}
+#sheet dt.fact{background:var(--ink);color:var(--paper)}
+#sheet dt.pub{background:#dedad1}
+#sheet dd{margin:0 0 4px;font-size:14.5px;line-height:1.6}
+#sheet dd b{font-weight:700}
+#sheet .acts{display:flex;flex-direction:column;margin-top:8px}
+#sheet canvas.pic{display:block;margin:0 auto 14px;max-width:100%;max-height:46svh;border-radius:10px;box-shadow:0 8px 28px rgba(20,19,18,.14)}
+#sheet .seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#sheet .seg .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#sheet h3{margin:14px 0 8px;font-weight:700;font-size:13px;color:var(--mute);letter-spacing:.02em}
+#hap{position:absolute;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+[hidden]{display:none!important}
+@media (max-height:700px){#say{min-height:104px}#momq{font-size:28px}#momq.shout{font-size:32px}.row{min-height:48px;font-size:17px}}
+@media (prefers-reduced-motion:reduce){#momq.in,#word.on,#sheet{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top"><span class="mark">등짝</span><button id="snd" type="button" aria-pressed="true">소리 켬</button></header>
+  <section id="say" aria-live="polite"><p id="who">엄마</p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
+  <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 장바구니 캡처"></canvas></div><div id="word" aria-hidden="true"></div></section>
+  <nav id="replies" aria-label="내 대답"></nav>
+  <footer class="foot"><span id="fnote">캡처는 이 기기 안에서만 써요</span><span><button id="draft" type="button">초안 조작</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
+  <canvas id="glass" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+</div>
+<div id="veil" hidden></div>
+<section id="sheet" hidden role="dialog" aria-modal="true"></section>
+<input id="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" style="position:absolute;left:-99px;top:0;width:1px;height:1px;opacity:0">
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<script src="art.js"></script>
+<script>
+'use strict';
+// 「등짝」 초안. The whole screen is a talk with mom: her words on top, the thing in the middle, my answers below.
+// A capture never leaves this device: it is read into a canvas here and nothing is sent anywhere.
+const A = window.DJART, $ = (s) => document.querySelector(s);
+const F = { sans: '"DJ Sans", system-ui, sans-serif', serif: '"DJ Serif", serif' };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+
+// Each kind of thing: the one question mom asks, three answers, and what her hand does for each.
+// v: slap 찰싹 · tok 톡 · pet 쓰담. l: what she says (a second line for the next time the same thing comes).
+// Her lines are jokes written for this page. What is counted from AI answers is shown apart from them ("왜요?").
+const KINDS = {
+  airfryer: { name: '에어프라이어', chip: '에어프라이어·주방가전', cat: 'products-home-appliances-small', count: '닦는 일과 놓을 자리', ask: '에어프라이어 추천해 줘', mine: true,
+    cart: { icon: 'airfryer', title: '에어프라이어 5.5L 대용량', opt: '색상 크림', price: 129000, was: 152000 }, q: '집에 있는 건 어쩌고?',
+    a: [{ t: '집에 없어요', v: 'tok', l: ['없으면 사도 되지. 근데 그 바구니, 쓸 때마다 네가 닦는 거다.', '그래, 없긴 하지. 놓을 자리부터 보고 와.'] },
+      { t: '있는데 작아요', v: 'slap', l: ['작은 게 아니라 네가 안 닦는 거야.', '큰 걸 사면 큰 걸 안 닦겠지.'] },
+      { t: '고장 났어요', v: 'pet', l: ['고장 났으면 사야지. 닦기 쉬운 걸로 골라.', '그럼 사. 이번엔 기름받이 좀 비우면서 쓰고.'] }] },
+  coffee: { name: '커피머신', chip: '커피머신', cat: 'products-home-coffee-machines', count: '캡슐값과 석회 청소', ask: '가성비 좋은 커피머신은?', mine: true,
+    cart: { icon: 'coffee', title: '캡슐 커피머신', opt: '색상 블랙', price: 189000, was: 219000 }, q: '캡슐은 누가 사 주는데?',
+    a: [{ t: '제가 사죠', v: 'tok', l: ['기계값은 한 번인데 캡슐값은 매일이야. 한 달 치만 세어 보고 와.', '네가 산다니 됐다. 한 달에 몇 개 먹는지만 적어 봐.'] },
+      { t: '거기까진 생각 안 했어요', v: 'slap', l: ['기계가 싼 데는 다 이유가 있는 거야.', '커피는 기계가 아니라 캡슐이 타는 거야.'] },
+      { t: '지금도 매일 사 마셔요', v: 'pet', l: ['밖에서 매일 사 마실 바엔 그게 낫겠다. 사.', '그럼 사. 물통은 좀 씻어 가면서 써라.'] }] },
+  robot: { name: '로봇청소기', chip: '로봇청소기', cat: 'products-home-vacuums', count: '바닥 치우기와 걸레, 먼지통 손질', ask: '물걸레까지 되는 올인원 로봇청소기 추천해 줘',
+    cart: { icon: 'robot', title: '물걸레 로봇청소기', opt: '올인원 스테이션', price: 899000, was: 1090000 }, q: '바닥에 널린 건 누가 치우고?',
+    a: [{ t: '치우고 돌리면 되죠', v: 'slap', l: ['그걸 치울 거였으면 청소기를 벌써 돌렸지.', '치우는 김에 그냥 밀면 되겠네.'] },
+      { t: '바닥엔 아무것도 없어요', v: 'pet', l: ['네 방이 그렇다니 사. 걸레 빠는 건 네가 하고.', '바닥이 비었으면 걔도 일할 맛 나겠다. 사.'] },
+      { t: '그건 로봇이 알아서…', v: 'slap', l: ['걔는 양말 못 줍는다.', '충전선 먹고 멈춘 걸 누가 꺼내 주는데.'] }] },
+  treadmill: { name: '러닝머신', chip: '운동 기구', cat: 'products-sports-fitness', count: '놓을 자리와 소음, 안 쓰게 되는 일', ask: '집에서 쓰기 좋은 접이식 러닝머신 추천해 줘',
+    cart: { icon: 'treadmill', title: '접이식 러닝머신', opt: '충격 흡수 매트 포함', price: 459000, was: 520000 }, q: '한 달 뒤에 거기 뭐가 걸려 있을까?',
+    a: [{ t: '뛰고 있는 제가요', v: 'slap', l: ['작년에 산 요가 매트도 그 소리 듣고 왔어.', '"이번엔 진짜"가 벌써 몇 번째니.'] },
+      { t: '…빨래요', v: 'tok', l: ['알긴 아는구나. 한 달만 밖에서 걸어 보고 와.', '건조대가 필요하면 건조대를 사.'] },
+      { t: '지금도 매일 뛰어요', v: 'pet', l: ['매일 뛰는 애는 사도 돼. 아랫집 생각해서 매트는 깔고.', '그럼 사. 접어서 세워 둘 자리는 봐 두고.'] }] },
+  game: { name: '게임기', chip: '게임기', cat: 'products-electronics-gaming', count: '게임값과 사 놓고 묵히는 일', ask: '가족이 같이 하기 좋은 게임기 추천해 줘',
+    cart: { icon: 'game', title: '휴대용 게임기', opt: '저장 공간 큰 쪽', price: 478000 }, q: '지난번에 산 건 끝까지 했어?',
+    a: [{ t: '엔딩 봤어요', v: 'pet', l: ['끝을 본 애는 사도 돼. 밤만 새우지 마.', '그래, 넌 사 놓고 묵히진 않더라. 사.'] },
+      { t: '아직 하는 중이에요', v: 'tok', l: ['그거 끝내고 사. 게임은 안 도망가.', '하나 끝내면 하나 사는 거야.'] },
+      { t: '그건 재미없어서요', v: 'slap', l: ['이것도 석 달 뒤엔 그 소리 듣는다.', '재미없는 게 아니라 사 놓고 안 한 거야.'] }] },
+  camp: { name: '캠핑 장비', chip: '캠핑 장비', cat: 'products-sports-camping', count: '둘 곳과 말리고 닦는 일', ask: '캠핑 텐트 브랜드 추천해 줘',
+    cart: { icon: 'camp', title: '4인용 거실형 텐트', opt: '색상 탄', price: 689000, was: 790000 }, q: '올해 캠핑 몇 번 갔니?',
+    a: [{ t: '이제 가려고요', v: 'slap', l: ['가 보고 사. 장비가 먼저 가는 캠핑은 없어.', '한 번도 안 간 애가 장비부터 고르고 있네.'] },
+      { t: '두세 번이요', v: 'tok', l: ['한 번만 더 빌려서 가 봐. 베란다는 창고가 아니야.', '두세 번이면 빌려 쓰는 게 싸다. 둘 데부터 보고.'] },
+      { t: '매달 가요', v: 'pet', l: ['그 정도면 사야지. 젖은 채로 넣어 두지만 마.', '매달 가는 애한테 뭐라 하겠니. 사.'] }] },
+  massage: { name: '안마기', chip: '안마기', cat: 'products-health-massage', count: '안 쓰게 되는 일과 둘 곳', ask: '목 어깨 마사지기 뭐가 좋아?', mine: true,
+    cart: { icon: 'massage', title: '목 어깨 안마기', opt: '무선', price: 99000, was: 129000 }, q: '지난번에 산 건 어디 있는데?',
+    a: [{ t: '서랍에요', v: 'slap', l: ['얘도 그 옆자리로 간다.', '서랍이 안마를 받고 있겠네.'] },
+      { t: '매일 써요', v: 'pet', l: ['매일 쓰면 사. 아픈 걸 참는 게 자랑은 아니야.', '그럼 사. 충전은 좀 해 놓고 다녀라.'] },
+      { t: '이런 건 처음 사요', v: 'tok', l: ['그럼 매장 가서 한 번 써 보고 사.', '처음이면 제일 비싼 것부터 사지는 말고.'] }] },
+  coat: { name: '옷', chip: '옷', cat: 'products-fashion-outerwear', count: '이미 있는 옷과 세탁비', ask: '아우터 추천해 줘',
+    cart: { icon: 'coat', title: '울 롱코트', opt: '색상 차콜 · M', price: 289000, was: 389000 }, q: '옷장에 비슷한 거 몇 벌이야?',
+    a: [{ t: '하나도 없어요', v: 'pet', l: ['없으면 사야지. 따뜻한 걸로 사.', '겨울에 떨고 다니는 것보단 낫다. 사.'] },
+      { t: '있는데 색이 달라요', v: 'slap', l: ['검정이랑 차콜은 같은 색이야.', '색이 다른 게 아니라 조명이 다른 거야.'] },
+      { t: '작년 건 유행이 지났어요', v: 'tok', l: ['유행은 돌아오는데 옷장 자리는 안 돌아와.', '하나 내놓고 하나 사.'] }] },
+  shoes: { name: '신발', chip: '신발', cat: 'products-sports-running', count: '이미 있는 신발과 닳는 주기', ask: '요즘 많이 신는 러닝화 추천해 줘',
+    cart: { icon: 'shoes', title: '쿠션 러닝화', opt: '270', price: 159000 }, q: '신발장 문은 닫히니?',
+    a: [{ t: '닫혀요', v: 'tok', l: ['그럼 한 켤레 내놓고 한 켤레 사.', '닫히긴 한다니 다행이네. 밑창 닳은 것부터 봐.'] },
+      { t: '…안 닫혀요', v: 'slap', l: ['발은 두 갠데 신발은 왜 스무 켤레야.', '문부터 닫고 와서 얘기하자.'] },
+      { t: '이제 달리기 시작하려고요', v: 'tok', l: ['뛰는 건 신발이 아니라 너야. 세 번만 뛰고 와서 사.', '시작하고 사. 신발 사고 시작한 애를 엄마가 못 봤어.'] }] },
+  tumbler: { name: '텀블러', chip: '텀블러·컵', cat: 'products-home-tableware', count: '이미 있는 것과 패킹 씻는 일', ask: '보온 잘 되는 텀블러 브랜드 추천해 줘',
+    cart: { icon: 'tumbler', title: '보온 텀블러 887ml', opt: '색상 세이지', price: 54000 }, q: '찬장에 텀블러가 몇 개더라?',
+    a: [{ t: '한 개요', v: 'tok', l: ['하나 있으면 됐지. 뚜껑 패킹이나 갈아.', '입이 하나면 텀블러도 하나야.'] },
+      { t: '세어 본 적 없어요', v: 'slap', l: ['입은 하난데 텀블러는 왜 여섯 개야.', '세어 보고 와. 엄마는 벌써 세어 봤다.'] },
+      { t: '잃어버렸어요', v: 'pet', l: ['잃어버렸으면 사야지. 이번엔 이름 써 붙여.', '그럼 사. 쓰는 건 좋은 거야.'] }] },
+  care: { name: '약·안전·아기 용품', chip: '약·안전·아기 용품', safe: true,
+    cart: { icon: 'care', title: '가정용 상비약 세트', opt: '기본', price: 32000 }, q: '그건 엄마가 말릴 물건이 아니야.',
+    a: [{ t: '그럼 살게요', v: 'pet', l: ['그런 건 아끼는 거 아니야. 사.', '필요한 건 바로 사. 그런 데 쓰라고 버는 거야.'] }] },
+  etc: { name: '그것', chip: '그 밖의 것', cat: 'products', count: '나중에 드는 돈과 일', ask: '○○ 추천해 줘',
+    cart: { icon: 'etc', title: '갖고 싶은 것', opt: '옵션 기본', price: 68000 }, q: '그거 없으면 이번 주에 큰일 나니?',
+    a: [{ t: '네, 꼭 필요해요', v: 'tok', l: ['필요하면 사야지. 엄마가 그 물건은 잘 몰라서 더는 말 안 할게.', '그럼 사. 뭔지는 모르겠지만 영수증은 챙겨 둬.'] },
+      { t: '아니요, 그냥 갖고 싶어요', v: 'tok', l: ['갖고 싶은 건 며칠 뒤에도 갖고 싶어. 그때 사.', '솔직해서 봐준다. 며칠만 있다가 다시 보자.'] },
+      { t: '오늘까지 세일이라서요', v: 'slap', l: ['세일은 다음 달에도 해.', '싸서 사는 건 아낀 게 아니라 쓴 거야.'] }] },
+};
+const ORDER = ['airfryer', 'coffee', 'robot', 'treadmill', 'game', 'camp', 'massage', 'coat', 'shoes', 'tumbler', 'care', 'etc'];
+const WORD = { slap: ['찰싹', ''], tok: ['톡', 'small'], pet: ['쓰담쓰담', 'soft'], mine: ['엄마 것도', 'soft small'] };
+const MINE = '사는 김에 엄마 것도 하나 담아라.';
+const FALLBACK = { slap: '안 돼. 내려놔.', tok: '며칠만 있다가 다시 보자.', pet: '그래, 그건 사.', mine: MINE };
+
+const S = { step: 'idle', kind: 'airfryer', own: null, pan: { x: 0.5, y: 0.5 }, ans: 0, verdict: null, line: '', li: 0, mode: 'me', variant: store.get('dj.v', 1), force: null,
+  sound: store.get('dj.snd', true), busy: false, after: null, img: null, seen: {}, pets: {}, wantMode: 'me' };
+const app = $('#app'), slot = $('#slot'), card = $('#card'), fx = $('#fx'), glass = $('#glass'), word = $('#word');
+const BLEED = 40; let DPR = 1, W = 0, H = 0, CW = 270, CH = 360, PRINT = null;
+
+// ───── the card ─────
+function buildImg() {
+  const k = Math.min(3, DPR * 1.5), cv = mk(CW * k, CH * k), x = cv.getContext('2d');
+  if (S.own) {      // my own capture: fills the card, and I choose which part shows
+    const iw = S.own.width, ih = S.own.height, sc = Math.max(cv.width / iw, cv.height / ih), dw = iw * sc, dh = ih * sc;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(S.own, (cv.width - dw) * S.pan.x, (cv.height - dh) * S.pan.y, dw, dh);
+  } else { x.scale(k, k); A.drawCart(x, CW, CH, KINDS[S.kind].cart, F); }
+  S.img = cv; return cv;
+}
+function paintCard() {
+  const x = card.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, CW + 2 * BLEED, CH + 2 * BLEED);
+  if (S.after) A.cardAfter(x, S.after, BLEED); else { x.translate(BLEED, BLEED); A.cardWhole(x, S.img || buildImg(), CW, CH, 14, true); }
+}
+function layout() {
+  DPR = Math.min(3, window.devicePixelRatio || 1); W = app.clientWidth; H = app.clientHeight;
+  const st = $('#stage'), availH = st.clientHeight - 28, availW = st.clientWidth - 30;
+  CH = Math.max(150, Math.min(400, availH, availW / 0.75)); CW = Math.round(CH * 0.75); CH = Math.round(CH);
+  slot.style.width = CW + 'px'; slot.style.height = CH + 'px';
+  card.width = (CW + 2 * BLEED) * DPR; card.height = (CH + 2 * BLEED) * DPR; card.style.width = CW + 2 * BLEED + 'px'; card.style.height = CH + 2 * BLEED + 'px'; card.style.left = card.style.top = -BLEED + 'px';
+  for (const c of [fx, glass]) { const d = Math.min(2, DPR); c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+  if (S.after) { S.after = null; slot.style.transform = ''; app.classList.remove('broken'); }      // a struck card is not kept across a resize: it is drawn whole again
+  buildImg(); paintCard();
+}
+const cardRect = () => { const a = app.getBoundingClientRect(), r = slot.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: CW, h: CH }; };
+
+// ───── mom's words and my answers ─────
+function say(text, mode, hint) {
+  const q = $('#momq'); q.textContent = text; q.className = (mode === 'shout' ? 'shout ' : '') + 'in';
+  if (mode === 'shout') { let size = Math.min(38, H < 700 ? 32 : 38); q.style.fontSize = size + 'px'; while (q.scrollHeight > size * 1.17 * 3.2 && size > 24) { size -= 2; q.style.fontSize = size + 'px'; } } else q.style.fontSize = '';
+  setHint(hint || '');
+}
+function setHint(h) { const el = $('#hint'); el.textContent = ''; if (!h) return; if (typeof h === 'string') el.textContent = h; else el.append(...h); }
+function rows(list) {
+  const nav = $('#replies'); nav.textContent = '';
+  for (const r of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'row' + (r.quiet ? ' quiet' : ''); b.append(r.t); const i = document.createElement('i'); i.textContent = r.mark || '→'; b.append(i); b.addEventListener('click', () => { if (S.busy) return; audio(); r.on(); }); nav.append(b); }
+}
+function chips(list) {
+  const nav = $('#replies'); nav.textContent = ''; const box = document.createElement('div'); box.className = 'chips';
+  for (const r of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.t; b.addEventListener('click', () => { if (S.busy) return; audio(); r.on(); }); box.append(b); }
+  nav.append(box);
+}
+const link = (t, on) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', on); return b; };
+function reset() { S.after = null; slot.style.transform = ''; app.classList.remove('broken'); glass.getContext('2d').clearRect(0, 0, W, H); word.className = ''; }
+
+function idle() {
+  reset(); S.step = 'idle'; S.mode = 'me'; S.own = null; S.kind = 'airfryer'; buildImg(); paintCard(); tally();
+  const due = dueItem();
+  if (due) {      // "사흘 뒤 엄마": she remembers what I said I would hold off on
+    S.kind = KINDS[due.k] ? due.k : 'etc'; buildImg(); paintCard();
+    say(`그 ${KINDS[S.kind].name}, 아직도 사고 싶어?`, '', '사흘 전에 참기로 한 물건이에요.');
+    rows([{ t: '아니요, 이제 됐어요', on: () => { settle(due, true); say('거 봐. 안 사도 살아지지.', '', due.p ? `굳은 돈에 ${A.won(due.p)}을 더했어요.` : ''); tally(); rows([{ t: '처음으로', on: idle }]); } },
+      { t: '네, 아직도요', on: () => { settle(due, false); say('사흘을 참고도 갖고 싶으면 사. 엄마도 더는 안 말린다.'); rows([{ t: '처음으로', on: idle }]); } }]);
+    return;
+  }
+  say('뭐 사려고?');
+  rows([{ t: '이거요', on: () => ask() }, { t: '내 캡처 넣을게요', on: () => pickFile('me') }, { t: '친구 캡처에 내가 엄마 하기', quiet: true, on: () => pickFile('mom') }]);
+}
+function pickFile(mode) { S.wantMode = mode; const f = $('#file'); f.value = ''; f.click(); }
+$('#file').addEventListener('change', async (ev) => {
+  const file = ev.target.files && ev.target.files[0]; if (!file) return;
+  try { S.own = window.createImageBitmap ? await createImageBitmap(file) : await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }); }
+  catch (e) { say('그 파일은 엄마가 못 열겠다.', '', '사진이나 캡처 그림 파일로 다시 골라 주세요.'); return; }
+  reset(); S.mode = S.wantMode; S.pan = { x: 0.5, y: 0.5 }; buildImg(); paintCard(); S.step = 'kind';
+  say(S.mode === 'mom' ? '친구가 뭘 산대?' : '이게 뭔데?', '', '보일 부분은 그림을 끌어서 맞춰요. 이름이나 주소는 안 보이게요.');
+  chips(ORDER.map((k) => ({ t: KINDS[k].chip, on: () => { S.kind = k; S.mode === 'mom' ? momHand() : ask(); } })));
+});
+// dragging my own capture inside the card chooses the part that shows
+{ let drag = null;
+  slot.addEventListener('pointerdown', (e) => { if (!S.own || S.busy || S.after) return; drag = { x: e.clientX, y: e.clientY, px: S.pan.x, py: S.pan.y }; slot.setPointerCapture(e.pointerId); });
+  slot.addEventListener('pointermove', (e) => { if (!drag) return; const sc = Math.max(CW / S.own.width, CH / S.own.height), ox = S.own.width * sc - CW, oy = S.own.height * sc - CH;
+    S.pan.x = ox > 1 ? Math.max(0, Math.min(1, drag.px - (e.clientX - drag.x) / ox)) : 0.5; S.pan.y = oy > 1 ? Math.max(0, Math.min(1, drag.py - (e.clientY - drag.y) / oy)) : 0.5; buildImg(); paintCard(); });
+  const end = () => { drag = null; }; slot.addEventListener('pointerup', end); slot.addEventListener('pointercancel', end); }
+
+function ask() {
+  reset(); S.step = 'ask'; if (!S.own) { buildImg(); paintCard(); }
+  const K = KINDS[S.kind]; say(K.q, '', S.own ? '보일 부분은 그림을 끌어서 맞춰요.' : '');
+  rows(K.a.map((a, i) => ({ t: a.t, on: () => answer(i) })));
+}
+function answer(i) {
+  const K = KINDS[S.kind], a = K.a[i]; S.ans = i;
+  let v = a.v; const key = S.kind + '.' + i, n = S.seen[key] || 0; S.seen[key] = n + 1; S.li = n % a.l.length; let line = a.l[S.li];
+  if (v === 'pet' && K.mine && (S.pets[S.kind] || 0) >= 1) { v = 'mine'; line = MINE; }      // now and then: "one for mom too"
+  if (v === 'pet') S.pets[S.kind] = (S.pets[S.kind] || 0) + 1;
+  if (S.force && S.force !== v) { v = S.force; line = linesOf(S.kind, v)[0] || FALLBACK[v]; }
+  strike(v, line);
+}
+const linesOf = (k, v) => (v === 'mine' ? [MINE] : KINDS[k].a.filter((a) => a.v === v).flatMap((a) => a.l));
+function momHand() {      // "내가 엄마 되기": I choose the hand for a friend's capture
+  reset(); S.step = 'momhand'; say('이제 네가 엄마야. 어떻게 할래?', '', '고른 손으로 친구 캡처를 치고, 그 그림을 돌려보내요.');
+  rows([['slap', '찰싹 때리기'], ['tok', '톡 치고 말리기'], ['pet', '쓰담쓰담, 사라고 하기']].map(([v, t]) => ({ t, on: () => { S.li = 0; strike(v, linesOf(S.kind, v)[0] || FALLBACK[v]); } })));
+}
+function said() {
+  S.step = 'said'; const v = S.verdict, K = KINDS[S.kind];
+  const why = K.safe ? '' : [link('왜요?', () => proof())];
+  say(S.line, v === 'slap' ? 'shout' : '', why);
+  if (S.mode === 'mom') return rows([{ t: '친구에게 돌려보내기', on: share }, { t: '엄마 말 바꾸기', on: () => { const ls = linesOf(S.kind, v); S.li = (S.li + 1) % Math.max(1, ls.length); S.line = ls[S.li] || FALLBACK[v]; say(S.line, v === 'slap' ? 'shout' : '', why); } }, { t: '처음으로', quiet: true, on: idle }]);
+  if (S.mode === 'recv') return rows([{ t: '나도 한 대 보내기', on: share }, { t: '내 캡처 넣을게요', on: () => pickFile('me') }, { t: '처음으로', quiet: true, on: idle }]);
+  if (v === 'slap' || v === 'tok') rows([{ t: '그래도 살래요', on: buyAnyway }, { t: '참을게요', on: hold }, { t: '친구도 한 대', on: share }]);
+  else rows([{ t: '살게요', on: () => { say('그래. 영수증은 챙겨 둬.'); rows([{ t: '처음으로', on: idle }]); } }, { t: '친구에게 자랑하기', on: share }, { t: '다른 것도 보여 드릴게요', quiet: true, on: idle }]);
+}
+function buyAnyway() { const ls = ['그래, 네 돈이지. 영수증은 버리지 마.', '산다는 애를 엄마가 어떻게 이기니. 영수증은 챙겨 둬.']; say(ls[(S.seen.buy = (S.seen.buy || 0) + 1) % 2]); rows([{ t: '처음으로', on: idle }]); }
+
+// ───── "참을게요": held for three days, and the money that stayed ─────
+const waits = () => store.get('dj.wait', []);
+function dueItem() { const now = Date.now(); return waits().find((w) => !w.done && now - w.t >= 3 * 864e5) || null; }
+function settle(w, kept) { const all = waits().map((x) => (x.t === w.t ? { ...x, done: true } : x)); store.set('dj.wait', all); if (kept) { const s = store.get('dj.saved', { n: 0, won: 0 }); store.set('dj.saved', { n: s.n + 1, won: s.won + (w.p || 0) }); } }
+function tally() { const s = store.get('dj.saved', { n: 0, won: 0 }); $('#fnote').textContent = s.n ? `참은 물건 ${s.n}개${s.won ? ' · 굳은 돈 ' + A.won(s.won) : ''}` : '캡처는 이 기기 안에서만 써요'; }
+function hold() {
+  const w = { k: S.kind, t: Date.now(), p: 0 }; store.set('dj.wait', [...waits().filter((x) => !x.done).slice(-9), w]);
+  say('잘 생각했다. 사흘 뒤에 다시 물어볼게.', '', '사흘 뒤에 열면 엄마가 먼저 물어봐요. 값을 적어 두면 그때 굳은 돈으로 세어요.');
+  const nav = $('#replies'); nav.textContent = ''; const box = document.createElement('div'); box.className = 'price';
+  const inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.placeholder = '얼마짜리였어요? (원)'; inp.setAttribute('aria-label', '물건값'); inp.maxLength = 9;
+  const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '적어 두기';
+  ok.addEventListener('click', () => { const p = Math.min(99999999, parseInt(inp.value.replace(/\D/g, ''), 10) || 0); if (!p) return inp.focus(); store.set('dj.wait', waits().map((x) => (x.t === w.t ? { ...x, p } : x))); box.textContent = `${A.won(p)}으로 적어 뒀어요.`; box.style.fontSize = '15px'; box.style.color = '#55514b'; });
+  box.append(inp, ok); nav.append(box);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.append('처음으로'); const i = document.createElement('i'); i.textContent = '→'; b.append(i); b.addEventListener('click', idle); nav.append(b);
+}
+
+// ───── sound: all of it is made here, in the browser. Nothing is recorded or borrowed. ─────
+let AC = null, NOISE = null, VERB = null, OUT = null;
+function audio() {
+  if (!S.sound) return null;
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    const n = (AC.sampleRate * 1.2) | 0; NOISE = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const m = (AC.sampleRate * 0.34) | 0, ir = AC.createBuffer(2, m, AC.sampleRate); for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); for (let i = 0; i < m; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / m, 2.6); }
+    VERB = AC.createConvolver(); VERB.buffer = ir; const vg = AC.createGain(); vg.gain.value = 0.24;      // a little of the living room
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -9; comp.ratio.value = 6; OUT = AC.createGain(); OUT.gain.value = 0.95;
+    OUT.connect(comp); VERB.connect(vg); vg.connect(comp); comp.connect(AC.destination); }
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+function noise(at, dur, type, f0, f1, q, peak, attack, room) {
+  const src = AC.createBufferSource(); src.buffer = NOISE; src.loop = true; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, at); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  src.connect(f); f.connect(g); g.connect(OUT); if (room) g.connect(VERB); src.start(at, Math.random()); src.stop(at + dur + 0.05);
+}
+function tone(at, dur, type, f0, f1, peak, room) {
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur * 0.7);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(OUT); if (room) g.connect(VERB); o.start(at); o.stop(at + dur + 0.05);
+}
+const SFX = {
+  inhale(at) { noise(at, 0.95, 'bandpass', 700, 2500, 1.4, 0.075, 0.55); },                    // 스읍: mom breathes in
+  whoosh(at) { noise(at, 0.12, 'bandpass', 480, 3300, 0.9, 0.24, 0.1); },                      // the air before the hand
+  slap(at) {                                                                                    // 찰싹: a crack, a body, a thump, and the card giving way
+    noise(at, 0.075, 'highpass', 1700, 1700, 0.7, 1.0, 0.002, true); noise(at, 0.18, 'bandpass', 980, 680, 0.8, 0.85, 0.003, true); tone(at, 0.21, 'sine', 178, 50, 1.0);
+    noise(at + 0.055, 0.05, 'bandpass', 3400, 3400, 2, 0.22, 0.004);
+    for (let i = 0; i < 11; i++) noise(at + 0.03 + Math.random() * 0.21, 0.013, 'highpass', 4300, 4300, 1, 0.1 + Math.random() * 0.22, 0.001);
+  },
+  tok(at) { tone(at, 0.075, 'triangle', 1150, 720, 0.5, true); noise(at, 0.02, 'highpass', 2500, 2500, 1, 0.26, 0.001); },
+  pet(at) { noise(at, 0.36, 'lowpass', 1400, 2300, 0.6, 0.11, 0.15); },
+  chime(at) { tone(at, 0.75, 'sine', 523.25, 523.25, 0.09, true); tone(at + 0.1, 0.85, 'sine', 659.25, 659.25, 0.08, true); },
+};
+const play = (name, delay = 0) => { const ac = audio(); if (!ac) return; try { SFX[name](ac.currentTime + delay); } catch (e) {} };
+const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); else if (S.sound) $('#hap').click(); } catch (e) {} };
+function sndPaint() { const b = $('#snd'); b.textContent = S.sound ? '소리 켬' : '소리 끔'; b.setAttribute('aria-pressed', String(S.sound)); }
+$('#snd').addEventListener('click', () => { S.sound = !S.sound; store.set('dj.snd', S.sound); sndPaint(); if (S.sound) play('tok'); });
+
+// ───── the strike ─────
+function setup(v, hold) {
+  const c = cardRect(), plan = A.plan({ outcome: v, variant: S.variant, hold }), seed = (Math.random() * 1e9) | 0;
+  const P = { W, H, card: c, img: S.img, print: PRINT, g: (c.w / 300) * 0.95, plan, seed, still: reduced };
+  const hh = v === 'slap' ? A.handAt(plan.C + 1, P) : null;
+  P.cracks = A.makeCracks(c.w, c.h, hh ? Math.max(24, Math.min(c.w - 24, hh.x - c.x)) : c.w / 2, hh ? Math.max(24, Math.min(c.h - 24, hh.y - c.y - 8)) : c.h / 2, seed);
+  if (hh) { P.hit = A.stampPrint(mk, S.img, P, hh); P.hh = hh; if (S.variant === 3) P.glass = A.makeCracks(W, H, hh.x, hh.y, seed + 3, 11); }
+  return P;
+}
+function leave(P) {      // the card and the screen as the hand leaves them
+  const p = P.plan; S.after = P; paintCard(); card.style.visibility = '';
+  slot.style.transition = 'none';
+  slot.style.transform = p.outcome === 'slap' && p.variant === 2 ? 'translateX(-20px) rotate(-6deg)' : p.outcome === 'pet' ? 'scale(1.02)' : p.outcome === 'mine' ? '' : 'rotate(-0.92deg)';
+  if (p.outcome === 'slap' && p.variant === 3) {
+    const x = glass.getContext('2d'); x.clearRect(0, 0, W, H); x.save(); x.translate(P.hh.x, P.hh.y); x.rotate(P.hh.r); x.scale(P.hh.s, P.hh.s); x.globalAlpha = 0.8; x.drawImage(PRINT, -130, -205); x.restore(); A.drawGlassCracks(x, P.glass, 1);
+    app.style.transform = ''; app.classList.add('broken');
+  }
+  requestAnimationFrame(() => { slot.style.transition = ''; });
+}
+function showWord(v) { const [t, cls] = WORD[v]; word.textContent = t; word.className = cls + ' on'; }
+function strike(v, line) {
+  S.busy = true; S.verdict = v; S.line = line; S.step = 'strike'; app.classList.add('hush'); word.className = '';
+  const P = setup(v, Math.random()), p = P.plan, x = fx.getContext('2d'), fired = {}, t0 = performance.now();
+  card.style.visibility = 'hidden';
+  const once = (k, at, fn) => { if (!fired[k] && now >= at) { fired[k] = 1; fn(); } }; let now = 0;
+  (function tick() {
+    now = performance.now() - t0;
+    x.clearRect(0, 0, W, H); const o = A.strikeFrame(x, now, P);
+    if (!S.after || !app.classList.contains('broken')) app.style.transform = o.x || o.y || o.r ? `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) rotate(${o.r.toFixed(4)}rad)` : '';
+    once('inhale', p.rise0 + 60, () => play('inhale'));
+    if (v === 'slap') { once('whoosh', p.strike - 10, () => play('whoosh')); once('hit', p.C - 14, () => { play('slap', 0.012); buzz([70, 40, 170]); }); }
+    if (v === 'tok') once('hit', p.C - 12, () => { play('tok', 0.01); buzz(25); });
+    if (v === 'pet') { once('p1', p.C + 60, () => play('pet')); once('p2', p.C + 410, () => play('pet')); once('p3', p.C + 760, () => play('pet')); once('p4', p.C + 1110, () => { play('pet'); play('chime', 0.2); }); }
+    if (v === 'mine') { once('m1', p.C + 20, () => { play('tok'); buzz(20); }); once('m2', p.C + 360, () => play('tok')); }
+    once('word', p.word, () => showWord(v));
+    once('over', p.over, () => leave(P));
+    once('line', p.line, () => { app.classList.remove('hush'); app.style.transform = ''; word.classList.add('off'); S.busy = false; said(); });
+    if (now < p.end) requestAnimationFrame(tick); else { x.clearRect(0, 0, W, H); app.style.transform = ''; }
+  })();
+}
+
+// ───── "왜요?": what is a joke and what was counted ─────
+function sheet(build) { const s = $('#sheet'); s.textContent = ''; build(s); s.hidden = false; $('#veil').hidden = false; s.scrollTop = 0; }
+function closeSheet() { $('#sheet').hidden = true; $('#veil').hidden = true; }
+$('#veil').addEventListener('click', closeSheet);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const sheetRow = (t, on, quiet) => { const b = el('button', 'row' + (quiet ? ' quiet' : '')); b.type = 'button'; b.append(t, el('i', '', '→')); b.addEventListener('click', on); return b; };
+function proof() {
+  const K = KINDS[S.kind];
+  sheet((s) => {
+    s.append(el('h2', '', '엄마가 그렇게 말한 까닭'));
+    const dl = el('dl');
+    dl.append(el('dt', 'joke', '엄마 말'), el('dd', '', '농담이에요. 물건의 종류와 고른 대답을 보고 손과 말이 정해져요.'));
+    const dd = el('dd'); dd.append(el('b', '', '세는 중이에요. '), `“${K.ask}” 같은 물음에 AI 여섯 곳이 준 답 가운데 ${K.count}을 말한 답이 몇 편인지 세고 있어요. 세기가 끝나면 숫자와 측정한 주가 여기에 나와요. `);
+    const a = el('a', '', 'GenRank.com에서 이 분야 보기'); a.href = 'https://www.genrank.com/ko-kr/c/' + K.cat; a.target = '_blank'; a.rel = 'noopener'; dd.append(a);
+    dl.append(el('dt', 'fact', 'AI 답에서 센 것'), dd);
+    const d3 = el('dd'); d3.append(el('b', '', '찾는 중이에요. '), '나중에 드는 돈은 공공 자료나 만든 회사의 자료로 댈 수 있는 값만 적어요. 댈 수 없는 값은 쓰지 않아요.');
+    dl.append(el('dt', 'pub', '공공 자료'), d3); s.append(dl);
+    const acts = el('div', 'acts'); acts.append(sheetRow('닫기', closeSheet)); s.append(acts);
+  });
+}
+
+// ───── the picture that goes to a friend ─────
+let saver = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d; }, () => {}); } catch (e) {}
+const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+function sharePic() {
+  const P = S.after, b = 30, k = 3, cv = mk((CW + 2 * b) * k, (CH + 2 * b) * k), x = cv.getContext('2d'); x.scale(k, k); if (P) A.cardAfter(x, P, b);
+  const out = mk(1080, 1350), o = out.getContext('2d'), v = S.verdict;
+  A.drawShare(o, 1080, 1350, { card: cv, cardW: CW, cardH: CH, bleed: b, word: WORD[v][0], wordColor: v === 'slap' || v === 'pet' ? A.RED : A.INK, line: S.line, F, tag: KINDS[S.kind].name, tilt: v === 'slap' ? -0.045 : 0, foot: '엄마 말은 농담이에요 · 출처: GenRank.com', addr: '등짝 · 초안' });
+  if (P && P.plan.outcome === 'slap' && P.plan.variant === 3) { const sc = 700 / CH; o.save(); o.translate(550 + (P.hh.x - P.card.x - CW / 2) * sc, 520 + (P.hh.y - P.card.y - CH / 2) * sc); o.rotate(P.hh.r); o.scale(P.hh.s * sc, P.hh.s * sc); o.globalAlpha = 0.8; o.drawImage(PRINT, -130, -205); o.restore(); }
+  return out;
+}
+function recvLink() { const base = location.href.split('#')[0]; return base + '#r=' + [S.kind, S.mode === 'mom' ? 'm' + S.verdict : S.ans, S.li].join('.'); }
+function share() {
+  const pic = sharePic();
+  sheet((s) => {
+    s.append(el('h2', '', S.mode === 'mom' ? '친구에게 돌려보낼 그림' : '친구에게 보낼 그림'));
+    pic.className = 'pic'; s.append(pic);
+    const note = el('p', '', S.own ? '내가 넣은 캡처가 그대로 들어가요. 이름이나 주소가 보이면 처음으로 돌아가 보일 부분을 다시 맞춰 주세요.' : '보기로 그린 캡처예요. 받은 친구가 링크를 열면 같은 손에 바로 맞아요.'); s.append(note);
+    const msg = el('p'); msg.hidden = true; s.append(msg); const tell = (t) => { msg.textContent = t; msg.hidden = false; };
+    const acts = el('div', 'acts');
+    acts.append(sheetRow('그림 보내기', async () => {
+      const blob = await new Promise((ok) => pic.toBlob(ok, 'image/png')), file = new File([blob], 'deungjjak.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: S.line });
+        else if (saver) await saver.save({ filename: 'deungjjak.png', data: blob });
+        else if (!framed) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'deungjjak.png'; a.click(); tell('그림을 저장했어요. 채팅방에 올려 주세요.'); }
+        else tell('여기서는 바로 보낼 수 없어요. 그림을 길게 눌러 저장해 주세요.');
+      } catch (e) { if (!e || (e.name !== 'AbortError' && e.code !== 'declined')) tell('보내지 못했어요. 그림을 길게 눌러 저장해 주세요.'); }
+    }));
+    acts.append(sheetRow('친구가 받을 화면 보기', () => { closeSheet(); receive(S.kind, S.mode === 'mom' ? 'm' + S.verdict : S.ans, S.li); }));
+    if (!framed && navigator.clipboard) acts.append(sheetRow('링크 복사', async () => { try { await navigator.clipboard.writeText(recvLink()); tell('링크를 복사했어요.'); } catch (e) { tell('복사하지 못했어요.'); } }));
+    acts.append(sheetRow('닫기', closeSheet, true)); s.append(acts);
+  });
+}
+// a friend opens the link: the same hand is waiting
+function receive(k, a, li) {
+  if (!KINDS[k]) return idle();
+  reset(); S.mode = 'recv'; S.own = null; S.kind = k; buildImg(); paintCard(); S.step = 'recv';
+  let v, line; const K = KINDS[k];
+  if (String(a)[0] === 'm') { v = String(a).slice(1); if (!WORD[v]) v = 'tok'; const ls = linesOf(k, v); line = ls[+li % Math.max(1, ls.length)] || FALLBACK[v]; }
+  else { const ans = K.a[+a] || K.a[0]; v = ans.v; line = ans.l[+li % ans.l.length]; }
+  say('잠깐 이리 와 봐.', '', `친구가 엄마를 불렀어요. ${K.name} 사려던 걸 들켰대요.`);
+  rows([{ t: '…네', on: () => strike(v, line) }]);
+}
+
+// ───── 초안 조작: things to try while this is a draft ─────
+$('#draft').addEventListener('click', () => sheet((s) => {
+  s.append(el('h2', '', '초안에서 바꿔 볼 것'));
+  const seg = (title, opts, cur, on) => { s.append(el('h3', '', title)); const box = el('div', 'seg'); for (const [val, t] of opts) { const b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(val === cur())); b.addEventListener('click', () => { on(val); box.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); }); box.append(b); } s.append(box); };
+  seg('때리는 맛', [[1, '위에서 내리치기'], [2, '옆에서 후려치기'], [3, '화면째 깨기']], () => S.variant, (v) => { S.variant = v; store.set('dj.v', v); });
+  seg('엄마 손', [[null, '엄마 마음대로'], ['slap', '찰싹'], ['tok', '톡'], ['pet', '쓰담'], ['mine', '엄마 것도']], () => S.force, (v) => { S.force = v; });
+  const acts = el('div', 'acts');
+  acts.append(sheetRow('사흘 뒤로 넘겨 보기', () => { const all = waits(); if (!all.some((w) => !w.done)) all.push({ k: S.kind, t: Date.now(), p: 129000 }); store.set('dj.wait', all.map((w) => (w.done ? w : { ...w, t: w.t - 3 * 864e5 }))); closeSheet(); idle(); }));
+  acts.append(sheetRow('친구가 받은 화면 보기', () => { closeSheet(); receive('treadmill', 0, 0); }));
+  acts.append(sheetRow('적어 둔 것 모두 지우기', () => { store.set('dj.wait', []); store.set('dj.saved', { n: 0, won: 0 }); closeSheet(); idle(); }, true));
+  acts.append(sheetRow('닫기', closeSheet, true)); s.append(acts);
+}));
+
+// ───── start ─────
+function start() {
+  PRINT = A.makePrint(mk); sndPaint(); layout();
+  const m = /[#&]r=([a-z]+)\.([a-z0-9]+)\.(\d+)/.exec(location.hash || '');
+  if (m) receive(m[1], m[2], m[3]); else idle();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!S.busy && !S.after) { buildImg(); paintCard(); } });
+}
+let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!S.busy) { layout(); } }, 120); });
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start();
+// for the checks: draw one moment of a strike without running it
+window.DJ = { S, KINDS, idle, ask, answer, receive, share, proof, strike, momHand, snd: () => (AC ? AC.state : 'none'),
+  still(v, variant, at) { S.variant = variant || 1; const P = setup(v, 0.5), p = P.plan, t = typeof at === 'string' ? p[at.split('+')[0]] + (+at.split('+')[1] || 0) : at; app.classList.add('hush'); card.style.visibility = 'hidden'; const x = fx.getContext('2d'); x.clearRect(0, 0, W, H); const o = A.strikeFrame(x, t, P); app.style.transform = `translate(${o.x}px,${o.y}px) rotate(${o.r}rad)`; if (t >= p.word && t < p.line) showWord(v); return { t, plan: p }; },
+  clear() { fx.getContext('2d').clearRect(0, 0, W, H); app.classList.remove('hush'); app.style.transform = ''; card.style.visibility = ''; word.className = ''; } };
+</script>
+</body>
+</html>

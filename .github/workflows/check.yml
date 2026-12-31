@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/). probe: read what the GenRank API returns (scripts/dev/probe-plan.json). hm: counts and short quotes for 「호명」 (scripts/hm/pull.mjs). hmshots: pictures of the 「호명」 scene (hm/)."
+        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/). probe: read what the GenRank API returns (scripts/dev/probe-plan.json). hm: counts and short quotes for 「호명」 (scripts/hm/pull.mjs). hmshots: pictures of the 「호명」 scene (hm/). djshots: pictures of the 「등짝」 draft (dj/)."
         default: check
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browsers:
-    if: inputs.what != 'video' && inputs.what != 'scene' && inputs.what != 'probe' && inputs.what != 'hm' && inputs.what != 'hmshots'
+    if: inputs.what != 'video' && inputs.what != 'scene' && inputs.what != 'probe' && inputs.what != 'hm' && inputs.what != 'hmshots' && inputs.what != 'djshots'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -216,3 +216,34 @@ jobs:
           git add -A
           git commit -q -m "pictures of the scene from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hm-shots
+
+  # 「등짝」 초안: the page in dj/ in real browsers. No secret, nothing read from GenRank. Pictures go to the branch `dj-shots`.
+  djshots:
+    if: inputs.what == 'djshots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the real browsers
+        run: |
+          npm init -y >/dev/null
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium webkit
+      - name: Walk through the draft and take the pictures
+        run: node test/dj-shots.mjs out/dj-shots
+      - name: Keep the pictures on the branch `dj-shots`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/dj-shots/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
+          cd out/dj-shots
+          git init -q -b dj-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures of the draft from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dj-shots
