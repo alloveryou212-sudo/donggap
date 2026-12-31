@@ -1,0 +1,448 @@
+{
+ "when": "2026-12-31T11:05:11.876Z",
+ "checks": [
+  {
+   "name": "iphone idle: smallest type",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名"
+  },
+  {
+   "name": "iphone idle: touch targets 44px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone idle: no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "iphone fonts drawn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone 방탄소년단: number",
+   "ok": true,
+   "detail": "57"
+  },
+  {
+   "name": "iphone 방탄소년단: lights",
+   "ok": true,
+   "detail": "57"
+  },
+  {
+   "name": "iphone buttons inside the first screen",
+   "ok": true,
+   "detail": "644 of 664"
+  },
+  {
+   "name": "iphone result: smallest type",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名"
+  },
+  {
+   "name": "iphone result: touch targets 44px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone result: no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "iphone tapping a light opens its answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone board by button: dots lit",
+   "ok": true,
+   "detail": "38753"
+  },
+  {
+   "name": "iphone on its side: board opens by itself",
+   "ok": true,
+   "detail": "{\"open\":true,\"auto\":true}"
+  },
+  {
+   "name": "iphone on its side: dots lit",
+   "ok": true,
+   "detail": "21961"
+  },
+  {
+   "name": "iphone upright again: board closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone card ko-bts",
+   "ok": true,
+   "detail": "532 KB"
+  },
+  {
+   "name": "iphone en-bts: number",
+   "ok": true,
+   "detail": "38"
+  },
+  {
+   "name": "iphone en-bts: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "iphone card en-bts",
+   "ok": true,
+   "detail": "502 KB"
+  },
+  {
+   "name": "iphone ja-bts: number",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "iphone ja-bts: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. ホミョン |  | 0"
+  },
+  {
+   "name": "iphone card ja-bts",
+   "ok": true,
+   "detail": "340 KB"
+  },
+  {
+   "name": "iphone ko-trot: number",
+   "ok": true,
+   "detail": "45"
+  },
+  {
+   "name": "iphone ko-trot: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "iphone card ko-trot",
+   "ok": true,
+   "detail": "490 KB"
+  },
+  {
+   "name": "iphone ko-band: number",
+   "ok": true,
+   "detail": "11"
+  },
+  {
+   "name": "iphone ko-band: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "iphone card ko-band",
+   "ok": true,
+   "detail": "310 KB"
+  },
+  {
+   "name": "iphone ko-few: number",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "iphone ko-few: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "iphone en-member: number",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "iphone en-member: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "iphone card en-member",
+   "ok": true,
+   "detail": "318 KB"
+  },
+  {
+   "name": "iphone ko-zero: number",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "iphone ko-zero: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "iphone card ko-zero",
+   "ok": true,
+   "detail": "179 KB"
+  },
+  {
+   "name": "iphone zero: one light of my own",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone card ko-zero-own",
+   "ok": true,
+   "detail": "190 KB"
+  },
+  {
+   "name": "iphone idle en: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "iphone idle ja: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. ホミョン |  | 0"
+  },
+  {
+   "name": "iphone no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone every file loads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android idle: smallest type",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名"
+  },
+  {
+   "name": "android idle: touch targets 44px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android idle: no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "android fonts drawn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android 방탄소년단: number",
+   "ok": true,
+   "detail": "57"
+  },
+  {
+   "name": "android 방탄소년단: lights",
+   "ok": true,
+   "detail": "57"
+  },
+  {
+   "name": "android buttons inside the first screen",
+   "ok": true,
+   "detail": "819 of 839"
+  },
+  {
+   "name": "android result: smallest type",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名"
+  },
+  {
+   "name": "android result: touch targets 44px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android result: no sideways scroll",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "android tapping a light opens its answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android board by button: dots lit",
+   "ok": true,
+   "detail": "44337"
+  },
+  {
+   "name": "android on its side: board opens by itself",
+   "ok": true,
+   "detail": "{\"open\":true,\"auto\":true}"
+  },
+  {
+   "name": "android on its side: dots lit",
+   "ok": true,
+   "detail": "34097"
+  },
+  {
+   "name": "android upright again: board closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android card ko-bts",
+   "ok": true,
+   "detail": "747 KB"
+  },
+  {
+   "name": "android en-bts: number",
+   "ok": true,
+   "detail": "38"
+  },
+  {
+   "name": "android en-bts: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "android ja-bts: number",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "android ja-bts: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. ホミョン |  | 0"
+  },
+  {
+   "name": "android ko-trot: number",
+   "ok": true,
+   "detail": "45"
+  },
+  {
+   "name": "android ko-trot: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "android ko-band: number",
+   "ok": true,
+   "detail": "11"
+  },
+  {
+   "name": "android ko-band: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "android ko-few: number",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "android ko-few: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "android en-member: number",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "android en-member: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "android ko-zero: number",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "android ko-zero: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. 呼名 |  | 0"
+  },
+  {
+   "name": "android zero: one light of my own",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android idle en: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. roll call |  | 0"
+  },
+  {
+   "name": "android idle ja: type, targets, width",
+   "ok": true,
+   "detail": "13px SMALL#brs. ホミョン |  | 0"
+  },
+  {
+   "name": "android no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android every file loads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao-ios: number",
+   "ok": true,
+   "detail": "57 after 4371 ms"
+  },
+  {
+   "name": "kakao-ios: board opens by button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao-ios: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: number",
+   "ok": true,
+   "detail": "57 after 103 ms"
+  },
+  {
+   "name": "still: board opens by button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: with motion reduced the number comes at once",
+   "ok": true,
+   "detail": "103 ms"
+  },
+  {
+   "name": "desktop: number",
+   "ok": true,
+   "detail": "57 after 4366 ms"
+  },
+  {
+   "name": "desktop: board opens by button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: no script errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notes": [
+  "iphone: audio after a tap = running",
+  "iphone: can share a file = false, navigator.share = undefined, vibrate = undefined",
+  "android: audio after a tap = running",
+  "android: can share a file = false, navigator.share = undefined, vibrate = function"
+ ],
+ "passed": 87,
+ "total": 87
+}
