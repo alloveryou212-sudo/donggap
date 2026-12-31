@@ -2,65 +2,155 @@
  "floor": 150,
  "calls": [
   {
-   "name": "regions-ja",
-   "path": "/regions",
-   "params": {
-    "language": "ja"
-   }
-  },
-  {
-   "name": "regions-en",
-   "path": "/regions",
-   "params": {
-    "language": "en"
-   }
-  },
-  {
-   "name": "q-people-ent-ko",
-   "path": "/categories/people-entertainment/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "q-people-creators-ko",
-   "path": "/categories/people-creators/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "q-people-sports-ko",
-   "path": "/categories/people-sports/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "q-orgs-sports-ko",
-   "path": "/categories/orgs-sports/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "q-esports-ko",
-   "path": "/categories/content-gaming-esports/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "q-dining-ja",
+   "name": "q-dining-jp-osaka-namba",
    "path": "/categories/places-dining/questions",
    "params": {
     "language": "ja",
-    "limit": "200"
+    "limit": "200",
+    "region_id": "jp-osaka-namba"
+   }
+  },
+  {
+   "name": "r-dining-jp-osaka-namba",
+   "path": "/questions/results",
+   "from": "q-dining-jp-osaka-namba",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-osaka-namba"
+   }
+  },
+  {
+   "name": "q-cafes-jp-osaka-namba",
+   "path": "/categories/places-cafes/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-osaka-namba"
+   }
+  },
+  {
+   "name": "r-cafes-jp-osaka-namba",
+   "path": "/questions/results",
+   "from": "q-cafes-jp-osaka-namba",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-osaka-namba"
+   }
+  },
+  {
+   "name": "q-dining-jp-fukuoka-hakata",
+   "path": "/categories/places-dining/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-fukuoka-hakata"
+   }
+  },
+  {
+   "name": "r-dining-jp-fukuoka-hakata",
+   "path": "/questions/results",
+   "from": "q-dining-jp-fukuoka-hakata",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-fukuoka-hakata"
+   }
+  },
+  {
+   "name": "q-cafes-jp-fukuoka-hakata",
+   "path": "/categories/places-cafes/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-fukuoka-hakata"
+   }
+  },
+  {
+   "name": "r-cafes-jp-fukuoka-hakata",
+   "path": "/questions/results",
+   "from": "q-cafes-jp-fukuoka-hakata",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-fukuoka-hakata"
+   }
+  },
+  {
+   "name": "q-dining-jp-tokyo-shinjuku",
+   "path": "/categories/places-dining/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-tokyo-shinjuku"
+   }
+  },
+  {
+   "name": "r-dining-jp-tokyo-shinjuku",
+   "path": "/questions/results",
+   "from": "q-dining-jp-tokyo-shinjuku",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-tokyo-shinjuku"
+   }
+  },
+  {
+   "name": "q-cafes-jp-tokyo-shinjuku",
+   "path": "/categories/places-cafes/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-tokyo-shinjuku"
+   }
+  },
+  {
+   "name": "r-cafes-jp-tokyo-shinjuku",
+   "path": "/questions/results",
+   "from": "q-cafes-jp-tokyo-shinjuku",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-tokyo-shinjuku"
+   }
+  },
+  {
+   "name": "q-dining-jp-kyoto-shijo-kawaramachi",
+   "path": "/categories/places-dining/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-kyoto-shijo-kawaramachi"
+   }
+  },
+  {
+   "name": "r-dining-jp-kyoto-shijo-kawaramachi",
+   "path": "/questions/results",
+   "from": "q-dining-jp-kyoto-shijo-kawaramachi",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-kyoto-shijo-kawaramachi"
+   }
+  },
+  {
+   "name": "q-cafes-jp-kyoto-shijo-kawaramachi",
+   "path": "/categories/places-cafes/questions",
+   "params": {
+    "language": "ja",
+    "limit": "200",
+    "region_id": "jp-kyoto-shijo-kawaramachi"
+   }
+  },
+  {
+   "name": "r-cafes-jp-kyoto-shijo-kawaramachi",
+   "path": "/questions/results",
+   "from": "q-cafes-jp-kyoto-shijo-kawaramachi",
+   "take": 4,
+   "params": {
+    "language": "ja",
+    "region_id": "jp-kyoto-shijo-kawaramachi"
    }
   }
  ]
