@@ -91,8 +91,8 @@ async function run(label, engine, device, extra = {}) {
     await shot(`${n}-result-${name}`); await shot(`${n}-result-${name}-full`, { fullPage: true, scale: 'css' }); n++;
     const qq = await quality(page); check(`${label} ${name}: type, targets, width`, qq.minFont >= 12 && qq.small.length === 0 && qq.overflow <= 0, `${qq.minFont}px ${qq.minEl} | ${qq.small.join(', ')} | ${qq.overflow}`);
     if (label === 'iphone' && name !== 'ko-few') await saveCard(name);
-    if (name === 'ko-zero') { await page.locator('#own').tap(); await sleep(700); check(`${label} zero: one light of my own`, await page.evaluate(() => window.HMTEST.hall.on.length === 1), ''); await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300); await shot(`${n}-zero-own-light`); n++;
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await page.locator('#ownled').tap(); await sleep(400); await page.locator('#lown').fill('오늘도 고마워'); await sleep(1500); await shot(`${n}-zero-own-cheer`); n++; await page.evaluate(() => window.HMTEST.ledClose()); }
+    if (name === 'ko-zero') { await page.locator('#bled').tap(); await sleep(900); check(`${label} zero: one light of my own`, await page.evaluate(() => window.HMTEST.hall.on.length === 1), ''); await shot(`${n}-zero-own-light`); n++;
+      await page.locator('#bled').tap(); await sleep(500); await page.locator('#lown').fill('오늘도 고마워'); await sleep(1600); await shot(`${n}-zero-own-cheer`); n++; await page.evaluate(() => window.HMTEST.ledClose()); if (label === 'iphone') await saveCard('ko-zero-own'); }
   }
   // 8. the three first screens
   for (const ui of ['en', 'ja']) { await open('u=' + ui); await sleep(600); await shot(`${n}-idle-${ui}`); n++; const qq = await quality(page); check(`${label} idle ${ui}: type, targets, width`, qq.minFont >= 12 && qq.small.length === 0 && qq.overflow <= 0, `${qq.minFont}px ${qq.minEl} | ${qq.small.join(', ')} | ${qq.overflow}`); }

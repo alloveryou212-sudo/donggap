@@ -71,6 +71,7 @@ h1{margin:0;font-size:clamp(32px,9.6vw,46px);line-height:1.14;font-weight:900;le
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{min-height:56px;padding:0 12px;border-radius:6px;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .btn.pri{background:var(--amber);color:#120c00}
+a.btn{text-decoration:none}
 .btn.sec{border:1.5px solid var(--ink);background:rgba(7,7,7,.6)}
 .hint{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--dim);text-align:center}
 #flash{position:fixed;inset:0;background:#fff3dc;opacity:0;pointer-events:none;z-index:40}
@@ -103,7 +104,7 @@ footer p{margin:0 0 6px}
 #sheet h3{margin:0 0 8px;font-size:13px;color:var(--amber);font-weight:700}
 #sheet p{margin:0 0 10px;font-size:16px}
 #sheet .big{font-size:20px;font-weight:700;line-height:1.42}
-#sheet img{display:block;width:100%;max-width:340px;margin:0 auto 14px;border:1px solid #3a352d}
+#sheet img{display:block;width:auto;max-width:100%;max-height:46svh;margin:0 auto 10px;border:1px solid #3a352d}
 #sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #sheet .row .btn{font-size:16px}
 #sheet .x{display:block;width:100%;min-height:48px;margin-top:8px;font-size:15px;color:var(--dim);font-weight:700}
@@ -113,7 +114,7 @@ footer p{margin:0 0 6px}
 #ledc{display:block}
 #ledcap{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;font-size:12px;color:#8d867a;white-space:nowrap}
 #ledcap span:first-child{overflow:hidden;text-overflow:ellipsis}
-#ledctl{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:8px 12px;background:linear-gradient(#000,#000 70%,transparent);transition:opacity .25s}
+#ledctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#000;transition:opacity .25s}
 #ledctl.off{opacity:0;pointer-events:none}
 #ledctl button{min-height:44px;min-width:44px;padding:0 12px;font-size:14px;font-weight:700;color:var(--ink);border:1px solid #4a443a;border-radius:6px;background:#0b0a08}
 #ledctl input{flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;background:#0b0a08;border:1px solid #4a443a;border-radius:6px;outline:none}
@@ -125,7 +126,7 @@ body.ledon{overflow:hidden}
 </head>
 <body class="idle">
 <header class="top">
-  <div class="brand">호명 <small>呼名</small></div>
+  <div class="brand">호명 <small id="brs">呼名</small></div>
   <div class="tools">
     <button type="button" data-ui="ko" aria-pressed="true">한국어</button>
     <button type="button" data-ui="en" aria-pressed="false">English</button>
@@ -207,7 +208,8 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const day = (ui, iso) => { const [y, m, d] = iso.split('-').map(Number); return ui === 'ko' ? `${y}년 ${m}월 ${d}일` : ui === 'ja' ? `${y}年${m}月${d}日` : `${MON[m - 1]} ${d}, ${y}`; };
 const T = {
   ko: {
-    title: '호명 呼名 · 이번 주 AI는 내 가수 이름을 몇 번 불렀을까',
+    title: '호명 呼名 · 이번 주 AI는 내 가수 이름을 몇 번 불렀을까', brs: '呼名',
+    next: '주마다 새로 물어요. 다음 주에 다시 호명하면 지난번과 달라진 횟수를 알려 드려요.',
     kicker: (L) => `AI ${L.models.length}곳 · 음악 질문 ${L.nq}개`,
     h1: '내 가수 이름,\n몇 번 불렸을까요',
     lede: '이름을 넣으면, 그 이름을 부른 답마다 객석에 불이 켜져요.',
@@ -231,7 +233,7 @@ const T = {
     qsH: '불린 질문', all: (n) => `${['', '한 곳', '두 곳', '세 곳', '네 곳', '다섯 곳', '여섯 곳', '일곱 곳'][n] || n + '곳'} 모두 불렀어요`, some: (a) => `${a.join(', ')}가 불렀어요`,
     srcH: 'AI가 음악 질문에 답하며 근거로 든 곳', srcItem: (d, n) => `${d} ${n}번`, srcNote: '이 이름만이 아니라, 이번에 읽은 음악 질문 전체에서 센 횟수예요. 여기에 쌓인 글을 AI가 읽어요.',
     zeroH: '그래도 할 수 있는 일', zeroP: (L) => `GenRank가 이번에 물은 음악 질문은 ${L.nq}개예요. 질문에 걸리지 않았을 뿐일 수 있어요.`,
-    own: '내 불 하나 켜기', owned: '불 하나가 켜졌어요. 이 불은 내가 켠 거예요.', ownled: '전광판에 응원 문구 올리기',
+    own: '내 불 하나 켜기', owned: '불 하나가 켜졌어요. 이 불은 내가 켠 거예요.', ownled: '응원 문구 올리기', hint0: 'AI가 아직 안 불렀을 뿐이에요. 내가 먼저 부를 수 있어요.', seeq: 'GenRank에서 음악 질문 보기',
     f1: 'AI가 답에서 이름을 부른 횟수예요. 인기나 실력의 순위가 아니에요.',
     f2: '팬이 만든 비공식 화면이에요. 가수와 소속사와는 관계가 없어요.',
     f3: (a) => `자료: GenRank.com API. 측정 주는 ${a.map(([l, w]) => `${l} 물은 답 ${w}`).join(', ')}이에요. 출처: <a href="${BASE.ko}" rel="noopener">GenRank.com</a>`,
@@ -244,11 +246,12 @@ const T = {
     none: '자료에 없는 이름이에요. 그래도 호명해 볼 수 있어요.',
   },
   en: {
-    title: 'HOMYEONG 呼名 · How many times did AI call their name?',
+    title: 'HOMYEONG 呼名 · How many times did AI call their name?', brs: 'roll call',
+    next: 'The questions are asked again every week. Call the name again next week and you will see how the count changed.',
     kicker: (L) => `${L.models.length} AI services · ${L.nq} music questions`,
     h1: 'How many times\ndid AI call\ntheir name?',
     lede: 'Type a name. A light comes on in the crowd for every answer that called it.',
-    ph: 'Artist name', go: 'Roll call', tryl: 'Try', whofor: 'For anyone with a favorite artist, on the Sunday night you check the charts.',
+    ph: 'Artist name', go: 'Call', tryl: 'Try', whofor: 'For anyone with a favorite artist, on the Sunday night you check the charts.',
     snd: (on) => (on ? 'Sound on' : 'Sound off'), unit: (n) => (n === 1 ? 'time' : 'times'),
     asked: { ko: 'in Korean', en: 'in English', ja: 'in Japanese' },
     line: (fresh) => (fresh ? 'That is how many AI answers called this name this week.' : 'That is how many AI answers called this name in the latest measurement.'),
@@ -268,7 +271,7 @@ const T = {
     qsH: 'Questions that called', all: (n) => `All ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][n] || n} called`, some: (a) => `Called by ${a.join(', ')}`,
     srcH: 'What AI cited while answering music questions', srcItem: (d, n) => `${d} ${n}`, srcNote: 'Counted across all the music questions read this time, not this name alone. This is where AI reads.',
     zeroH: 'What you can still do', zeroP: (L) => `GenRank asked ${L.nq} music questions this time. The name may simply not have come up.`,
-    own: 'Light one for me', owned: 'One light is on. That one is yours.', ownled: 'Put a cheer on the board',
+    own: 'Light one for me', owned: 'One light is on. That one is yours.', ownled: 'Put up a cheer', hint0: 'AI has not called this name yet. You can call it first.', seeq: 'See the music questions on GenRank',
     f1: 'This counts how often AI called a name in its answers. It is not a ranking of popularity or skill.',
     f2: 'An unofficial page made by a fan. Not affiliated with any artist or agency.',
     f3: (a) => `Data: GenRank.com API. Weeks measured: ${a.map(([l, w]) => `asked ${l}, ${w}`).join('; ')}. Source: <a href="${BASE.en}" rel="noopener">GenRank.com</a>`,
@@ -281,7 +284,8 @@ const T = {
     none: 'That name is not in the data. You can still call it.',
   },
   ja: {
-    title: '呼名 ホミョン · 今週、AIは推しの名前を何回呼んだ？',
+    title: '呼名 ホミョン · 今週、AIは推しの名前を何回呼んだ？', brs: 'ホミョン',
+    next: '質問は毎週あらためて聞かれます。来週また呼名すると、前回から回数がどう変わったかが分かります。',
     kicker: (L) => `AI ${L.models.length}つ · 音楽の質問 ${L.nq}問`,
     h1: '推しの名前、\nAIは何回\n呼んだ？',
     lede: '名前を入れると、その名前を呼んだ回答の数だけ客席に灯りがともります。',
@@ -305,7 +309,7 @@ const T = {
     qsH: '呼ばれた質問', all: (n) => `${n}つすべてが呼びました`, some: (a) => `${a.join('、')}が呼びました`,
     srcH: 'AIが音楽の質問に答えるとき根拠にした場所', srcItem: (d, n) => `${d} ${n}回`, srcNote: 'この名前だけでなく、今回読んだ音楽の質問すべてで数えた回数です。AIはここを読んでいます。',
     zeroH: 'それでもできること', zeroP: (L) => `GenRankが今回聞いた音楽の質問は${L.nq}問です。質問に当たらなかっただけかもしれません。`,
-    own: '自分の灯りをひとつ', owned: '灯りがひとつともりました。これはあなたの灯りです。', ownled: '掲示板に応援の言葉を流す',
+    own: '自分の灯りをひとつ', owned: '灯りがひとつともりました。これはあなたの灯りです。', ownled: '応援の言葉を流す', hint0: 'AIがまだ呼んでいないだけです。先に自分で呼べます。', seeq: 'GenRankで音楽の質問を見る',
     f1: 'AIが回答で名前を呼んだ回数です。人気や実力の順位ではありません。',
     f2: 'ファンが作った非公式の画面です。アーティストや所属事務所とは関係ありません。',
     f3: (a) => `データ: GenRank.com API。測定週は、${a.map(([l, w]) => `${l}聞いた回答が${w}`).join('、')}。出典: <a href="${BASE.ja}" rel="noopener">GenRank.com</a>`,
@@ -407,6 +411,7 @@ function remember() { const w = S.who; const prev = store.get('hm.last'); S.prev
 
 /* ---------- what follows the number ---------- */
 function quotesFor(who, l) { return who && who.fk && HM.F[who.fk].q[l] ? HM.F[who.fk].q[l] : []; }
+function actsPaint() { const t = T[S.ui], zero = S.who && S.n === 0; $('#bled').textContent = zero ? (S.own ? t.ownled : t.own) : t.bled; $('#bcard').textContent = t.bcard; $('#hint').textContent = zero ? (S.own ? t.owned : t.hint0) : t.hint; }
 function head() {
   const who = S.who, ui = S.ui, t = T[ui], dl = S.dl, L = HM.L[dl], N = S.n, ent = who.idx[dl] >= 0 ? L.e[who.idx[dl]] : null, w = weeksText(ui, dl);
   $('#rline').textContent = N ? t.line(L.fresh) : t.line0(L.fresh);
@@ -414,14 +419,14 @@ function head() {
 }
 function fill() {
   const who = S.who, ui = S.ui, t = T[ui], dl = S.dl, L = HM.L[dl], N = S.n, M = L.models.length, ent = who.idx[dl] >= 0 ? L.e[who.idx[dl]] : null;
-  head(); $('#more').hidden = false; $('#againl').textContent = t.again;
+  head(); actsPaint(); $('#more').hidden = false; $('#againl').textContent = t.again;
   // other languages
   const others = LANGS.filter((l) => l !== dl).map((l) => { const n = countIn(who, l); return `<p>${esc(n ? t.whereHas(t.asked[l], n) : t.whereNo(t.asked[l]))}${n ? ` <button type="button" class="txtbtn" data-dl="${l}">${esc(t.whereGo)}</button>` : ''}</p>`; }).join('');
   $('#where').innerHTML = `<h2>${esc(t.whereH)}</h2>${others}<p class="note">${esc(t.whereNote)}</p>`;
   // who called
   let who2 = '';
   if (N) { const by = new Array(M).fill(0); for (let i = 1; i < ent[2].length; i += 2) by[ent[2][i]]++; const order = by.map((n, m) => [n, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]);
-    who2 = `<h2>${esc(t.whoH)}</h2><p>${order.map(([n, m]) => esc(t.whoItem(L.models[m], n))).join(' · ')}${order.length < M ? `</p><p class="note">${esc(t.whoRest)}` : ''}</p>${ent[4] ? `<p class="note">${esc(t.w4(ent[3], ent[4]))}</p>` : ''}${S.prev ? `<p class="note">${esc(t.last(day(ui, S.prev.wl), S.prev.n))}</p>` : ''}`; }
+    who2 = `<h2>${esc(t.whoH)}</h2><p>${order.map(([n, m]) => esc(t.whoItem(L.models[m], n))).join(' · ')}${order.length < M ? `</p><p class="note">${esc(t.whoRest)}` : ''}</p>${ent[4] ? `<p class="note">${esc(t.w4(ent[3], ent[4]))}</p>` : ''}${S.prev ? `<p class="note">${esc(t.last(day(ui, S.prev.wl), S.prev.n))}</p>` : `<p class="note">${esc(t.next)}</p>`}`; }
   $('#who').innerHTML = who2;
   // what was written
   const qs = quotesFor(who, dl); let said = '';
@@ -432,21 +437,21 @@ function fill() {
   let ql = '';
   if (N) { const byq = new Map(); for (let i = 0; i < ent[2].length; i += 2) { const a = byq.get(ent[2][i]) || []; a.push(ent[2][i + 1]); byq.set(ent[2][i], a); }
     ql = `<h2>${esc(t.qsH)}</h2><ul class="ql">` + [...byq.entries()].sort((a, b) => b[1].length - a[1].length).map(([q, ms]) => `<li><a href="${BASE[dl]}/q/${encodeURIComponent(L.q[q][0])}" rel="noopener" lang="${dl}">${esc(L.q[q][1])}</a><span>${esc(ms.length === M ? t.all(M) : t.some(ms.sort((a, b) => a - b).map((m) => L.models[m])))}</span></li>`).join('') + '</ul>'; }
-  else ql = `<h2>${esc(t.zeroH)}</h2><p>${esc(t.zeroP(L))}</p><p><button type="button" class="txtbtn" id="own">${esc(t.own)}</button></p><p><button type="button" class="txtbtn" id="ownled">${esc(t.ownled)}</button></p>`;
+  else ql = `<h2>${esc(t.zeroH)}</h2><p>${esc(t.zeroP(L))}</p><p><a class="txtbtn" href="${BASE[dl]}/c/content-music" rel="noopener">${esc(t.seeq)}</a></p>`;
   $('#qs').innerHTML = ql;
   $('#src').innerHTML = `<h2>${esc(t.srcH)}</h2><p>${L.cites.map((c) => esc(t.srcItem(c[0], c[1]))).join(' · ')}</p><p class="note">${esc(t.srcNote)}</p>`;
 }
 
 /* ---------- words on the page ---------- */
 function paint() {
-  const ui = S.ui, t = T[ui], L = HM.L[S.dl]; document.documentElement.lang = ui; document.title = t.title;
+  const ui = S.ui, t = T[ui], L = HM.L[S.dl]; document.documentElement.lang = ui; document.title = t.title; $('#brs').textContent = t.brs;
   document.querySelectorAll('[data-ui]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ui === ui)));
   $('#snd').textContent = t.snd(S.sound); $('#snd').setAttribute('aria-pressed', String(S.sound));
   $('#kicker').textContent = t.kicker(L); $('#h1').textContent = t.h1; $('#lede').textContent = t.lede; $('#name').placeholder = t.ph; $('#name').setAttribute('aria-label', t.ph); $('#go').textContent = t.go; $('#whofor').textContent = t.whofor;
   const last = store.get('hm.last'); const keys = TRY[ui].slice(); let chips = `<span>${esc(t.tryl)}</span>`;
   if (last && last.typed && !ALIAS.has(last.k)) chips += `<button type="button" class="chip" data-n="${esc(last.typed)}">${esc(last.typed)}</button>`;
   chips += keys.map((k) => `<button type="button" class="chip" data-n="${esc(HM.F[k].s[ui] || HM.F[k].s.en)}">${esc(HM.F[k].s[ui] || HM.F[k].s.en)}</button>`).join(''); $('#chips').innerHTML = chips;
-  $('#bled').textContent = t.bled; $('#bcard').textContent = t.bcard; $('#hint').textContent = t.hint;
+  actsPaint();
   $('#f1').textContent = t.f1; $('#f2').textContent = t.f2; $('#f3').innerHTML = t.f3(LANGS.map((l) => [t.asked[l], weeksText(ui, l)]));
   $('#lprev').textContent = t.lprev; $('#lnext').textContent = t.lnext; $('#lx').textContent = t.lx; $('#lown').placeholder = t.lown; ledColBtn();
   if (S.who) { $('#rname').textContent = showName(S.who, ui, S.dl); $('#unit').textContent = t.unit(S.n); fill(); }
@@ -491,15 +496,17 @@ function ledFit() {
 const ledFam = () => getComputedStyle(document.body).fontFamily;
 // text drawn small, then every pixel becomes one lamp
 function ledBits(text, px, weight, width, numFirst) {
-  const rows = led.rows, c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return null;
-  const font = `${weight} ${Math.round(px)}px ${numFirst ? '"HM Num", ' : ''}${ledFam()}`; x.font = font; const tw = Math.ceil(x.measureText(text).width), w = width || tw + 2; c.width = w; c.height = rows;
-  x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, width ? Math.round((w - tw) / 2) : 1, rows / 2 + px * 0.04);
-  const d = x.getImageData(0, 0, w, rows).data, bits = new Uint8Array(w * rows); for (let i = 0; i < bits.length; i++) bits[i] = d[i * 4 + 3] > 100 ? 1 : 0; return { bits, w };
+  const rows = led.rows, H = rows * 2, c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return null;
+  const font = `${weight} ${Math.round(px)}px ${numFirst ? '"HM Num", ' : ''}${ledFam()}`; x.font = font; const tw = Math.ceil(x.measureText(text).width), w = width || tw + 2; c.width = w; c.height = H;
+  x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, width ? Math.round((w - tw) / 2) : 1, rows);
+  const d = x.getImageData(0, 0, w, H).data; let top = H, bot = -1; for (let r = 0; r < H; r++) { let on = false; for (let i = r * w * 4 + 3, e = (r + 1) * w * 4; i < e; i += 4) if (d[i] > 100) { on = true; break; } if (on) { if (r < top) top = r; bot = r; } }
+  const from = bot < 0 ? Math.floor(rows / 2) : Math.max(0, Math.min(H - rows, Math.round((top + bot + 1) / 2 - rows / 2))), bits = new Uint8Array(w * rows);
+  for (let r = 0; r < rows; r++) for (let q = 0; q < w; q++) bits[r * w + q] = d[((r + from) * w + q) * 4 + 3] > 100 ? 1 : 0; return { bits, w };
 }
 function ledMeasure(text, px, weight, numFirst) { const x = document.createElement('canvas').getContext('2d'); if (!x) return text.length * px; x.font = `${weight} ${Math.round(px)}px ${numFirst ? '"HM Num", ' : ''}${ledFam()}`; return x.measureText(text).width; }
 function ledPieces(text, px) { const max = led.cols - 6, out = []; let line = ''; const cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text) && !/[가-힣]/.test(text); for (const u of cjk ? [...text] : text.split(/(\s+)/)) { if (ledMeasure((line + u).trim(), px, 700) > max && line.trim()) { out.push(line.trim()); line = u.trimStart(); } else line += u; } if (line.trim()) out.push(line.trim()); return out; }
 function ledPrepare(ln) {
-  const rows = led.rows, cols = led.cols, big = rows * 0.9, read = rows * 0.54;
+  const rows = led.rows, cols = led.cols, big = rows * 0.92, read = rows * 0.6;
   if (ln.pages || (ln.big && ledMeasure(ln.text, rows * 0.5, 900) <= cols - 6)) {
     const texts = ln.pages || [ln.text]; return { kind: 'pages', page: 0, t0: 0, pages: texts.map((tx, i) => { const nf = i === ln.num, w1 = ledMeasure(tx, 100, 900, nf), px = Math.min(big, 100 * (cols - 6) / w1); return px < rows * 0.4 ? { scroll: ledBits(tx, big, 900) } : { fit: ledBits(tx, px, 900, cols, nf), hold: nf ? 2100 : 1500 }; }) };
   }
@@ -572,17 +579,15 @@ async function cardSheet() {
 $('#f').addEventListener('submit', (ev) => { ev.preventDefault(); ac(); call($('#name').value); });
 $('#name').addEventListener('input', suggest);
 document.addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-n],[data-ui],[data-dl],[data-led],[data-x],#snd,#bled,#bcard,#own,#ownled'); if (!b) { if (ev.target.id === 'sheet') $('#sheet').hidden = true; return; }
+  const b = ev.target.closest('[data-n],[data-ui],[data-dl],[data-led],[data-x],#snd,#bled,#bcard'); if (!b) { if (ev.target.id === 'sheet') $('#sheet').hidden = true; return; }
   if (b.dataset.n != null) { ac(); call(b.dataset.n); }
   else if (b.dataset.ui) { S.ui = b.dataset.ui; store.set('hm.ui', S.ui); if (!S.who) { S.dl = S.ui; hallLayout(S.dl); } paint(); }
   else if (b.dataset.dl) { ac(); S.dl = b.dataset.dl; call(S.who.typed, { keepLang: true }); }
   else if (b.dataset.led != null) ledOpen(1 + (+b.dataset.led) * (S.ui !== S.dl ? 2 : 1), false);
   else if (b.dataset.x != null) $('#sheet').hidden = true;
   else if (b.id === 'snd') { S.sound = !S.sound; store.set('hm.snd', S.sound); paint(); if (S.sound) tick(1, 1); }
-  else if (b.id === 'bled') ledOpen(0, false);
+  else if (b.id === 'bled') { if (S.n === 0 && !S.own) { S.own = true; const free = hall.seats.filter((x) => x.t == null).sort((x, y) => Math.abs(x.u - 0.5) + Math.abs(x.v - 0.55) - Math.abs(y.u - 0.5) - Math.abs(y.v - 0.55)); const st = free[0]; if (st) { st.t = performance.now(); st.own = true; hall.on.push(st); ac(); tick(1, 1); roar(false); buzz(30); } actsPaint(); } else { ledOpen(0, false); if (S.n === 0) $('#lown').focus(); } }
   else if (b.id === 'bcard') cardSheet();
-  else if (b.id === 'own') { if (!S.own) { S.own = true; const free = hall.seats.filter((s) => s.t == null); const s = free[Math.floor(free.length / 2)]; if (s) { s.t = performance.now(); s.own = true; hall.on.push(s); tick(1, 1); buzz(20); } } b.outerHTML = `<span class="note">${esc(T[S.ui].owned)}</span>`; }
-  else if (b.id === 'ownled') { ledOpen(0, false); $('#lown').focus(); }
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (led.open) ledClose(); else $('#sheet').hidden = true; } });
 (function start() {
