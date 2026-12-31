@@ -222,9 +222,14 @@
     // what mom said
     ctx.fillStyle = INK; let size = 68; ctx.font = `900 ${size}px ${F.sans}`; let lines = wrapAny(ctx, o.line, W - 2 * m);
     while (lines.length > 3 && size > 44) { size -= 4; ctx.font = `900 ${size}px ${F.sans}`; lines = wrapAny(ctx, o.line, W - 2 * m); }
-    const y0 = (o.told ? 968 : 990) + (3 - Math.min(3, lines.length)) * size * 0.3;
-    lines.slice(0, 4).forEach((l, i) => ctx.fillText(l, m, y0 + i * size * 1.22));
-    if (o.told) { ctx.fillStyle = '#55514b'; ctx.font = `500 27px ${F.sans}`; const tl = wrapAny(ctx, o.told, W - 2 * m).slice(0, 1); ctx.fillText(tl[0] || '', m, H - 116); }
+    const said = (o.said || []).filter(Boolean), fitOne = (t, px, wt) => { let z = px; ctx.font = `${wt} ${z}px ${F.sans}`; while (ctx.measureText(t).width > W - 2 * m && z > 22) { z -= 1; ctx.font = `${wt} ${z}px ${F.sans}`; } return z; };
+    if (said.length) {
+      ctx.fillStyle = '#8b8780'; if (said.length > 1) { fitOne(`“${said[0]}”`, 27, 500); ctx.fillText(`“${said[0]}”`, m, 926); }
+      ctx.fillStyle = '#55514b'; const last = `“${said[said.length - 1]}”`; fitOne(last, 40, 700); ctx.fillText(last, m, 978);
+      ctx.fillStyle = INK; ctx.font = `900 ${size}px ${F.sans}`;
+    }
+    const y0 = (said.length ? 1058 : 990) + (3 - Math.min(3, lines.length)) * size * (said.length ? 0.16 : 0.3);
+    lines.slice(0, said.length ? 3 : 4).forEach((l, i) => ctx.fillText(l, m, y0 + i * size * 1.22));
     ctx.fillStyle = '#8b8780'; ctx.font = `500 25px ${F.sans}`; ctx.fillText(o.foot || '엄마 말은 농담이에요 · 출처: GenRank.com', m, H - 62);
     ctx.textAlign = 'right'; ctx.fillStyle = INK; ctx.font = `700 25px ${F.sans}`; ctx.fillText(o.addr || '', W - m, H - 62);
   }
@@ -252,7 +257,12 @@
     ctx.strokeStyle = col(SKIN); ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(118, 342);      // her other arm
     if (pose === 'hit') { ctx.lineTo(148, 330); ctx.lineTo(168, 308); } else if (pose === 'pat' || pose === 'beckon') { ctx.lineTo(140, 334); ctx.lineTo(132, 312); } else { ctx.lineTo(146, 358); ctx.lineTo(126, 374); }
     ctx.stroke();
-    const hx = 92, hy = 284;      // the head: a perm all round, then the face
+    kHead(ctx, 92, 284, pose, m);      // the head: a perm all round, then the face
+    ctx.restore();
+    glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o);
+  }
+  function kHead(ctx, hx, hy, pose, m) {
+    const col = (c) => m || c, SKIN = '#f6d9c3', BLUSH = '#f0a093';
     ctx.fillStyle = col(INK); ctx.beginPath(); ctx.arc(hx, hy, 55, 0, TAU); ctx.fill();
     for (let i = 0; i < 13; i++) { const a = Math.PI * (0.86 + i * 1.28 / 12), rr = 21 + (i % 2) * 3; ctx.beginPath(); ctx.arc(hx + Math.cos(a) * 52, hy + Math.sin(a) * 52, rr, 0, TAU); ctx.fill(); }
     ctx.fillStyle = col(SKIN); ctx.beginPath(); ctx.ellipse(hx, hy + 9, 46, 42, 0, 0, TAU); ctx.fill();
@@ -264,9 +274,9 @@
       else { for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + d * 17, hy + 10, pose === 'poke' ? 3.6 : 4.6, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(hx + d * 27, hy - 4); ctx.lineTo(hx + d * 9, hy + (pose === 'poke' ? 0 : 2)); ctx.stroke(); }
         ctx.beginPath(); if (pose === 'poke') { ctx.moveTo(hx - 6, hy + 31); ctx.lineTo(hx, hy + 27); ctx.lineTo(hx + 6, hy + 31); } else { ctx.moveTo(hx - 6, hy + 29); ctx.lineTo(hx + 6, hy + 29); } ctx.stroke(); }
     }
-    ctx.restore();
-    glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o);
   }
+  // her face alone, for the small picture beside her name. mood: ask, poke, hit, pat. Drawn in a box 156 wide and 132 tall.
+  function face(ctx, mood, w) { const k = w / 156; ctx.save(); ctx.scale(k, k); kHead(ctx, 78, 79, mood === 'ask' ? 'ready' : mood, null); ctx.restore(); }
   const ACTORS = {
     glove: { scale: 1, ways: [3, 1, 2], draw(ctx, pose, o) { glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o); } },
     // sprites: when the real pictures come, four cut-outs take the place of the stand-in drawing (see useSprites)
@@ -623,6 +633,6 @@
     ctx.restore();
   }
 
-  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON, PHOTO, photo, drawShot, drawShotTall, ACTORS, setActor, useSprites, actor: () => ACT };
+  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON, PHOTO, photo, drawShot, drawShotTall, ACTORS, setActor, useSprites, face, actor: () => ACT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DJART = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

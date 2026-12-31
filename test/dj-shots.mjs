@@ -58,12 +58,14 @@ async function run(label, engine, device, extra = {}, full = true) {
     const tap = await page.evaluate(() => { const out = []; for (const b of document.querySelectorAll('#replies button')) { const r = b.getBoundingClientRect(); for (const f of [0.15, 0.5, 0.85]) { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f); if (!e || !(e === b || b.contains(e))) out.push(`${b.textContent.trim().slice(0, 8)}@${f}: ${e ? e.id || e.tagName : 'none'}`); } } return out; });
     check(`${label}: nothing invisible lies over the answers`, tap.length === 0, tap.join(', '));
     await row('이거요').click(); await sleep(450); await shot('02-ask');
-    check(`${label}: mom's first question is about what is already there`, (await page.locator('#momq').textContent()) === '쓸 곳에 이미 있는 건?' && (await page.locator('#replies button').count()) === 3);
+    const faceOn = () => page.evaluate(() => [...document.querySelectorAll('.face')].filter((c) => { if (c.closest('[hidden]') || !c.offsetWidth) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return n > c.width * c.height * 0.3; }).length);
+    check(`${label}: the little mom's face is beside her name while she asks`, (await faceOn()) === 1);
+    check(`${label}: mom's first question is about what is already there`, (await page.locator('#momq').textContent()) === '지금 쓰는 게 있어?' && (await page.locator('#replies button').count()) === 3);
     if (full) {
       // the logic, checked as data: every pair of answers has a rule, and no question is there for show
       const logic = await page.evaluate(() => { const out = { missing: [], flat: [] };
         for (const [k, K] of Object.entries(DJ.KINDS)) { if (K.safe) continue; const T = DJ.TREE[K.tree || 'R'];
-          for (const id of T.q1[1]) { const q2 = T.q2[id]; if (!q2) { out.missing.push(k + ':' + id); continue; } const vs = new Set(); for (const id2 of q2[1]) { const r = DJ.RULES[id + '.' + id2]; if (!r) out.missing.push(k + ':' + id + '.' + id2); else vs.add(r.v); } if (vs.size < 2) out.flat.push(k + ':' + id); } }
+          for (const id of T.q1[1]) { const q2 = T.q2[id]; if (!q2) { out.missing.push(k + ':' + id); continue; } const vs = new Set(); for (const id2 of q2[1]) { const r = DJ.RULES[id + '.' + id2] && DJ.ruleOf(k, id + '.' + id2); if (!r) out.missing.push(k + ':' + id + '.' + id2); else vs.add(r.v); } if (vs.size < 2) out.flat.push(k + ':' + id); } }
         return out; });
       check(`${label}: every pair of answers leads to a verdict`, logic.missing.length === 0, logic.missing.join(' '));
       check(`${label}: no second question gives the same verdict whatever is answered`, logic.flat.length === 0, logic.flat.join(' '));
@@ -84,6 +86,7 @@ async function run(label, engine, device, extra = {}, full = true) {
     check(`${label}: the reason fits the screen without scrolling`, s.over <= 1, `over by ${s.over}px`);
     check(`${label}: sound runs after the first tap`, s.snd === 'running', s.snd);
     check(`${label}: the page stands straight again after the shake`, (await page.evaluate(() => document.querySelector('#app').style.transform)) === '');
+    check(`${label}: her face stays beside her name on the reason screen`, (await faceOn()) === 1);
     const q2 = await quality(page); check(`${label}: after the strike the three next steps are on the screen`, q2.footIn && q2.small.length === 0 && (await page.locator('#replies button').count()) === 3, q2.small.join(', '));
     check(`${label}: the smallest type on the reason screen is 11.5px or more`, q2.minFont >= 11.4, `${q2.minFont}px at ${q2.minEl}`);
     if (full) {
@@ -99,7 +102,7 @@ async function run(label, engine, device, extra = {}, full = true) {
       check(`${label}: the friend's screen opens on "잠깐 이리 와 봐."`, (await page.locator('#momq').textContent()) === '잠깐 이리 와 봐.');
       await row('…네').click(); await settled(); await shot('09-recv-because'); s = await st(); check(`${label}: the friend gets the same hand, line and reason`, s.v === 'slap' && s.line === '에어프라이어가 둘이면 닦을 바구니도 둘이야.' && s.rows === 4, `${s.v} / ${s.line} / ${s.rows}`);
       // changing an answer changes the hand
-      for (const [a, b, want, name] of [['있고 잘 돼요', '모자란 게 하나 있어요', 'tok', '10-because-tok'], ['있는데 말썽이에요', '고장 났거나 제구실을 못 해요', 'pet', '11-because-pet'], ['있는데 말썽이에요', '작아졌어요, 쓸 사람이 늘었어요', 'mine', '12-because-mine'], ['없어요', '날은 아직이요', 'slap', '13-because-someday'], ['없어요', '선물이에요', 'tok', '14-because-gift']]) {
+      for (const [a, b, want, name] of [['있고 잘 돼요', '모자란 게 하나 있어요', 'tok', '10-because-tok'], ['있는데 이걸론 안 돼요', '못 쓰게 됐어요', 'pet', '11-because-pet'], ['있는데 이걸론 안 돼요', '작아서 모자라요', 'mine', '12-because-mine'], ['없어요', '언제 쓸지는 모르겠어요', 'slap', '13-because-someday'], ['없어요', '선물이에요', 'tok', '14-because-gift']]) {
         await home(0); await sleep(200); await row('이거요').click(); await sleep(250); await two(a, b); await settled(); await shot(name); s = await st();
         check(`${label}: "${a}" then "${b}" gives ${want}`, s.v === want && s.over <= 1, `${s.v} / ${s.line} / over ${s.over}`);
       }
@@ -107,8 +110,8 @@ async function run(label, engine, device, extra = {}, full = true) {
       await home(0); await sleep(200); await row('이거요').click(); await sleep(250); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await settled(); s = await st();
       check(`${label}: the same answers again give a different line`, s.line === '집에 있는 애가 들으면 서운해.', s.line);
       // the two other ways to strike, run for real
-      for (const [v, actor] of [[3, 'kkoma'], [1, 'glove'], [2, 'glove'], [3, 'glove']]) { await home(0); await page.evaluate(([v, actor]) => { DJ.S.variant = v; DJ.S.actor = actor; DJ.A.setActor(actor); }, [v, actor]); await sleep(200); await row('이거요').click(); await sleep(250); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await lineUp(); await sleep(420); await shot(`15-line-slap-${actor}-way${v}`); await settled(); }
-      await page.evaluate(() => { DJ.S.actor = 'kkoma'; DJ.A.setActor('kkoma'); });
+      for (const [v, actor] of [[3, 'kkoma'], [1, 'glove'], [2, 'glove'], [3, 'glove']]) { await home(0); await page.evaluate(([v, actor]) => { DJ.S.variant = v; DJ.S.actor = actor; DJ.setActor(actor); }, [v, actor]); await sleep(200); await row('이거요').click(); await sleep(250); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await lineUp(); await sleep(420); await shot(`15-line-slap-${actor}-way${v}`); await settled(); }
+      await page.evaluate(() => { DJ.S.actor = 'kkoma'; DJ.setActor('kkoma'); });
       await row('친구도 한 대').click(); await sleep(600); const png3 = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-way3.png`), Buffer.from(png3.split(',')[1], 'base64'));
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await page.evaluate(() => { DJ.S.variant = 1; }); await home(0); await sleep(200);
       check(`${label}: left to mom, the ways to strike take turns, the screen first`, await page.evaluate(() => { DJ.S.variant = 0; DJ.S.slaps = 0; const a = []; for (let i = 0; i < 4; i++) { a.push(DJ.way()); DJ.S.slaps++; } DJ.S.variant = 1; return a.join(''); }) === '3131');
@@ -118,7 +121,7 @@ async function run(label, engine, device, extra = {}, full = true) {
       await two('지금은 안 하고 있어요', '정했어요'); await lineUp(); await sleep(420); await shot('18-line-tok'); await settled(); await shot('19-because-tok-treadmill'); s = await st();
       check(`${label}: not doing it yet, but a day is set: a tap and something to try first`, s.v === 'tok' && s.key === 'notyet.set' && s.rows === 4 && s.over <= 1, `${s.v} / ${s.key} / over ${s.over}`);
       // a broken one is replaced with a pat, and the fact is a public one
-      await home(2); await sleep(250); await shot('20-first-stick'); await row('이거요').click(); await sleep(300); await two('있는데 말썽이에요', '고장 났거나 제구실을 못 해요'); await lineUp(); await sleep(900); await shot('21-line-pet'); await settled(); await shot('22-because-pet-stick'); s = await st();
+      await home(2); await sleep(250); await shot('20-first-stick'); await row('이거요').click(); await sleep(300); await two('있는데 이걸론 안 돼요', '못 쓰게 됐어요'); await lineUp(); await sleep(900); await shot('21-line-pet'); await settled(); await shot('22-because-pet-stick'); s = await st();
       check(`${label}: a broken one gets a pat, with the agency's figure and its source`, s.v === 'pet' && /2만 9천 원/.test(s.fact) && /korea\.kr/.test(s.href) && s.over <= 1, `${s.v} / ${s.fact} / ${s.href}`);
       for (const [si, name] of [[3, '23-first-purifier'], [4, '24-first-coffee'], [5, '25-first-tumbler']]) { await home(si); await sleep(250); await shot(name); }
       // my own captures, of several shapes. Nothing leaves the device, and the thing is named by typing or by a tap.
@@ -133,7 +136,7 @@ async function run(label, engine, device, extra = {}, full = true) {
         const okAsk = (await page.locator('#momq').textContent()) === '이게 뭔데?' && (await page.locator('.name input').count()) === 1 && (await page.locator('#replies .chip').count()) === 10;
         await page.locator('.name input').fill(typed); await page.locator('.name button').click(); await sleep(350);
         const got = await page.evaluate(() => ({ k: DJ.S.kind, q: document.querySelector('#momq').textContent, named: DJ.S.named }));
-        check(`${label}: a ${kind} capture goes in, and "${typed}" is taken as ${want}`, okAsk && got.k === want && got.q === '쓸 곳에 이미 있는 건?', `${got.k} / ${got.q} / ${got.named}`);
+        check(`${label}: a ${kind} capture goes in, and "${typed}" is taken as ${want}`, okAsk && got.k === want && got.q === '지금 쓰는 게 있어?', `${got.k} / ${got.q} / ${got.named}`);
       }
       await shot('27-own-ask'); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await settled(); await shot('28-own-because'); s = await st();
       check(`${label}: for a thing she does not know, mom says so and judges by the answers alone`, s.v === 'slap' && s.fact.includes('엄마는 몰라') && s.href === '' && s.rows === 4, `${s.v} / ${s.fact}`);
