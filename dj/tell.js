@@ -10,7 +10,7 @@
   const dist = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return max + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (q[j] < lo) lo = q[j]; } if (lo > max) return max + 1; p = q; } return p[b.length]; };
   const KEYS = []; LEX.forEach((e, i) => e[2].forEach((k) => KEYS.push({ k, kk: k.replace(/\s+/g, ''), j: jamo(k.replace(/\s+/g, '')), i, n: [...k.replace(/\s+/g, '')].length })));
   KEYS.sort((a, b) => b.n - a.n);
-  const NAMEI = new Map(LEX.map((e, i) => [e[0], i])), ENI = new Map(Object.entries(EN).map(([k, n]) => [k, NAMEI.get(n)]).filter(([, i]) => i != null));
+  const BROAD = g.DJLEX_BROAD || new Set(), NAMEI = new Map(LEX.map((e, i) => [e[0], i])), ENI = new Map(Object.entries(EN).map(([k, n]) => [k, NAMEI.get(n)]).filter(([, i]) => i != null));
   // words that say the page sells something FOR the thing, not the thing itself
   const FOR = ['전용', '호환', '부품'];
   // words of the shop itself, never of the thing
@@ -19,7 +19,17 @@
   const NOT = [/(이|아니|더|보|하|였|었|다|시|으)라면/g, /(쿠폰|폰|혜택|웰컴)팩/g, /도서.?산간|도서지역|제주.?도서|산간지역/g, /멤버십|멤버쉽/g, /선물하기|선물포장/g, /카드(사|결제|할인|혜택)/g];
   // what stands right after the word of a thing: "…스니커즈입니다" says what this is, "양말을 신은 듯" only mentions it
   const TAIL = [[/^(입니다|이에요|예요|이다|입니다만)/, 1.6], [/^(을|를|처럼|같은|같이|과|와|에|에서|으로|로|의|도|만|보다|이나|나)$/, 0.55]];
-  const split = (t) => t.split(/[\/·|_()\[\]<>~:;!?"'`*=]+|,(?!\d{3})|-(?=\D)|(?<=\D)-/).map((x) => x.replace(/[^0-9A-Za-z가-힣+.%,-]/g, '').replace(/^,+|,+$/g, '')).filter(Boolean);
+  // one word of the reader cut at its marks: [{ t, par (inside brackets), plus (after a plus sign) }]
+  function parts(text, st) {
+    const out = []; let cur = '', par = st.depth > 0, plus = st.plus; const push = () => { const t = cur.replace(/[^0-9A-Za-z가-힣.%,-]/g, '').replace(/^,+|,+$/g, ''); if (t) out.push({ t, par, plus }); cur = ''; };
+    for (let i = 0; i < text.length; i++) { const ch = text[i];
+      if (ch === '(' || ch === '[') { push(); st.depth++; par = true; } else if (ch === ')' || ch === ']') { push(); st.depth = Math.max(0, st.depth - 1); par = st.depth > 0; }
+      else if (ch === '+' && /\d/.test(text[i - 1] || '') && /\d/.test(text[i + 1] || '')) cur += '';      // "1+1" is an offer, not a thing thrown in
+      else if (ch === '+') { push(); st.plus = true; plus = true; }
+      else if ('/·|_<>~:;!?"\'`*='.includes(ch) || (ch === ',' && !/^\d{3}/.test(text.slice(i + 1))) || (ch === '-' && !(/[0-9A-Za-z]/.test(text[i - 1] || '') && /[0-9A-Za-z]/.test(text[i + 1] || '')))) push();
+      else cur += ch; }
+    push(); return out;
+  }
   function matchToken(tok, strict) {      // → [{ i, k, q, n, tail }] q: how good (1 whole word, .95 its end, .7 inside, .6 one letter off). strict (pieces joined): the join itself must be the word
     const out = [], n = [...tok].length; if (!n) return out;
     if (/^[A-Za-z][A-Za-z.-]*$/.test(tok)) {      // an English word: whole words only
@@ -39,16 +49,17 @@
     }
     if (!out.length) return out; const best = Math.max(...out.map((o) => o.q * (1 + o.n * 0.05))); return out.filter((o) => o.q * (1 + o.n * 0.05) >= best - 1e-9).slice(0, 1);
   }
-  // the lines of the capture, with the pieces of one word put back together
+  // the lines of the capture. The reader often cuts one Korean word into pieces: a piece remembers whether it stands right against the one before (gl)
   function linesOf(words, asp) {
     const by = new Map(); for (const w of words) { const key = w.ln != null ? 'l' + w.ln : Math.round(w.y0 / Math.max(0.004, w.h * 0.7)); if (!by.has(key)) by.set(key, []); by.get(key).push(w); }
+    // the reader sometimes hands one sentence over as several "lines" side by side: those are put back into one
+    const groups = [...by.values()].map((ws) => { ws.sort((a, b) => a.x0 - b.x0); const ys = ws.map((w) => w.y0).sort((a, b) => a - b), hs = ws.map((w) => w.h).sort((a, b) => a - b); return { ws, y: ys[ys.length >> 1], h: hs[hs.length >> 1] || 0.02, x0: ws[0].x0, x1: Math.max(...ws.map((w) => w.x1)) }; }).sort((a, b) => a.x0 - b.x0);
+    const rowsOf = []; for (const G of groups) { const R = rowsOf.find((r) => Math.abs(r.y - G.y) < Math.min(r.h, G.h) * 0.35 && G.x0 >= r.x1 - 0.012 && G.x0 - r.x1 < r.h * asp * 1.2); if (R) { R.ws.push(...G.ws); R.x1 = Math.max(R.x1, G.x1); } else rowsOf.push({ ...G, ws: G.ws.slice() }); }
     const out = [];
-    for (const raw of by.values()) {
-      raw.sort((a, b) => a.x0 - b.x0); const lh = raw.map((w) => w.h).sort((a, b) => a - b)[raw.length >> 1] || 0.02, ws = [];
-      for (const w of raw) { const p = ws[ws.length - 1]; if (p && (w.x0 - p.x1) < lh * asp * 0.22 && /[가-힣]$/.test(p.t) && /^[가-힣]/.test(w.t)) { p.t += w.t; p.x1 = w.x1; p.c = Math.min(p.c, w.c); p.h = Math.max(Math.min(p.h, w.h), lh); } else ws.push({ ...w }); }
-      const toks = []; let crumbs = 0;
-      ws.forEach((w) => { if (/>/.test(w.t)) crumbs++; split(w.t).forEach((t) => toks.push({ t, w })); });
-      out.push({ y: raw.map((w) => w.y0).sort((a, b) => a - b)[raw.length >> 1], h: lh, ws, toks, crumb: crumbs > 0 && toks.length >= 2, text: ws.map((w) => w.t).join(' ') });
+    for (const { ws: raw } of rowsOf) {
+      raw.sort((a, b) => a.x0 - b.x0); const lh = raw.map((w) => w.h).sort((a, b) => a - b)[raw.length >> 1] || 0.02, toks = [], st = { depth: 0, plus: false }; let crumbs = 0;
+      raw.forEach((w, wi) => { const p = raw[wi - 1], gl = !!p && (w.x0 - p.x1) < lh * asp * 0.22 && /[가-힣]$/.test(p.t) && /^[가-힣]/.test(w.t); if (/>/.test(w.t)) crumbs++; parts(w.t, st).forEach((x, k) => toks.push({ ...x, w, gl: k === 0 && gl })); });
+      out.push({ y: raw.map((w) => w.y0).sort((a, b) => a - b)[raw.length >> 1], h: lh, toks, crumb: crumbs > 0 && toks.length >= 2, text: raw.map((w) => w.t).join(' ') });
     }
     return out.sort((a, b) => a.y - b.y);
   }
@@ -84,17 +95,27 @@
     for (const y of ys) if (y - last >= 0.085) { n++; last = y; }
     return n >= 4;
   }
-  function tell(words, size) {
+  function tell(words, size, opt) {
     const asp = size && size.w && size.h ? size.h / size.w : 2, lines = linesOf(words, asp), am = amounts(lines), paid = pick(am.filter((a) => !a.side)), list = isList(am);
-    const score = new Map(), seen = new Map(), pairs = new Set(); let forWord = false;
+    const score = new Map(), seen = new Map(), qmax = new Map(), pairs = new Set(); let forWord = false;
     const hs = words.map((w) => w.h).filter((h) => h > 0).sort((a, b) => a - b), hMed = hs[hs.length >> 1] || 0.02;
     for (const L of lines) {
       const toks = L.toks.map((x) => x.t), hits = [];
       { const at = []; let all = ''; toks.forEach((t, i) => { for (const ch of t) { at.push(i); all += ch; } }); for (const r of NOT) { r.lastIndex = 0; let m; while ((m = r.exec(all))) { for (let c = m.index; c < m.index + m[0].length; c++) toks[at[c]] = ''; if (!m[0].length) r.lastIndex++; } } }
       const isFor = toks.some((t) => FOR.some((f) => t.includes(f))), isShop = toks.filter((t) => SHOP.some((f) => t === f || t.startsWith(f))).length >= Math.max(1, toks.length * 0.5);
-      const plus = L.toks.findIndex((x, i) => i > 0 && (/^\+/.test(x.t) || /증정|사은품|덤/.test(x.t)));      // what comes after a plus sign is thrown in, not what is bought
-      // a word may still lie in two or three pieces: try the pieces joined too, and let the longest sure word win its place
-      const cands = []; for (let i = 0; i < toks.length; i++) for (let len = 1; len <= 4 && i + len <= toks.length; len++) { const t = toks.slice(i, i + len).join(''); if (len > 1 && /[A-Za-z]/.test(t)) continue; for (const m of matchToken(t, len > 1)) cands.push({ ...m, q: len > 1 ? m.q * 0.92 : m.q, a: i, b: i + len - 1 }); }
+      const gift = L.toks.findIndex((x, i) => i > 0 && /증정|사은품|^덤$/.test(x.t));      // what comes after a plus sign or as a free gift is thrown in, not what is bought
+      const extra = (i) => L.toks[i].plus || (gift > 0 && i >= gift);
+      // a word may lie in several pieces: the pieces joined are tried too, and the longest sure word wins its place.
+      // Letters that go on right after the word ("드레스" in "헤드레스트") make it part of another word: that is never said for sure.
+      const cands = []; for (let i = 0; i < toks.length; i++) for (let len = 1; len <= 6 && i + len <= toks.length; len++) {
+        const t = toks.slice(i, i + len).join(''); if (!t) continue; const run = L.toks.slice(i + 1, i + len).every((x) => x.gl);
+        if (len > 1 && (/[A-Za-z]/.test(t) || L.toks[i].gl || (!run && (len > 3 || [...t].length < 3)))) continue;      // pieces are joined from where a word starts; across a gap only into a word of three letters or more
+        const nx = L.toks[i + len], on = nx && nx.gl && toks[i + len]; let rest = ''; if (on) for (let j = i + len; j < toks.length && j < i + len + 4 && L.toks[j].gl; j++) rest += toks[j];
+        for (const m of matchToken(t, len > 1)) {
+          if (m.n === 1 && (L.toks[i].gl || on)) continue;      // one syllable inside a word is nothing
+          if (len === 1 && L.toks[i].gl && m.q >= 0.95) m.q = 0.95;      // the end of a longer word ("겨울" + "패딩")
+          let q = len > 1 ? m.q * 0.92 : m.q, tail = m.tail; if (on) { const tl = TAIL.find(([r]) => r.test(rest)); if (tl) tail = tl[1]; else q = Math.min(q, 0.7); }
+          cands.push({ ...m, q, tail, a: i, b: i + len - 1 }); } }
       cands.sort((x, y) => y.q * y.n - x.q * x.n); const used = new Set();
       for (const c of cands) { let free = true; for (let i = c.a; i <= c.b; i++) if (used.has(i)) free = false; if (!free) continue; for (let i = c.a; i <= c.b; i++) used.add(i); hits.push({ ...c, w: L.toks[c.b].w, pos: c.b }); }
       hits.sort((x, y) => x.pos - y.pos);
@@ -104,33 +125,39 @@
       const up = paid ? paid.y - L.y : -1, byPrice = up >= -0.012 && up <= 0.12 ? 1.8 : up > 0.12 && up <= 0.26 ? 1.2 : 1;      // the name stands just above what it costs; words in the picture above it count less
       const perk = /포인트|적립|혜택|카드사|무이자|웹툰/.test(L.text) ? 0.45 : 1;      // a line about points and perks is not about the thing
       hits.forEach((hgt, j) => {
-        if (hgt.n === 1 && byPrice === 1) return;      // a word of one syllable ("팩", "책") counts only where the name stands
+        if (hgt.n === 1 && byPrice === 1 && !(opt && opt.typed)) return;      // a word of one syllable ("팩", "책") counts only where the name stands
         const E = LEX[hgt.i], acc = !!(E[3] && E[3].acc), prev = hits[j - 1], next = hits[j + 1];
         // "vacuum filter": the thing named right after another thing is what is sold. "air purifier ... H13 filter ...": a part named further on is only a feature.
         let head;
-        if (acc) head = prev && hgt.a - prev.b <= 1 ? 1.7 : 0.45;
-        else if (next && LEX[next.i][3] && LEX[next.i][3].acc && next.a - hgt.b <= 1) head = 0.45;
-        else if (next && !L.crumb && next.i !== hgt.i && !(LEX[next.i][3] && LEX[next.i][3].acc) && next.a - hgt.b <= 2 && !(plus > 0 && next.a >= plus)) { head = 0.45; pairs.add(Math.min(hgt.i, next.i) + '-' + Math.max(hgt.i, next.i)); }      // "padding coat", "matte lipstick", "camping chair": in Korean the last word is the thing, the one before only says what kind
-        else head = j === hits.length - 1 ? 1.35 : 1;
-        const big = Math.min(1.6, Math.max(0.6, hgt.w.h / hMed)), conf = Math.max(0.3, (hgt.w.c || 60) / 100), after = plus > 0 && hgt.a >= plus ? 0.3 : 1;
-        const like = L.toks[hgt.b + 1] && /^(같|처럼|대신|보다|느낌)/.test(L.toks[hgt.b + 1].t) ? 0.5 : 1;      // "…크림 같은 선크림": only a likeness
+        const reach = isFor ? 2 : 1, alone = hits.every((x) => LEX[x.i][3] && LEX[x.i][3].acc);      // "… 전용 종이호일": the word "for" may stand between; a part named with nothing else on the line is the thing itself
+        if (acc) head = prev && hgt.a - prev.b <= reach ? 1.7 : alone ? 1 : 0.45;
+        else if (next && next.q >= 0.9 && LEX[next.i][3] && LEX[next.i][3].acc && next.a - hgt.b <= reach) head = 0.45;
+        else if (next && next.q >= 0.9 && !L.crumb && next.i !== hgt.i && !(LEX[next.i][3] && LEX[next.i][3].acc) && next.a - hgt.b <= (/^[A-Za-z]/.test(L.toks[next.a].t) ? 3 : 2) && !extra(next.a) && !L.toks[next.a].par) { head = 0.45; pairs.add(Math.min(hgt.i, next.i) + '-' + Math.max(hgt.i, next.i)); }      // "padding coat", "matte lipstick", "camping chair": in Korean the last word is the thing, the one before only says what kind
+        else head = hgt.q < 0.9 ? 0.8 : j === hits.length - 1 || hits.slice(j + 1).every((x) => x.q < 0.9) ? 1.35 : 1;
+        const big = Math.min(1.6, Math.max(0.6, hgt.w.h / hMed)), conf = Math.max(0.3, (hgt.w.c || 60) / 100), after = (extra(hgt.a) ? 0.3 : 1) * (L.toks[hgt.a].par ? 0.4 : 1);
+        const like = L.toks.slice(hgt.b + 1, hgt.b + 4).some((x, k) => (k === 0 ? /^(같|처럼|대신|보다|느낌|듯)/ : /^(듯|처럼|같은|같이)/).test(x.t)) ? 0.5 : 1;      // "…크림 같은 선크림": only a likeness
         let s = hgt.q * big * head * conf * long * after * edge * byPrice * perk * like * (hgt.tail || 1) * (isShop ? 0.25 : 1) * (L.crumb ? 1.4 : 1); if (isFor && !acc) { s *= 0.5; forWord = true; }
-        score.set(hgt.i, (score.get(hgt.i) || 0) + s); if (!seen.has(hgt.i) || seen.get(hgt.i).s < s) { const wa = L.toks[hgt.a].w, wb = L.toks[hgt.b].w; seen.set(hgt.i, { s, k: hgt.k, q: hgt.q, box: { x0: Math.min(wa.x0, wb.x0), y0: Math.min(wa.y0, wb.y0), x1: Math.max(wa.x1, wb.x1), y1: Math.max(wa.y1, wb.y1) } }); }
+        score.set(hgt.i, (score.get(hgt.i) || 0) + s); qmax.set(hgt.i, Math.max(qmax.get(hgt.i) || 0, hgt.q)); if (!seen.has(hgt.i) || seen.get(hgt.i).s < s) { const wa = L.toks[hgt.a].w, wb = L.toks[hgt.b].w; seen.set(hgt.i, { s, k: hgt.k, q: hgt.q, box: { x0: Math.min(wa.x0, wb.x0), y0: Math.min(wa.y0, wb.y0), x1: Math.max(wa.x1, wb.x1), y1: Math.max(wa.y1, wb.y1) } }); }
       });
     }
+    { const all = lines.map((L) => L.text).join(' '), sub = NAMEI.get('구독'); if (sub != null && !score.size && /(^|\s)월\s?\d[\d,]*\s?원|매월\s?결제|매달\s?결제|\/\s?월/.test(all)) { score.set(sub, 1); qmax.set(sub, 0.7); seen.set(sub, { s: 1, k: '', q: 0.7, box: null }); } }      // "월 13,500원": paid by the month, asked about, never said for sure
+    { const all = lines.map((L) => L.text).join(' '), med = NAMEI.get('약'); if (med != null && !score.size && /\d\s?(mg|㎎|밀리그램)/i.test(all) && /\d\s?(정|캡슐|포|환|알)(?![가-힣])/.test(all)) { score.set(med, 1); qmax.set(med, 0.7); seen.set(med, { s: 1, k: '', q: 0.7, box: null }); } }
     const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]), price = paid ? paid.v : null;
     if (!ranked.length) return { name: null, entry: null, sure: false, list, price: list ? null : price, others: [], why: 'no word of a thing' };
-    const [i, s] = ranked[0], e = LEX[i], q = seen.get(i).q;
+    const [i, s] = ranked[0], e = LEX[i], q = qmax.get(i);
     // "롱 패딩 코트": two words for one thing on one line do not argue with each other
-    const rival = ranked.slice(1).find(([j]) => !pairs.has(Math.min(i, j) + '-' + Math.max(i, j))), second = rival ? rival[1] : 0;
-    const sure = !list && s >= (paid ? 1.2 : 1.8) && s >= second * 1.45 && !(forWord && s < 2.2) && q >= 0.6;
-    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), otherIndex: ranked.slice(1, 4).map(([j]) => j), index: i, word: seen.get(i).k, exact: q >= 0.95, box: seen.get(i).box, why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''} [${ranked.slice(1, 4).map(([j, v]) => LEX[j][0] + ' ' + v.toFixed(1)).join(', ')}]` };
+    const rival = ranked.slice(1).find(([j]) => !pairs.has(Math.min(i, j) + '-' + Math.max(i, j)) && !(BROAD.has(LEX[j][0]) && !BROAD.has(e[0]) && LEX[j][1] === e[1])), second = rival ? rival[1] : 0;
+    const sure = !list && s >= (opt && opt.typed ? 0.3 : paid ? 1.2 : 1.8) && s >= second * 1.45 && !(forWord && s < 2.2) && q >= 0.9;      // letters inside another word, or one letter off, are a guess: she asks
+    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), otherIndex: ranked.slice(1, 4).map(([j]) => j), index: i, word: seen.get(i).k, exact: seen.get(i).q >= 0.9, box: seen.get(i).box, why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''} [${ranked.slice(1, 4).map(([j, v]) => LEX[j][0] + ' ' + v.toFixed(1)).join(', ')}]` };
   }
   // a name I typed myself: which thing of the list is it, if any
   function named(text) {
     const ts = String(text).trim().split(/\s+/).filter(Boolean); if (!ts.length) return null;
-    const words = ts.map((t, i) => ({ t, c: 95, x0: i * 0.1, y0: 0.5, x1: i * 0.1 + 0.09, y1: 0.52, h: 0.02, ln: 1 })), r = tell(words, { w: 1, h: 1 });
-    return r.name ? { index: r.index, entry: r.entry } : null;
+    const words = ts.map((t, i) => ({ t, c: 95, x0: i * 0.2, y0: 0.5, x1: i * 0.2 + 0.09, y1: 0.52, h: 0.02, ln: 1 })), r = tell(words, { w: 1, h: 1 }, { typed: true });
+    if (r.name) return { index: r.index, entry: r.entry };
+    const med = NAMEI.get('약'), t = ts.join('');      // "두통약", "무좀약": a name that ends in medicine is medicine, and medicine is never struck
+    if (med != null && (/^약$|[가-힣]약$/.test(t) && !/(계약|예약|절약|제약|농약|화약|요약|서약|공약|기약|언약|협약|조약)$/.test(t) || /\d\s?(mg|㎎)/i.test(t) && /\d\s?(정|캡슐|포|환|알)/.test(t))) return { index: med, entry: LEX[med] };
+    return null;
   }
   g.DJTELL = { tell, named, jamo, dist, matchToken, priceOf };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

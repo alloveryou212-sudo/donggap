@@ -71,13 +71,13 @@ async function run(label, engine, device, extra = {}, full = true) {
     const q1 = await quality(page); check(`${label}: the three answers under her guess are 44px tall or more and on the screen`, q1.small.length === 0 && q1.footIn && q1.overflow <= 0, q1.small.join(', '));
     await row('제가 신을 거예요').click(); await sleep(300); await shot('02b-ask-shoes');
     check(`${label}: for shoes mom asks how many like it there are`, (await momq()) === '비슷한 거, 지금 몇 개 있어?');
-    await two('셋은 넘어요', '몇 번 못 신었어요'); await settled(); await shot('02c-because-shoes');
+    await two('셋은 넘어요', '몇 번 못 신고 나갔어요'); await settled(); await shot('02c-because-shoes');
     { const s0 = await st(); check(`${label}: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact`, s0.v === 'slap' && s0.key === 'w3.wrare' && s0.rows === 3 && s0.href === '' && s0.over <= 1, `${s0.v} / ${s0.key} / ${s0.rows} / over ${s0.over}`); }
     if (full) {
       await row('친구도 한 대').click(); await sleep(600); await page.locator('#sheet .acts button', { hasText: '친구가 받을 화면 보기' }).click(); await sleep(500); const hq = await page.locator('#hint').textContent();
       await row('…네').click(); await settled(); const sf = await st(); check(`${label}: a friend who opens the link for the trainer gets the same hand`, sf.v === 'slap' && sf.key === 'w3.wrare' && /사려던 걸 들켰대요/.test(hq), `${sf.v} ${sf.key} ${hq}`);
       // the same trainer with other answers: a set day is patted, "the use is different" is only tapped
-      for (const [a, b, want, name] of [['없어요', '날 잡힌 자리가 있어요', 'pet', '02d-shoes-pet'], ['한두 개요', '쓰임이 달라요', 'tok', '02e-shoes-tok'], ['한두 개요', '안 맞거나 해졌어요', 'pet', '02f-shoes-fit']]) {
+      for (const [a, b, want, name] of [['없어요', '날 잡힌 자리가 있어요', 'pet', '02d-shoes-pet'], ['한두 개요', '쓰임이 달라요', 'tok', '02e-shoes-tok'], ['한두 개요', '안 맞거나 해졌어요', 'pet', '02f-shoes-fit'], ['한두 개요', '신고 갈 날이 잡혀 있어요', 'pet', '02i-shoes-date'], ['셋은 넘어요', '지금은 다 안 맞아요', 'pet', '02j-shoes-size']]) {
         await home(0); await sleep(200); await into('제가 신을'); await two(a, b); await settled(); await shot(name); const sx = await st(); check(`${label}: shoes, "${a}" then "${b}" gives ${want}`, sx.v === want && sx.over <= 1, `${sx.v} / ${sx.line} / over ${sx.over}`);
       }
       // a present goes its own way
@@ -138,7 +138,7 @@ async function run(label, engine, device, extra = {}, full = true) {
       check(`${label}: the friend's screen opens on "잠깐 이리 와 봐."`, (await page.locator('#momq').textContent()) === '잠깐 이리 와 봐.');
       await row('…네').click(); await settled(); await shot('09-recv-because'); s = await st(); check(`${label}: the friend gets the same hand, line and reason`, s.v === 'slap' && s.line === '에어프라이어가 둘이면 닦을 바구니도 둘이야.' && s.rows === 4, `${s.v} / ${s.line} / ${s.rows}`);
       // changing an answer changes the hand
-      for (const [a, b, want, name] of [['있고 잘 돼요', '모자란 게 하나 있어요', 'tok', '10-because-tok'], ['있는데 이걸론 안 돼요', '못 쓰게 됐어요', 'pet', '11-because-pet'], ['있는데 이걸론 안 돼요', '작아서 모자라요', 'mine', '12-because-mine'], ['없어요', '언제 쓸지는 모르겠어요', 'slap', '13-because-someday'], ['없어요', '받으면 바로 쓸 거예요', 'mine', '14-because-dated']]) {
+      for (const [a, b, want, name] of [['있고 잘 돼요', '모자란 게 하나 있어요', 'tok', '10-because-tok'], ['있는데 이걸론 안 돼요', '못 쓰게 됐어요', 'pet', '11-because-pet'], ['있는데 이걸론 안 돼요', '크기나 용량이 모자라요', 'mine', '12-because-mine'], ['없어요', '없이도 잘 지냈어요', 'slap', '13-because-someday'], ['없어요', '그 일을 아예 못 하고 있어요', 'mine', '14-because-dated'], ['없어요', '다른 걸로 하고 있어요', 'tok', '14b-because-other']]) {
         await home(1); await sleep(200); await into(); await two(a, b); await settled(); await shot(name); s = await st();
         check(`${label}: "${a}" then "${b}" gives ${want}`, s.v === want && s.over <= 1, `${s.v} / ${s.line} / over ${s.over}`);
       }
@@ -197,8 +197,10 @@ async function run(label, engine, device, extra = {}, full = true) {
       // holding off, three days later, the money that stayed
       await row('참을게요').click(); await sleep(300); await page.locator('.price input').fill('89000'); await page.locator('.price button').click(); await sleep(200); await shot('29-hold');
       await page.locator('#draft').click(); await sleep(300); await shot('30-draft-panel'); await page.locator('#sheet .acts button', { hasText: '사흘 뒤로 넘겨 보기' }).click(); await sleep(400); await shot('31-three-days');
-      check(`${label}: three days later mom asks first, by the name I typed`, (await page.locator('#momq').textContent()) === '그 캣타워, 아직도 사고 싶어?', await page.locator('#momq').textContent());
-      await row('아니요, 이제 됐어요').click(); await sleep(300); await shot('32-kept'); check(`${label}: the money that stayed is counted`, (await page.locator('#fnote').textContent()).includes('89,000원'), await page.locator('#fnote').textContent());
+      check(`${label}: three days later mom asks first, by the name I typed, about the very condition she set`, (await page.locator('#momq').textContent()) === '그 캣타워, 엄마가 뭐랬지?' && /지금 것을 못 쓰게 되면 사/.test(await page.locator('#hint').textContent()), `${await page.locator('#momq').textContent()} / ${await page.locator('#hint').textContent()}`);
+      await row('아직이에요').click(); await sleep(250); check(`${label}: "not yet" keeps the thing waiting three more days`, (await page.locator('#momq').textContent()) === '그럼 아직이야. 사흘 뒤에 또 물어볼게.' && (await page.evaluate(() => JSON.parse(localStorage.getItem('dj.wait') || '[]').filter((w) => !w.done).length)) === 1, await page.locator('#momq').textContent());
+      await page.locator('#draft').click(); await sleep(300); await page.locator('#sheet .acts button', { hasText: '사흘 뒤로 넘겨 보기' }).click(); await sleep(400);
+      await row('이제 안 사도 돼요').click(); await sleep(300); await shot('32-kept'); check(`${label}: the money that stayed is counted`, (await page.locator('#fnote').textContent()).includes('89,000원'), await page.locator('#fnote').textContent());
       // being the mom for a friend's capture
       await home(1); await sleep(200); await page.evaluate(() => { DJ.S.wantMode = 'mom'; }); await page.setInputFiles('#file', { name: 'friend.png', mimeType: 'image/png', buffer: await page.screenshot() });
       await page.waitForFunction(() => window.DJ.S.step === 'momhand', null, { timeout: 90000 }); await sleep(300); await shot('33-mom-hand'); await row('찰싹 때리기').click(); await settled(); await shot('34-mom-because'); s = await st();
@@ -206,6 +208,11 @@ async function run(label, engine, device, extra = {}, full = true) {
       // a thing mom must not talk anyone out of
       await page.evaluate(() => { DJ.idle(); DJ.S.kind = 'care'; DJ.ask(); }); await sleep(300); await shot('35-care'); await row('그럼 살게요').click(); await settled(); s = await st();
       check(`${label}: medicine and safety things are never struck`, s.v === 'pet', `${s.v} / ${s.line}`);
+      // medicine told by name or by its form is never struck either
+      { const m = await page.evaluate(() => ['두통약', '타이레놀 500mg 10정', '무좀약', '예약'].map((t) => { const r = DJTELL.named(t); return r ? r.entry[1] : '-'; }).join(' ')); check(`${label}: a typed name that is medicine goes to the things mom never strikes`, m === 'S S S -', m); }
+      { const m = await page.evaluate(() => { const line = (t) => { const h = 0.016, cw = h * 2.167 * 0.9, out = []; let x = 0.03; for (const w of t.split(' ')) { const ww = [...w].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? 1 : 0.55), 0) * cw; out.push({ t: w, c: 92, x0: x, y0: 0.5, x1: x + ww, y1: 0.5 + h, h, ln: 1 }); x += ww + cw * 0.45; } return out.concat([{ t: '89,000원', c: 92, x0: 0.03, y0: 0.53, x1: 0.2, y1: 0.546, h: 0.016, ln: 2 }]); };
+          return ['시디즈 T50 메쉬 사무용 의자 헤드레스트형', '싸이버거 세트 (감자튀김+콜라)', '미밴드 스마트밴드', '육각 덤벨 5kg', 'ELDEN RING Shadow of the Erdtree PS5', '타이레놀 500mg 10정'].map((t) => { const r = DJTELL.tell(line(t), { w: 720, h: 1560 }); return (r.name || '-') + (r.sure ? '!' : '?'); }).join(' | '); });
+        check(`${label}: letters inside another word, things in brackets and look-alike words no longer name the wrong thing`, m === '의자! | 햄버거! | 스마트워치! | 덤벨! | -? | 약?', m); }
     }
     check(`${label}: no script error`, errors.length === 0, errors.slice(0, 3).join(' | '));
     check(`${label}: every file loads and nothing is asked of another site`, bad.length === 0 && outside.length === 0, [...bad, ...outside].slice(0, 3).join(' '));

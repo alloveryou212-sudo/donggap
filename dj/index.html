@@ -153,7 +153,7 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Mat
 const GQ = (slug) => 'https://www.genrank.com/ko-kr/q/' + slug, WEEK = 'GenRank.com · 12월 27일 주', ASKED = '추천을 물으니 AI 여섯 곳 중';
 const KINDS = {
   airfryer: { name: '에어프라이어', chip: '에어프라이어', also: ['에프', '에어프라이', '오븐형'], tree: 'R', mine: true,
-    fact: { t: `쓰면 닦는 일이 따라와. ${ASKED} 네 곳이 꺼냈어.`, src: WEEK, url: GQ('home-appliances-small-best-air-fryer') },
+    fact: { t: `쓰면 닦는 일이 따라와. ${ASKED} 네 곳이 이 얘기를 꺼냈어.`, src: WEEK, url: GQ('home-appliances-small-best-air-fryer') },
     buy: '바구니가 통째로 씻기는지부터 봐.',
     shot: { photo: 'airfryer', store: '보기전자 공식스토어', title: '대용량 에어프라이어 5.5L 올스텐 바스켓 블랙', rate: '4.7', reviews: 2314, price: 129000, was: 152000, tag: '오늘특가' },
     joke: { 'fine.want': ['에어프라이어가 둘이면 닦을 바구니도 둘이야.'], 'none.dated': ['사. 첫 판은 엄마 것부터 돌리고.'] } },
@@ -164,11 +164,11 @@ const KINDS = {
     shot: { photo: 'stick', store: '보기전자 공식스토어', title: '무선청소기 스틱형 280W 물걸레 키트 포함', rate: '4.6', reviews: 3902, price: 389000, was: 459000 },
     joke: { 'fine.want': ['새 청소기가 와도 미는 건 너야.'], 'none.dated': ['사. 오는 날 엄마 방부터 밀고.'] } },
   robot: { name: '로봇청소기', chip: '로봇청소기', also: ['로청', '로봇 청소기'], tree: 'R',
-    fact: { t: `물걸레가 되는 거면 물통과 걸레 챙기는 일이 따라와. ${ASKED} 세 곳이 꺼냈어.`, src: WEEK, url: GQ('home-vacuums-best-robot-vacuum') },
+    fact: { t: `물걸레가 되는 거면 물통과 걸레 챙기는 일이 따라와. ${ASKED} 세 곳이 이 얘기를 꺼냈어.`, src: WEEK, url: GQ('home-vacuums-best-robot-vacuum') },
     buy: '물걸레가 되는 거면 물통을 누가 비울지부터 정해.',
     joke: { 'fine.want': ['로봇이 둘이면 물통도 둘이야. 누가 비워?'], 'none.dated': ['사. 로봇 돌리기 전에 바닥은 네가 치우고.'] } },
   coffee: { name: '커피머신', chip: '커피머신', also: ['커피 머신', '캡슐머신', '에스프레소', '커피메이커'], tree: 'R', mine: true,
-    fact: { t: `마시는 만큼 캡슐값 같은 유지비가 따라와. ${ASKED} 네 곳이 꺼냈어.`, src: WEEK, url: GQ('budget-coffee-machines-ko') },
+    fact: { t: `마시는 만큼 캡슐값 같은 유지비가 따라와. ${ASKED} 네 곳이 이 얘기를 꺼냈어.`, src: WEEK, url: GQ('budget-coffee-machines-ko') },
     buy: '캡슐 한 개 값에 하루 잔 수를 곱해 봐.',
     shot: { photo: 'coffee', store: '보기카페 공식스토어', title: '캡슐 커피머신 컴팩트 블랙 (캡슐 10개 증정)', rate: '4.6', reviews: 2760, price: 189000, was: 219000 },
     joke: { 'fine.want': ['커피머신이 둘이면 잠은 언제 자게?'], 'none.dated': ['사. 첫 잔은 엄마 거다.'] } },
@@ -179,16 +179,16 @@ const KINDS = {
     shot: { photo: 'purifier', store: '보기에어 공식스토어', title: '공기청정기 18평형 H13 필터 저소음', rate: '4.8', reviews: 5120, price: 219000, was: 279000 },
     joke: { 'fine.want': ['새것 갖고 싶으면 필터를 갈아. 그게 새것이야.'], 'none.dated': ['사. 필터 비닐은 꼭 벗기고 틀어.'] } },
   tumbler: { name: '텀블러', chip: '텀블러', also: ['보온병', '물병'], tree: 'R',
-    fact: { t: `쓰면 씻는 일이 따라와. ${ASKED} 네 곳이 꺼냈어.`, src: WEEK, url: GQ('home-tableware-best-tumbler') },
+    fact: { t: `쓰면 씻는 일이 따라와. ${ASKED} 네 곳이 이 얘기를 꺼냈어.`, src: WEEK, url: GQ('home-tableware-best-tumbler') },
     buy: '뚜껑 패킹이 빠져서 씻기는지 봐.',
     r: { 'none.gift': { ok: '받을 사람이 텀블러를 들고 다니는 사람이면 사.' } },
     shot: { photo: 'tumbler', store: '보기리빙', title: '보온 보냉 텀블러 887ml 손잡이 빨대 세이지', rate: '4.9', reviews: 812, price: 54000 },
     joke: { 'fine.want': ['입이 둘이면 사.'], 'none.dated': ['사. 들고 나가는지 엄마가 본다.'], 'cant.broken': ['사. 헌 건 연필이나 꽂아 두고.'] } },
   treadmill: { name: '러닝머신', chip: '운동 기구', also: ['런닝머신', '워킹패드', '트레드밀', '실내자전거', '실내 자전거', '스텝퍼', '로잉머신', '덤벨', '운동기구'], tree: 'A',
-    fact: { t: `아랫집이 있으면 층간소음 걱정이 따라와. ${ASKED} 다섯 곳이 꺼냈어.`, src: WEEK, url: GQ('sports-fitness-best-general') },
+    fact: { t: `아랫집이 있으면 층간소음 걱정이 따라와. ${ASKED} 다섯 곳이 이 얘기를 꺼냈어.`, src: WEEK, url: GQ('sports-fitness-best-general') },
     w: { qA: '운동은 지금 어떻게 하고 있는데?', doing: '밖이나 헬스장에서 해요' },
     who: '한 주에 세 번 이상 하는 사람', someSo: '한두 번이면 버릇이 됐는지 아직 몰라.', three: '엄마 규칙은 세 번이야. 오늘부터 이레 안에 세 번을 채우면 사.',
-    tryIt: '지금 안 하고 있으니, 계속할지는 해 봐야 알아.', first: '그날이 첫 번이야. 이레 안에 세 번을 채우면 사.', thrice: '날을 잡고, 이레 안에 세 번을 채우면 사.',
+    tryIt: '지금 안 하고 있으니, 계속할지는 해 봐야 알아.', first: '그날이 처음이야. 이레 안에 세 번을 채우면 사.', thrice: '날을 잡고, 이레 안에 세 번을 채우면 사.',
     checkedSo: '집에서만 할 수 있고 놓을 자리도 쟀으면 말릴 까닭이 없어.', checkFirst: '놓을 자리를 재 보고, 들어가면 사.', fits: '아랫집이 있으면 소음부터 따져 봐.', buy: '아랫집이 있으면 소음부터 따져 봐.',
     shot: { photo: 'treadmill', store: '보기핏 공식스토어', title: '접이식 러닝머신 가정용 저소음 충격 흡수 매트 포함', rate: '4.5', reviews: 1187, price: 459000, was: 520000 },
     joke: { 'doing.often': ['주 세 번이면 장비 탓 해도 돼. 사.'], 'doing.some': ['세 번째 뛰고 와. 엄마가 세고 있다.'], 'notyet.set': ['그날 밖에서 먼저 뛰어 봐. 길은 공짜야.'], 'notyet.unset': ['러닝머신은 뛰는 사람이 사는 거야.'], 'cantout.checked': ['사. 빨래는 건조대에 널고.'] } },
@@ -196,9 +196,9 @@ const KINDS = {
     fact: { lab: '고를 때', t: '텐트라면 몇 명이 쓸지가 먼저야. 추천을 물으니 AI 여섯 곳이 모두 따졌어.', src: WEEK, url: GQ('sports-camping-best-general') },
     w: { qA: '캠핑은 지금 어떻게 하고 있는데?', doing: '이미 다니고 있어요', notyet: '지금은 안 다녀요', cantout: '다니는데, 이건 빌릴 수가 없어요', qDoing: '지난 한 해에 몇 번 갔는데?', qNotyet: '갈 날은 정했어?', qCantout: '다음에 갈 날은 정했어?', checked: '정했어요', unchecked: '날은 아직이요' },
     who: '한 해에 세 번 이상 다니는 사람', someSo: '한두 번이면 세 번째까지는 빌려서 가도 안 늦어.', three: '엄마 규칙은 세 번이야. 세 번째 다녀오면 사.',
-    tryIt: '지금 안 다니고 있으니, 또 갈지는 다녀와 봐야 알아.', first: '그날이 첫 번이야. 빌려서 세 번째 다녀오면 사.', thrice: '날을 잡고, 빌려서 세 번째 다녀오면 사.', buy: '말리고 둘 자리부터 봐 둬.',
+    tryIt: '지금 안 다니고 있으니, 또 갈지는 다녀와 봐야 알아.', first: '그날이 처음이야. 빌려서 세 번째 다녀오면 사.', thrice: '날을 잡고, 빌려서 세 번째 다녀오면 사.', buy: '다녀와서 둘 자리부터 봐 둬.',
     r: { 'notyet.unset': { so: '갈 날이 없으면 값과 자리만 먼저 나가.' },
-      'cantout.checked': { so: '빌릴 수 없고 갈 날도 정했으면 말릴 까닭이 없어.', then: '말리고 둘 자리부터 봐 둬.', jokes: ['사. 젖은 건 네 방에서 말리고.', '사. 다녀와서 정리는 네가 하고.'] },
+      'cantout.checked': { so: '빌릴 수 없고 갈 날도 정했으면 말릴 까닭이 없어.', then: '다녀와서 둘 자리부터 봐 둬.', jokes: ['사. 젖은 건 네 방에서 말리고.', '사. 다녀와서 정리는 네가 하고.'] },
       'cantout.unchecked': { v: 'slap', so: '갈 날이 없으면 값과 자리만 먼저 나가.', ok: '갈 날이 잡히면 사.', jokes: ['갈 날도 없으면 거실에서 캠핑하게?', '날부터 잡아. 장비는 안 도망가.'] } },
     joke: { 'doing.often': ['한 해 세 번이면 사. 다음엔 엄마도 데려가고.'], 'doing.some': ['세 번째 다녀와. 엄마가 세고 있다.'], 'notyet.set': ['한 번 자 보고 와. 집이 더 좋을 수도 있어.'], 'notyet.unset': ['갈 날도 없으면 거실에서 캠핑하게?'] } },
   care: { name: '약·안전·아기 용품', chip: '약·안전·아기 용품', also: ['상비약', '소화기', '기저귀', '분유', '카시트', '마스크', '체온계', '구급'], safe: true },
@@ -218,7 +218,7 @@ const J = (s, a, b) => s + (jong(s) ? a : b);
 // the verb a thing takes, in the forms mom's words need: l 입을 · go 입고 · n 입는 · a 입어 · p 입었 · nda 입는다 · ge 입게 · dn 입던 · pn 입은
 const VERBS = { 입: '입을 입고 입는 입어 입었 입는다 입게 입던 입은', 신: '신을 신고 신는 신어 신었 신는다 신게 신던 신은', 메: '멜 메고 메는 메 멨 멘다 메게 메던 멘', 쓰: '쓸 쓰고 쓰는 써 썼 쓴다 쓰게 쓰던 쓴', 차: '찰 차고 차는 차 찼 찬다 차게 차던 찬',
   하: '할 하고 하는 해 했 한다 하게 하던 한', 끼: '낄 끼고 끼는 껴 꼈 낀다 끼게 끼던 낀', 매: '맬 매고 매는 매 맸 맨다 매게 매던 맨', 들: '들 들고 드는 들어 들었 든다 들게 들던 든', 먹: '먹을 먹고 먹는 먹어 먹었 먹는다 먹게 먹던 먹은',
-  마시: '마실 마시고 마시는 마셔 마셨 마신다 마시게 마시던 마신', 읽: '읽을 읽고 읽는 읽어 읽었 읽는다 읽게 읽던 읽은', 듣: '들을 듣고 듣는 들어 들었 듣는다 듣게 듣던 들은' };
+  마시: '마실 마시고 마시는 마셔 마셨 마신다 마시게 마시던 마신', 읽: '읽을 읽고 읽는 읽어 읽었 읽는다 읽게 읽던 읽은', 듣: '들을 듣고 듣는 들어 들었 듣는다 듣게 듣던 들은', 먹이: '먹일 먹이고 먹이는 먹여 먹였 먹인다 먹이게 먹이던 먹인' };
 const verb = (stem) => { const f = (VERBS[stem] || VERBS.쓰).split(' '); return { l: f[0], go: f[1], n: f[2], a: f[3], p: f[4], nda: f[5], ge: f[6], dn: f[7], pn: f[8] }; };
 
 // ───── mom's two questions ─────
@@ -229,24 +229,24 @@ const verb = (stem) => { const f = (VERBS[stem] || VERBS.쓰).split(' '); return
 //   A the doing comes first (sports, hobbies) · B piles up unread (books, courses) · C collected · M paid every month · D a day that must be kept · G a present
 // The words of the questions and answers. Each answer says one thing. A word can be a function of the thing K. A thing can put its own in K.w.
 const WORDS = { q1: '지금 쓰는 게 있어?', none: '없어요', fine: '있고 잘 돼요', cant: '있는데 이걸론 안 돼요',
-  qNone: '언제부터 쓸 건데?', dated: '받으면 바로 쓸 거예요', someday: '언제 쓸지는 모르겠어요', gift: '선물이에요',
+  qNone: '없어서 지금은 어떻게 하고 있는데?', dated: '그 일을 아예 못 하고 있어요', other: '다른 걸로 하고 있어요', someday: '없이도 잘 지냈어요', gift: '선물이에요',
   qFine: '잘 되는데 왜 또 사?', lack: '모자란 게 하나 있어요', want: '새것이 갖고 싶어서요', sale: '오늘까지 할인이라서요',
-  qCant: '왜 안 되는데?', broken: '못 쓰게 됐어요', grow: '작아서 모자라요', old: '낡았지만 쓸 수는 있어요',
+  qCant: '왜 안 되는데?', broken: '못 쓰게 됐어요', grow: '크기나 용량이 모자라요', old: '낡았지만 쓸 수는 있어요',
   qA: '그거, 지금은 어떻게 하고 있는데?', doing: '이미 하고 있어요', notyet: '지금은 안 하고 있어요', cantout: '집에서만 할 수 있어요',
-  qDoing: '한 주에 몇 번?', often: '세 번 이상이요', some: '한두 번이요', qNotyet: '할 날은 정했어?', set: '정했어요', unset: '날은 아직이요', qCantout: '놓을 자리는 재 봤어?', checked: '재 봤어요', unchecked: '아직이요',
+  qDoing: '한 주에 몇 번?', often: '세 번 이상이요', some: '한두 번이요', long: (K) => (K.yr ? '한두 번인데 여러 해째예요' : '한두 번인데 석 달 넘게 했어요'), qNotyet: '할 날은 정했어?', set: '정했어요', unset: '날은 아직이요', qCantout: '놓을 자리는 재 봤어?', checked: '재 봤어요', unchecked: '아직이요',
   // W: how many like it, where it will be worn, how the last one fared
   wq1: '비슷한 거, 지금 몇 개 있어?', w0: '없어요', w12: '한두 개요', w3: '셋은 넘어요',
-  wq0: (K) => `어디에 ${K.V.go} 갈 건데?`, wevent: '날 잡힌 자리가 있어요', wdaily: (K) => `평소에 ${K.V.l} 거예요`, wdunno: '아직 모르겠어요',
-  wq12: '그걸론 왜 안 되는데?', wfit: (K) => (K.fits ? '안 맞거나 해졌어요' : '망가져서 못 쓰게 됐어요'), wuse: '쓰임이 달라요', wwant: '멀쩡한데 새것이 갖고 싶어요',
-  wq3: (K) => `지난번에 산 건 몇 번 ${K.V.p}어?`, woften: (K) => `자주 ${K.V.a}요`, wrare: (K) => `몇 번 못 ${K.V.p}어요`, wforgot: '뭘 샀는지 기억이 안 나요',
+  wq0: (K) => (K.home ? '그럼 얼마나 살 건데?' : `어디에 ${K.V.go} 갈 건데?`), wevent: (K) => (K.home ? `당장 갈아 ${K.V.l} 만큼만요` : '날 잡힌 자리가 있어요'), wdaily: (K) => (K.home ? '넉넉히 사 두려고요' : `평소에 ${K.V.l} 거예요`), wdunno: '아직 모르겠어요',
+  wq12: '그걸론 왜 안 되는데?', wfit: (K) => (K.fits ? '안 맞거나 해졌어요' : '망가져서 못 쓰게 됐어요'), wdate: (K) => `${K.V.go} 갈 날이 잡혀 있어요`, wuse: '쓰임이 달라요', wwant: '멀쩡한데 새것이 갖고 싶어요',
+  wq3: (K) => (K.home ? `지난번에 산 건 몇 번 ${K.V.p}어?` : `지난번에 산 건 몇 번 ${K.V.go} 나갔어?`), woften: (K) => (K.home ? `자주 ${K.V.a}요` : `자주 ${K.V.go} 나가요`), wrare: (K) => (K.home ? `몇 번 못 ${K.V.p}어요` : `몇 번 못 ${K.V.go} 나갔어요`), wforgot: '뭘 샀는지 기억이 안 나요', wsize: '지금은 다 안 맞아요',
   // U: how much is left
   uq1: (K) => (K.V.l === '쓸' ? '지금 쓰는 건 얼마나 남았어?' : '집에 얼마나 남았어?'), uout: '없거나 거의 다 떨어졌어요', uhalf: '반 넘게 남았어요', usealed: '안 뜯은 게 또 있어요',
   uq0: (K) => `${K.V.dn} 거야, 처음 ${K.V.a} 보는 거야?`, usame: (K) => `${K.V.dn} 거예요`, unew: (K) => `처음 ${K.V.a} 보는 거예요`,
-  uqh: '남았는데 왜 사?', usale: (K) => `${K.V.dn} 걸 쌀 때 사 두려고요`, uother: (K) => `다른 걸 ${K.V.a} 보고 싶어서요`, unotfit: '지금 건 저한테 안 맞아요',
+  uqh: '남았는데 왜 사?', usale: (K) => `${K.V.dn} 걸 쌀 때 사 두려고요`, uother: (K) => `다른 걸 ${K.V.a} 보고 싶어서요`, unotfit: (K) => (K.pet ? '지금 건 잘 안 먹어요' : '지금 건 저한테 안 맞아요'),
   uqs: '안 뜯은 건 몇 개야?', s1: '하나요', smany: '둘은 넘어요', sdiff: '그건 다른 종류예요',
   // E: eaten now
   eq1: '밥은 먹었어?', enot: '아직 못 먹었어요', eate: '먹었는데 또 고파요', ebored: '입이 심심해서요',
-  eq0: '집에 먹을 건?', enone: '없어요', ehave: '있는데 하기 귀찮아요', etogether: '같이 먹을 사람이 있어요',
+  eq0: '집에 먹을 건?', enone: '없어요', ehave: '있는데 하기 귀찮아요', ecant: '아프거나 해 먹을 틈이 없어요', etogether: '같이 먹을 사람이 있어요',
   eqa: '이번 주에 몇 번 시켰어?', efirst: '처음이에요', etwice: '두세 번이요', emany: '세지 않았어요',
   eqb: '오늘 벌써 뭐 시켜 먹었어?', eonce: '오늘은 처음이에요', eagain: '오늘 벌써 시켰어요',
   // B: piles up unread
@@ -277,30 +277,32 @@ const WORDS = { q1: '지금 쓰는 게 있어?', none: '없어요', fine: '있�
 const lab = (x, K) => (typeof x === 'function' ? x(K) : x);
 const wd = (K, id) => lab((K.w && K.w[id]) || WORDS[id], K);
 const TREE = {
-  R: { q1: ['q1', ['none', 'fine', 'cant']], q2: { none: ['qNone', ['dated', 'someday']], fine: ['qFine', ['lack', 'want', 'sale']], cant: ['qCant', ['broken', 'grow', 'old']] } },
-  A: { q1: ['qA', ['doing', 'notyet', 'cantout']], q2: { doing: ['qDoing', ['often', 'some']], notyet: ['qNotyet', ['set', 'unset']], cantout: ['qCantout', ['checked', 'unchecked']] } },
-  W: { q1: ['wq1', ['w0', 'w12', 'w3']], q2: { w0: ['wq0', ['wevent', 'wdaily', 'wdunno']], w12: ['wq12', ['wfit', 'wuse', 'wwant']], w3: ['wq3', ['woften', 'wrare', 'wforgot']] } },
-  U: { q1: ['uq1', ['uout', 'uhalf', 'usealed']], q2: { uout: ['uq0', ['usame', 'unew']], uhalf: ['uqh', ['usale', 'uother', 'unotfit']], usealed: ['uqs', ['s1', 'smany', 'sdiff']] } },
-  E: { q1: ['eq1', ['enot', 'eate', 'ebored']], q2: { enot: ['eq0', ['enone', 'ehave', 'etogether']], eate: ['eqa', ['efirst', 'etwice', 'emany']], ebored: ['eqb', ['eonce', 'eagain']] } },
-  B: { q1: ['bq1', ['bdone', 'bing', 'bpile']], q2: { bdone: ['bq0', ['bnow', 'bsomeday']], bing: ['bqi', ['balmost', 'bfar', 'bneed']], bpile: ['bqp', ['pfew', 'pmany', 'pneed']] } },
-  C: { q1: ['cq1', ['cset', 'cnot', 'clast']], q2: { cset: ['cqs', ['cin', 'cover']], cnot: ['cqn', ['c1', 'cfew', 'cmany']], clast: ['cql', ['cyes', 'cno']] } },
-  M: { q1: ['mq1', ['mnone', 'msame', 'mswap']], q2: { mnone: ['mq0', ['moften', 'mrare']], msame: ['mqs', ['mboth', 'mcancel']], mswap: ['mqw', ['mcheaper', 'mmore']] } },
-  D: { q1: ['dq1', ['dfree', 'dnot', 'dclash']], q2: { dfree: ['dq0', ['dgo', 'dask']], dnot: ['dqn', ['dref', 'dnoref', 'dunk']], dclash: ['dqc', ['dmove', 'dtry', 'dcant']] } },
-  G: { q1: ['gq1', ['gsaid', 'gguess', 'gself']], q2: { gsaid: ['gqs', ['gknow', 'gdunno']], gguess: ['gqg', ['gex', 'gnoex', 'gunk']], gself: ['gqf', ['gother', 'gmine']] } },
+  R: { q1: ['q1', ['none', 'fine', 'cant']], q2: { none: ['qNone', ['other', 'dated', 'someday']], fine: ['qFine', ['lack', 'want', 'sale']], cant: ['qCant', ['broken', 'grow', 'old']] } },
+  A: { q1: ['qA', ['doing', 'notyet', 'cantout']], q2: { doing: ['qDoing', ['some', 'long', 'often']], notyet: ['qNotyet', ['unset', 'set']], cantout: ['qCantout', ['checked', 'unchecked']] } },
+  W: { q1: ['wq1', ['w0', 'w12', 'w3']], q2: { w0: ['wq0', ['wdaily', 'wevent', 'wdunno']], w12: ['wq12', ['wuse', 'wfit', 'wdate', 'wwant']], w3: ['wq3', ['woften', 'wrare', 'wsize', 'wforgot']] } },
+  U: { q1: ['uq1', ['uout', 'uhalf', 'usealed']], q2: { uout: ['uq0', ['unew', 'usame']], uhalf: ['uqh', ['usale', 'uother', 'unotfit']], usealed: ['uqs', ['s1', 'smany', 'sdiff']] } },
+  E: { q1: ['eq1', ['enot', 'eate', 'ebored']], q2: { enot: ['eq0', ['ehave', 'enone', 'ecant', 'etogether']], eate: ['eqa', ['efirst', 'etwice', 'emany']], ebored: ['eqb', ['eonce', 'eagain']] } },
+  B: { q1: ['bq1', ['bdone', 'bing', 'bpile']], q2: { bdone: ['bq0', ['bsomeday', 'bnow']], bing: ['bqi', ['balmost', 'bfar', 'bneed']], bpile: ['bqp', ['pfew', 'pmany', 'pneed']] } },
+  C: { q1: ['cq1', ['cset', 'cnot', 'clast']], q2: { cset: ['cqs', ['cover', 'cin']], cnot: ['cqn', ['c1', 'cfew', 'cmany']], clast: ['cql', ['cyes', 'cno']] } },
+  M: { q1: ['mq1', ['mnone', 'msame', 'mswap']], q2: { mnone: ['mq0', ['mrare', 'moften']], msame: ['mqs', ['mboth', 'mcancel']], mswap: ['mqw', ['mcheaper', 'mmore']] } },
+  D: { q1: ['dq1', ['dfree', 'dnot', 'dclash']], q2: { dfree: ['dq0', ['dask', 'dgo']], dnot: ['dqn', ['dref', 'dnoref', 'dunk']], dclash: ['dqc', ['dmove', 'dtry', 'dcant']] } },
+  G: { q1: ['gq1', ['gsaid', 'gguess', 'gself']], q2: { gsaid: ['gqs', ['gdunno', 'gknow']], gguess: ['gqg', ['gex', 'gnoex', 'gunk']], gself: ['gqf', ['gother', 'gmine']] } },
 };
+// the answers a thing is offered: a size only where the thing has one, a place to go only for what is worn outside
+const idsOf = (K, ids) => ids.filter((id) => !(id === 'wsize' && !K.fits) && !(K.home && (id === 'wdate' || id === 'wdunno')));
 // What each pair of answers comes to. v: the hand. so: what follows. ok: when buying is right after all. then: what to look at when buying.
 // Only two things are certain the day you buy: the price and the room it takes. So with no use in sight, or with one that works, the answer is not now.
 // The numbers (a week, twice, three times) are mom's rule and are said as such. A thing can change a pair in K.r, its hand too.
 // jokes: what she says with her hand, for the pairs of the newer branches. They pick up only what you just said, or the thing itself.
 const RULES = {
-  'none.dated': { v: 'pet', so: '없고, 받으면 바로 쓸 거면 말릴 까닭이 없어.', then: (K) => K.buy },
-  'none.someday': { v: 'slap', so: '언제 쓸지 모르면 값과 자리만 먼저 나가.', ok: '언제부터 쓸지 정해지면 사.' },
+  'none.dated': { v: 'pet', so: '없어서 못 하고 있는 일이 있으면 말릴 까닭이 없어.', then: (K) => K.buy },
+  'none.someday': { v: 'slap', so: '없이도 잘 지냈으면, 사서 달라지는 건 값이 나가는 것뿐이야.', ok: '그게 없어서 못 하는 일이 생기면 사.' },
   'none.gift': { v: 'tok', so: '선물은 받을 사람 사정이 먼저야.', ok: '받을 사람한테 없는 걸 확인했으면 사.' },
   'fine.lack': { v: 'tok', so: '잘 되는 게 있으니, 얼마나 자주 아쉬운지부터 보자.', ok: '엄마 규칙이야. 지난 이레에 아쉬웠던 때가 두 번 이상이면 사. 모르겠으면 이레 동안 세어 봐.' },
   'fine.want': { v: 'slap', so: '잘 되는 게 있으면 새로 사서 얻는 건 새것 기분이야. 값은 그대로 나가.', ok: '지금 것을 못 쓰게 되면 사.' },
   'fine.sale': { v: 'slap', so: '할인은 싸게 사는 까닭이지, 사는 까닭은 아니야.', ok: '지금 것을 못 쓰게 되면 사.' },
   'cant.broken': { v: 'pet', so: '못 쓰게 된 걸 바꾸는 건 말릴 일이 아니야.', then: (K) => K.buy },
-  'cant.grow': { v: 'pet', so: '작아서 모자란 걸 바꾸는 건 말릴 일이 아니야.', then: (K) => K.buy },
+  'cant.grow': { v: 'pet', so: '크기나 용량이 모자란 걸 바꾸는 건 말릴 일이 아니야.', then: (K) => K.buy },
   'cant.old': { v: 'slap', so: '쓸 수 있으면 아직 쓰는 거야. 값은 못 쓰게 됐을 때 써도 안 늦어.', ok: '못 쓰게 되면 사.' },
   'doing.often': { v: 'pet', so: (K) => `${K.who}을 엄마가 말릴 까닭이 없어.`, then: (K) => K.buy },
   'doing.some': { v: 'tok', so: (K) => K.someSo, ok: (K) => K.three },
@@ -311,44 +313,44 @@ const RULES = {
   safe: { v: 'pet', so: '아프거나 다치는 걸 막는 물건은 엄마가 안 말려.', then: () => '필요한 만큼만 사.' },
   // ── W: worn, many of a kind. A set day, a size that changed and a worn-out one are patted; "the use is different" is tested; many already is struck.
   'w0.wevent': { v: 'pet', so: (K) => `없고, ${K.V.go} 갈 날도 잡혔으면 말릴 까닭이 없어.`, then: (K) => `그날 전에 받아서 ${K.V.a} 볼 수 있는지 봐.`, jokes: ['사. 그날 사진은 엄마한테 보내고.', (K) => `사. 그날 안 ${K.V.go} 나가면 엄마가 ${K.V.nda}.`] },
-  'w0.wdaily': { v: 'tok', so: (K) => `없으면 살 만해. 다만 평소에 ${K.V.nda}는 말은 사 놓고 보면 자주 틀려.`, ok: (K) => `엄마 규칙이야. 이번 주에 ${K.V.l} 날을 세 번 댈 수 있으면 사.`, jokes: ['요일 세 개만 대 봐. 엄마가 받아 적는다.', '평소가 언제야. 날짜로 말해.'] },
+  'w0.wdaily': { v: 'tok', so: (K) => `없으면 살 만해. 다만 평소에 ${K.V.nda}는 말은 사 놓고 보면 자주 틀려.`, ok: (K) => `엄마 규칙이야. 앞으로 이레 안에 ${K.V.l} 날을 세 번 댈 수 있으면 사.`, jokes: ['요일 세 개만 대 봐. 엄마가 받아 적는다.', '평소가 언제야. 날짜로 말해.'] },
   'w0.wdunno': { v: 'slap', so: (K) => `${K.V.go} 갈 데가 없으면 값과 ${K.place} 자리만 먼저 나가.`, ok: (K) => `${K.V.go} 갈 데가 생기면 사.`, jokes: [(K) => `갈 데도 없이 사면 ${K.place}만 호강해.`, (K) => `${K.V.go} 갈 데부터 만들어 와.`] },
   'w12.wfit': { v: 'pet', so: (K) => (K.fits ? '안 맞거나 해진 걸 바꾸는 건 말릴 일이 아니야.' : '못 쓰게 된 걸 바꾸는 건 말릴 일이 아니야.'), then: (K) => (K.fits ? '치수를 지금 기준으로 다시 보고 사.' : '쓰던 것과 뭐가 다른지 보고 사.'), jokes: ['사. 못 쓰는 건 오늘 내놓고.', '사. 헌 건 엄마가 치운다.'] },
-  'w12.wuse': { v: 'tok', so: '쓰임이 다르다는 건 사고 싶을 때 제일 먼저 나오는 말이라, 한 번만 따져 보자.', ok: '엄마 규칙이야. 지난 한 달에 그게 없어서 아쉬웠던 날을 두 번 댈 수 있으면 사.', jokes: ['엄마 눈엔 그게 그건데. 다른 데를 두 군데만 대 봐.', '다르긴 다르겠지. 근데 언제 아쉬웠는데?'] },
-  'w12.wwant': { v: 'slap', so: '멀쩡한 게 있으면 새로 사서 얻는 건 새것 기분이야. 값은 그대로 나가.', ok: (K) => `지금 것을 못 ${K.V.ge} 되면 사.`, jokes: ['엄마 눈엔 그게 그거야.', '집에 있는 애가 들으면 서운해.'] },
+  'w12.wuse': { v: 'tok', so: '쓰임이 다른지는 쓸 날을 대 보면 알아.', ok: '엄마 규칙이야. 지난 한 달이든 앞으로 한 달이든, 그게 꼭 있어야 하는 날을 두 번 댈 수 있으면 사.', jokes: ['어디가 다른지 엄마한테 설명해 봐. 날짜 두 개만.', '다르긴 다르겠지. 그래서 언제 쓸 건데?'] },
+  'w12.wwant': { v: 'slap', so: '멀쩡한 게 있으면 새로 사서 얻는 건 새것 기분이야. 값은 그대로 나가.', ok: (K) => (K.fits ? `지금 것을 못 ${K.V.ge} 되면 사.` : '지금 것을 못 쓰게 되면 사.'), jokes: ['엄마 눈엔 그게 그거야.', '집에 있는 애가 들으면 서운해.'] },
   'w3.woften': { v: 'tok', so: (K) => `자주 ${K.V.n} 건 알겠어. 그래도 셋이 넘으면 ${K.place} 자리가 문제야.`, ok: '엄마 규칙이야. 하나 들이면 하나 내보내. 내보낼 걸 정했으면 사.', jokes: ['하나 들이면 하나 내보내. 뭘 내보낼래?', (K) => `${K.place} 터지기 전에 하나는 보내 줘.`] },
-  'w3.wrare': { v: 'slap', so: (K) => `지난번 것도 몇 번 못 ${K.V.p}으면 이번 것도 그럴 거야.`, ok: (K) => `지난번에 산 걸 세 번 더 ${K.V.go} 나서 사.`, jokes: [(K) => `지난번 건 ${K.place}에서 울고 있어.`, '지난번에도 이 얼굴로 왔었지.'] },
+  'w3.wrare': { v: 'slap', so: (K) => (K.home ? `지난번 것도 몇 번 못 ${K.V.p}으면 이번 것도 그럴 거야.` : `지난번 것도 몇 번 못 ${K.V.go} 나갔으면 이번 것도 그럴 거야.`), ok: (K) => (K.home ? `지난번에 산 걸 세 번 더 ${K.V.go} 나서 사.` : `지난번에 산 걸 세 번 더 ${K.V.go} 나갔다 와서 사.`), jokes: [(K) => `지난번 건 ${K.place}에서 울고 있어.`, '지난번에도 이 얼굴로 왔었지.'] },
   'w3.wforgot': { v: 'slap', so: (K) => `뭘 샀는지도 기억이 안 나면 ${K.place}부터 열어 봐야 해.`, ok: (K) => `${K.place}을 열어 보고, 비슷한 게 정말 없으면 사.`, jokes: [(K) => `${K.place}부터 열고 와.`, '산 것도 모르는데 또 사니.'] },
   // ── U: used up. Run out and it is the usual one: patted. A new kind while half is left: struck.
   'uout.usame': { v: 'pet', so: (K) => `다 ${K.V.pn} 걸 채우는 건 말릴 일이 아니야.`, then: (K) => `${K.V.n} 속도를 따져서 ${K.V.l} 만큼만 사.`, jokes: ['사. 떨어지기 전에 사는 게 살림이야.', '사. 그건 엄마가 시키려던 거다.'] },
-  'uout.unew': { v: 'tok', so: (K) => `처음 ${K.V.n} 건 맞을지 ${K.V.a} 봐야 알아.`, ok: (K) => `작은 걸로 먼저 사. 큰 건 그걸 다 ${K.V.go} 나서.`, jokes: ['작은 걸로 사. 안 맞으면 엄마도 못 써 준다.', '처음이면 맛만 봐.'] },
+  'uout.unew': { v: 'tok', so: (K) => `처음 ${K.V.n} 건 맞을지 ${K.V.a} 봐야 알아.`, ok: (K) => `작은 걸로 먼저 사. 큰 건 그걸 다 ${K.V.go} 나서.`, jokes: [(K) => `작은 걸로 사. 안 맞으면 엄마도 못 ${K.V.a} 준다.`, '처음 보는 애를 큰 걸로 들이니.'] },
   'uhalf.usale': { v: 'tok', so: (K) => `쌀 때 사 두는 건 다 ${K.V.l} 때만 이득이야.`, ok: (K) => `기한 안에 다 ${K.V.l} 만큼이면 사.`, jokes: ['싸게 사서 버리면 비싸게 산 거야.', '쟁여 둔 건 어디 있는지부터 찾아봐.'] },
-  'uhalf.uother': { v: 'slap', so: (K) => `${K.V.dn} 게 반이나 남았으면, 새것을 뜯는 순간 그건 안 ${K.V.ge} 돼.`, ok: (K) => `지금 걸 다 ${K.V.go} 나면 사.`, jokes: ['뜯어 놓은 것부터 끝내.', '반 남은 애가 듣고 있어.'] },
-  'uhalf.unotfit': { v: 'pet', so: (K) => `안 맞는 걸 참고 ${K.V.l} 까닭은 없어.`, then: '이번엔 작은 걸로 사서 맞는지부터 봐.', jokes: ['사. 안 맞는 건 참는 게 아니야.', '사. 남은 건 맞는 사람 주고.'] },
+  'uhalf.uother': { v: 'slap', so: (K) => `${K.V.dn} 게 반이나 남았으면, 새것을 뜯는 순간 그건 안 ${K.V.ge} 돼.`, ok: (K) => `지금 걸 다 ${K.V.go} 나면 사.`, jokes: ['새 걸 뜯으면 둘 다 반만 쓰고 끝나.', '반 남은 애가 듣고 있어.'] },
+  'uhalf.unotfit': { v: 'pet', so: (K) => `안 맞는 걸 참고 ${K.V.l} 까닭은 없어.`, then: '이번엔 작은 걸로 사서 맞는지부터 봐.', jokes: ['사. 안 맞는 건 참는 게 아니야.', '사. 남은 건 맞는 데 주고.'] },
   'usealed.s1': { v: 'tok', so: '안 뜯은 하나는 여유분이야. 그걸 뜯는 날 사도 안 늦어.', ok: '안 뜯은 걸 뜯는 날 사.', jokes: ['하나 있으면 됐어. 그거 뜯는 날 다시 와.', '여유분의 여유분은 짐이야.'] },
-  'usealed.smany': { v: 'slap', so: '안 뜯은 게 둘이 넘으면 떨어질 걱정은 한참 뒤 일이야.', ok: '안 뜯은 게 하나만 남으면 사.', jokes: ['집에 가게 차렸니.', '안 뜯은 것부터 뜯어.'] },
+  'usealed.smany': { v: 'slap', so: '안 뜯은 게 둘이 넘으면 떨어질 걱정은 한참 뒤 일이야.', ok: '안 뜯은 게 하나만 남으면 사.', jokes: ['집에 가게 차렸니.', '안 뜯은 애들이 줄 서 있어. 걔네부터.'] },
   'usealed.sdiff': { v: 'tok', so: (K) => `다른 종류라도 쓰임이 같으면 그것부터 ${K.V.n} 게 순서야.`, ok: (K) => `안 뜯은 걸 ${K.V.a} 보고, 안 맞으면 사.`, jokes: ['종류는 달라도 뜯을 건 그거야.', '안 뜯은 애 서운하겠다.'] },
   // ── E: eaten now. Not eaten and nothing at home: patted. Bored, or the third time this week: struck.
   'enot.enone': { v: 'pet', so: '밥을 못 먹었고 집에 먹을 것도 없으면 말릴 까닭이 없어.', then: '남기지 않을 만큼만 시켜.', jokes: ['굶지 마. 시켜.', '시켜. 밥은 먹고 다녀야지.'] },
   'enot.ehave': { v: 'tok', so: '집에 먹을 게 있으면 배달값은 귀찮은 값이야.', ok: '엄마 규칙이야. 이번 주에 시킨 게 두 번이 안 되면 시켜.', jokes: ['귀찮은 값이 얼만지 봐.', '냉장고가 섭섭해해.'] },
   'enot.etogether': { v: 'pet', so: '같이 먹는 밥은 말릴 일이 아니야.', then: '사람 수만큼만 시켜.', jokes: ['시켜. 같이 먹는 밥이 제일이야.', '시켜. 엄마 것도 한 쪽 남기고.'] },
   'eate.efirst': { v: 'tok', so: '먹고도 고프면 한 번은 그럴 수 있어.', ok: '작은 걸로 시키고, 남으면 내일 먹어.', jokes: ['한 번은 봐준다. 작은 걸로.', '밥 먹고 또? 그럼 작은 걸로.'] },
-  'eate.etwice': { v: 'slap', so: '밥을 먹었고 이번 주에 벌써 두세 번 시켰으면, 이건 배가 아니라 버릇이야.', ok: '내일 점심에도 먹고 싶으면 그때 시켜.', jokes: ['밥 먹었다며.', '이번 주 몫은 다 썼어.'] },
+  'eate.etwice': { v: 'slap', so: '밥을 먹었고 이번 주에 벌써 두세 번 시켰으면, 오늘은 건너뛰어도 돼.', ok: '내일 점심에도 먹고 싶으면 그때 시켜.', jokes: ['밥 먹었다며.', '이번 주 몫은 다 썼어.'] },
   'eate.emany': { v: 'slap', so: '몇 번 시켰는지 모르면 주문 내역부터 세어 봐야 해.', ok: '이번 주 주문 내역을 세어 보고, 두 번이 안 되면 시켜.', jokes: ['세지도 않고 시키니.', '주문 내역은 다 세고 있어.'] },
   'ebored.eonce': { v: 'tok', so: '심심한 입은 물 한 잔에 잘 속아.', ok: '물 한 잔 마시고 십 분 뒤에도 먹고 싶으면 시켜.', jokes: ['물부터 마셔. 십 분만 있다가 보자.', '입이 심심하면 엄마랑 얘기나 해.'] },
   'ebored.eagain': { v: 'slap', so: '오늘 한 번 시켰으면 오늘 몫은 끝났어.', ok: '내일도 먹고 싶으면 내일 시켜.', jokes: ['오늘 몫은 끝났어.', '심심하다고 시키면 내일은 뭐 먹게.'] },
   // ── B: piles up unread. Finished the last one: patted. A pile already: struck.
   'bdone.bnow': { v: 'pet', so: (K) => `다 ${K.V.go} 사는 사람은 엄마가 안 말려.`, then: '받는 날 바로 시작해.', jokes: [(K) => `사. 다 ${K.V.go} 사는 애는 귀해.`, '사. 다 보면 엄마도 빌려주고.'] },
   'bdone.bsomeday': { v: 'tok', so: '시간은 나는 게 아니라 내는 거야.', ok: (K) => `이번 주에 ${K.V.l} 시간을 달력에 적었으면 사.`, jokes: ['시간 나면? 시간은 안 나.', '달력부터 펴.'] },
-  'bing.balmost': { v: 'tok', so: (K) => `${K.V.dn} 걸 끝내고 사도 하루 이틀 차이야.`, ok: (K) => `${K.V.dn} 걸 끝낸 날 사.`, jokes: ['다 끝낸 날 사. 그게 상이야.', '끝까지 가 보고 와.'] },
-  'bing.bfar': { v: 'slap', so: (K) => `${K.V.dn} 걸 두고 새것을 시작하면 둘 다 못 끝내.`, ok: (K) => `${K.V.dn} 걸 끝내면 사.`, jokes: [(K) => `${K.V.dn} 것부터 끝내.`, '벌여 놓기만 하면 누가 치워.'] },
+  'bing.balmost': { v: 'tok', so: (K) => `${K.V.dn} 걸 끝내고 사도 하루 이틀 차이야.`, ok: (K) => `${K.V.dn} 걸 끝낸 날 사.`, jokes: ['다 끝낸 날 사. 그게 상이야.', (K) => `거의 다 ${K.V.p}네. 마저 ${K.V.go} 와.`] },
+  'bing.bfar': { v: 'slap', so: (K) => `${K.V.dn} 걸 두고 새것을 시작하면 둘 다 못 끝내.`, ok: (K) => `${K.V.dn} 걸 끝내면 사.`, jokes: [(K) => `${K.V.dn} 게 서운해한다. 그것부터 끝내.`, '벌여 놓기만 하면 누가 치워.'] },
   'bing.bneed': { v: 'pet', so: '일이나 공부에 당장 필요한 건 말릴 일이 아니야.', then: '필요한 데부터 봐.', jokes: ['사. 필요한 건 바로 사.', '사. 공부한다는데 엄마가 왜 말려.'] },
-  'bpile.pfew': { v: 'slap', so: (K) => `안 ${K.V.pn} 게 있으면 새것도 그 위에 쌓여.`, ok: '쌓인 것 중 하나를 끝내면 사.', jokes: ['쌓아 둔 건 산 게 아니라 모신 거야.', '하나 끝내고 하나 사.'] },
+  'bpile.pfew': { v: 'slap', so: (K) => `안 ${K.V.pn} 게 있으면 새것도 그 위에 쌓여.`, ok: '쌓인 것 중 하나를 끝내면 사.', jokes: ['쌓아 둔 건 산 게 아니라 모신 거야.', '하나 끝내면 하나 사 줄게. 아니다, 네가 사.'] },
   'bpile.pmany': { v: 'slap', so: '몇 개인지도 모르게 쌓였으면 사는 게 취미고 보는 건 숙제야.', ok: '쌓인 것 중 하나를 끝내면 사.', jokes: ['세지도 못하게 쌓였으면 그건 탑이야.', '쌓인 것부터 세어 와.'] },
   'bpile.pneed': { v: 'tok', so: '당장 필요한 거라도, 쌓인 것 중에 같은 내용이 있는지는 보고 사.', ok: '쌓인 것 중에 같은 내용이 없으면 사.', jokes: ['필요한 건 사야지. 근데 쌓인 데부터 뒤져 봐.', '혹시 그거, 이미 산 거 아니야?'] },
   // ── C: collected. A sum set beforehand decides.
   'cset.cin': { v: 'pet', so: '정해 놓고 그 안에서 모으는 건 취미야. 말릴 일이 아니야.', then: '둘 자리부터 봐 둬.', jokes: ['사. 정해 놓고 모으는 애는 엄마가 믿는다.', '사. 먼지는 네가 닦고.'] },
-  'cset.cover': { v: 'tok', so: '넘는 만큼은 다음 달 몫을 당겨 쓰는 거야.', ok: '다음 달에 그만큼 덜 쓰기로 하면 사.', jokes: ['조금이 모이면 많이야.', '넘은 만큼 다음 달엔 쉬어.'] },
+  'cset.cover': { v: 'tok', so: '넘는 만큼은 다음 달 몫을 당겨 쓰는 거야.', ok: '다음 달에 그만큼 덜 쓰기로 하면 사.', jokes: ['조금 넘는 게 열두 달이면 한 달 치야.', '넘은 만큼 다음 달엔 쉬어.'] },
   'cnot.c1': { v: 'tok', so: '처음이면 하나는 사 봐도 돼. 다만 모으기 시작하면 하나로 안 끝나.', ok: '한 달에 얼마까지 쓸지 정하면 사.', jokes: ['처음이 제일 싸. 그다음부터가 문제야.', '하나만 산다는 말, 엄마는 안 믿어.'] },
   'cnot.cfew': { v: 'slap', so: '정한 돈 없이 모으면 끝이 없어.', ok: '한 달에 얼마까지 쓸지 정하고, 그 안이면 사.', jokes: ['끝이 없는 걸 모으는 거야.', '얼마까지 쓸지부터 말해.'] },
   'cnot.cmany': { v: 'slap', so: '몇 개인지도 모르면 모으는 게 아니라 쌓는 거야.', ok: '가진 걸 세어 보고, 한 달에 쓸 돈을 정하면 사.', jokes: ['몇 개인지도 모르면서.', '세어 보고 와. 엄마도 궁금하다.'] },
@@ -357,19 +359,19 @@ const RULES = {
   // ── M: paid every month. Paying twice for one job is struck.
   'mnone.moften': { v: 'pet', so: '같은 게 없고 매주 쓸 거면 말릴 까닭이 없어.', then: '첫 달 끝에 몇 번 썼는지 세어 봐.', jokes: ['사. 첫 달에 몇 번 썼는지 엄마가 물어본다.', '사. 안 쓰는 달엔 바로 끊고.'] },
   'mnone.mrare': { v: 'tok', so: '가끔 쓰는 건 달마다 내는 값이 아까워.', ok: '끊을 날을 달력에 적어 놓고 사.', jokes: ['가끔 쓸 거면 가끔만 내.', '끊는 날부터 적어.'] },
-  'msame.mboth': { v: 'slap', so: '같은 일에 달마다 두 번 내는 거야.', ok: '하나를 끊으면 사.', jokes: ['같은 걸 두 군데서 사니.', '하나는 끊어.'] },
+  'msame.mboth': { v: 'slap', so: '같은 일에 달마다 두 번 내는 거야.', ok: '하나를 끊으면 사.', jokes: ['같은 걸 두 군데서 사니.', '둘 중에 안 보는 쪽이 꼭 있어. 그걸 끊어.'] },
   'msame.mcancel': { v: 'tok', so: '끊을 거라는 말은 끊고 나서야 참말이 돼.', ok: '쓰던 걸 끊은 화면을 보고 나서 사.', jokes: ['끊고 와. 끊은 화면 보여 주고.', '끊는다는 말은 엄마도 많이 했어.'] },
   'mswap.mcheaper': { v: 'pet', so: '같은 일을 더 싸게 하는 거면 말릴 일이 아니야.', then: '쓰던 걸 끊는 것까지가 갈아타기야.', jokes: ['사. 쓰던 건 오늘 끊고.', '사. 싸진 만큼은 저금하고.'] },
   'mswap.mmore': { v: 'tok', so: '달마다 더 내는 건 한 해로 보면 열두 번이야.', ok: '한 달 차이에 열둘을 곱해 보고도 괜찮으면 사.', jokes: ['열둘 곱해 봐.', '달마다 나가는 건 티가 안 나서 무서워.'] },
   // ── D: a day that must be kept
   'dfree.dgo': { v: 'pet', so: '날을 비웠고 갈 사람도 정해졌으면 말릴 까닭이 없어.', then: '취소가 언제까지 되는지만 봐 둬.', jokes: ['가. 사진은 엄마한테 보내고.', '사. 다녀와서 얘기해 줘.'] },
-  'dfree.dask': { v: 'tok', so: '같이 갈 사람 답을 듣기 전에 사면 혼자 가는 표가 될 수 있어.', ok: '같이 갈 사람 답을 듣고 사. 혼자라도 갈 거면 지금 사.', jokes: ['물어보고 사. 엄마한테 같이 가자고는 말고.', '답 듣고 와.'] },
+  'dfree.dask': { v: 'tok', so: '같이 갈 사람 답을 듣기 전에 사면 혼자 가는 표가 될 수 있어.', ok: '같이 갈 사람 답을 듣고 사. 혼자라도 갈 거면 지금 사.', jokes: ['물어보고 사. 엄마한테 같이 가자고는 말고.', '답부터 받아 와. 혼자 앉으면 옆자리가 휑해.'] },
   'dnot.dref': { v: 'tok', so: '날을 모르는 채로 사는 거니, 무를 수 있는 날짜가 중요해.', ok: '취소가 되는 마지막 날을 달력에 적어 놓고 사.', jokes: ['무를 수 있는 날부터 적어.', '날도 모르면서 표부터 사니.'] },
-  'dnot.dnoref': { v: 'slap', so: '갈 수 있을지 모르는데 취소도 안 되면 값만 먼저 나가.', ok: '그날 갈 수 있는 게 확실해지면 사.', jokes: ['못 가면 그 돈은 어디 가.', '날부터 비워 와.'] },
+  'dnot.dnoref': { v: 'slap', so: '갈 수 있을지 모르는데 취소도 안 되면 값만 먼저 나가.', ok: '그날 갈 수 있는 게 확실해지면 사.', jokes: ['못 가면 그 돈은 어디 가.', '못 가는 표는 그냥 종이야. 날부터 비워.'] },
   'dnot.dunk': { v: 'slap', so: '날도 모르고 취소도 안 봤으면 아직 살 때가 아니야.', ok: '취소가 되는지부터 보고 와.', jokes: ['취소되는지는 보고 사야지.', '작은 글씨부터 읽고 와.'] },
   'dclash.dmove': { v: 'pet', so: '겹친 일을 이미 옮겼으면 말릴 까닭이 없어.', then: '취소가 언제까지 되는지만 봐 둬.', jokes: ['사. 옮긴 일도 잊지 말고.', '가. 야무지네.'] },
-  'dclash.dtry': { v: 'tok', so: '옮겨 봐야 아는 일이면, 옮기고 나서 사도 안 늦어.', ok: '그 일을 옮기고 나서 사.', jokes: ['옮기고 와.', '옮겨진다는 답부터 받아.'] },
-  'dclash.dcant': { v: 'slap', so: '못 옮기는 일과 겹치면 둘 중 하나는 못 가.', ok: '그 일이 없어지거나 날이 바뀌면 사.', jokes: ['몸이 둘이야?', '둘 다는 못 가.'] },
+  'dclash.dtry': { v: 'tok', so: '옮겨 봐야 아는 일이면, 옮기고 나서 사도 안 늦어.', ok: '그 일을 옮기고 나서 사.', jokes: ['옮겨 놓고 와. 누르는 건 그다음이야.', '옮겨진다는 답부터 받아.'] },
+  'dclash.dcant': { v: 'slap', so: '못 옮기는 일과 겹치면 둘 중 하나는 못 가.', ok: '그 일이 없어지거나 날이 바뀌면 사.', jokes: ['몸이 둘이야?', '둘 다 가려면 하나는 엄마가 대신 가야 해.'] },
   // ── G: a present. What the one who gets it wants comes first.
   'gsaid.gknow': { v: 'pet', so: '갖고 싶다고 했고 없는 것도 알면 말릴 까닭이 없어.', then: '바꿔 주는 곳인지만 봐 둬.', jokes: ['사. 받는 사람 얼굴이 벌써 보인다.', '사. 근데 엄마 건?'] },
   'gsaid.gdunno': { v: 'tok', so: '갖고 싶다던 걸 그새 샀을 수도 있어.', ok: '이미 있는지 슬쩍 물어보고 사.', jokes: ['슬쩍 물어봐. 티 안 나게.', '같은 게 둘이면 하나는 엄마 줘.'] },
@@ -378,13 +380,19 @@ const RULES = {
   'gguess.gunk': { v: 'tok', so: '선물은 바꿀 수 있는지가 반이야.', ok: '바꿔 주는지 보고, 되면 사.', jokes: ['바꿔 주는지부터 봐.', '선물은 영수증까지가 선물이야.'] },
   'gself.gother': { v: 'tok', so: '너도 갖고 싶은 걸 고르면 받는 사람 것보다 네 것을 고르게 돼.', ok: '받을 사람이 좋아할 까닭을 하나 댈 수 있으면 사.', jokes: ['네가 갖고 싶은 거 말고.', '그 사람이 왜 좋아할지 하나만 대 봐.'] },
   'gself.gmine': { v: 'slap', so: '네가 가질 거면 선물이 아니야.', ok: '네 걸로 처음부터 다시 물어봐.', jokes: ['선물이라며.', '선물은 받는 사람이 좋아야 선물이야.'] },
+  // ── added later (last, so the numbers of the pairs above stay as they were)
+  'none.other': { v: 'tok', so: '다른 걸로 되고 있으면 급한 건 아니야.', ok: '엄마 규칙이야. 지난 이레에 그걸로 안 돼서 아쉬웠던 때가 두 번 이상이면 사. 모르겠으면 이레 동안 세어 봐.', jokes: ['되긴 된다는 거네.', '그걸로 안 됐던 날을 대 봐. 두 번만.'] },
+  'doing.long': { v: 'pet', so: (K) => (K.yr ? '여러 해를 이어 온 사람이 쓰는 걸 엄마가 말릴 까닭이 없어.' : '석 달을 이어 온 사람이 쓰는 걸 엄마가 말릴 까닭이 없어.'), then: (K) => K.buy, jokes: ['사. 그만큼 했으면 네 것 하나는 있어야지.', '사. 꾸준한 애는 엄마가 밀어준다.'] },
+  'w12.wdate': { v: 'pet', so: '있는 걸로 안 되는 자리가 잡혔으면 말릴 까닭이 없어.', then: (K) => `그날 전에 받아서 ${K.V.a} 볼 수 있는지 봐.`, jokes: [(K) => `사. 그런 자리는 제대로 ${K.V.go} 가는 거야.`, '사. 그날 늦지나 마.'] },
+  'w3.wsize': { v: 'pet', so: '치수가 바뀌었으면 있는 건 없는 거나 같아. 말릴 일이 아니야.', then: '치수를 지금 기준으로 다시 보고 사. 안 맞는 건 내보내고.', jokes: [(K) => `사. 안 맞는 걸 참고 ${K.V.n} 게 아니야.`, '사. 안 맞는 건 맞는 사람 주고.'] },
+  'enot.ecant': { v: 'pet', so: '아프거나 틈이 없는 날은 시켜 먹는 날이야.', then: '남기지 않을 만큼만 시켜.', jokes: ['시켜. 그런 날 쓰라고 있는 거야.', '시켜. 먹고 기운부터 차려.'] },
 };
 const KEYS = Object.keys(RULES);
 const ruleOf = (k, key) => ({ ...RULES[key], ...((KINDS[k].r && KINDS[k].r[key]) || {}) });
 // what she says with her hand. These are jokes; they pick up only what you just said, or the name of the thing.
 const JOKES = {
-  'none.dated': ['사. 바로 쓴댔다, 엄마 다 들었다.', '사. 안 쓰고 두면 엄마가 쓴다.'],
-  'none.someday': ['언젠가 쓸 거면 언젠가 사.', '쓸 날부터 잡아 와. 달력은 엄마가 빌려줄게.'],
+  'none.dated': ['사. 그동안 어떻게 살았니.', '사. 안 쓰고 두면 엄마가 쓴다.'],
+  'none.someday': ['없이도 잘 살았잖아. 엄마도 그래.', '잘 지냈다며. 그럼 계속 잘 지내.'],
   'none.gift': ['선물이라고? 근데 엄마 건?', '받을 사람 집에 있으면 그건 엄마 줘.'],
   'fine.lack': ['모자란 건 하나라며. 사면 집에 둘이야.', '세어 봐. 엄마도 같이 센다.'],
   'fine.want': ['집에 있는 애가 들으면 서운해.', '새것도 집에 오면 헌것 돼.'],
@@ -406,16 +414,20 @@ const GEAR = (act, yr) => ({ act,
   w: { ...(act ? { qA: `${J(act, '은', '는')} 지금 어떻게 하고 있는데?` } : {}), cantout: '하는데, 쓰던 게 망가졌어요', qCantout: '고쳐 쓸 수는 없어?', checked: '알아봤는데 안 돼요', unchecked: '아직 안 알아봤어요', ...(yr ? { qDoing: '지난 한 해에 몇 번 했는데?' } : {}) },
   who: yr ? '한 해에 세 번 이상 하는 사람' : '한 주에 세 번 이상 하는 사람', someSo: '한두 번이면 버릇이 됐는지 아직 몰라.',
   three: yr ? '엄마 규칙은 세 번이야. 빌리거나 있는 걸로 세 번째 하고 오면 사.' : '엄마 규칙은 세 번이야. 오늘부터 이레 안에 세 번을 채우면 사.',
-  tryIt: '지금 안 하고 있으니, 계속할지는 해 봐야 알아.', first: '그날이 첫 번이야. 빌리거나 있는 걸로 세 번을 채우면 사.', thrice: '날을 잡고, 빌리거나 있는 걸로 세 번을 채우면 사.', buy: '둘 자리부터 봐 둬.',
+  tryIt: '지금 안 하고 있으니, 계속할지는 해 봐야 알아.', first: '그날이 처음이야. 빌리거나 있는 걸로 세 번을 채우면 사.', thrice: '날을 잡고, 빌리거나 있는 걸로 세 번을 채우면 사.', buy: '둘 자리부터 봐 둬.',
   r: { 'cantout.checked': { so: '하던 사람이 망가진 걸 바꾸는 건 말릴 일이 아니야.', then: '둘 자리부터 봐 둬.', jokes: ['사. 하던 건 계속해야지.', '사. 헌 건 오늘 내놓고.'] },
-    'cantout.unchecked': { so: '고쳐 쓸 수 있으면 값이 굳어.', ok: '고칠 수 있는지 알아보고, 안 되면 사.', jokes: ['고쳐 쓸 수 있는지부터 봐.', '고치는 값부터 물어봐.'] } } });
+    'cantout.unchecked': { so: '고쳐 쓸 수 있으면 그 돈은 안 써도 돼.', ok: '고칠 수 있는지 알아보고, 안 되면 사.', jokes: ['고쳐 쓸 수 있는지부터 봐.', '고치는 값부터 물어봐.'] } } });
 function kindOf(e, say, gift) {
   const [nm, br, , x] = e, name = say || nm;
   if (gift) return { name, tree: 'G', lex: nm, V: verb('쓰'), buy: '바꿔 주는 곳인지만 봐 둬.' };
   if (br === 'S') return { name, safe: true, lex: nm };
   const K = { name, tree: TREE[br] ? br : 'R', lex: nm, V: verb(br === 'W' ? x.v : x.u || '쓰'), buy: '산 다음에 손이 가는 일이 뭔지 봐.' };
-  if (br === 'W') { K.place = x.v === '신' ? '신발장' : x.v === '입' || x.v === '메' ? '옷장' : '서랍'; K.fits = x.v === '입' || x.v === '신'; }
-  if (br === 'A') Object.assign(K, GEAR(x.act, x.yr));
+  if (br === 'W') { K.place = x.pl || (x.v === '신' ? '신발장' : x.v === '입' || x.v === '메' ? '옷장' : '서랍'); K.fits = x.v === '입' || x.v === '신';
+    if (x.home) { K.home = true;      // worn at home or underneath: how many, not where to
+      K.r = { 'w0.wevent': { so: `없으면 사야지. 날마다 ${K.V.n} 거야.`, then: '치수를 지금 기준으로 다시 보고 사.', jokes: ['사. 그런 건 떨어지기 전에 사는 거야.', '사. 없이 어떻게 지냈니.'] },
+        'w0.wdaily': { so: '넉넉히 사 두는 건 다 쓸 때만 이득이야.', ok: `갈아 ${K.V.l} 만큼만 사. 모자라면 그때 또 사.`, jokes: [`갈아 ${K.V.l} 만큼이면 돼. 가게 차릴 거 아니잖아.`, `${K.place} 안 닫히면 엄마 탓 하지 마.`] } }; } }
+  if (x.pet) K.pet = true;
+  if (br === 'A') Object.assign(K, GEAR(x.act, x.yr), x.yr ? { yr: true } : {});
   return K;
 }
 const WORD = { slap: ['찰싹', ''], tok: ['톡', 'small'], pet: ['쓰담쓰담', 'soft'], mine: ['엄마 것도', 'soft small'] };
@@ -493,8 +505,16 @@ function idle() {
   const due = dueItem();
   if (due) {      // "사흘 뒤 엄마": she remembers what I said I would hold off on
     if (!useCode(due.k, due.n)) { S.kind = 'etc'; S.named = due.n || null; S.thing = null; } buildImg(); paintCard();
+    const cond = due.key && RULES[due.key] && KINDS[S.kind] ? lab(ruleOf(S.kind, due.key).ok, KINDS[S.kind]) : '', done = () => { settle(due, true); say('거 봐. 안 사도 살아지지.', '', due.p ? `굳은 돈에 ${A.won(due.p)}을 더했어요.` : ''); tally(); rows([{ t: '처음으로', on: idle }]); };
+    if (cond) {      // she set a condition that day: three days on she asks about that, not about the wish
+      say(`그 ${nameOf()}, 엄마가 뭐랬지?`, '', `사흘 전 엄마 말: “${cond.replace(/^엄마 규칙이야\. /, '')}”`);
+      rows([{ t: '그 말대로 됐어요', on: () => { settle(due, false); say('그럼 사. 한 말 지킨 애는 엄마가 안 말린다.'); rows([{ t: '처음으로', on: idle }]); } },
+        { t: '아직이에요', on: () => { store.set('dj.wait', waits().map((x) => (x.t === due.t ? { ...x, t: Date.now() } : x))); say('그럼 아직이야. 사흘 뒤에 또 물어볼게.'); rows([{ t: '처음으로', on: idle }]); } },
+        { t: '이제 안 사도 돼요', on: done }]);
+      return;
+    }
     say(`그 ${nameOf()}, 아직도 사고 싶어?`, '', '사흘 전에 참기로 한 물건이에요.');
-    rows([{ t: '아니요, 이제 됐어요', on: () => { settle(due, true); say('거 봐. 안 사도 살아지지.', '', due.p ? `굳은 돈에 ${A.won(due.p)}을 더했어요.` : ''); tally(); rows([{ t: '처음으로', on: idle }]); } },
+    rows([{ t: '아니요, 이제 됐어요', on: done },
       { t: '네, 아직도요', on: () => { settle(due, false); say('사흘을 참고도 갖고 싶으면 사. 엄마도 더는 안 말린다.'); rows([{ t: '처음으로', on: idle }]); } }]);
     return;
   }
@@ -556,7 +576,7 @@ async function look() {
   clearTimeout(slow); if (S.turn !== mine) return; slot.classList.remove('reading'); S.read = r; found(r);
 }
 // what mom calls the thing: the word she read when it is a plain name, the name of its kind otherwise
-const sayable = (r) => (r.exact && r.word && /^[가-힣 ]{2,}$/.test(r.word) && !NOSAY.has(r.word) ? r.word : r.entry[0]);
+const sayable = (r) => (r.exact && r.word && /^[가-힣 ]{2,}$/.test(r.word) && !NOSAY.has(r.word) ? r.word : (r.word && (window.DJLEX_ENSAY || {})[r.word]) || r.entry[0]);
 function sampleThing() { const sm = SAMPLES[S.si % SAMPLES.length], li = sm.lex ? LEXI.get(sm.lex) : LEX.findIndex((e) => e[3] && e[3].id === sm.k); return { li, say: LEX[li][0] }; }
 function found(r) {
   if (S.mode === 'mom') { if (r && r.sure) S.named = sayable(r); return momHand(); }
@@ -640,7 +660,7 @@ function ask() {
 function step() {
   const K = KINDS[S.kind], T = TREE[K.tree || 'R'], [qid, ids] = S.path.length ? T.q2[S.path[0]] : T.q1;
   say(wd(K, qid), '', S.own && !S.path.length ? '보일 부분은 그림을 끌어서 맞춰요.' : '');
-  rows(ids.map((id) => ({ t: wd(K, id), on: () => { S.path.push(id); S.told.push(wd(K, id)); const key = S.path.join('.'); if (RULES[key]) verdictOf(key); else step(); } })));
+  rows(idsOf(K, ids).map((id) => ({ t: wd(K, id), on: () => { S.path.push(id); S.told.push(wd(K, id)); const key = S.path.join('.'); if (RULES[key]) verdictOf(key); else step(); } })));
 }
 const nameOf = () => S.named || KINDS[S.kind].name;
 // the reason, apart from the joke: a fact about the thing, what I said, what follows, and when buying is right
@@ -708,7 +728,7 @@ function settle(w, kept) { const all = waits().map((x) => (x.t === w.t ? { ...x,
 function tally() { const s = store.get('dj.saved', { n: 0, won: 0 }); $('#fnote').textContent = s.n ? `참은 물건 ${s.n}개${s.won ? ' · 굳은 돈 ' + A.won(s.won) : ''}` : '캡처는 기기 안에서만 써요'; }
 function hold() {
   leaveVerdict(); mend();
-  const w = { k: kindCode(), n: S.named || (S.thing && S.thing.say) || undefined, t: Date.now(), p: 0 }; store.set('dj.wait', [...waits().filter((x) => !x.done).slice(-9), w]);
+  const w = { k: kindCode(), n: S.named || (S.thing && S.thing.say) || undefined, t: Date.now(), p: 0, key: S.key || undefined }; store.set('dj.wait', [...waits().filter((x) => !x.done).slice(-9), w]);
   say('잘 생각했다. 사흘 뒤에 다시 물어볼게.', '', '사흘 뒤에 열면 엄마가 먼저 물어봐요. 값을 적어 두면 그때 굳은 돈으로 세어요.');
   const nav = $('#replies'); nav.textContent = ''; const box = document.createElement('div'); box.className = 'price';
   const inp = document.createElement('input'); inp.inputMode = 'numeric'; inp.placeholder = '얼마짜리였어요? (원)'; inp.setAttribute('aria-label', '물건값'); inp.maxLength = 9; if (S.price) inp.value = String(S.price);      // what she read off the capture, to be corrected if wrong
@@ -821,7 +841,7 @@ function proof() {
     dl.append(el('dt', 'fact', 'AI 답에서 센 것'), d2);
     const d3 = el('dd'); if (f) d3.append(f.t + ' ', link(f.src + ' ↗', f.url)); else d3.append('이 물건은 댈 수 있는 자료가 아직 없어요. 그래서 엄마도 아는 척하지 않아요.'); if (f) d3.append(' 추천을 묻는 물음 하나에 AI 여섯 곳이 한 답을 읽고 센 것이라, 지금 사려는 그 제품의 값은 아니에요.');
     dl.append(el('dt', 'pub', '사면 따라오는 것'), d3);
-    dl.append(el('dt', 'pub', '캡처를 읽는 법'), el('dd', '', '캡처의 글자는 이 페이지에 든 글자 읽는 엔진으로 기기 안에서 읽고, 어디로도 보내지 않아요. 실제 쇼핑 화면 45장으로 재 보니, 상품 화면 윗부분 20장 중 17장을 맞게 말했고 3장은 물어봤어요. 내린 화면이나 목록에서는 물어보는 일이 많아요. 틀리면 한 번 눌러 고쳐요.')); s.append(dl);
+    dl.append(el('dt', 'pub', '캡처를 읽는 법'), el('dd', '', '캡처의 글자는 이 페이지에 든 글자 읽는 엔진으로 기기 안에서 읽고, 어디로도 보내지 않아요. 만들면서 본 실제 쇼핑 화면 45장에서는 상품 화면 윗부분 20장 중 17장을 맞게 말했고 3장은 물어봤어요. 한 번도 안 본 화면 30장을 처음 대 보았을 때는 18장을 맞게 말하고 10장은 물어봤고 2장은 틀리게 말했어요. 내린 화면이나 목록, 상표 이름만 적힌 상품은 물어보는 일이 많아요. 틀리면 한 번 눌러 고쳐요.')); s.append(dl);
     const acts = el('div', 'acts'); acts.append(sheetRow('닫기', closeSheet)); s.append(acts);
   });
 }
@@ -897,7 +917,7 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe($('#stage')); window.
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 // for the checks: draw one moment of a strike without running it
-window.DJ = { S, KINDS, RULES, KEYS, TREE, WORDS, ruleOf, wd, setActor, A, way: () => wayNow(), idle, ask, step, receive, share, proof, strike, momHand, look, found, nameIt, useThing, useCode, whatIsIt, typed, Reader, lookAt, readCanvas, kindOf, kindCode, LEX, LEXI, J, verb, jokeOf, reasonOf, toldOf, snd: () => (AC ? AC.state : 'none'),
+window.DJ = { S, KINDS, RULES, KEYS, TREE, WORDS, ruleOf, wd, idsOf, setActor, A, way: () => wayNow(), idle, ask, step, receive, share, proof, strike, momHand, look, found, nameIt, useThing, useCode, whatIsIt, typed, Reader, lookAt, readCanvas, kindOf, kindCode, LEX, LEXI, J, verb, jokeOf, reasonOf, toldOf, snd: () => (AC ? AC.state : 'none'),
   still(v, variant, at) { const P = setup(v, 0.5, variant || 1), p = P.plan, t = typeof at === 'string' ? p[at.split('+')[0]] + (+at.split('+')[1] || 0) : at; app.classList.add('hush'); card.style.visibility = 'hidden'; const x = fx.getContext('2d'); x.clearRect(0, 0, W, H); const o = A.strikeFrame(x, t, P); app.style.transform = `translate(${o.x}px,${o.y}px) rotate(${o.r}rad)`; if (t >= p.word && t < p.line) showWord(v); return { t, plan: p }; },
   clear() { fx.getContext('2d').clearRect(0, 0, W, H); app.classList.remove('hush'); app.style.transform = ''; card.style.visibility = ''; word.className = ''; } };
 </script>

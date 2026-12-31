@@ -4,14 +4,14 @@ const html = fs.readFileSync(new URL('../../dj/index.html', import.meta.url), 'u
 const a = html.indexOf('// ───── the things ─────'), b = html.indexOf('const WORD = { slap:'); if (a < 0 || b < 0) throw new Error('anchors');
 const ctx = { globalThis: {}, console }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(new URL('../../dj/lex.js', import.meta.url), 'utf8'), ctx);
-vm.runInContext(html.slice(a, b) + '\n;globalThis.X = { KINDS, TREE, RULES, WORDS, JOKES, wd, lab, ruleOf, kindOf, KEYS, J, verb };', ctx);
-const { KINDS, TREE, RULES, JOKES, wd, lab, kindOf, KEYS } = ctx.globalThis.X, LEX = ctx.globalThis.DJLEX;
+vm.runInContext(html.slice(a, b) + '\n;globalThis.X = { KINDS, TREE, RULES, WORDS, JOKES, wd, lab, ruleOf, kindOf, KEYS, J, verb, idsOf };', ctx);
+const { KINDS, TREE, RULES, JOKES, wd, lab, kindOf, KEYS, idsOf } = ctx.globalThis.X, LEX = ctx.globalThis.DJLEX;
 const bad = [], rows = []; const ok = (s, where) => { if (typeof s !== 'string' || !s.trim() || /undefined|NaN|\[object|null/.test(s)) bad.push(where + ' → ' + String(s)); return s; };
 function walk(K, label, branch) {
   if (K.safe) { rows.push({ thing: label, branch, q1: '', a1: '', q2: '', a2: '', hand: 'pet', joke: JOKES.safe[0], so: RULES.safe.so, last: '필요한 만큼만 사.' }); return; }
   const T = TREE[K.tree]; if (!T) return bad.push(label + ' no tree ' + K.tree);
   const [q1, as] = T.q1;
-  for (const x of as) { const [q2, bs] = T.q2[x]; for (const y of bs) { const key = x + '.' + y; if (!RULES[key]) { bad.push(label + ' no rule ' + key); continue; }
+  for (const x of as) { const [q2, bs0] = T.q2[x], bs = idsOf(K, bs0); for (const y of bs) { const key = x + '.' + y; if (!RULES[key]) { bad.push(label + ' no rule ' + key); continue; }
     const R = { ...RULES[key], ...((K.r && K.r[key]) || {}) }, pool = R.jokes || [].concat((K.joke && K.joke[key]) || [], JOKES[key] || []);
     const row = { thing: label, branch, q1: ok(wd(K, q1), label + ' q1'), a1: ok(wd(K, x), label + ' ' + x), q2: ok(wd(K, q2), label + ' ' + q2), a2: ok(wd(K, y), label + ' ' + y), hand: R.v, jokes: pool.map((j, i) => ok(lab(j, K), label + ' joke ' + key + i)), so: ok(lab(R.so, K), label + ' so ' + key), last: (R.ok ? '이러면 사: ' : '살 때는: ') + ok(lab(R.ok || R.then, K), label + ' last ' + key), fact: K.fact ? K.fact.t : '' };
     if (!pool.length) bad.push(label + ' no joke ' + key); rows.push(row); } }
