@@ -23,7 +23,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:430px;margin:0 auto;padding:0 20px calc(56px + env(safe-area-inset-bottom))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;border-bottom:2px solid var(--ink)}
 .mark{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;letter-spacing:-.02em}
-.mark i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--seal);display:grid;place-items:center;font:900 11px/1 "BJ Gothic",sans-serif;color:var(--seal);font-style:normal;transform:rotate(-10deg);letter-spacing:-.06em}
+.mark i{width:29px;height:29px;border-radius:50%;border:2.5px solid var(--seal);display:grid;place-items:center;font:900 12px/1 "BJ Gothic",sans-serif;color:var(--seal);font-style:normal;transform:rotate(-10deg);letter-spacing:-.06em}
 .week{font-size:12px;line-height:1.35;color:var(--mute);text-align:right}
 h1{font-weight:900;font-size:32px;line-height:1.17;letter-spacing:-.04em;margin:20px 0 14px}
 
@@ -67,12 +67,12 @@ h1{font-weight:900;font-size:32px;line-height:1.17;letter-spacing:-.04em;margin:
 .src{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mute);min-height:40px}
 .src a,.note a,.reg a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 
-.form{margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.fld{background:#fbfaf5;border:1.5px solid var(--ink);border-radius:12px;padding:8px 11px 8px;min-height:64px;min-width:0}
+.form{margin:12px 0 0;display:grid;grid-template-columns:82px 1fr 1fr;gap:8px}
+.fld{background:#fbfaf5;border:1.5px solid var(--ink);border-radius:12px;padding:8px 10px 2px;min-height:68px;min-width:0}
 .fld label{font-size:12px;color:var(--mute);display:block;white-space:nowrap}
-.fld .in{display:flex;align-items:baseline;gap:3px;height:32px}
-.fld input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-weight:900;font-size:19px;letter-spacing:-.02em;padding:0;height:32px}
-.fld select{border:0;outline:0;background:transparent;font-weight:900;font-size:19px;height:32px;padding:0 2px 0 0;-webkit-appearance:none;appearance:none}
+.fld .in{display:flex;align-items:center;gap:3px;height:44px}
+.fld input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-weight:900;font-size:18px;letter-spacing:-.03em;padding:0;height:44px;color:var(--ink);border-radius:0}
+.fld select{border:0;outline:0;background:transparent;font-weight:900;font-size:18px;height:44px;min-width:24px;padding:0 2px 0 0;-webkit-appearance:none;appearance:none;color:var(--ink);opacity:1}
 .fld .u{font-size:13px;font-weight:700;white-space:nowrap}
 .fld:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .slide{margin:8px 0 0;background:#fbfaf5;border:1.5px solid var(--ink);border-radius:12px;padding:9px 12px 4px}
@@ -91,12 +91,12 @@ section p{margin:0 0 10px;font-size:15px}
 .zero small{font:900 30px/1 "BJ Gothic",sans-serif;letter-spacing:-.03em}
 .zero em{font:500 14px/1.4 "BJ Gothic",sans-serif;color:var(--mute);font-style:normal;margin-left:4px}
 .wall{display:grid;grid-template-columns:repeat(53,1fr);gap:1px;margin:14px 0 8px}
-.wall i{aspect-ratio:1;box-shadow:inset 0 0 0 .6px var(--line)}
+.wall i{aspect-ratio:1;box-shadow:inset 0 0 0 .7px #bdb7a7}
 .wall i.on{background:var(--ink);box-shadow:none}
 .wallcap{font-size:14px;margin:0 0 12px;min-height:44px}
 .reg{margin:18px 0 0;padding:12px 14px;border:1.5px solid var(--ink);border-radius:12px;background:#fbfaf5}
 .reg .sel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.reg select{border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;font-weight:900;font-size:17px;height:44px;padding:0 4px;max-width:62%}
+.reg select{border:0;border-bottom:1.5px solid var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;color:var(--ink);opacity:1;font-weight:900;font-size:17px;height:44px;padding:0 26px 0 2px;max-width:66%;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141311' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 6px center}
 .reg p{margin:8px 0 0;font-size:14.5px}
 .note{font-size:13px;line-height:1.6;color:var(--mute);margin-top:14px}
 ol.ask{list-style:none;margin:12px 0 16px;padding:0;counter-reset:n}
@@ -114,7 +114,8 @@ ol.ask li::before{content:counter(n);position:absolute;left:0;top:12px;width:28p
 .slot.be{border:2px solid var(--ink);color:var(--ink);font:900 12px/1 "BJ Gothic",sans-serif;letter-spacing:-.04em}
 .slot.hit{border-color:transparent;color:transparent}
 .slot.hit::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:3px solid var(--seal);box-shadow:inset 0 0 0 2.5px var(--paper),inset 0 0 0 4.5px var(--seal);transform:rotate(var(--r,-10deg));opacity:.92;animation:st .24s cubic-bezier(.2,1.7,.4,1)}
-.slot.hit::before{content:attr(data-in);position:absolute;z-index:1;font:900 12px/1 "BJ Gothic",sans-serif;letter-spacing:-.05em;color:var(--seal);transform:rotate(var(--r,-10deg))}
+.slot.hit::before{content:attr(data-in);position:absolute;z-index:1;font:900 19px/1 "BJ Digits","BJ Gothic",sans-serif;color:var(--seal);transform:rotate(var(--r,-10deg))}
+.slot.be.hit::before{font:900 12px/1 "BJ Gothic",sans-serif;letter-spacing:-.05em}
 @keyframes st{from{transform:rotate(var(--r,-10deg)) scale(1.8);opacity:0}}
 .said{margin:12px 0 0;font-size:15.5px;min-height:74px}
 .said b{font-weight:900}
@@ -126,7 +127,7 @@ footer p{margin:0 0 8px}
 .show.on{display:flex}
 .show .n{font:900 15px/1 "BJ Gothic",sans-serif;color:var(--seal);margin:0 0 14px}
 .show p{font-weight:900;font-size:33px;line-height:1.28;letter-spacing:-.04em;margin:0 0 26px}
-@media (max-width:359px){.wrap{padding:0 14px 44px}h1{font-size:28px}.flap{--h:96px;width:55px;font-size:92px}.chips{padding:0 14px 4px;margin:0 -14px}.fld{padding:8px 8px}.fld input,.fld select,.slide output{font-size:17px}.zero{font-size:126px}ol.ask li{font-size:16.5px}.show p{font-size:27px}h2.big{font-size:23.5px}.card{gap:7px}}
+@media (max-width:359px){.wrap{padding:0 14px 44px}h1{font-size:28px}.flap{--h:96px;width:55px;font-size:92px}.chips{padding:0 14px 4px;margin:0 -14px}.form{grid-template-columns:68px 1fr 1fr;gap:6px}.fld{padding:8px 7px 2px}.fld input,.fld select{font-size:15.5px}.fld .u{font-size:12px}.slide output{font-size:17px}.zero{font-size:126px}ol.ask li{font-size:16.5px}.show p{font-size:27px}h2.big{font-size:23.5px}.card{gap:7px}}
 @media (min-width:900px){.wrap{max-width:520px}}
 @media (prefers-reduced-motion:reduce){.flap.go u.ft,.flap.go u.fb,.slot.hit::after{animation:none}.flap u.ft{display:none}.flap u.fb{transform:none}}
 </style>
@@ -290,7 +291,7 @@ footer p{margin:0 0 8px}
       const far = c.need > n && i === n, be = i === c.need;
       s = document.createElement('div');
       s.className = 'slot' + (be || far ? ' be' : '') + (i <= state.stamps ? ' hit' : '');
-      s.textContent = be ? '본전' : far ? '…' + c.need : i; s.dataset.in = be ? '본전' : '';
+      s.textContent = be ? '본전' : far ? '…' + c.need : i; s.dataset.in = be ? '본전' : i;
       s.style.setProperty('--r', ((i * 37) % 23 - 11) + 'deg');
       card.appendChild(s);
     }
