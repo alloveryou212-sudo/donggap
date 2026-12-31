@@ -73,6 +73,7 @@ a{color:inherit}
 #because div.in{opacity:1;transform:none}
 #because dt{font-weight:700;font-size:11.5px;color:var(--mute);padding-top:2.5px;letter-spacing:-.01em}
 #because dd{margin:0;font-weight:500;font-size:14.5px;line-height:1.43;letter-spacing:-.02em;word-break:keep-all}
+#because dd.told{font-size:13px;line-height:1.45;color:#55514b}
 #because dd.so{font-weight:700}
 #because dd.fact{font-size:13px;line-height:1.45;color:#55514b}
 #because a{display:inline-block;font-size:11.5px;color:var(--mute);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
@@ -419,7 +420,7 @@ function because() {
   const dl = $('#because'); dl.textContent = '';
   if (R) {
     const add = (label, text, cls) => { const row = el('div'), dd = el('dd', cls || '', text); row.append(el('dt', '', label), dd); dl.append(row); return dd; };
-    add('네 말', R.told.map((t) => `“${t}”`).join(' ')); add('그래서', R.so, 'so'); add(R.last[0], R.last[1]);
+    add('네 말', R.told.map((t) => `“${t}”`).join(' '), 'told'); add('그래서', R.so, 'so'); add(R.last[0], R.last[1]);
     const dd = add(R.factLab || '사면', R.fact + ' ', 'fact'); if (R.url) { const a = el('a', '', R.src + ' ↗'); a.href = R.url; a.target = '_blank'; a.rel = 'noopener'; dd.append(a); }
   }
   app.classList.add('after'); V.hidden = false; V.scrollTop = 0;

@@ -117,7 +117,7 @@ async function run(label, engine, device, extra = {}, full = true) {
       check(`${label}: left to mom, the ways to strike take turns, the screen first`, await page.evaluate(() => { DJ.S.variant = 0; DJ.S.slaps = 0; const a = []; for (let i = 0; i < 4; i++) { a.push(DJ.way()); DJ.S.slaps++; } DJ.S.variant = 1; return a.join(''); }) === '3131');
       // gear for something you do: the questions are about doing it
       await home(1); await sleep(250); await shot('16-first-treadmill'); await row('이거요').click(); await sleep(300); await shot('17-ask-treadmill');
-      check(`${label}: for gear mom asks how it is done now`, (await page.locator('#momq').textContent()) === '그거, 지금은 어떻게 하고 있는데?');
+      check(`${label}: for gear mom asks how it is done now`, (await page.locator('#momq').textContent()) === '운동은 지금 어떻게 하고 있는데?');
       await two('지금은 안 하고 있어요', '정했어요'); await lineUp(); await sleep(420); await shot('18-line-tok'); await settled(); await shot('19-because-tok-treadmill'); s = await st();
       check(`${label}: not doing it yet, but a day is set: a tap and something to try first`, s.v === 'tok' && s.key === 'notyet.set' && s.rows === 4 && s.over <= 1, `${s.v} / ${s.key} / over ${s.over}`);
       // a broken one is replaced with a pat, and the fact is a public one
