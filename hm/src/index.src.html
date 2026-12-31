@@ -6,6 +6,8 @@
 <title>호명 呼名 · 이번 주 AI는 내 가수 이름을 몇 번 불렀을까</title>
 <meta name="description" content="가수 이름을 넣으면, 이번 주 AI 여섯이 음악 질문에 답하며 그 이름을 부른 횟수와 문장이 나와요. 휴대폰을 눕히면 응원 전광판이 돼요. 출처: GenRank.com">
 <meta name="theme-color" content="#070707">
+<link rel="preload" as="font" type="font/woff2" href="fonts/hm-num-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/hm-sans-900.woff2" crossorigin>
 <style>
 @font-face{font-family:"HM Sans";font-weight:500;font-display:swap;src:url(fonts/hm-sans-500.woff2) format("woff2")}
 @font-face{font-family:"HM Sans";font-weight:700;font-display:swap;src:url(fonts/hm-sans-700.woff2) format("woff2")}
@@ -52,9 +54,10 @@ h1{margin:0;font-size:clamp(32px,9.6vw,46px);line-height:1.14;font-weight:900;le
 
 .res{text-align:left;padding-top:1vh}
 .rname{margin:0;font-size:clamp(24px,7.6vw,38px);font-weight:900;letter-spacing:-.02em;line-height:1.15}
-.rcount{display:flex;align-items:flex-end;gap:10px;margin:-6px 0 0;line-height:.8}
-.num{font-family:"HM Num",var(--sans);font-weight:900;font-size:clamp(136px,45vw,236px);color:var(--amber);letter-spacing:-.01em;text-shadow:0 0 34px rgba(255,176,31,.35);display:inline-block;transform-origin:left bottom;font-variant-numeric:tabular-nums}
+.rcount{display:flex;align-items:flex-end;gap:10px;margin:6px 0 0;line-height:.8}
+.num{font-family:"HM Num",var(--sans);font-weight:900;font-size:clamp(136px,48vw,250px);color:var(--amber);letter-spacing:-.01em;text-shadow:0 0 34px rgba(255,176,31,.35);display:inline-block;transform-origin:left bottom;font-variant-numeric:tabular-nums}
 .num.zero{color:#5b554a;text-shadow:none}
+.num.d3{font-size:clamp(120px,40vw,210px)}
 .unit{font-size:clamp(26px,8vw,38px);font-weight:900;padding-bottom:clamp(18px,6vw,30px)}
 .num.slam{animation:slam .5s cubic-bezier(.2,1.6,.3,1)}
 @keyframes slam{0%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -236,7 +239,7 @@ const T = {
     cardH: '한 장', share: '보내기', save: '사진으로 저장', copy: '링크 복사', copied: '복사했어요',
     cardFoot: '팬이 만든 비공식 화면', cardNot: '부른 횟수예요. 인기나 실력의 순위가 아니에요.', hold: '사진을 꾹 누르면 저장할 수 있어요.', cardLine: (n) => `이번 주 AI가 ${n}번 불렀어요`, cardLineOld: (n) => `AI가 ${n}번 불렀어요`,
     lprev: '이전', lnext: '다음', lcol: '색', lx: '닫기', lown: '응원 문구를 써 보세요',
-    ledCount: (name, n, fresh) => `${name}  ·  ${fresh ? '이번 주 ' : ''}AI가 ${n}번 불렀어요`, ledZero: (name) => `${name}  ·  내가 부를게요`,
+    ledTail: (fresh) => (fresh ? '이번 주 AI가 불렀어요' : 'AI가 불렀어요'), ledZero: '내가 부를게요',
     ledMine: '내가 쓴 응원 문구', ledTr: '번역',
     none: '자료에 없는 이름이에요. 그래도 호명해 볼 수 있어요.',
   },
@@ -273,7 +276,7 @@ const T = {
     cardH: 'Your card', share: 'Share', save: 'Save image', copy: 'Copy link', copied: 'Copied',
     cardFoot: 'Unofficial page made by a fan', cardNot: 'A count of mentions, not a ranking of popularity or skill.', hold: 'Press and hold the picture to save it.', cardLine: (n) => `AI called the name ${n} ${n === 1 ? 'time' : 'times'} this week`, cardLineOld: (n) => `AI called the name ${n} ${n === 1 ? 'time' : 'times'}`,
     lprev: 'Back', lnext: 'Next', lcol: 'Color', lx: 'Close', lown: 'Write your cheer',
-    ledCount: (name, n, fresh) => `${name}  ·  AI called the name ${n} ${n === 1 ? 'time' : 'times'}${fresh ? ' this week' : ''}`, ledZero: (name) => `${name}  ·  I'll call it`,
+    ledTail: (fresh) => (fresh ? 'AI called this week' : 'AI called'), ledZero: "I'll call it",
     ledMine: 'A cheer I wrote', ledTr: 'Translation',
     none: 'That name is not in the data. You can still call it.',
   },
@@ -310,12 +313,12 @@ const T = {
     cardH: '一枚', share: '送る', save: '画像を保存', copy: 'リンクをコピー', copied: 'コピーしました',
     cardFoot: 'ファンが作った非公式の画面', cardNot: '呼ばれた回数です。人気や実力の順位ではありません。', hold: '画像を長押しすると保存できます。', cardLine: (n) => `今週AIが${n}回呼びました`, cardLineOld: (n) => `AIが${n}回呼びました`,
     lprev: '前へ', lnext: '次へ', lcol: '色', lx: '閉じる', lown: '応援の言葉を書く',
-    ledCount: (name, n, fresh) => `${name}  ·  ${fresh ? '今週 ' : ''}AIが${n}回呼びました`, ledZero: (name) => `${name}  ·  わたしが呼びます`,
+    ledTail: (fresh) => (fresh ? '今週AIが呼びました' : 'AIが呼びました'), ledZero: 'わたしが呼びます',
     ledMine: '自分で書いた応援の言葉', ledTr: '翻訳',
     none: 'データにない名前です。それでも呼名できます。',
   },
 };
-const TRY = { ko: ['bts', 'jungkook', 'limyoungwoong', 'jaurim', 'lesserafim'], en: ['bts', 'jungkook', 'rm', 'jimin', 'lesserafim'], ja: ['bts', 'v', 'straykids', 'seventeen', 'lesserafim'] };
+const TRY = { ko: ['bts', 'jungkook', 'limyoungwoong', 'jaurim'], en: ['bts', 'jungkook', 'blackpink', 'straykids'], ja: ['bts', 'v', 'straykids', 'seventeen'] };
 
 /* ---------- names ---------- */
 const IDX = {}; const ALIAS = new Map();
@@ -350,7 +353,7 @@ function hallLayout(l) {
   for (let q = 0; q < L.nq; q++) for (let m = 0; m < M; m++) { const code = q * M + m; if (miss.has(code)) continue; pos[k].code = code; pos[k].t = null; seatOf.set(code, k); k++; }
   hall.seats = pos; hall.seatOf = seatOf; hall.lang = l; hall.on = [];
 }
-function hallBox() { const st = $('#stage').getBoundingClientRect(), g = $('#gap').getBoundingClientRect(); hall.top = g.top - st.top + 8; hall.span = Math.max(60, g.height - 20); }
+function hallBox() { const st = $('#stage').getBoundingClientRect(), g = $('#gap').getBoundingClientRect(); hall.top = g.top - st.top + 8; hall.span = Math.max(60, g.height - 30); }
 function hallFit() { const c = hall.c, r = c.getBoundingClientRect(); hallBox(); hall.dpr = Math.min(2, window.devicePixelRatio || 1); hall.w = r.width; hall.h = r.height; c.width = Math.round(r.width * hall.dpr); c.height = Math.round(r.height * hall.dpr); }
 function glowSprite(rgb) { const g = document.createElement('canvas'); g.width = g.height = 96; const x = g.getContext('2d'); if (!x) return g; const gr = x.createRadialGradient(48, 48, 0, 48, 48, 48); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.22, `rgba(${rgb},.55)`); gr.addColorStop(0.55, `rgba(${rgb},.14)`); gr.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = gr; x.fillRect(0, 0, 96, 96); return g; }
 const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -389,7 +392,7 @@ function call(input, opt = {}) {
   if (hall.lang !== S.dl) hallLayout(S.dl); else { for (const s of hall.seats) s.t = null; hall.on = []; }
   document.body.classList.remove('idle'); document.body.classList.add('called');
   $('#hero').hidden = true; $('#res').hidden = false; $('#res').classList.add('counting'); $('#acts').hidden = false; $('#acts').classList.add('wait'); $('#more').hidden = true; $('#again').appendChild($('#idleform')); $('#chips').hidden = true; $('#whofor').hidden = true; $('#sug').innerHTML = '';
-  $('#rname').textContent = name; const num = $('#num'); num.textContent = '0'; num.classList.remove('slam'); num.classList.toggle('zero', N === 0); $('#unit').textContent = t.unit(N);
+  $('#rname').textContent = name; const num = $('#num'); num.textContent = '0'; num.classList.remove('slam'); num.classList.toggle('zero', N === 0); num.classList.toggle('d3', N > 99); $('#unit').textContent = t.unit(N);
   head(); $('#name').value = ''; $('#name').blur(); hallBox();
   window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   const pairs = who.idx[S.dl] >= 0 ? L.e[who.idx[S.dl]][2] : [], M = L.models.length, codes = []; for (let i = 0; i < pairs.length; i += 2) codes.push(pairs[i] * M + pairs[i + 1]);
@@ -470,39 +473,60 @@ $('#stage').addEventListener('click', (ev) => {
 
 /* ---------- the LED board ---------- */
 const COLORS = [['255,176,31', { ko: '호박', en: 'Amber', ja: '琥珀' }], ['255,243,220', { ko: '흰빛', en: 'White', ja: '白' }], ['255,72,56', { ko: '빨강', en: 'Red', ja: '赤' }], ['64,220,110', { ko: '초록', en: 'Green', ja: '緑' }], ['70,160,255', { ko: '파랑', en: 'Blue', ja: '青' }], ['255,120,190', { ko: '분홍', en: 'Pink', ja: 'ピンク' }], ['184,146,255', { ko: '보라', en: 'Purple', ja: '紫' }]];
-const led = { open: false, c: $('#ledc'), ctx: null, lines: [], i: 0, bits: null, bw: 0, off: 0, last: 0, rows: 30, cols: 0, pitch: 10, L: 0, bh: 0, color: 0, sprites: {}, bg: null, auto: false, hideAt: 0 };
+const led = { open: false, c: $('#ledc'), ctx: null, lines: [], i: 0, rows: 48, cols: 0, pitch: 10, L: 0, bh: 0, color: 0, bg: null, auto: false, hideAt: 0, cur: null, last: 0, win: null, wc: null, wx: null };
 function ledColBtn() { const c = COLORS[led.color]; $('#lcol').innerHTML = `<i class="sw" style="background:rgb(${c[0]})"></i>${esc(T[S.ui].lcol)}`; }
 function ledLines(first) {
   const ui = S.ui, t = T[ui], dl = S.dl, L = HM.L[dl], who = S.who, name = who ? showName(who, ui, dl) : '', lines = [];
-  if (who) lines.push({ text: S.n ? t.ledCount(name, S.n, L.fresh) : t.ledZero(name), who: S.n ? t.sub(dl, L, weeksText(ui, dl)) : name, src: t.src });
-  for (const q of quotesFor(who, dl)) { const cap = t.cap(L.models[q.m], L.q[q.q][1], day(ui, L.q[q.q][2])); lines.push({ text: q.t, who: cap, src: t.src, qi: q }); if (ui !== dl && q.tr[ui]) lines.push({ text: q.tr[ui], who: `${t.ledTr} · ${cap}`, src: t.src }); }
+  if (who) lines.push({ pages: S.n ? [name, `${S.n}${ui === 'en' ? ' ' : ''}${t.unit(S.n)}`, t.ledTail(L.fresh)] : [name, t.ledZero], num: S.n ? 1 : -1, who: S.n ? t.sub(dl, L, weeksText(ui, dl)) : '', src: S.n ? t.src : '' });
+  for (const q of quotesFor(who, dl)) { const cap = t.cap(L.models[q.m], L.q[q.q][1], day(ui, L.q[q.q][2])); lines.push({ text: q.t, who: cap, src: t.src }); if (ui !== dl && q.tr[ui]) lines.push({ text: q.tr[ui], who: `${t.ledTr} · ${cap}`, src: t.src }); }
+  if (led.mine) lines.push({ text: led.mine, big: true, who: t.ledMine, src: '', mine: true });
   led.lines = lines; led.i = Math.max(0, Math.min(lines.length - 1, first || 0));
 }
 function ledFit() {
   const W = window.innerWidth, H = window.innerHeight, upright = H > W, L = Math.max(W, H), Sd = Math.min(W, H), st = $('#ledstage'); st.style.width = L + 'px'; st.style.height = Sd + 'px'; st.style.transform = `translate(-50%,-50%) rotate(${upright ? 90 : 0}deg)`;
-  const bh = Sd - 44; led.pitch = bh / led.rows; led.cols = Math.ceil(L / led.pitch) + 1; led.L = L; led.bh = bh; const dpr = Math.min(2, window.devicePixelRatio || 1); led.dpr = dpr; led.c.style.width = L + 'px'; led.c.style.height = bh + 'px'; led.c.width = Math.round(L * dpr); led.c.height = Math.round(bh * dpr); led.ctx = led.c.getContext('2d');
-  const bg = document.createElement('canvas'); bg.width = led.c.width; bg.height = led.c.height; const x = bg.getContext('2d'); if (x) { x.scale(dpr, dpr); x.fillStyle = '#17140f'; for (let c = 0; c < led.cols; c++) for (let r = 0; r < led.rows; r++) { x.beginPath(); x.arc((c + 0.5) * led.pitch, (r + 0.5) * led.pitch, led.pitch * 0.3, 0, 6.2832); x.fill(); } } led.bg = bg;
+  const bh = Sd - 44; led.pitch = bh / led.rows; led.cols = Math.ceil(L / led.pitch); led.L = L; led.bh = bh; const dpr = Math.min(2, window.devicePixelRatio || 1); led.dpr = dpr; led.c.style.width = L + 'px'; led.c.style.height = bh + 'px'; led.c.width = Math.round(L * dpr); led.c.height = Math.round(bh * dpr); led.ctx = led.c.getContext('2d');
+  const bg = document.createElement('canvas'); bg.width = led.c.width; bg.height = led.c.height; const x = bg.getContext('2d'); if (x) { x.scale(dpr, dpr); x.fillStyle = '#17140f'; x.beginPath(); for (let c = 0; c < led.cols; c++) for (let r = 0; r < led.rows; r++) { const cx = (c + 0.5) * led.pitch, cy = (r + 0.5) * led.pitch; x.moveTo(cx + led.pitch * 0.3, cy); x.arc(cx, cy, led.pitch * 0.3, 0, 6.2832); } x.fill(); } led.bg = bg;
+  led.wc = document.createElement('canvas'); led.wc.width = led.cols; led.wc.height = led.rows; led.wx = led.wc.getContext('2d'); led.win = led.wx ? led.wx.createImageData(led.cols, led.rows) : null;
 }
-function ledBitmap(text) {
-  const rows = led.rows, c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) { led.bits = null; led.bw = text.length * rows; return; }
-  const font = `900 ${Math.round(rows * 0.8)}px ${getComputedStyle(document.body).fontFamily}`; x.font = font; const w = Math.ceil(x.measureText(text).width) + 4; c.width = w; c.height = rows; x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.fillText(text, 2, Math.round(rows * 0.79));
-  const d = x.getImageData(0, 0, w, rows).data, bits = new Uint8Array(w * rows); for (let i = 0; i < bits.length; i++) bits[i] = d[i * 4 + 3] > 92 ? 1 : 0; led.bits = bits; led.bw = w;
+const ledFam = () => getComputedStyle(document.body).fontFamily;
+// text drawn small, then every pixel becomes one lamp
+function ledBits(text, px, weight, width, numFirst) {
+  const rows = led.rows, c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return null;
+  const font = `${weight} ${Math.round(px)}px ${numFirst ? '"HM Num", ' : ''}${ledFam()}`; x.font = font; const tw = Math.ceil(x.measureText(text).width), w = width || tw + 2; c.width = w; c.height = rows;
+  x.font = font; x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, width ? Math.round((w - tw) / 2) : 1, rows / 2 + px * 0.04);
+  const d = x.getImageData(0, 0, w, rows).data, bits = new Uint8Array(w * rows); for (let i = 0; i < bits.length; i++) bits[i] = d[i * 4 + 3] > 100 ? 1 : 0; return { bits, w };
+}
+function ledMeasure(text, px, weight, numFirst) { const x = document.createElement('canvas').getContext('2d'); if (!x) return text.length * px; x.font = `${weight} ${Math.round(px)}px ${numFirst ? '"HM Num", ' : ''}${ledFam()}`; return x.measureText(text).width; }
+function ledPieces(text, px) { const max = led.cols - 6, out = []; let line = ''; const cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text) && !/[가-힣]/.test(text); for (const u of cjk ? [...text] : text.split(/(\s+)/)) { if (ledMeasure((line + u).trim(), px, 700) > max && line.trim()) { out.push(line.trim()); line = u.trimStart(); } else line += u; } if (line.trim()) out.push(line.trim()); return out; }
+function ledPrepare(ln) {
+  const rows = led.rows, cols = led.cols, big = rows * 0.9, read = rows * 0.54;
+  if (ln.pages || (ln.big && ledMeasure(ln.text, rows * 0.5, 900) <= cols - 6)) {
+    const texts = ln.pages || [ln.text]; return { kind: 'pages', page: 0, t0: 0, pages: texts.map((tx, i) => { const nf = i === ln.num, w1 = ledMeasure(tx, 100, 900, nf), px = Math.min(big, 100 * (cols - 6) / w1); return px < rows * 0.4 ? { scroll: ledBits(tx, big, 900) } : { fit: ledBits(tx, px, 900, cols, nf), hold: nf ? 2100 : 1500 }; }) };
+  }
+  if (still) return { kind: 'pages', page: 0, t0: 0, pages: ledPieces(ln.text, read).map((tx) => ({ fit: ledBits(tx, read, 700, cols), hold: 1700 })) };
+  return { kind: 'scroll', off: cols * 0.45, speed: ln.big ? rows * 1.5 : rows * 2.1, bm: ledBits(ln.text, ln.big ? big : read, ln.big ? 900 : 700) };
 }
 function ledShow(i) {
-  if (!led.lines.length) return; led.i = (i + led.lines.length) % led.lines.length; const ln = led.lines[led.i]; $('#ledwho').textContent = ln.who || ''; $('#ledsrc').textContent = ln.src || ''; led.off = 0; led.bits = null;
-  const go = () => { if (led.open && led.lines[led.i] === ln) ledBitmap(ln.text); }; if (document.fonts && document.fonts.load) document.fonts.load('900 24px "HM Sans"', ln.text).then(go, go); go();
+  if (!led.lines.length) return; led.i = (i + led.lines.length) % led.lines.length; const ln = led.lines[led.i]; $('#ledwho').textContent = ln.who || ''; $('#ledsrc').textContent = ln.src || ''; led.cur = null;
+  const go = () => { if (led.open && led.lines[led.i] === ln) led.cur = ledPrepare(ln); }; const sample = ln.text || ln.pages.join('');
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('900 24px "HM Sans"', sample), document.fonts.load('700 24px "HM Sans"', sample), document.fonts.load('900 24px "HM Num"', '0123456789')]).then(go, go); else go();
 }
 function ledDraw(ts) {
-  const x = led.ctx; if (!x) return; const dt = Math.min(0.05, (ts - (led.last || ts)) / 1000); led.last = ts; const p = led.pitch, dpr = led.dpr, col = COLORS[led.color][0];
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, led.c.width, led.c.height); if (led.bg) x.drawImage(led.bg, 0, 0); if (!led.bits) return;
-  if (!still) led.off += dt * 27; const off = still ? led.cols * 0.9 : led.off, shift = Math.floor(off); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const sp = led.sprites[col] || (led.sprites[col] = glowSprite(col)), rows = led.rows, bw = led.bw, bits = led.bits;
-  x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.5;
-  for (let c = 0; c < led.cols; c++) { const sx = shift + c - led.cols; if (sx < 0 || sx >= bw) continue; for (let r = 0; r < rows; r++) if (bits[r * bw + sx]) x.drawImage(sp, (c + 0.5) * p - p * 1.5, (r + 0.5) * p - p * 1.5, p * 3, p * 3); }
-  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = `rgb(${col})`;
-  for (let c = 0; c < led.cols; c++) { const sx = shift + c - led.cols; if (sx < 0 || sx >= bw) continue; for (let r = 0; r < rows; r++) if (bits[r * bw + sx]) { x.beginPath(); x.arc((c + 0.5) * p, (r + 0.5) * p, p * 0.4, 0, 6.2832); x.fill(); } }
-  if (!still && led.off > bw + led.cols + 6) ledShow(led.i + 1);
+  const x = led.ctx; if (!x) return; const dt = Math.min(0.05, (ts - (led.last || ts)) / 1000); led.last = ts; const p = led.pitch, dpr = led.dpr, col = COLORS[led.color][0], rows = led.rows, cols = led.cols, cur = led.cur;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, led.c.width, led.c.height); if (led.bg) x.drawImage(led.bg, 0, 0);
   if (led.hideAt && ts > led.hideAt) { $('#ledctl').classList.add('off'); led.hideAt = 0; }
+  if (!cur || !led.win) return;
+  // which lamps are on in this frame
+  let bm, shift = 0, reveal = cols, next = false;
+  if (cur.kind === 'scroll') { cur.off += dt * cur.speed; bm = cur.bm; shift = Math.floor(cur.off) - cols; if (cur.off > bm.w + cols + 4) next = true; }
+  else { const pg = cur.pages[cur.page]; if (!cur.t0) cur.t0 = ts; const el = ts - cur.t0;
+    if (pg.scroll) { bm = pg.scroll; cur.off = (cur.off == null ? cols * 0.45 : cur.off) + dt * rows * 1.5; shift = Math.floor(cur.off) - cols; if (cur.off > bm.w + cols + 4) { cur.off = null; cur.t0 = 0; cur.page++; } }
+    else { bm = pg.fit; reveal = still ? cols : Math.ceil(cols * Math.min(1, el / 240)); if (el > pg.hold) { cur.t0 = 0; cur.page++; } }
+    if (cur.page >= cur.pages.length) { cur.page = cur.pages.length - 1; next = true; } }
+  const d = led.win.data, rgb = col.split(',').map(Number), bits = bm.bits, bw = bm.w; let any = 0; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = `rgb(${col})`; x.beginPath();
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const sx = shift + c, on = c < reveal && sx >= 0 && sx < bw && bits[r * bw + sx], k = (r * cols + c) * 4; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = on ? 255 : 0; if (on) { any++; const cx = (c + 0.5) * p, cy = (r + 0.5) * p; x.moveTo(cx + p * 0.41, cy); x.arc(cx, cy, p * 0.41, 0, 6.2832); } }
+  led.wx.putImageData(led.win, 0, 0); x.imageSmoothingEnabled = true; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.62; x.drawImage(led.wc, 0, 0, cols, rows, 0, 0, cols * p, rows * p); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fill();
+  if (next) { if (led.lines.length > 1 || cur.kind === 'scroll') ledShow(led.i + 1); else { cur.page = 0; cur.t0 = 0; } }
 }
 let wake = null;
 function ledOpen(first, auto) { if (!S.who) return; ledLines(first); led.open = true; led.auto = !!auto; $('#led').hidden = false; document.body.classList.add('ledon'); ledFit(); ledShow(led.i); ledCtl(true); try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }, () => {}); } catch (e) {} }
@@ -511,7 +535,7 @@ function ledCtl(on) { $('#ledctl').classList.toggle('off', !on); led.hideAt = on
 $('#led').addEventListener('click', (ev) => { if (ev.target.closest('#ledctl')) { led.hideAt = performance.now() + 5000; return; } ledCtl($('#ledctl').classList.contains('off')); });
 $('#lprev').addEventListener('click', () => ledShow(led.i - 1)); $('#lnext').addEventListener('click', () => ledShow(led.i + 1)); $('#lx').addEventListener('click', ledClose);
 $('#lcol').addEventListener('click', () => { led.color = (led.color + 1) % COLORS.length; ledColBtn(); });
-$('#lown').addEventListener('input', (ev) => { const v = ev.target.value.trim(); const mine = led.lines.find((l) => l.mine); if (!v) return; if (mine) mine.text = v; else led.lines.push({ text: v, who: T[S.ui].ledMine, src: '', mine: true }); ledShow(led.lines.findIndex((l) => l.mine)); led.hideAt = performance.now() + 6000; });
+$('#lown').addEventListener('input', (ev) => { const v = ev.target.value.trim().slice(0, 60); if (!v) return; led.mine = v; const at = led.lines.findIndex((l) => l.mine); if (at >= 0) led.lines[at].text = v; else led.lines.push({ text: v, big: true, who: T[S.ui].ledMine, src: '', mine: true }); ledShow(led.lines.findIndex((l) => l.mine)); led.hideAt = performance.now() + 6000; });
 function onTurn() { hallFit(); const wide = window.innerWidth > window.innerHeight && window.innerHeight < 540; if (led.open) { if (led.auto && !wide) ledClose(); else { ledFit(); ledShow(led.i); } } else if (wide && S.who && !$('#res').hidden && $('#sheet').hidden) ledOpen(0, true); }
 window.addEventListener('resize', onTurn); window.addEventListener('orientationchange', () => setTimeout(onTurn, 250));
 
@@ -523,9 +547,9 @@ async function makeCard() {
   const q = quotesFor(who, dl)[0], M = 72;
   x.fillStyle = '#070707'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
   // the crowd, as it stands on the page
-  const top = 800, span = (q ? 1010 : 1160) - top, k = 2.5; x.fillStyle = '#fff3dc';
+  const top = 792, span = (q ? 1048 : 1180) - top, k = 2.2, gk = q ? 1.5 : 1.9; x.fillStyle = '#fff3dc';
   for (const s of hall.seats) { if (s.t != null) continue; x.globalAlpha = 0.13 + 0.13 * s.s; x.beginPath(); x.arc(s.u * W, top + s.v * span, (0.7 + 1.0 * s.s) * k, 0, 6.2832); x.fill(); }
-  x.globalCompositeOperation = 'lighter'; for (const s of hall.on) { const rr = (10 + 21 * s.s) * k; x.globalAlpha = 0.85; x.drawImage(hall.glow, s.u * W - rr, top + s.v * span - rr, rr * 2, rr * 2); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  x.globalCompositeOperation = 'lighter'; for (const s of hall.on) { const rr = (10 + 21 * s.s) * gk; x.globalAlpha = 0.85; x.drawImage(hall.glow, s.u * W - rr, top + s.v * span - rr, rr * 2, rr * 2); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   x.fillStyle = '#fff6e2'; for (const s of hall.on) { x.beginPath(); x.arc(s.u * W, top + s.v * span, (1.1 + 1.6 * s.s) * k, 0, 6.2832); x.fill(); }
   // the words
   x.fillStyle = '#fff3dc'; x.font = `900 44px ${fam}`; x.fillText('호명', M, 116); const bw = x.measureText('호명').width; x.fillStyle = '#7a7468'; x.font = `500 30px ${fam}`; x.fillText('呼名', M + bw + 16, 114);
@@ -564,7 +588,9 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (le
 (function start() {
   const p = new URLSearchParams(location.search), nav = (navigator.language || 'ko').slice(0, 2).toLowerCase(), saved = store.get('hm.ui');
   S.ui = LANGS.includes(p.get('u')) ? p.get('u') : LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : 'en'; S.dl = LANGS.includes(p.get('l')) ? p.get('l') : S.ui; const snd = store.get('hm.snd'); if (snd === false) S.sound = false;
-  hall.ctx = hall.c.getContext && hall.c.getContext('2d'); hall.glow = glowSprite('255,186,60'); hallLayout(S.dl); hallFit(); paint(); requestAnimationFrame(loop);
+  hall.ctx = hall.c.getContext && hall.c.getContext('2d'); hall.glow = glowSprite('255,186,60'); hallLayout(S.dl); paint(); hallFit(); requestAnimationFrame(loop);
+  try { new ResizeObserver(() => hallBox()).observe($('#gap')); } catch (e) {}
+  try { document.fonts.load('900 40px "HM Num"', '0123456789'); document.fonts.ready.then(() => { hallFit(); }); } catch (e) {}
   if (p.get('n')) call(p.get('n'), { keepLang: !!p.get('l'), instant: p.get('i') === '1' });
 })();
 window.HMTEST = { S, resolve, countIn, call, ledOpen, ledClose, ledShow, led, hall, makeCard, snd: () => (AC ? AC.state : 'none') };

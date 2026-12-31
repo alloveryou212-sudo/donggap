@@ -44,7 +44,9 @@ for (const lang of ['ko', 'en', 'ja']) {
     const name = F.names[fq.k]?.n?.[lang]; const ent = d.ents.find((x) => x.n === name);
     const qi = d.qs.findIndex((x) => x.t === fq.q); const m = short.findIndex((s) => s.includes(fq.m));
     if (!ent || qi < 0 || m < 0 || !renum.has(qi)) { problems.push(`not found: ${fq.k} ${lang} "${fq.q}" ${fq.m}`); continue; }
-    const said = ent.q.filter((x) => x[0] === qi && x[1] === m).map((x) => x[2]);
+    const from = fq.via ? d.ents.find((x) => x.n === F.names[fq.via]?.n?.[lang]) : ent;
+    if (!from || !ent.m.some((x) => x[0] === qi && x[1] === m)) { problems.push(`that answer did not call this name: ${fq.k} ${lang} "${fq.q}" ${fq.m}`); continue; }
+    const said = from.q.filter((x) => x[0] === qi && x[1] === m).map((x) => x[2]);
     if (!said.some((s) => squash(s).includes(squash(fq.t)))) { problems.push(`not word for word: ${fq.k} ${lang} ${fq.m} "${fq.t}"\n   the service said: ${JSON.stringify(said)}`); continue; }
     const o = out.F[fq.k] || (out.F[fq.k] = { n: F.names[fq.k].n, s: F.names[fq.k].show, a: F.names[fq.k].a, q: {} });
     (o.q[lang] || (o.q[lang] = [])).push({ q: renum.get(qi), m, t: fq.t, tr: fq.tr || {} });
