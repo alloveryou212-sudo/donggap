@@ -16,7 +16,7 @@
     <p class="src">출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a><span id="week"></span></p>
   </header>
 
-  <h1 id="h1">AI가 아는 <label class="born"><input id="born" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1960" autocomplete="off" aria-label="엄마가 태어난 해">년생</label> 엄마의 스무 살은 <b class="num" id="n20">6</b>개예요</h1>
+  <h1 id="h1">AI가 아는 <label class="born"><input id="born" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1960" autocomplete="off" aria-label="엄마가 태어난 해">년생</label><br>엄마의 스무 살은 <b class="num" id="n20">6</b>개예요</h1>
 
   <div class="stage" id="stage">
     <svg id="tree" viewBox="-468 -468 936 936" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="h1 cap">
@@ -25,11 +25,12 @@
         <path id="ob" vector-effect="non-scaling-stroke"/>
         <filter id="blur" filterUnits="userSpaceOnUse" x="-620" y="-620" width="1240" height="1240"><feGaussianBlur id="blurBy" stdDeviation="14"/></filter>
         <path id="wp" fill="none"/>
+        <clipPath id="inside"><use id="insideBy" href="#o"/></clipPath>
       </defs>
       <g id="cam">
         <use id="bark" href="#ob"/>
         <g id="rings"></g>
-        <g id="cracks"></g>
+        <g id="cracks" class="cracks" clip-path="url(#inside)"></g>
       </g>
       <g id="over">
         <path id="mark" fill="none"/>

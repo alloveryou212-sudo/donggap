@@ -29,8 +29,8 @@ button, input { font: inherit; color: inherit; }
 
 h1 { margin: 14px 0 6px; font-weight: 900; font-size: clamp(25px, 7.2vw, 34px); line-height: 1.28; letter-spacing: -.02em; text-wrap: balance; }
 .born { white-space: nowrap; }
-#born { width: 4.3ch; min-height: 44px; padding: 8px 0 3px; margin: -8px 1px -3px 0; border: 0; border-bottom: 2px solid var(--bone); border-radius: 0; background: none; font: 900 1.16em/1 "DG Digits", "DG Gothic", sans-serif; letter-spacing: .01em; text-align: center; color: var(--bone); -moz-appearance: textfield; }
-#born:focus { outline: 0; border-bottom-color: var(--glow); }
+#born { width: 4.1ch; height: 44px; padding: 0; margin: -8px 0; border: 0; border-radius: 0; background: linear-gradient(var(--bone), var(--bone)) 0 calc(50% + .52em) / 100% 2px no-repeat; vertical-align: baseline; font: 900 1.16em/1 "DG Digits", "DG Gothic", sans-serif; letter-spacing: .01em; text-align: center; color: var(--bone); -moz-appearance: textfield; }
+#born:focus { outline: 0; background-image: linear-gradient(var(--glow), var(--glow)); }
 .num { font: 900 1.3em/1 "DG Digits", "DG Gothic", sans-serif; letter-spacing: .01em; margin-right: 1px; }
 
 /* the tree: a square as wide as the screen, bleeding to both edges */
@@ -40,7 +40,7 @@ h1 { margin: 14px 0 6px; font-weight: 900; font-size: clamp(25px, 7.2vw, 34px); 
 #rings .lamp { stroke: none; fill: var(--lamp); }
 #rings .pith { fill: #14110d; stroke-opacity: .3; }
 #bark { fill: #1b1611; stroke: #3a2f22; stroke-width: 1.2; }
-#cracks path { fill: none; stroke: #060504; stroke-opacity: .6; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cracks path { fill: none; stroke: #060504; stroke-opacity: .6; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 #mark { stroke: var(--bone); stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bloom { mix-blend-mode: screen; }
 #bloom { stroke: var(--glow); }
@@ -97,7 +97,7 @@ h1 { margin: 14px 0 6px; font-weight: 900; font-size: clamp(25px, 7.2vw, 34px); 
 }
 /* a short screen: the tree gives up some height so the words and the button under it stay on the first screen */
 @media (max-height: 620px) and (max-width: 899px) {
-  .stage { max-height: 44vh; max-height: 44svh; }
+  .stage { aspect-ratio: auto; height: 44vh; height: 44svh; max-height: none; }
   h1 { margin-top: 8px; }
   .read { min-height: 0; }
 }

@@ -47,7 +47,7 @@
   $('o').setAttribute('d', R.outline(false));
   $('ob').setAttribute('d', R.outline(true));
 
-  let data = null, NOW = 0, tree = null, els = [], lamp = null, pith = null;
+  let data = null, NOW = 0, tree = null, els = [], lamp = null, pith = null, cracksOut = null;
   let stagePx = 390, fit = 1;      // the width of the picture on the screen, and how much of its height shows (1 when it is a full square)
   const cam = { z: 1, x: 0, y: 0 };
   const view = { grown: 0, paint: new Set(), band: 0, words: 0, heart: 0, mark: 0 };
@@ -67,13 +67,18 @@
     ringsG.textContent = '';
     els = new Array(rings.length);
     for (let i = rings.length - 1; i >= 0; i--) {      // the widest first, so each ring covers the ones outside it up to its own edge
-      if (i === 20) lamp = make('use', { href: '#o', class: 'lamp', display: 'none' }, ringsG);
+      if (i === 20) {      // between the rings after twenty and the ring of twenty: the cracks of the outer wood, then the band of light over them
+        cracksOut = make('g', { class: 'cracks' }, ringsG);
+        lamp = make('use', { href: '#o', class: 'lamp', display: 'none' }, ringsG);
+      }
       els[i] = make('use', { href: '#o' }, ringsG);
     }
     pith = make('use', { href: '#o', class: 'pith', transform: R.place(R.PITH) }, ringsG);
 
-    // a few drying cracks from near the heart outward, as a cut trunk has
+    // a few drying cracks from near the heart outward, as a cut trunk has. They are drawn twice: over the wood outside twenty
+    // (under the band of light, so light is never cracked) and over the wood inside it (#cracks, clipped to the ring of twenty).
     cracksG.textContent = '';
+    $('insideBy').setAttribute('transform', R.place(tw.r1));
     const Rout = rings[rings.length - 1].r1;
     [[0.42, 0.22, 0.74], [2.63, 0.3, 0.93], [4.31, 0.16, 0.6]].forEach(([t, from, to], k) => {
       let d = '';
@@ -83,6 +88,7 @@
         d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
       }
       make('path', { d }, cracksG);
+      make('path', { d }, cracksOut);
     });
 
     const g = R.gz(birth);
@@ -134,6 +140,7 @@
     put(lamp, 'transform', R.place(tw.r1 + open));
     put($('bark'), 'transform', R.place(outer() + 6));
     put(cracksG, 'display', shown === rings.length ? null : 'none');
+    put(cracksOut, 'display', shown === rings.length ? null : 'none');
     put(camG, 'transform', `scale(${cam.z.toFixed(4)}) translate(${(-cam.x).toFixed(3)} ${(-cam.y).toFixed(3)})`);
 
     // what lies over the tree, in the units of the picture: the glow, the words, the label at the heart, the dotted mark
