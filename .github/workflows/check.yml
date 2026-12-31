@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/). probe: read what the GenRank API returns (scripts/dev/probe-plan.json)."
+        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/). probe: read what the GenRank API returns (scripts/dev/probe-plan.json). hm: counts and short quotes for 「호명」 (scripts/hm/pull.mjs). hmshots: pictures of the 「호명」 scene (hm/)."
         default: check
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browsers:
-    if: inputs.what != 'video' && inputs.what != 'scene' && inputs.what != 'probe'
+    if: inputs.what != 'video' && inputs.what != 'scene' && inputs.what != 'probe' && inputs.what != 'hm' && inputs.what != 'hmshots'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -156,3 +156,63 @@ jobs:
           git add -A
           git commit -q -m "answers of the GenRank API read by run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" probe-data
+
+  # 「호명」: this week's music answers of the three indexes, kept only as counts and short quotes (scripts/hm/pull.mjs).
+  # The raw answers are not kept. The result goes to the branch `hm-data`, which is overwritten on every run.
+  hm:
+    if: inputs.what == 'hm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the answers and keep the counts and short quotes
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node scripts/hm/pull.mjs out/hm
+      - name: Keep them on the branch `hm-data`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/hm/_log.json ]; then echo "::notice::Nothing was read."; exit 0; fi
+          cd out/hm
+          git init -q -b hm-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "counts and short quotes for the scene, read by run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hm-data
+
+  # pictures of the 「호명」 scene (hm/) in real browsers: WebKit and Chromium, upright and on its side.
+  hmshots:
+    if: inputs.what == 'hmshots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the real browsers
+        run: |
+          npm init -y >/dev/null
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium webkit
+      - name: Walk through the scene and take the pictures
+        run: node test/hm-shots.mjs out/hm-shots
+      - name: Keep the pictures on the branch `hm-shots`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/hm-shots/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
+          cd out/hm-shots
+          git init -q -b hm-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures of the scene from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" hm-shots
