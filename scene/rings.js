@@ -22,6 +22,8 @@
   const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
   const PALETTE = ['#1F3FCB', '#F0431E', '#FBBE12', '#F2EEE4', '#7A7468'];
   const GROUND = '#0b0a09';
+  const WOOD = '#15110c';                        // a ring with its light off is dark wood with a breath of its colour
+  const UNLIT = [0.74, 0.8, 0.83, 0.88, 0.8];
   const mod = (n, m) => ((n % m) + m) % m;
   const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
   const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
@@ -30,7 +32,7 @@
   function gz(year) {
     const stem = mod(year - 4, 10);
     const paint = PALETTE[stem >> 1];
-    return { han: STEMS[stem] + BRANCHES[mod(year - 4, 12)], paint, unlit: mix(paint, GROUND, stem >> 1 === 4 ? 0.86 : 0.8) };
+    return { han: STEMS[stem] + BRANCHES[mod(year - 4, 12)], paint, unlit: mix(paint, WOOD, UNLIT[stem >> 1]) };
   }
 
   // ---- ages in words: 한 살, 스무 살, 스물한 살, 백두 살

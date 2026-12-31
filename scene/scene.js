@@ -47,7 +47,8 @@
   $('o').setAttribute('d', R.outline(false));
   $('ob').setAttribute('d', R.outline(true));
 
-  let data = null, NOW = 0, tree = null, els = [], lamp = null, pith = null, stagePx = 390;
+  let data = null, NOW = 0, tree = null, els = [], lamp = null, pith = null;
+  let stagePx = 390, fit = 1;      // the width of the picture on the screen, and how much of its height shows (1 when it is a full square)
   const cam = { z: 1, x: 0, y: 0 };
   const view = { grown: 0, paint: new Set(), band: 0, words: 0, heart: 0, mark: 0 };
 
@@ -56,12 +57,12 @@
   function plant(birth) {
     const rings = R.layout(data.count, birth, NOW);
     const tw = rings[20];
-    const near = clamp((384 - BAND) / tw.r1, 1, 12);        // how close the camera goes: the ring of twenty and its band of light fill the picture
     const thick = rings.reduce((a, b) => (b.n > a.n ? b : a));
     const youth = rings.slice(0, 21).reduce((s, r) => s + r.n, 0);
     // the year to ask about next: the thinnest ring of the years people tend to remember, five to thirty
     const next = rings.filter((r) => r.age >= 5 && r.age <= 30 && r.age !== 20).reduce((a, b) => (b.n < a.n ? b : a));
-    tree = { birth, rings, tw, near, W: BAND / near, thick, youth, next, paints: rings.map((r) => R.gz(r.year)) };
+    tree = { birth, rings, tw, near: 1, W: BAND, thick, youth, next, paints: rings.map((r) => R.gz(r.year)) };
+    frame();
 
     ringsG.textContent = '';
     els = new Array(rings.length);
@@ -92,11 +93,17 @@
     document.title = `동갑내기 同甲: AI가 아는 ${birth}년생 ${WHO}의 스무 살은 ${num(tw.n)}개`;
   }
 
+  // how close the camera goes: the ring of twenty and its band of light fill the picture, whatever its shape on this screen
+  function frame() {
+    if (!tree) return;
+    tree.near = clamp((384 * fit - BAND) / tree.tw.r1, 1, 12);
+    tree.W = BAND / tree.near;
+  }
   const outer = () => {      // the radius of the tree as it stands now
     const shown = Math.floor(view.grown), { rings, W } = tree;
     return (shown ? rings[Math.min(shown, rings.length) - 1].r1 : R.PITH) + (shown > 20 ? W * view.band : 0);
   };
-  const farCam = () => { const s = R.seat(tree.rings[tree.rings.length - 1].r1 + tree.W * view.band); return { z: 1, x: s.x, y: s.y }; };
+  const farCam = () => { const r = tree.rings[tree.rings.length - 1].r1 + tree.W * view.band, s = R.seat(r); return { z: Math.min(1, (R.STAGE * fit - 12) / (r + 8)), x: s.x, y: s.y }; };
   const nearCam = () => { const s = R.seat(tree.tw.r1); return { z: tree.near, x: s.x, y: s.y }; };
   const map = (p) => [(p[0] - cam.x) * cam.z, (p[1] - cam.y) * cam.z];
 
@@ -171,7 +178,7 @@
 
   // ---------- movement
 
-  let token = 0;
+  let token = 0, settled = -1;      // `settled` is the token of the last movement that came to rest
   const STOP = { stop: true };
   const inOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const out = (k) => 1 - Math.pow(1 - k, 3);
@@ -200,14 +207,14 @@
       if (more) more(k);
     });
   };
-  const run = (f) => { token++; f().catch((e) => { if (e !== STOP) throw e; }); };
+  const run = (f) => { const mine = ++token; f().then(() => { if (mine === token) settled = mine; }, (e) => { if (e !== STOP) throw e; }); };
 
   // ---------- the words under the tree
 
   const step = (name) => { scene.dataset.step = name; };
   const say = (html) => { cap.innerHTML = html; };
   const button = (label, lit) => { go.hidden = !label; if (label) go.textContent = label; go.classList.toggle('lamp', !!lit); };
-  const only = (n) => (n < 30 ? `<b>${num(n)}</b>개뿐이라 실처럼 가늘어요` : `<b>${num(n)}</b>개예요`);
+  const only = (n) => (n <= 12 ? `<b>${num(n)}</b>개뿐이라 실처럼 가늘어요` : n < 40 ? `<b>${num(n)}</b>개라 가늘어요` : `<b>${num(n)}</b>개예요`);
 
   function names() {
     const { tw } = tree;
@@ -342,6 +349,7 @@
         : `테 ${num(rings.length)}개 가운데 하나에 불이 켜졌어요. 다음에 여쭤볼 해는 ${R.ageWord(next.age)}이던 ${next.year}년이에요. AI가 아는 건 <b>${num(next.n)}</b>개예요.`);
       if (at === 'lit') { view.words = 1; setWords(list); } else again.hidden = false;
       render();
+      settled = token;
       return;
     }
     run(intro);
@@ -376,7 +384,13 @@
   });
   born.addEventListener('focus', () => born.select());
 
-  const measure = () => { stagePx = stage.clientWidth || 390; render(); };
+  const measure = () => {
+    stagePx = stage.clientWidth || 390;
+    fit = Math.min(1, (stage.clientHeight || stagePx) / stagePx);
+    frame();
+    if (tree && token === settled) Object.assign(cam, scene.dataset.step === 'out' ? farCam() : cam.z > 1.01 ? nearCam() : farCam());      // only when nothing is moving
+    render();
+  };
   addEventListener('resize', measure);
 
   async function load() {

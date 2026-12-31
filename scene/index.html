@@ -6,7 +6,6 @@
 <title>동갑내기 同甲: AI가 모르는 해를 식구가 채우는 나이테</title>
 <meta name="description" content="태어난 해부터 한 해에 한 테씩, AI가 지금 추천하는 이름 가운데 그해에 나온 것의 수만큼 굵게 그린 나이테예요. 엄마의 스무 살은 실처럼 가늘어요. 엄마가 적어 준 말이 그 테를 빛으로 채워요. 출처: GenRank.com">
 <meta name="theme-color" content="#0b0a09">
-<meta name="claude:search" content="off">
 <link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="scene.css">
 </head>
@@ -20,7 +19,7 @@
   <h1 id="h1">AI가 아는 <label class="born"><input id="born" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1960" autocomplete="off" aria-label="엄마가 태어난 해">년생</label> 엄마의 스무 살은 <b class="num" id="n20">6</b>개예요</h1>
 
   <div class="stage" id="stage">
-    <svg id="tree" viewBox="-468 -468 936 936" role="img" aria-labelledby="h1 cap">
+    <svg id="tree" viewBox="-468 -468 936 936" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="h1 cap">
       <defs>
         <path id="o" vector-effect="non-scaling-stroke"/>
         <path id="ob" vector-effect="non-scaling-stroke"/>
@@ -56,6 +55,7 @@
   <footer class="note">
     <p>테 하나가 한 해예요. 굵기는 AI가 지금 추천하는 이름 <span id="total">3,330</span>개 가운데 그해에 나온 것의 수 그대로예요. 식구가 적은 말은 세지 않고 빛으로 따로 그려요.</p>
     <p>AI 추천 순위는 품질이나 판매 순위가 아니에요. 이름마다 나온 해는 공개 자료로 맞췄어요.</p>
+    <p>제목의 해를 바꾸면 그해에 태어난 분의 나무가 자라요.</p>
   </footer>
 </main>
 <script src="rings.js"></script>
