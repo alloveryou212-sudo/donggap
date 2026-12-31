@@ -34,7 +34,7 @@ async function run(label, engine, device, extra = {}, full = true) {
   const ctx = await browser.newContext({ ...device, locale: 'ko-KR', ...extra });
   const page = await ctx.newPage(); const errors = [], bad = [], outside = [];
   page.on('pageerror', (e) => errors.push(String(e.message)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Estimating resolution as \d+$/.test(m.text())) errors.push('console: ' + m.text()); });      // the reading engine notes the size of letters it guessed on the error channel; that is not an error
   page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
   page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url()); });
   try {

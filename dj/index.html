@@ -531,8 +531,14 @@ const Reader = (() => {
 // what she reads: my capture (its first screen and a half, 720 wide), or the sample as it is drawn
 function readCanvas() {
   const Wd = 720;
-  if (S.own) { const k = Math.min(1, Wd / S.own.width), sh = Math.min(S.own.height, S.own.width * 2.6), cv = mk(S.own.width * k, sh * k); cv.getContext('2d').drawImage(S.own, 0, 0, S.own.width, sh, 0, 0, cv.width, cv.height); S.readH = sh / S.own.height; return cv; }
+  if (S.own) { const k = Math.min(1, Wd / S.own.width), sh = Math.min(S.own.height, S.own.width * 2.6), cv = mk(S.own.width * k, sh * k); cv.getContext('2d').drawImage(S.own, 0, 0, S.own.width, sh, 0, 0, cv.width, cv.height); S.readH = sh / S.own.height; return lightUp(cv); }
   const k = Wd / CW, cv = mk(Wd, CH * k), x = cv.getContext('2d'); x.scale(k, k); A.drawShot(x, CW, CH, shotNow(), F); S.readH = 1; return cv;
+}
+// a dark screen is turned light before reading: the engine reads dark letters on a light ground far better
+function lightUp(cv) {
+  const t = mk(48, 48), tx = t.getContext('2d'); tx.drawImage(cv, 0, 0, 48, 48); const d = tx.getImageData(0, 0, 48, 48).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+  if (sum / (d.length / 4) > 105) return cv;
+  const x = cv.getContext('2d'), im = x.getImageData(0, 0, cv.width, cv.height), p = im.data; for (let i = 0; i < p.length; i += 4) { p[i] = 255 - p[i]; p[i + 1] = 255 - p[i + 1]; p[i + 2] = 255 - p[i + 2]; } x.putImageData(im, 0, 0); return cv;
 }
 // Korean first. When that names nothing for sure, the English reading of the same picture is added and she looks once more.
 async function lookAt(cv) {
