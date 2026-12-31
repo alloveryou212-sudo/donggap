@@ -554,6 +554,48 @@
       c.fillStyle = '#5a3a26'; c.beginPath(); c.ellipse(216, 199, 17, 3.2, 0, 0, TAU); c.fill(); c.fillStyle = '#c8a27a'; c.beginPath(); c.ellipse(216, 199, 11, 2, 0, 0, TAU); c.fill();
       c.fillStyle = '#39c08a'; c.beginPath(); c.arc(190, 106, 3, 0, TAU); c.fill();
     },
+    sneaker(c) {      // a plain trainer, side on: no maker's stripes or marks
+      floorShadow(c, 156, 252, 122, 13, 0.32);
+      const sole = () => { c.beginPath(); c.moveTo(36, 232); c.bezierCurveTo(36, 222, 50, 220, 72, 221); c.lineTo(244, 222); c.bezierCurveTo(270, 222, 282, 232, 280, 242); c.bezierCurveTo(278, 253, 262, 255, 244, 255); c.lineTo(62, 255); c.bezierCurveTo(42, 255, 36, 246, 36, 232); c.closePath(); };
+      sole(); c.fillStyle = lin(c, 0, 220, 0, 256, [[0, '#ffffff'], [0.5, '#f1efeb'], [1, '#c9c6bf']]); c.fill(); c.strokeStyle = 'rgba(20,19,18,.22)'; c.lineWidth = 1.2; c.stroke();
+      c.fillStyle = 'rgba(20,19,18,.1)'; for (let i = 0; i < 18; i++) c.fillRect(54 + i * 12, 245, 5, 8);
+      const up = () => { c.beginPath(); c.moveTo(40, 228); c.bezierCurveTo(34, 196, 40, 162, 56, 142); c.bezierCurveTo(68, 128, 92, 128, 104, 140); c.bezierCurveTo(112, 150, 124, 157, 138, 161); c.bezierCurveTo(168, 170, 198, 184, 226, 195); c.bezierCurveTo(256, 203, 278, 210, 280, 228); c.closePath(); };
+      up(); c.fillStyle = lin(c, 0, 128, 0, 230, [[0, '#f3f0ea'], [0.55, '#e3dfd7'], [1, '#c6c1b7']]); c.fill();
+      c.save(); up(); c.clip();
+      c.fillStyle = '#2f3237'; c.beginPath(); c.moveTo(30, 232); c.lineTo(30, 136); c.lineTo(84, 128); c.bezierCurveTo(74, 164, 78, 200, 96, 232); c.closePath(); c.fill();      // heel
+      c.fillStyle = '#a9a59b'; c.beginPath(); c.moveTo(98, 232); c.bezierCurveTo(108, 202, 134, 186, 166, 182); c.bezierCurveTo(186, 196, 198, 214, 202, 232); c.closePath(); c.fill();      // side panel
+      c.fillStyle = '#d2cec5'; c.beginPath(); c.moveTo(218, 190); c.bezierCurveTo(230, 202, 234, 216, 232, 232); c.lineTo(290, 232); c.lineTo(290, 190); c.closePath(); c.fill();      // toe cap
+      c.fillStyle = '#cfcbc2'; c.beginPath(); c.moveTo(108, 146); c.bezierCurveTo(140, 158, 180, 172, 214, 190); c.lineTo(204, 204); c.bezierCurveTo(174, 186, 140, 174, 112, 166); c.closePath(); c.fill();      // where the laces sit
+      c.fillStyle = radg(c, 130, 150, 2, 120, [[0, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(36, 120, 250, 70);
+      c.restore();
+      up(); c.strokeStyle = 'rgba(20,19,18,.3)'; c.lineWidth = 1.3; c.stroke();
+      c.fillStyle = '#1d1f22'; c.beginPath(); c.moveTo(60, 142); c.bezierCurveTo(72, 131, 94, 131, 104, 141); c.bezierCurveTo(96, 152, 74, 154, 60, 142); c.fill();      // the opening
+      c.strokeStyle = '#fbfaf7'; c.lineWidth = 3.4; c.lineCap = 'round'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(124 + i * 18, 166 + i * 7.2); c.lineTo(136 + i * 18, 153 + i * 8.2); c.stroke(); }      // laces
+      c.strokeStyle = 'rgba(20,19,18,.28)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(124 + i * 18, 168 + i * 7.2); c.lineTo(136 + i * 18, 155 + i * 8.2); c.stroke(); }
+      c.fillStyle = '#e2383d'; c.beginPath(); rrect(c, 42, 150, 9, 24, 3); c.fill();      // a small red pull tab
+    },
+    padding(c) {      // a short puffer jacket, front on
+      floorShadow(c, 150, 262, 96, 10, 0.2);
+      const body = () => { c.beginPath(); c.moveTo(104, 62); c.bezierCurveTo(76, 66, 58, 78, 50, 100); c.lineTo(28, 198); c.bezierCurveTo(26, 210, 34, 216, 46, 216); c.lineTo(66, 214); c.lineTo(80, 150); c.lineTo(80, 240); c.bezierCurveTo(80, 250, 86, 254, 96, 254); c.lineTo(204, 254); c.bezierCurveTo(214, 254, 220, 250, 220, 240); c.lineTo(220, 150); c.lineTo(234, 214); c.lineTo(254, 216); c.bezierCurveTo(266, 216, 274, 210, 272, 198); c.lineTo(250, 100); c.bezierCurveTo(242, 78, 224, 66, 196, 62); c.closePath(); };
+      body(); c.fillStyle = lin(c, 28, 0, 272, 0, [[0, '#17181b'], [0.2, '#34363b'], [0.5, '#25272b'], [0.82, '#191a1d'], [1, '#0f1012']]); c.fill();
+      c.save(); body(); c.clip();
+      for (let i = 0; i < 6; i++) { const y = 96 + i * 30; c.fillStyle = lin(c, 0, y - 26, 0, y, [[0, 'rgba(255,255,255,.13)'], [0.5, 'rgba(255,255,255,.03)'], [1, 'rgba(0,0,0,.34)']]); c.fillRect(20, y - 26, 260, 26); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(20, y, 260, 1.6); }      // the quilting
+      c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(79, 140, 2.4, 120); c.fillRect(218.6, 140, 2.4, 120);
+      c.restore();
+      c.fillStyle = lin(c, 96, 0, 204, 0, [[0, '#1b1c1f'], [0.5, '#3a3c41'], [1, '#1b1c1f']]); c.beginPath(); c.moveTo(100, 66); c.bezierCurveTo(104, 40, 196, 40, 200, 66); c.bezierCurveTo(186, 84, 114, 84, 100, 66); c.fill();      // collar
+      c.fillStyle = '#0c0c0d'; c.beginPath(); c.ellipse(150, 62, 34, 10, 0, 0, TAU); c.fill();
+      c.fillStyle = lin(c, 148, 0, 152, 0, [[0, '#8a8b8f'], [0.5, '#e8e8ea'], [1, '#77787c']]); c.fillRect(148.4, 72, 3.2, 182);      // zip
+      c.fillStyle = '#d7d8db'; c.beginPath(); rrect(c, 146, 78, 8, 13, 2.5); c.fill();
+      c.fillStyle = '#e2383d'; c.beginPath(); rrect(c, 188, 112, 16, 6, 2); c.fill();      // a small red tab
+    },
+    sunscreen(c) {      // a tube standing on its cap
+      floorShadow(c, 150, 251, 62, 10, 0.28);
+      c.fillStyle = lin(c, 108, 0, 192, 0, [[0, '#e9e4d6'], [0.25, '#fffdf6'], [0.7, '#f1ecdf'], [1, '#cfc9b9']]); c.beginPath(); c.moveTo(112, 70); c.lineTo(188, 70); c.bezierCurveTo(194, 130, 192, 190, 180, 214); c.lineTo(120, 214); c.bezierCurveTo(108, 190, 106, 130, 112, 70); c.closePath(); c.fill();
+      c.fillStyle = lin(c, 0, 62, 0, 72, [[0, '#f4f0e4'], [1, '#c9c3b2']]); c.beginPath(); rrect(c, 110, 62, 80, 10, 3); c.fill(); c.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 13; i++) c.fillRect(114 + i * 6, 63, 1.4, 8);
+      c.fillStyle = lin(c, 118, 0, 182, 0, [[0, '#d98a1e'], [0.3, '#ffc24a'], [1, '#c97a14']]); c.beginPath(); rrect(c, 118, 214, 64, 36, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(126, 218, 5, 28);
+      c.fillStyle = '#f2a51f'; c.beginPath(); c.arc(150, 128, 17, 0, TAU); c.fill(); c.strokeStyle = '#f2a51f'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.beginPath(); c.moveTo(150 + Math.cos(a) * 23, 128 + Math.sin(a) * 23); c.lineTo(150 + Math.cos(a) * 30, 128 + Math.sin(a) * 30); c.stroke(); }
+      c.fillStyle = 'rgba(20,19,18,.55)'; c.fillRect(128, 172, 44, 3); c.fillRect(136, 180, 28, 2.4);
+    },
     box(c) {
       floorShadow(c, 150, 250, 100, 14, 0.28);
       c.fillStyle = lin(c, 70, 0, 230, 0, [[0, '#b98d5e'], [1, '#a0764b']]); c.beginPath(); c.moveTo(70, 132); c.lineTo(230, 132); c.lineTo(230, 250); c.lineTo(70, 250); c.closePath(); c.fill();

@@ -7,7 +7,7 @@ root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'dj', 'fonts')
 os.makedirs(out, exist_ok=True)
 page = set()
-for p in ['dj/index.html', 'dj/art.js']:
+for p in ['dj/index.html', 'dj/art.js', 'dj/lex.js']:
     page |= set(open(os.path.join(root, p), encoding='utf-8').read())
 page = {c for c in page if c > ' '}
 latin = {chr(c) for c in range(0x20, 0x7F)} | set('·…“”‘’—–•×°₩→○')

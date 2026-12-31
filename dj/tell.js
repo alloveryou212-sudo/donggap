@@ -115,7 +115,7 @@
         const big = Math.min(1.6, Math.max(0.6, hgt.w.h / hMed)), conf = Math.max(0.3, (hgt.w.c || 60) / 100), after = plus > 0 && hgt.a >= plus ? 0.3 : 1;
         const like = L.toks[hgt.b + 1] && /^(같|처럼|대신|보다|느낌)/.test(L.toks[hgt.b + 1].t) ? 0.5 : 1;      // "…크림 같은 선크림": only a likeness
         let s = hgt.q * big * head * conf * long * after * edge * byPrice * perk * like * (hgt.tail || 1) * (isShop ? 0.25 : 1) * (L.crumb ? 1.4 : 1); if (isFor && !acc) { s *= 0.5; forWord = true; }
-        score.set(hgt.i, (score.get(hgt.i) || 0) + s); if (!seen.has(hgt.i) || seen.get(hgt.i).s < s) seen.set(hgt.i, { s, k: hgt.k, q: hgt.q });
+        score.set(hgt.i, (score.get(hgt.i) || 0) + s); if (!seen.has(hgt.i) || seen.get(hgt.i).s < s) { const wa = L.toks[hgt.a].w, wb = L.toks[hgt.b].w; seen.set(hgt.i, { s, k: hgt.k, q: hgt.q, box: { x0: Math.min(wa.x0, wb.x0), y0: Math.min(wa.y0, wb.y0), x1: Math.max(wa.x1, wb.x1), y1: Math.max(wa.y1, wb.y1) } }); }
       });
     }
     const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]), price = paid ? paid.v : null;
@@ -124,7 +124,13 @@
     // "롱 패딩 코트": two words for one thing on one line do not argue with each other
     const rival = ranked.slice(1).find(([j]) => !pairs.has(Math.min(i, j) + '-' + Math.max(i, j))), second = rival ? rival[1] : 0;
     const sure = !list && s >= (paid ? 1.2 : 1.8) && s >= second * 1.45 && !(forWord && s < 2.2) && q >= 0.6;
-    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), word: seen.get(i).k, exact: q >= 0.95, why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''} [${ranked.slice(1, 4).map(([j, v]) => LEX[j][0] + ' ' + v.toFixed(1)).join(', ')}]` };
+    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), otherIndex: ranked.slice(1, 4).map(([j]) => j), index: i, word: seen.get(i).k, exact: q >= 0.95, box: seen.get(i).box, why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''} [${ranked.slice(1, 4).map(([j, v]) => LEX[j][0] + ' ' + v.toFixed(1)).join(', ')}]` };
   }
-  g.DJTELL = { tell, jamo, dist, matchToken, priceOf };
+  // a name I typed myself: which thing of the list is it, if any
+  function named(text) {
+    const ts = String(text).trim().split(/\s+/).filter(Boolean); if (!ts.length) return null;
+    const words = ts.map((t, i) => ({ t, c: 95, x0: i * 0.1, y0: 0.5, x1: i * 0.1 + 0.09, y1: 0.52, h: 0.02, ln: 1 })), r = tell(words, { w: 1, h: 1 });
+    return r.name ? { index: r.index, entry: r.entry } : null;
+  }
+  g.DJTELL = { tell, named, jamo, dist, matchToken, priceOf };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
