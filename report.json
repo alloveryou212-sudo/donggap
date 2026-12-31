@@ -1,0 +1,1992 @@
+{
+ "commit": "15b1d2a6e9c283a6cc1e9e76cd17104aa2d63e32",
+ "run": "52913423948",
+ "when": "2026-12-31T06:08:41.124Z",
+ "checks": {
+  "iphone": [
+   {
+    "name": "near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "near: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:엄마에게 물어보",
+     "w": 350,
+     "h": 54,
+     "bottom": 770
+    }
+   },
+   {
+    "name": "near: six names of 1980, each a link to GenRank",
+    "pass": true,
+    "got": "AI가 지금 추천하는 이름 가운데 1980년에 나온 것. 누르면 GenRank.com에서 순위를 볼 수 있어요.Maus코스모스연합뉴스장미의 이름R.E.M.한국공항공사"
+   },
+   {
+    "name": "near: the headline counts 6",
+    "pass": true,
+    "got": "AI가 아는 년생엄마의 스무 살은 6개예요"
+   },
+   {
+    "name": "ask: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "ask: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:나이테에 새기기",
+     "w": 350,
+     "h": 54,
+     "bottom": 832
+    }
+   },
+   {
+    "name": "lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "lit: the words fit on the band of light",
+    "pass": true,
+    "got": {
+     "need": 551,
+     "room": 1930,
+     "text": "조용필 창밖의 여자 · 명동 음악다방",
+     "family": "DG Myeongjo, Nanum M"
+    }
+   },
+   {
+    "name": "lit: the words are set in the serif face",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   {
+    "name": "out: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "young-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "old-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "moving: the tree grows and the camera reaches the ring of twenty",
+    "pass": true,
+    "got": [
+     [
+      11676,
+      "youth"
+     ],
+     [
+      12068,
+      "youth"
+     ],
+     [
+      12464,
+      "near"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the question and the answer box appear",
+    "pass": true,
+    "got": [
+     [
+      14582,
+      "near"
+     ],
+     [
+      14978,
+      "near"
+     ],
+     [
+      15286,
+      "ask"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the example answer wrote itself",
+    "pass": true,
+    "got": "조용필 창밖의 여자, 명동 음악다방"
+   },
+   {
+    "name": "moving: the band of light opens",
+    "pass": true,
+    "got": [
+     [
+      17379,
+      "ask"
+     ],
+     [
+      17780,
+      "ask"
+     ],
+     [
+      18101,
+      "lit"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the camera steps back with one ring lit",
+    "pass": true,
+    "got": [
+     [
+      22826,
+      "lit"
+     ],
+     [
+      23241,
+      "lit"
+     ],
+     [
+      23660,
+      "out"
+     ]
+    ]
+   },
+   {
+    "name": "moving: after the scene, the caption names the next year to ask",
+    "pass": true,
+    "got": "테 67개 가운데 하나에 불이 켜졌어요. 다음에 여쭤볼 해는 여섯 살이던 1966년이에요. AI가 아는 건 2개예요."
+   },
+   {
+    "name": "no errors in the page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "se320": [
+   {
+    "name": "near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "near: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:엄마에게 물어보",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    }
+   },
+   {
+    "name": "near: six names of 1980, each a link to GenRank",
+    "pass": true,
+    "got": "AI가 지금 추천하는 이름 가운데 1980년에 나온 것. 누르면 GenRank.com에서 순위를 볼 수 있어요.Maus코스모스연합뉴스장미의 이름R.E.M.한국공항공사"
+   },
+   {
+    "name": "near: the headline counts 6",
+    "pass": true,
+    "got": "AI가 아는 년생엄마의 스무 살은 6개예요"
+   },
+   {
+    "name": "ask: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "ask: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:나이테에 새기기",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    }
+   },
+   {
+    "name": "lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "lit: the words fit on the band of light",
+    "pass": true,
+    "got": {
+     "need": 551,
+     "room": 1460,
+     "text": "조용필 창밖의 여자 · 명동 음악다방",
+     "family": "DG Myeongjo, Nanum M"
+    }
+   },
+   {
+    "name": "lit: the words are set in the serif face",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   {
+    "name": "out: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "young-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "old-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "moving: the tree grows and the camera reaches the ring of twenty",
+    "pass": true,
+    "got": [
+     [
+      11841,
+      "youth"
+     ],
+     [
+      12231,
+      "youth"
+     ],
+     [
+      12620,
+      "near"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the question and the answer box appear",
+    "pass": true,
+    "got": [
+     [
+      14619,
+      "near"
+     ],
+     [
+      15008,
+      "near"
+     ],
+     [
+      15210,
+      "ask"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the example answer wrote itself",
+    "pass": true,
+    "got": "조용필 창밖의 여자, 명동 음악다방"
+   },
+   {
+    "name": "moving: the band of light opens",
+    "pass": true,
+    "got": [
+     [
+      17193,
+      "ask"
+     ],
+     [
+      17581,
+      "ask"
+     ],
+     [
+      17794,
+      "lit"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the camera steps back with one ring lit",
+    "pass": true,
+    "got": [
+     [
+      22816,
+      "lit"
+     ],
+     [
+      23217,
+      "lit"
+     ],
+     [
+      23617,
+      "out"
+     ]
+    ]
+   },
+   {
+    "name": "moving: after the scene, the caption names the next year to ask",
+    "pass": true,
+    "got": "테 67개 가운데 하나에 불이 켜졌어요. 다음에 여쭤볼 해는 여섯 살이던 1966년이에요. AI가 아는 건 2개예요."
+   },
+   {
+    "name": "no errors in the page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "android": [
+   {
+    "name": "near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "near: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:엄마에게 물어보",
+     "w": 320,
+     "h": 54,
+     "bottom": 733
+    }
+   },
+   {
+    "name": "near: six names of 1980, each a link to GenRank",
+    "pass": true,
+    "got": "AI가 지금 추천하는 이름 가운데 1980년에 나온 것. 누르면 GenRank.com에서 순위를 볼 수 있어요.Maus코스모스연합뉴스장미의 이름R.E.M.한국공항공사"
+   },
+   {
+    "name": "near: the headline counts 6",
+    "pass": true,
+    "got": "AI가 아는 년생엄마의 스무 살은 6개예요"
+   },
+   {
+    "name": "ask: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "ask: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:나이테에 새기기",
+     "w": 320,
+     "h": 54,
+     "bottom": 768
+    }
+   },
+   {
+    "name": "lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "lit: the words fit on the band of light",
+    "pass": true,
+    "got": {
+     "need": 540,
+     "room": 1930,
+     "text": "조용필 창밖의 여자 · 명동 음악다방",
+     "family": "\"DG Myeongjo\", \"Nanu"
+    }
+   },
+   {
+    "name": "lit: the words are set in the serif face",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   {
+    "name": "out: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "young-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "old-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "moving: the tree grows and the camera reaches the ring of twenty",
+    "pass": true,
+    "got": [
+     [
+      11496,
+      "youth"
+     ],
+     [
+      11929,
+      "youth"
+     ],
+     [
+      12363,
+      "youth"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the question and the answer box appear",
+    "pass": true,
+    "got": [
+     [
+      14911,
+      "near"
+     ],
+     [
+      15380,
+      "near"
+     ],
+     [
+      15531,
+      "ask"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the example answer wrote itself",
+    "pass": true,
+    "got": "조용필 창밖의 여자, 명동 음악다방"
+   },
+   {
+    "name": "moving: the band of light opens",
+    "pass": true,
+    "got": [
+     [
+      17948,
+      "ask"
+     ],
+     [
+      18414,
+      "ask"
+     ],
+     [
+      18563,
+      "lit"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the camera steps back with one ring lit",
+    "pass": true,
+    "got": [
+     [
+      23217,
+      "lit"
+     ],
+     [
+      23699,
+      "lit"
+     ],
+     [
+      24185,
+      "out"
+     ]
+    ]
+   },
+   {
+    "name": "moving: after the scene, the caption names the next year to ask",
+    "pass": true,
+    "got": "테 67개 가운데 하나에 불이 켜졌어요. 다음에 여쭤볼 해는 여섯 살이던 1966년이에요. AI가 아는 건 2개예요."
+   },
+   {
+    "name": "no errors in the page",
+    "pass": true,
+    "got": []
+   }
+  ],
+  "desk1440": [
+   {
+    "name": "near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "near: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:엄마에게 물어보",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    }
+   },
+   {
+    "name": "near: six names of 1980, each a link to GenRank",
+    "pass": true,
+    "got": "AI가 지금 추천하는 이름 가운데 1980년에 나온 것. 누르면 GenRank.com에서 순위를 볼 수 있어요.Maus코스모스연합뉴스장미의 이름R.E.M.한국공항공사"
+   },
+   {
+    "name": "near: the headline counts 6",
+    "pass": true,
+    "got": "AI가 아는 년생엄마의 스무 살은 6개예요"
+   },
+   {
+    "name": "ask: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "ask: the button is on the first screen",
+    "pass": true,
+    "got": {
+     "what": "go:나이테에 새기기",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    }
+   },
+   {
+    "name": "lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "lit: the words fit on the band of light",
+    "pass": true,
+    "got": {
+     "need": 569,
+     "room": 1930,
+     "text": "조용필 창밖의 여자 · 명동 음악다방",
+     "family": "\"DG Myeongjo\", \"Nanu"
+    }
+   },
+   {
+    "name": "lit: the words are set in the serif face",
+    "pass": true,
+    "got": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   {
+    "name": "out: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "me-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "young-lit: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "old-near: fits the screen",
+    "pass": true,
+    "got": {
+     "sideways": 0,
+     "smallest": 13,
+     "low": [],
+     "lowLinks": []
+    }
+   },
+   {
+    "name": "moving: the tree grows and the camera reaches the ring of twenty",
+    "pass": true,
+    "got": [
+     [
+      11908,
+      "youth"
+     ],
+     [
+      12290,
+      "youth"
+     ],
+     [
+      12675,
+      "near"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the question and the answer box appear",
+    "pass": true,
+    "got": [
+     [
+      14674,
+      "near"
+     ],
+     [
+      15058,
+      "near"
+     ],
+     [
+      15144,
+      "ask"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the example answer wrote itself",
+    "pass": true,
+    "got": "조용필 창밖의 여자, 명동 음악다방"
+   },
+   {
+    "name": "moving: the band of light opens",
+    "pass": true,
+    "got": [
+     [
+      17109,
+      "ask"
+     ],
+     [
+      17492,
+      "ask"
+     ],
+     [
+      17560,
+      "lit"
+     ]
+    ]
+   },
+   {
+    "name": "moving: the camera steps back with one ring lit",
+    "pass": true,
+    "got": [
+     [
+      22425,
+      "lit"
+     ],
+     [
+      22808,
+      "lit"
+     ],
+     [
+      23191,
+      "out"
+     ]
+    ]
+   },
+   {
+    "name": "moving: after the scene, the caption names the next year to ask",
+    "pass": true,
+    "got": "테 67개 가운데 하나에 불이 켜졌어요. 다음에 여쭤볼 해는 여섯 살이던 1966년이에요. AI가 아는 건 2개예요."
+   },
+   {
+    "name": "no errors in the page",
+    "pass": true,
+    "got": []
+   }
+  ]
+ },
+ "sizes": {
+  "iphone": {
+   "near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 350,
+     "h": 54,
+     "bottom": 770
+    },
+    "fold": 844,
+    "svgTextPx": [
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "ask": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": {
+     "what": "go:나이테에 새기기",
+     "w": 350,
+     "h": 54,
+     "bottom": 832
+    },
+    "fold": 844,
+    "svgTextPx": [
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": null,
+    "fold": 844,
+    "svgTextPx": [
+     15,
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "out": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": null,
+    "fold": 844,
+    "svgTextPx": [
+     15,
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 350,
+     "h": 54,
+     "bottom": 761
+    },
+    "fold": 844,
+    "svgTextPx": [
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": null,
+    "fold": 844,
+    "svgTextPx": [
+     15,
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "young-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": null,
+    "fold": 844,
+    "svgTextPx": [
+     15,
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "old-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     131,
+     390,
+     390
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 350,
+     "h": 54,
+     "bottom": 770
+    },
+    "fold": 844,
+    "svgTextPx": [
+     24.2,
+     18.3
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   }
+  },
+  "se320": {
+   "near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    },
+    "fold": 568,
+    "svgTextPx": [
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "ask": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": {
+     "what": "go:나이테에 새기기",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    },
+    "fold": 568,
+    "svgTextPx": [
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": null,
+    "fold": 568,
+    "svgTextPx": [
+     12.3,
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "out": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": null,
+    "fold": 568,
+    "svgTextPx": [
+     12.3,
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    },
+    "fold": 568,
+    "svgTextPx": [
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": null,
+    "fold": 568,
+    "svgTextPx": [
+     12.3,
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "young-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": null,
+    "fold": 568,
+    "svgTextPx": [
+     12.3,
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "old-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     116,
+     320,
+     250
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 288,
+     "h": 54,
+     "bottom": 556
+    },
+    "fold": 568,
+    "svgTextPx": [
+     19.8,
+     15
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   }
+  },
+  "android": {
+   "near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 320,
+     "h": 54,
+     "bottom": 733
+    },
+    "fold": 780,
+    "svgTextPx": [
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "ask": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": {
+     "what": "go:나이테에 새기기",
+     "w": 320,
+     "h": 54,
+     "bottom": 768
+    },
+    "fold": 780,
+    "svgTextPx": [
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": null,
+    "fold": 780,
+    "svgTextPx": [
+     13.8,
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "out": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": null,
+    "fold": 780,
+    "svgTextPx": [
+     13.8,
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 320,
+     "h": 54,
+     "bottom": 763
+    },
+    "fold": 780,
+    "svgTextPx": [
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": null,
+    "fold": 780,
+    "svgTextPx": [
+     13.8,
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "young-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": null,
+    "fold": 780,
+    "svgTextPx": [
+     13.8,
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "old-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     0,
+     124,
+     360,
+     360
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 320,
+     "h": 54,
+     "bottom": 733
+    },
+    "fold": 780,
+    "svgTextPx": [
+     22.3,
+     16.9
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   }
+  },
+  "desk1440": {
+   "near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    },
+    "fold": 900,
+    "svgTextPx": [
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "ask": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": {
+     "what": "go:나이테에 새기기",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    },
+    "fold": 900,
+    "svgTextPx": [
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": null,
+    "fold": 900,
+    "svgTextPx": [
+     25.4,
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "out": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": null,
+    "fold": 900,
+    "svgTextPx": [
+     25.4,
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    },
+    "fold": 900,
+    "svgTextPx": [
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   },
+   "me-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": null,
+    "fold": 900,
+    "svgTextPx": [
+     25.4,
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "young-lit": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": null,
+    "fold": 900,
+    "svgTextPx": [
+     25.4,
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700",
+     "DG Myeongjo 700"
+    ]
+   },
+   "old-near": {
+    "sideways": 0,
+    "smallest": 13,
+    "low": [],
+    "lowLinks": [],
+    "stage": [
+     166,
+     108,
+     660,
+     660
+    ],
+    "go": {
+     "what": "go:엄마에게 물어보",
+     "w": 400,
+     "h": 54,
+     "bottom": 712
+    },
+    "fold": 900,
+    "svgTextPx": [
+     40.9,
+     31
+    ],
+    "fonts": [
+     "DG Gothic 900",
+     "DG Gothic 700",
+     "DG Gothic 500",
+     "DG Digits 900",
+     "DG Serif 900",
+     "DG Myeongjo 700"
+    ]
+   }
+  }
+ },
+ "frames": {
+  "iphone": {
+   "count": 68,
+   "steps": [
+    [
+     0,
+     "grow"
+    ],
+    [
+     6502,
+     "thick"
+    ],
+    [
+     9296,
+     "youth"
+    ],
+    [
+     12464,
+     "near"
+    ],
+    [
+     15286,
+     "ask"
+    ],
+    [
+     18101,
+     "lit"
+    ],
+    [
+     23660,
+     "out"
+    ]
+   ],
+   "pace": {
+    "frames": 39,
+    "median": 27,
+    "worst": 257
+   }
+  },
+  "se320": {
+   "count": 71,
+   "steps": [
+    [
+     0,
+     "grow"
+    ],
+    [
+     6785,
+     "thick"
+    ],
+    [
+     9120,
+     "youth"
+    ],
+    [
+     12620,
+     "near"
+    ],
+    [
+     15210,
+     "ask"
+    ],
+    [
+     17794,
+     "lit"
+    ],
+    [
+     23617,
+     "out"
+    ]
+   ],
+   "pace": {
+    "frames": 53,
+    "median": 24,
+    "worst": 134
+   }
+  },
+  "android": {
+   "count": 63,
+   "steps": [
+    [
+     0,
+     "grow"
+    ],
+    [
+     6711,
+     "thick"
+    ],
+    [
+     9312,
+     "youth"
+    ],
+    [
+     12799,
+     "near"
+    ],
+    [
+     15531,
+     "ask"
+    ],
+    [
+     18563,
+     "lit"
+    ],
+    [
+     24185,
+     "out"
+    ]
+   ],
+   "pace": {
+    "frames": 139,
+    "median": 16.7,
+    "worst": 17
+   }
+  },
+  "desk1440": {
+   "count": 71,
+   "steps": [
+    [
+     0,
+     "grow"
+    ],
+    [
+     6549,
+     "thick"
+    ],
+    [
+     9225,
+     "youth"
+    ],
+    [
+     12675,
+     "near"
+    ],
+    [
+     15144,
+     "ask"
+    ],
+    [
+     17560,
+     "lit"
+    ],
+    [
+     23191,
+     "out"
+    ]
+   ],
+   "pace": {
+    "frames": 123,
+    "median": 16.7,
+    "worst": 33
+   }
+  }
+ }
+}
