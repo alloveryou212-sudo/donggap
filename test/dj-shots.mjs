@@ -85,7 +85,10 @@ async function run(label, engine, device, extra = {}, full = true) {
     const q2 = await quality(page); check(`${label}: after the strike the three next steps are on the screen`, q2.footIn && q2.small.length === 0 && (await page.locator('#replies button').count()) === 3, q2.small.join(', '));
     check(`${label}: the smallest type on the reason screen is 11.5px or more`, q2.minFont >= 11.4, `${q2.minFont}px at ${q2.minEl}`);
     if (full) {
-      await page.locator('#why2').click(); await sleep(400); await shot('06-why'); check(`${label}: "왜요?" tells the joke, the questions, the count and the fact apart`, (await page.locator('#sheet dt').count()) === 4);
+      await page.locator('#why2').click(); await sleep(400); await shot('06-why');
+      const seen = await page.evaluate(() => { const s = document.querySelector('#sheet'), c = getComputedStyle(s), r = s.getBoundingClientRect(), top = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 30, r.top + 40)); return { op: c.opacity, tf: c.transform, vis: c.visibility, disp: c.display, z: c.zIndex, rect: [r.left, r.top, r.width, r.height].map(Math.round), vh: innerHeight, top: top ? (top.id || top.tagName) + (top.closest('#sheet') ? ' in sheet' : '') : 'none', anim: s.getAnimations().map((a) => a.playState + '@' + Math.round(a.currentTime)).join(','), appTf: getComputedStyle(document.querySelector('#app')).transform, bg: c.backgroundColor }; });
+      report.notes.push(`${label}: why sheet ${JSON.stringify(seen)}`); await sleep(900); await shot('06b-why-late');
+      check(`${label}: the "왜요?" sheet is on the screen, not only in the page`, seen.op === '1' && seen.rect[3] > 200 && seen.rect[1] >= 0 && seen.rect[1] + seen.rect[3] <= seen.vh + 1 && seen.top.endsWith('in sheet'), JSON.stringify(seen)); check(`${label}: "왜요?" tells the joke, the questions, the count and the fact apart`, (await page.locator('#sheet dt').count()) === 4);
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await sleep(200);
       await row('친구도 한 대').click(); await sleep(600); await shot('07-share');
       const png = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-slap.png`), Buffer.from(png.split(',')[1], 'base64'));

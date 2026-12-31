@@ -270,7 +270,7 @@
   const ACTORS = {
     glove: { scale: 1, ways: [3, 1, 2], draw(ctx, pose, o) { glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o); } },
     // sprites: when the real pictures come, four cut-outs take the place of the stand-in drawing (see useSprites)
-    kkoma: { scale: 0.62, ways: [3, 1], temp: true, sprites: null, draw(ctx, pose, o) { const sp = this.sprites && !(o && o.mono) && this.sprites[pose === 'beckon' ? 'pat' : pose]; if (sp) { const k = sp.h / sp.img.height; ctx.drawImage(sp.img, -sp.ax * k, -sp.ay * k, sp.img.width * k, sp.img.height * k); } else kkoma(ctx, pose, o); } },
+    kkoma: { scale: 0.62, ways: [3, 1], temp: true, sprites: null, body: { x: 128, y: 300, r: 104 }, draw(ctx, pose, o) { const sp = this.sprites && !(o && o.mono) && this.sprites[pose === 'beckon' ? 'pat' : pose]; if (sp) { const k = sp.h / sp.img.height; ctx.drawImage(sp.img, -sp.ax * k, -sp.ay * k, sp.img.width * k, sp.img.height * k); } else kkoma(ctx, pose, o); } },
   };
   let ACT = ACTORS.glove;
   function setActor(a) { ACT = (typeof a === 'string' ? ACTORS[a] : a) || ACTORS.glove; return ACT; }
@@ -348,6 +348,12 @@
     }
     return { ...h, pose, a, sx, sy };
   }
+  // a striker with a body is nudged sideways so that she is never cut off by the edge of the screen
+  function keepIn(hh, P) {
+    const B = ACT.body; if (!B) return 0;
+    const k = hh.s, bx = hh.x + k * (Math.cos(hh.r) * B.x * (hh.sx || 1) - Math.sin(hh.r) * B.y * (hh.sy || 1)), rr = B.r * k;
+    return Math.min(0, P.W - 4 - (bx + rr)) + Math.max(0, 4 - (bx - rr));
+  }
   function handLag(t, P) {
     const a = handAt(t, P), b = handAt(t - 34, P); if (!a || !b) return 0;
     const vx = (a.x - b.x) / 34, vy = (a.y - b.y) / 34; return Math.max(-1, Math.min(1, (-vx * Math.sin(a.r) + vy * Math.cos(a.r)) / 2.4));
@@ -408,7 +414,7 @@
     if (p.outcome === 'pet' && tc >= 250) { ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.lineCap = 'round'; [[c.x + c.w + 2, c.y + 18, 9, 250], [c.x + c.w + 20, c.y + 52, 6, 620], [c.x - 10, c.y + 34, 7, 980]].forEach(([x, y, r, d]) => { const k = seg(tc, d, d + 260), f = 1 - seg(tc, d + 700, d + 1000); if (k <= 0 || f <= 0) return; ctx.globalAlpha = f; const q = r * eOut(k); ctx.beginPath(); ctx.moveTo(x - q, y); ctx.lineTo(x + q, y); ctx.moveTo(x, y - q); ctx.lineTo(x, y + q); ctx.stroke(); }); ctx.restore(); }
     // the hand, with its trail while it falls
     if (h) {
-      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x, hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sx || 1), hh.s * (hh.sy || 1)); ACT.draw(ctx, hh.pose, { mono: mono || null, lag: hh.lag || 0 }); ctx.restore(); };
+      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x + keepIn(hh, P), hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sx || 1), hh.s * (hh.sy || 1)); ACT.draw(ctx, hh.pose, { mono: mono || null, lag: hh.lag || 0 }); ctx.restore(); };
       if (slap && t >= p.strike && tc < 0) for (const [back, al] of [[26, 0.14], [13, 0.3]]) { const g2 = handAt(Math.max(p.strike, t - back), P); if (g2) draw(g2, al); }
       draw(h, 1, fA ? PAPER : null);
     }
