@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>호명 呼名 · 이번 주 AI는 내 가수 이름을 몇 번 불렀을까</title>
+<meta name="claude:search" content="호명은 가수 이름을 넣으면 AI 여섯 곳이 음악 질문에 답하며 그 이름을 부른 횟수를 보여 주는 화면입니다. 어두운 객석에 불빛이 하나씩 켜지고, 휴대폰을 눕히면 호박빛 응원 전광판이 되며, 결과를 한 장의 그림으로 뽑을 수 있습니다. 한국어, 영어, 일본어로 쓸 수 있는 팬이 만든 비공식 화면이고 자료 출처는 GenRank.com입니다. K-pop fan roll call, LED cheering board, AI mention counter.">
 <meta name="description" content="가수 이름을 넣으면, 이번 주 AI 여섯이 음악 질문에 답하며 그 이름을 부른 횟수와 문장이 나와요. 휴대폰을 눕히면 응원 전광판이 돼요. 출처: GenRank.com">
 <meta name="theme-color" content="#070707">
 <link rel="preload" as="font" type="font/woff2" href="fonts/hm-num-900.woff2" crossorigin>
@@ -25,7 +26,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit;text-underline-offset:3px}
 [hidden]{display:none!important}
 main{max-width:560px;margin:0 auto}
-.top{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0;position:relative;z-index:3}
+.top{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:max(6px,env(safe-area-inset-top)) 18px 0;position:relative;z-index:3}
 .brand{font-weight:900;font-size:19px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
 .brand small{font-weight:500;font-size:13px;color:var(--faint);letter-spacing:.08em}
 .tools{display:flex;align-items:center}
@@ -45,6 +46,7 @@ h1{margin:0;font-size:clamp(32px,9.6vw,46px);line-height:1.14;font-weight:900;le
 #f input{flex:1;min-width:0;height:58px;padding:0 16px;font-size:20px;font-weight:700;background:rgba(7,7,7,.72);border:1.5px solid #4a443a;border-radius:6px;outline:none;-webkit-appearance:none;appearance:none}
 #f input::placeholder{color:var(--faint);font-weight:500}
 #f input:focus{border-color:var(--amber)}
+#f button[disabled]{opacity:.45}
 #f button{height:58px;padding:0 22px;background:var(--amber);color:#120c00;font-weight:900;font-size:19px;border-radius:6px;white-space:nowrap}
 #sug{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:2px;min-height:0}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin-top:6px}
@@ -96,7 +98,7 @@ ul.ql li{padding:12px 0;border-top:1px solid var(--line);font-size:16px}
 ul.ql li:first-child{border-top:0}
 ul.ql li a{font-weight:700;text-decoration:none}
 ul.ql li span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
-footer{padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:26px;font-size:13px;color:var(--dim)}
+footer{padding:26px 18px calc(44px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:26px;font-size:13px;color:var(--dim)}
 footer p{margin:0 0 6px}
 
 #sheet{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
@@ -138,7 +140,7 @@ body.ledon{overflow:hidden}
 <section id="stage">
   <canvas id="hall" aria-hidden="true"></canvas>
   <div class="hero" id="hero">
-    <p class="kicker" id="kicker">AI 여섯 곳 · 이번 주 음악 질문</p>
+    <p class="kicker" id="kicker">자료를 불러오는 중이에요</p>
     <h1 id="h1">내 가수 이름,
 몇 번 불렸을까요</h1>
     <p class="lede" id="lede">이름을 넣으면, 그 이름을 부른 답마다 객석에 불이 켜져요.</p>
@@ -151,9 +153,9 @@ body.ledon{overflow:hidden}
   </div>
   <div class="gap" id="gap"></div>
   <div id="idleform">
-    <form id="f" autocomplete="off">
+    <form id="f" autocomplete="off" onsubmit="return false">
       <input id="name" name="name" type="text" inputmode="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="">
-      <button type="submit" id="go"></button>
+      <button type="submit" id="go" disabled>호명</button>
     </form>
     <div id="sug"></div>
     <div class="chips" id="chips"></div>
@@ -193,9 +195,21 @@ body.ledon{overflow:hidden}
     </div>
   </div>
 </div>
-<script>
-'use strict';
-const HM = /*HM_DATA*/;
+<script type="module">
+// the counts and the reviewed sentences are beside the page, one record on each line of data.json
+const HM = await (async () => {
+  try {
+    const r = await fetch('data.json'); if (!r.ok) throw new Error(String(r.status)); const rows = await r.json(), o = { gen: '', L: {}, F: {} };
+    for (const x of rows) { if (x.t === 'gen') o.gen = x.d; else if (x.t === 'lang') o.L[x.l] = { models: x.models, n: x.n, nq: x.nq, weeks: x.weeks, x: x.x, cites: x.cites, q: [], e: [] }; else if (x.t === 'q') o.L[x.l].q.push(x.d); else if (x.t === 'e') o.L[x.l].e.push(x.d); else if (x.t === 'f') o.F[x.k] = x.d; }
+    return o;
+  } catch (e) { return null; }
+})();
+if (!HM) {
+  const lang = (navigator.language || 'ko').slice(0, 2), say = { ko: ['자료를 불러오지 못했어요', '잠시 뒤에 다시 열어 주세요. 이름과 횟수는 그대로 있어요.', '다시 불러오기'], en: ['The data did not load', 'Please open the page again in a moment.', 'Load again'], ja: ['データを読み込めませんでした', '少ししてからもう一度ひらいてください。', 'もう一度読み込む'] }[lang] || null, w = say || ['The data did not load', 'Please open the page again in a moment.', 'Load again'];
+  document.querySelector('#kicker').textContent = w[0]; document.querySelector('#lede').textContent = w[1];
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sec'; b.style.cssText = 'margin-top:16px;padding:0 20px'; b.textContent = w[2]; b.addEventListener('click', () => location.reload()); document.querySelector('#hero').appendChild(b);
+  throw new Error('호명: data.json did not load');
+}
 const LANGS = ['ko', 'en', 'ja'];
 const BASE = { ko: 'https://www.genrank.com/ko-kr', en: 'https://www.genrank.com/en-us', ja: 'https://www.genrank.com/ja-jp' };
 const $ = (s, r = document) => r.querySelector(s);
@@ -569,10 +583,22 @@ async function makeCard() {
   return c;
 }
 async function cardSheet() {
-  const t = T[S.ui], c = await makeCard(); if (!c) return; const url = c.toDataURL('image/png'); const link = location.href;
-  sheet(`<h3>${esc(t.cardH)}</h3><img id="cardimg" alt="" src="${url}"><p class="note" style="text-align:center">${esc(t.hold)}</p><div class="row"><button type="button" class="btn pri" id="cshare">${esc(t.share)}</button><a class="btn sec" id="csave" download="homyeong.png" href="${url}">${esc(t.save)}</a></div><button type="button" class="x" id="ccopy">${esc(t.copy)}</button>`);
-  $('#cshare').addEventListener('click', async () => { try { const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const file = new File([blob], 'homyeong.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: `${$('#rname').textContent} ${S.n}${t.unit(S.n)} · ${link}` }); else if (navigator.share) await navigator.share({ title: document.title, url: link }); else $('#csave').click(); } catch (e) {} });
-  $('#ccopy').addEventListener('click', async (ev) => { try { await navigator.clipboard.writeText(link); ev.target.textContent = t.copied; } catch (e) { ev.target.textContent = link; } });
+  const t = T[S.ui], c = await makeCard(); if (!c) return; const url = c.toDataURL('image/png'), link = location.href, blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  sheet(`<h3>${esc(t.cardH)}</h3><img id="cardimg" alt="" src="${url}"><p class="note" style="text-align:center">${esc(t.hold)}</p><div class="row"><button type="button" class="btn pri" id="cshare">${esc(t.share)}</button><a class="btn sec" id="csave" download="homyeong.png" href="${url}">${esc(t.save)}</a></div>${framed ? '' : `<button type="button" class="x" id="ccopy">${esc(t.copy)}</button>`}<p class="note" id="cmsg" style="text-align:center" hidden></p>`);
+  c.style.cssText = 'display:block;width:auto;max-width:100%;max-height:46svh;margin:0 auto 10px;border:1px solid #3a352d'; $('#cardimg').addEventListener('error', () => { $('#cardimg').replaceWith(c); });
+  const say = (m) => { const el = $('#cmsg'); if (el) { el.textContent = m; el.hidden = false; } };
+  const viaClaude = async () => { try { await saver.save({ filename: 'homyeong.png', data: blob }); return true; } catch (e) { if (!e || e.code !== 'declined') say(t.hold); return false; } };
+  $('#cshare').addEventListener('click', async () => {
+    try {
+      const file = new File([blob], 'homyeong.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: `${$('#rname').textContent} ${S.n}${t.unit(S.n)}` });
+      else if (saver) await viaClaude();
+      else if (navigator.share && !framed) await navigator.share({ title: document.title, url: link });
+      else if (framed) say(t.hold); else $('#csave').click();
+    } catch (e) { if (!e || e.name !== 'AbortError') say(t.hold); }
+  });
+  $('#csave').addEventListener('click', (ev) => { if (saver) { ev.preventDefault(); viaClaude(); } else if (framed) { ev.preventDefault(); say(t.hold); } });
+  const cc = $('#ccopy'); if (cc) cc.addEventListener('click', async (ev) => { try { await navigator.clipboard.writeText(link); ev.target.textContent = t.copied; } catch (e) { ev.target.textContent = link; } });
 }
 
 /* ---------- wiring ---------- */
@@ -590,14 +616,22 @@ document.addEventListener('click', (ev) => {
   else if (b.id === 'bcard') cardSheet();
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (led.open) ledClose(); else $('#sheet').hidden = true; } });
-(function start() {
+function start(kept = {}) {
   const p = new URLSearchParams(location.search), nav = (navigator.language || 'ko').slice(0, 2).toLowerCase(), saved = store.get('hm.ui');
   S.ui = LANGS.includes(p.get('u')) ? p.get('u') : LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : 'en'; S.dl = LANGS.includes(p.get('l')) ? p.get('l') : S.ui; const snd = store.get('hm.snd'); if (snd === false) S.sound = false;
   hall.ctx = hall.c.getContext && hall.c.getContext('2d'); hall.glow = glowSprite('255,186,60'); hallLayout(S.dl); paint(); hallFit(); requestAnimationFrame(loop);
   try { new ResizeObserver(() => hallBox()).observe($('#gap')); } catch (e) {}
   try { document.fonts.load('900 40px "HM Num"', '0123456789'); document.fonts.ready.then(() => { hallFit(); }); } catch (e) {}
-  if (p.get('n')) call(p.get('n'), { keepLang: !!p.get('l'), instant: p.get('i') === '1' });
-})();
+  $('#go').disabled = false;
+  if (kept.n) { if (LANGS.includes(kept.u)) S.ui = kept.u; if (LANGS.includes(kept.l)) S.dl = kept.l; paint(); call(kept.n, { keepLang: true, instant: true }); }
+  else if (p.get('n')) call(p.get('n'), { keepLang: !!p.get('l'), instant: p.get('i') === '1' });
+}
+const hot = window.claude && window.claude.hot;
+try { if (hot && hot.snapshot) hot.snapshot(() => ({ n: S.who ? S.who.typed : '', l: S.dl, u: S.ui })); } catch (e) {}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+// saving a picture inside Claude goes through its own save; elsewhere the browser does it
+let saver = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { saver = d; }, () => {}); } catch (e) {}
+const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 window.HMTEST = { S, resolve, countIn, call, ledOpen, ledClose, ledShow, led, hall, makeCard, snd: () => (AC ? AC.state : 'none') };
 </script>
 </body>

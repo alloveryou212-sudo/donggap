@@ -8,7 +8,7 @@ import path from 'node:path';
 const out = process.argv[2] || 'out/hm-shots';
 fs.mkdirSync(out, { recursive: true });
 const root = path.resolve('hm');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json; charset=utf-8' };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); let f = path.join(root, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep) || u.pathname === '/') f = path.join(root, 'index.html');
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('no'); return; }

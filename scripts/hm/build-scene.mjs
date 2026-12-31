@@ -56,11 +56,20 @@ for (const lang of ['ko', 'en', 'ja']) {
 for (const [k, v] of Object.entries(F.names)) { if (!out.F[k]) out.F[k] = { n: v.n, s: v.show, a: v.a, q: {} }; Object.values(v.show).forEach(eat); }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 
+// the page and, beside it, the data: one record on each line, so that a change shows as the lines that changed
 const src = fs.readFileSync(path.join(outDir, 'src/index.src.html'), 'utf8');
-if (!src.includes('/*HM_DATA*/')) { console.error('the page has no place for the data'); process.exit(1); }
-const html = src.replace('/*HM_DATA*/', () => JSON.stringify(out).replace(/</g, '\\u003c'));
+const html = src;
 fs.writeFileSync(path.join(outDir, 'index.html'), html);
-eat(src.replace(/<script[\s\S]*?<\/script>/g, (m) => m.replace(/\/\*HM_DATA\*\//, '')));
+const rows = [{ t: 'gen', d: out.gen }];
+for (const [l, L] of Object.entries(out.L)) {
+  rows.push({ t: 'lang', l, models: L.models, n: L.n, nq: L.nq, weeks: L.weeks, x: L.x, cites: L.cites });
+  for (const q of L.q) rows.push({ t: 'q', l, d: q });
+  for (const e of L.e) rows.push({ t: 'e', l, d: e });
+}
+for (const [k, v] of Object.entries(out.F)) rows.push({ t: 'f', k, d: v });
+const data = '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]\n';
+fs.writeFileSync(path.join(outDir, 'data.json'), data);
+eat(src);
 fs.writeFileSync(path.join(outDir, 'src/chars.txt'), [...chars].filter((c) => c > ' ').sort().join(''));
 const count = (l, n) => { const x = out.L[l].e.find((r) => r[0] === n); return x ? x[2].length / 2 : 0; };
-console.log(`built: ${(html.length / 1024).toFixed(0)} KB; ko ${out.L.ko.e.length} names in ${out.L.ko.n} answers, en ${out.L.en.e.length} in ${out.L.en.n}, ja ${out.L.ja.e.length} in ${out.L.ja.n}; BTS ${count('ko', '방탄소년단')}/${count('en', 'BTS')}/${count('ja', 'BTS')}; ${chars.size} characters`);
+console.log(`built: page ${(html.length / 1024).toFixed(0)} KB, data ${(data.length / 1024).toFixed(0)} KB in ${rows.length} lines; ko ${out.L.ko.e.length} names in ${out.L.ko.n} answers, en ${out.L.en.e.length} in ${out.L.en.n}, ja ${out.L.ja.e.length} in ${out.L.ja.n}; BTS ${count('ko', '방탄소년단')}/${count('en', 'BTS')}/${count('ja', 'BTS')}; ${chars.size} characters`);
