@@ -47,7 +47,7 @@ console.log('stills in', out);
   for (const [name, outcome, variant, times] of [['slap1', 'slap', 1, [1200, 2300, 'wind', 'mid', 'A', 'B', 150, 330, 700]], ['slap2', 'slap', 2, [2300, 'wind', 'mid', 'B', 150, 330, 700]], ['slap3', 'slap', 3, [2300, 'mid', 'B', 150, 330, 700]], ['tok', 'tok', 1, ['c-80', 'c0', 'c120', 'c400']], ['pet', 'pet', 1, ['c0', 'c400', 'c900', 'c1300']], ['mine', 'mine', 1, ['c0', 'c200', 'c400']]]) {
     const plan = A.plan({ outcome, variant, hold: 0.5 });
     const P = { W, H, card: c, img, print, g, plan, seed: 4242, cracks: A.makeCracks(c.w, c.h, c.w / 2 + 8, c.h / 2 - 10, 4242), glass: null };
-    if (outcome === 'slap') { const hh = A.handAt(plan.C + 1, P); P.hit = A.stampPrint(mk, img, P, hh); if (variant === 3) P.glass = A.makeCracks(W, H, hh.x, hh.y, 99, 11); }
+    if (outcome === 'slap') { const hh = A.handAt(plan.C + 1, P); P.hit = A.stampPrint(mk, img, P, hh); if (variant === 3) { P.glass = A.makeCracks(W, H, c.x + c.w / 2 + 8, c.y + c.h / 2 - 10, 99, 11); P.glass.open = true; } }
     const sheet = mk(W * times.length, H), sx = sheet.getContext('2d');
     times.forEach((tm, i) => {
       const t = tm === 'wind' ? plan.strike - 1 : tm === 'mid' ? plan.strike + 50 : tm === 'A' ? plan.C + 10 : tm === 'B' ? plan.C + 60 : typeof tm === 'string' ? plan.C + +tm.slice(1) : tm < 1000 ? plan.C + tm : tm;

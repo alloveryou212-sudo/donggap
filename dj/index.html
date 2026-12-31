@@ -58,11 +58,14 @@ a{color:inherit}
 .price input{flex:1;min-width:0;font:500 18px var(--sans);border:0;background:none;color:var(--ink);outline:0;padding:0 2px;height:44px}
 .price button{font-weight:700;font-size:15px;min-height:44px;padding:0 4px;border-bottom:1px solid var(--ink)}
 #app.hush #say,#app.hush #replies{opacity:0;pointer-events:none}
-.foot{flex:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:8px;font-size:11.5px;color:#a39f97;min-height:30px}
+.foot{flex:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:8px;font-size:11.5px;color:#a39f97;min-height:30px;white-space:nowrap}
+.foot>span:first-child{overflow:hidden;text-overflow:ellipsis}
 .foot button{font-size:11.5px;color:#a39f97;min-height:30px;border-bottom:1px dotted #a39f97}
 .foot a{text-decoration:none}
 #fx,#glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#glass{z-index:4}
+#glass{z-index:1}
+.top,#say,#replies,.foot{position:relative;z-index:2}
+#stage{z-index:3}
 #veil{position:fixed;inset:0;background:rgba(20,19,18,.32);z-index:20}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:22px 24px calc(18px + env(safe-area-inset-bottom));max-height:88svh;overflow:auto;box-shadow:0 -10px 40px rgba(20,19,18,.16);animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -92,7 +95,7 @@ a{color:inherit}
   <section id="say" aria-live="polite"><p id="who"><span>엄마</span><button id="why" type="button" hidden>왜요?</button></p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
   <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 장바구니 캡처"></canvas></div><div id="word" aria-hidden="true"></div></section>
   <nav id="replies" aria-label="내 대답"></nav>
-  <footer class="foot"><span id="fnote">캡처는 이 기기 안에서만 써요</span><span><button id="draft" type="button">초안 조작</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
+  <footer class="foot"><span id="fnote">캡처는 기기 안에서만 써요</span><span><button id="draft" type="button">초안</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
   <canvas id="glass" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 </div>
 <div id="veil" hidden></div>
@@ -178,7 +181,7 @@ const WORD = { slap: ['찰싹', ''], tok: ['톡', 'small'], pet: ['쓰담쓰담'
 const MINE = '사는 김에 엄마 것도 하나 담아라.';
 const FALLBACK = { slap: '안 돼. 내려놔.', tok: '며칠만 있다가 다시 보자.', pet: '그래, 그건 사.', mine: MINE };
 
-const S = { step: 'idle', kind: 'airfryer', own: null, pan: { x: 0.5, y: 0.5 }, ans: 0, verdict: null, line: '', li: 0, mode: 'me', variant: store.get('dj.v', 1), force: null,
+const S = { step: 'idle', kind: 'airfryer', own: null, pan: { x: 0.5, y: 0.5 }, ans: 0, verdict: null, line: '', li: 0, mode: 'me', variant: store.get('dj.way', 0), force: null, slaps: 0,
   sound: store.get('dj.snd', true), busy: false, after: null, img: null, seen: {}, pets: {}, wantMode: 'me' };
 const app = $('#app'), slot = $('#slot'), card = $('#card'), fx = $('#fx'), glass = $('#glass'), word = $('#word');
 const BLEED = 40; let DPR = 1, W = 0, H = 0, CW = 270, CH = 360, PRINT = null;
@@ -285,14 +288,16 @@ function said() {
   if (v === 'slap' || v === 'tok') rows([{ t: '그래도 살래요', on: buyAnyway }, { t: '참을게요', on: hold }, { t: '친구도 한 대', on: share }]);
   else rows([{ t: '살게요', on: () => { say('그래. 영수증은 챙겨 둬.'); rows([{ t: '처음으로', on: idle }]); } }, { t: '친구에게 자랑하기', on: share }, { t: '다른 것도 보여 드릴게요', quiet: true, on: idle }]);
 }
-function buyAnyway() { const ls = ['그래, 네 돈이지. 영수증은 버리지 마.', '산다는 애를 엄마가 어떻게 이기니. 영수증은 챙겨 둬.']; say(ls[(S.seen.buy = (S.seen.buy || 0) + 1) % 2]); rows([{ t: '처음으로', on: idle }]); }
+function mend() { app.classList.remove('broken'); glass.getContext('2d').clearRect(0, 0, W, H); }
+function buyAnyway() { mend(); const ls = ['그래, 네 돈이지. 영수증은 버리지 마.', '산다는 애를 엄마가 어떻게 이기니. 영수증은 챙겨 둬.']; say(ls[(S.seen.buy = (S.seen.buy || 0) + 1) % 2]); rows([{ t: '처음으로', on: idle }]); }
 
 // ───── "참을게요": held for three days, and the money that stayed ─────
 const waits = () => store.get('dj.wait', []);
 function dueItem() { const now = Date.now(); return waits().find((w) => !w.done && now - w.t >= 3 * 864e5) || null; }
 function settle(w, kept) { const all = waits().map((x) => (x.t === w.t ? { ...x, done: true } : x)); store.set('dj.wait', all); if (kept) { const s = store.get('dj.saved', { n: 0, won: 0 }); store.set('dj.saved', { n: s.n + 1, won: s.won + (w.p || 0) }); } }
-function tally() { const s = store.get('dj.saved', { n: 0, won: 0 }); $('#fnote').textContent = s.n ? `참은 물건 ${s.n}개${s.won ? ' · 굳은 돈 ' + A.won(s.won) : ''}` : '캡처는 이 기기 안에서만 써요'; }
+function tally() { const s = store.get('dj.saved', { n: 0, won: 0 }); $('#fnote').textContent = s.n ? `참은 물건 ${s.n}개${s.won ? ' · 굳은 돈 ' + A.won(s.won) : ''}` : '캡처는 기기 안에서만 써요'; }
 function hold() {
+  mend();
   const w = { k: S.kind, t: Date.now(), p: 0 }; store.set('dj.wait', [...waits().filter((x) => !x.done).slice(-9), w]);
   say('잘 생각했다. 사흘 뒤에 다시 물어볼게.', '', '사흘 뒤에 열면 엄마가 먼저 물어봐요. 값을 적어 두면 그때 굳은 돈으로 세어요.');
   const nav = $('#replies'); nav.textContent = ''; const box = document.createElement('div'); box.className = 'price';
@@ -344,12 +349,14 @@ function sndPaint() { const b = $('#snd'); b.textContent = S.sound ? '소리 켬
 $('#snd').addEventListener('click', () => { S.sound = !S.sound; store.set('dj.snd', S.sound); sndPaint(); if (S.sound) play('tok'); });
 
 // ───── the strike ─────
-function setup(v, hold) {
-  const c = cardRect(), plan = A.plan({ outcome: v, variant: S.variant, hold }), seed = (Math.random() * 1e9) | 0;
+// how hard: the first slap of a visit cracks the screen itself; after that the three ways take turns. The draft panel can fix one.
+const wayNow = () => S.variant || [3, 1, 2][S.slaps % 3];
+function setup(v, hold, way) {
+  const c = cardRect(), plan = A.plan({ outcome: v, variant: way || wayNow(), hold }), seed = (Math.random() * 1e9) | 0;
   const P = { W, H, card: c, img: S.img, print: PRINT, g: (c.w / 300) * 1.2, plan, seed, still: reduced };
   const hh = v === 'slap' ? A.handAt(plan.C + 1, P) : null;
   P.cracks = A.makeCracks(c.w, c.h, hh ? Math.max(24, Math.min(c.w - 24, hh.x - c.x)) : c.w / 2, hh ? Math.max(24, Math.min(c.h - 24, hh.y - c.y - 8)) : c.h / 2, seed);
-  if (hh) { P.hit = A.stampPrint(mk, S.img, P, hh); P.hh = hh; if (S.variant === 3) P.glass = A.makeCracks(W, H, hh.x, hh.y, seed + 3, 11); }
+  if (hh) { P.hit = A.stampPrint(mk, S.img, P, hh); P.hh = hh; if (plan.variant === 3) { P.glass = A.makeCracks(W, H, c.x + c.w / 2 + 8, c.y + c.h / 2 - 10, seed + 3, 11); P.glass.open = true; } }
   return P;
 }
 function leave(P) {      // the card and the screen as the hand leaves them
@@ -357,7 +364,7 @@ function leave(P) {      // the card and the screen as the hand leaves them
   slot.style.transition = 'none';
   slot.style.transform = p.outcome === 'slap' && p.variant === 2 ? 'translateX(-20px) rotate(-6deg)' : p.outcome === 'pet' ? 'scale(1.02)' : p.outcome === 'mine' ? '' : 'rotate(-0.92deg)';
   if (p.outcome === 'slap' && p.variant === 3) {
-    const x = glass.getContext('2d'); x.clearRect(0, 0, W, H); x.save(); x.translate(P.hh.x, P.hh.y); x.rotate(P.hh.r); x.scale(P.hh.s, P.hh.s); x.globalAlpha = 0.8; x.drawImage(PRINT, -130, -205); x.restore(); A.drawGlassCracks(x, P.glass, 1);
+    const x = glass.getContext('2d'), c = P.card; x.clearRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, H); x.rect(c.x - 6, c.y - 6, c.w + 12, c.h + 12); x.clip('evenodd'); A.drawGlassCracks(x, P.glass, 1); x.restore();
     app.style.transform = ''; app.classList.add('broken');
   }
   requestAnimationFrame(() => { slot.style.transition = ''; });
@@ -365,7 +372,7 @@ function leave(P) {      // the card and the screen as the hand leaves them
 function showWord(v) { const [t, cls] = WORD[v]; word.textContent = t; word.className = cls + ' on'; }
 function strike(v, line) {
   S.busy = true; S.verdict = v; S.line = line; S.step = 'strike'; app.classList.add('hush'); word.className = '';
-  const P = setup(v, Math.random()), p = P.plan, x = fx.getContext('2d'), fired = {}, t0 = performance.now();
+  const P = setup(v, Math.random()), p = P.plan, x = fx.getContext('2d'), fired = {}, t0 = performance.now(); if (v === 'slap') S.slaps++;
   card.style.visibility = 'hidden';
   const once = (k, at, fn) => { if (!fired[k] && now >= at) { fired[k] = 1; fn(); } }; let now = 0;
   (function tick() {
@@ -412,7 +419,6 @@ function sharePic() {
   const P = S.after, b = 30, k = 3, cv = mk((CW + 2 * b) * k, (CH + 2 * b) * k), x = cv.getContext('2d'); x.scale(k, k); if (P) A.cardAfter(x, P, b);
   const out = mk(1080, 1350), o = out.getContext('2d'), v = S.verdict;
   A.drawShare(o, 1080, 1350, { card: cv, cardW: CW, cardH: CH, bleed: b, word: WORD[v][0], wordColor: v === 'slap' || v === 'pet' ? A.RED : A.INK, line: S.line, F, tag: KINDS[S.kind].name, tilt: v === 'slap' ? -0.045 : 0, foot: '엄마 말은 농담이에요 · 출처: GenRank.com', addr: '등짝 · 초안' });
-  if (P && P.plan.outcome === 'slap' && P.plan.variant === 3) { const sc = 700 / CH; o.save(); o.translate(550 + (P.hh.x - P.card.x - CW / 2) * sc, 520 + (P.hh.y - P.card.y - CH / 2) * sc); o.rotate(P.hh.r); o.scale(P.hh.s * sc, P.hh.s * sc); o.globalAlpha = 0.8; o.drawImage(PRINT, -130, -205); o.restore(); }
   return out;
 }
 function recvLink() { const base = location.href.split('#')[0]; return base + '#r=' + [S.kind, S.mode === 'mom' ? 'm' + S.verdict : S.ans, S.li].join('.'); }
@@ -453,7 +459,7 @@ function receive(k, a, li) {
 $('#draft').addEventListener('click', () => sheet((s) => {
   s.append(el('h2', '', '초안에서 바꿔 볼 것'));
   const seg = (title, opts, cur, on) => { s.append(el('h3', '', title)); const box = el('div', 'seg'); for (const [val, t] of opts) { const b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(val === cur())); b.addEventListener('click', () => { on(val); box.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); }); box.append(b); } s.append(box); };
-  seg('때리는 맛', [[1, '위에서 내리치기'], [2, '옆에서 후려치기'], [3, '화면째 깨기']], () => S.variant, (v) => { S.variant = v; store.set('dj.v', v); });
+  seg('때리는 맛', [[0, '엄마 마음대로'], [1, '위에서 내리치기'], [2, '옆에서 후려치기'], [3, '화면까지 깨기']], () => S.variant, (v) => { S.variant = v; store.set('dj.way', v); });
   seg('엄마 손', [[null, '엄마 마음대로'], ['slap', '찰싹'], ['tok', '톡'], ['pet', '쓰담'], ['mine', '엄마 것도']], () => S.force, (v) => { S.force = v; });
   const acts = el('div', 'acts');
   acts.append(sheetRow('사흘 뒤로 넘겨 보기', () => { const all = waits(); if (!all.some((w) => !w.done)) all.push({ k: S.kind, t: Date.now(), p: 129000 }); store.set('dj.wait', all.map((w) => (w.done ? w : { ...w, t: w.t - 3 * 864e5 }))); closeSheet(); idle(); }));
@@ -474,8 +480,8 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe($('#stage')); window.
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 // for the checks: draw one moment of a strike without running it
-window.DJ = { S, KINDS, idle, ask, answer, receive, share, proof, strike, momHand, snd: () => (AC ? AC.state : 'none'),
-  still(v, variant, at) { S.variant = variant || 1; const P = setup(v, 0.5), p = P.plan, t = typeof at === 'string' ? p[at.split('+')[0]] + (+at.split('+')[1] || 0) : at; app.classList.add('hush'); card.style.visibility = 'hidden'; const x = fx.getContext('2d'); x.clearRect(0, 0, W, H); const o = A.strikeFrame(x, t, P); app.style.transform = `translate(${o.x}px,${o.y}px) rotate(${o.r}rad)`; if (t >= p.word && t < p.line) showWord(v); return { t, plan: p }; },
+window.DJ = { S, KINDS, way: () => wayNow(), idle, ask, answer, receive, share, proof, strike, momHand, snd: () => (AC ? AC.state : 'none'),
+  still(v, variant, at) { const P = setup(v, 0.5, variant || 1), p = P.plan, t = typeof at === 'string' ? p[at.split('+')[0]] + (+at.split('+')[1] || 0) : at; app.classList.add('hush'); card.style.visibility = 'hidden'; const x = fx.getContext('2d'); x.clearRect(0, 0, W, H); const o = A.strikeFrame(x, t, P); app.style.transform = `translate(${o.x}px,${o.y}px) rotate(${o.r}rad)`; if (t >= p.word && t < p.line) showWord(v); return { t, plan: p }; },
   clear() { fx.getContext('2d').clearRect(0, 0, W, H); app.classList.remove('hush'); app.style.transform = ''; card.style.visibility = ''; word.className = ''; } };
 </script>
 </body>

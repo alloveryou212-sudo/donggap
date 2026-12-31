@@ -190,16 +190,16 @@
     }
   }
   // cracks across a whole pane of glass (the screen itself): only the lines
-  function drawGlassCracks(ctx, cr, k) {
+  function drawGlassCracks(ctx, cr, k, mono) {
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const line = (pts, wdt, col) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.lineWidth = wdt; ctx.strokeStyle = col; ctx.stroke(); };
     cr.rays.forEach((ry, i) => {
       const reach = Math.min(1, k * 1.25 - (i % 3) * 0.06); if (reach <= 0) return;
       const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const pts = [[cr.ix, cr.iy], ry.p, lerp(ry.p, ry.m, Math.min(1, reach * 2)), ...(reach > 0.5 ? [lerp(ry.m, ry.e, (reach - 0.5) * 2)] : [])];
-      line(pts.map((p) => [p[0] + 1.2, p[1] + 1.2]), 2.4, 'rgba(255,255,255,.85)'); line(pts, 1.5, 'rgba(20,19,18,.62)');
-      const nx = cr.rays[(i + 1) % cr.rays.length]; if (k > 0.3) { line([ry.p, nx.p].map((p) => [p[0] + 1, p[1] + 1]), 2, 'rgba(255,255,255,.8)'); line([ry.p, nx.p], 1.2, 'rgba(20,19,18,.5)'); }
-      if (k > 0.6 && i % 2 === 0) line([ry.m, lerp(nx.m, ry.m, 0.35)], 1, 'rgba(20,19,18,.4)');
+      if (!mono) line(pts.map((p) => [p[0] + 1.2, p[1] + 1.2]), 2.4, 'rgba(255,255,255,.85)'); line(pts, 1.5, mono || 'rgba(20,19,18,.62)');
+      const nx = cr.rays[(i + 1) % cr.rays.length]; if (k > 0.3 && !cr.open) { line([ry.p, nx.p].map((p) => [p[0] + 1, p[1] + 1]), 2, 'rgba(255,255,255,.8)'); line([ry.p, nx.p], 1.2, 'rgba(20,19,18,.5)'); }
+      if (k > 0.6 && i % 2 === 0) line([ry.m, lerp(nx.m, ry.m, 0.35)], 1, mono || 'rgba(20,19,18,.4)');
     });
     ctx.restore();
   }
@@ -260,8 +260,8 @@
     const p = P.plan, c = P.card, g = P.g, cx = c.x + c.w / 2, cy = c.y + c.h / 2, W = P.W, H = P.H, v = p.variant;
     const side = v === 2, glass = v === 3;
     const from = side ? { x: W + 170 * g, y: cy + 150, s: 1.0 * g, r: -0.5 } : { x: cx + 96, y: H + 300 * g, s: 0.96 * g, r: 0.24 };
-    const apex = side ? { x: c.x + c.w + 46 * g, y: cy - 26, s: 1.26 * g, r: -0.92 } : glass ? { x: W / 2 + 34, y: H * 0.36, s: 1.5 * g, r: -0.1 } : { x: cx + 40, y: c.y + c.h * 0.2, s: 1.3 * g, r: -0.1 };
-    const hit = side ? { x: cx + 12, y: cy + 4, s: 0.95 * g, r: -1.42 } : glass ? { x: W / 2 + 4, y: H * 0.47, s: 1.2 * g, r: -0.13 } : { x: cx + 8, y: cy + 12, s: 0.93 * g, r: -0.12 };
+    const apex = side ? { x: c.x + c.w + 46 * g, y: cy - 26, s: 1.26 * g, r: -0.92 } : { x: cx + 40, y: c.y + c.h * 0.2, s: (glass ? 1.42 : 1.3) * g, r: -0.1 };
+    const hit = side ? { x: cx + 12, y: cy + 4, s: 0.95 * g, r: -1.42 } : { x: cx + 8, y: cy + 12, s: 0.93 * g, r: -0.12 };
     const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k), r: lerp(a.r, b.r, k) });
     let h, pose = 'open', a = 1, sq = 0;
     if (t < p.rise0) return null;
@@ -301,7 +301,7 @@
     const p = P.plan, c = P.card, cx = c.x + c.w / 2, cy = c.y + c.h / 2, g = P.g, out = { x: 0, y: 0, r: 0, flash: 0 };
     const slap = p.outcome === 'slap', side = p.variant === 2, glass = p.variant === 3;
     const h = handAt(t, P), hitH = slap ? handAt(p.C + 1, P) : null;
-    const ip = glass && slap ? { x: hitH.x, y: hitH.y } : { x: cx + 8, y: cy - 10 };
+    const ip = { x: cx + 8, y: cy - 10 };
     const tc = t - p.C;
     // the room goes quiet
     const hush = slap || t < p.wind ? eIO(seg(t, 200, 900)) * (slap ? 1 - seg(t, p.C + 300, p.C + 900) : 1 - seg(t, p.wind, p.C)) : 0;
@@ -322,7 +322,6 @@
         const tau = tc / 1000, kick = 1 - Math.exp(-tau * 9);
         if (side) { dx = -20 * kick; rot = -0.02 - 0.085 * kick; }
         if (fA) { ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(sc * 0.97, sc * 0.97); ctx.translate(-c.w / 2, -c.h / 2); ctx.beginPath(); rrect(ctx, 0, 0, c.w, c.h, 14); ctx.fillStyle = INK; ctx.fill(); }
-        else if (glass) { ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-c.w / 2, -c.h / 2); cardWhole(ctx, P.img, c.w, c.h, 14, !fB); }
         else {
           const k = fB ? 0.25 : 1 - Math.exp(-tau * 10) * Math.cos(tau * 26) * 1.0;      // springs out, a little too far, and settles
           sc = lerp(sc, 1, eOut(seg(tc, 95, 500)));
@@ -334,11 +333,10 @@
         if (p.outcome === 'pet' && tc >= 0) { ctx.beginPath(); rrect(ctx, -3, -3, c.w + 6, c.h + 6, 17); ctx.lineWidth = 2.4; ctx.strokeStyle = `rgba(226,56,61,${0.55 * eOut(seg(tc, 200, 1100))})`; ctx.stroke(); } }
       ctx.restore();
     }
-    // the screen itself breaks (the third way): the print stays on the glass, the cracks run to the edges
-    if (glass && slap && tc >= 0 && !fA) {
-      const tau = tc / 1000;
-      if (tc >= 95) { ctx.save(); ctx.translate(hitH.x, hitH.y); ctx.rotate(hitH.r); ctx.scale(hitH.s, hitH.s); ctx.globalAlpha = 0.8; ctx.drawImage(P.print, -130, -205); ctx.restore(); }
-      drawGlassCracks(ctx, P.glass, Math.min(1, tau * 7));
+    // the third way: the glass of the screen cracks too, from the same point out to the edges
+    if (glass && slap && tc >= 45) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, P.W, P.H); ctx.rect(c.x - 6, c.y - 6, c.w + 12, c.h + 12); ctx.clip('evenodd');
+      drawGlassCracks(ctx, P.glass, Math.min(1, (tc - 45) / 1000 * 7), fB ? PAPER : null); ctx.restore();
     }
     // the shadow of the hand on the card, before it lands
     if (h && tc < 0 && !fA) {
@@ -376,13 +374,12 @@
     }
     // how the page is thrown about
     if (slap && tc >= 95 && tc < 900 && !P.still) { const tau = (tc - 95) / 1000, A = 22 * Math.exp(-tau * 7.5); out.x = A * Math.sin(tau * TAU * 17 + 1) * (side ? 1.5 : 0.7); out.y = A * Math.cos(tau * TAU * 23) * (side ? 0.4 : 1); out.r = 0.011 * (A / 22) * Math.sin(tau * TAU * 13); }
-    if (slap && (fA || fB) && !P.still) { out.x = side ? -9 : 0; out.y = side ? 0 : 7; }
     return out;
   }
   // the card as it is left when the hand has gone. Drawn with `b` px of room around it.
   function cardAfter(ctx, P, b) {
     const p = P.plan, c = P.card; ctx.save(); ctx.translate(b, b);
-    if (p.outcome === 'slap' && p.variant !== 3) { shadowOnly(ctx, c.w, c.h); drawShards(ctx, P.hit, P.cracks, 1); }
+    if (p.outcome === 'slap') { shadowOnly(ctx, c.w, c.h); drawShards(ctx, P.hit, P.cracks, 1); }
     else { cardWhole(ctx, P.img, c.w, c.h, 14, true); if (p.outcome === 'pet') { ctx.beginPath(); rrect(ctx, -3, -3, c.w + 6, c.h + 6, 17); ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(226,56,61,.55)'; ctx.stroke(); } }
     ctx.restore();
   }

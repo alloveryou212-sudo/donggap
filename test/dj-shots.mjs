@@ -58,10 +58,10 @@ async function run(label, engine, device, extra = {}, full = true) {
       for (const [v, variant, moments] of [['slap', 1, [['rise', 1300], ['hold', 'wind+-200'], ['wind', 'strike+-2'], ['fall', 'strike+48'], ['flash-a', 'C+10'], ['flash-b', 'C+60'], ['c150', 'C+150'], ['c330', 'C+330']]], ['slap', 2, [['hold', 'wind+-200'], ['fall', 'strike+48'], ['c150', 'C+150'], ['c330', 'C+330']]], ['slap', 3, [['hold', 'wind+-200'], ['c150', 'C+150'], ['c330', 'C+330']]], ['tok', 1, [['touch', 'C+20'], ['c300', 'C+300']]], ['pet', 1, [['c400', 'C+400'], ['c1000', 'C+1000']]], ['mine', 1, [['c200', 'C+200']]]]) {
         for (const [name, at] of moments) { await page.evaluate(([v, variant, at]) => { DJ.clear(); DJ.still(v, variant, at); }, [v, variant, at]); await sleep(120); await shot(`03-${v}${variant}-${name}`); }
       }
-      await page.evaluate(() => { DJ.clear(); DJ.S.variant = 1; });
+      await page.evaluate(() => { DJ.clear(); });
     }
     // a real strike, from the answer to mom's line
-    const t0 = Date.now(); await row('있는데 작아요').click(); await said(); const took = Date.now() - t0; await shot('04-said-slap');
+    await page.evaluate(() => { DJ.S.variant = 1; }); const t0 = Date.now(); await row('있는데 작아요').click(); await said(); const took = Date.now() - t0; await shot('04-said-slap');
     let s = await st();
     check(`${label}: "있는데 작아요" ends in a slap and her line`, s.v === 'slap' && s.line === '작은 게 아니라 네가 안 닦는 거야.', `${s.v} / ${s.line} / ${took} ms`);
     check(`${label}: sound runs after the first tap`, s.snd === 'running', s.snd);
@@ -88,6 +88,8 @@ async function run(label, engine, device, extra = {}, full = true) {
       for (const v of [2, 3]) { await page.evaluate((v) => { DJ.idle(); DJ.S.variant = v; }, v); await sleep(200); await row('이거요').click(); await sleep(250); await row('있는데 작아요').click(); await said(); await shot(`12-said-slap-way${v}`); }
       await row('친구도 한 대').click(); await sleep(600); const png3 = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-way3.png`), Buffer.from(png3.split(',')[1], 'base64'));
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await page.evaluate(() => { DJ.S.variant = 1; DJ.idle(); }); await sleep(200);
+      // left to mom, the first slap of a visit cracks the screen too
+      check(`${label}: left to mom, the ways to strike take turns, the screen first`, await page.evaluate(() => { DJ.S.variant = 0; DJ.S.slaps = 0; const a = []; for (let i = 0; i < 4; i++) { a.push(DJ.way()); DJ.S.slaps++; } DJ.S.variant = 1; return a.join(''); }) === '3123');
       // my own capture: a picture file goes in, and nothing leaves the device
       const before = outside.length, buf = await page.screenshot();
       await page.setInputFiles('#file', { name: 'cart.png', mimeType: 'image/png', buffer: buf }); await sleep(700); await shot('13-own-kind');
