@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>동갑내기 同甲: AI가 모르는 해를 식구가 채우는 나이테</title>
+<meta name="description" content="태어난 해부터 한 해에 한 테씩, AI가 지금 추천하는 이름 가운데 그해에 나온 것의 수만큼 굵게 그린 나이테예요. 엄마의 스무 살은 실처럼 가늘어요. 엄마가 적어 준 말이 그 테를 빛으로 채워요. 출처: GenRank.com">
+<meta name="theme-color" content="#0b0a09">
+<meta name="claude:search" content="off">
+<link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main class="scene" id="scene" data-step="load">
+  <header class="top">
+    <p class="brand">동갑내기 <span class="han" lang="zh-Hant">同甲</span></p>
+    <p class="src">출처: <a href="https://www.genrank.com/ko-kr" rel="noopener">GenRank.com</a><span id="week"></span></p>
+  </header>
+
+  <h1 id="h1">AI가 아는 <label class="born"><input id="born" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1960" autocomplete="off" aria-label="엄마가 태어난 해">년생</label> 엄마의 스무 살은 <b class="num" id="n20">6</b>개예요</h1>
+
+  <div class="stage" id="stage">
+    <svg id="tree" viewBox="-468 -468 936 936" role="img" aria-labelledby="h1 cap">
+      <defs>
+        <path id="o" vector-effect="non-scaling-stroke"/>
+        <path id="ob" vector-effect="non-scaling-stroke"/>
+        <filter id="blur" filterUnits="userSpaceOnUse" x="-620" y="-620" width="1240" height="1240"><feGaussianBlur id="blurBy" stdDeviation="14"/></filter>
+        <path id="wp" fill="none"/>
+      </defs>
+      <g id="cam">
+        <use id="bark" href="#ob"/>
+        <g id="rings"></g>
+        <g id="cracks"></g>
+      </g>
+      <g id="over">
+        <path id="mark" fill="none"/>
+        <g class="bloom"><path id="bloom" fill="none" filter="url(#blur)"/></g>
+        <text id="words" text-anchor="middle"><textPath id="wordsOn" href="#wp" startOffset="50%"></textPath></text>
+        <g id="heart"><text id="heartHan" text-anchor="middle"></text><text id="heartYear" text-anchor="middle"></text></g>
+      </g>
+    </svg>
+    <p class="tick" id="tick" aria-hidden="true"><b id="tickY"></b><span id="tickA"></span></p>
+  </div>
+
+  <div class="read">
+    <p class="cap" id="cap" aria-live="polite">자료를 받아 오는 중이에요.</p>
+    <div class="panel" id="panel"></div>
+    <p class="key" id="key" hidden><span><i class="k1"></i>칠한 테는 GenRank 자료</span><span><i class="k2"></i>빛나는 테는 식구가 적은 말</span></p>
+  </div>
+
+  <div class="bar">
+    <button class="go" id="go" type="button" hidden></button>
+    <button class="quiet" id="again" type="button" hidden>처음부터 다시 보기</button>
+  </div>
+
+  <footer class="note">
+    <p>테 하나가 한 해예요. 굵기는 AI가 지금 추천하는 이름 <span id="total">3,330</span>개 가운데 그해에 나온 것의 수 그대로예요. 식구가 적은 말은 세지 않고 빛으로 따로 그려요.</p>
+    <p>AI 추천 순위는 품질이나 판매 순위가 아니에요. 이름마다 나온 해는 공개 자료로 맞췄어요.</p>
+  </footer>
+</main>
+<script src="rings.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "check: the tests and the pictures. video: record the demo video."
+        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/)."
         default: check
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browsers:
-    if: inputs.what != 'video'
+    if: inputs.what != 'video' && inputs.what != 'scene'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -94,3 +94,36 @@ jobs:
           git add -A
           git commit -q -m "The demo video of ${GITHUB_SHA::7}, recorded by test/video.mjs"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" demo-video
+
+  # the scene (scene/): the tree drawn from data and the moment mother's answer lights the ring of twenty.
+  # Pictures of every step at four sizes, and the frames of the movement, kept on the branch `scene-shots`.
+  scene:
+    if: inputs.what == 'scene'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Get the real browsers
+        run: |
+          npm i --no-save playwright@1   # only here: the site itself does not depend on it
+          npx playwright install --with-deps chromium webkit
+      - name: Walk through the scene in real browsers and take the pictures
+        run: node test/scene-shots.mjs out/scene
+      - name: Keep the pictures on the branch `scene-shots`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/scene/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
+          cd out/scene
+          git init -q -b scene-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures of the scene from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" scene-shots

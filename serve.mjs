@@ -8,11 +8,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'site');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
 
-export function serve(port = 4173) {
+export function serve(port = 4173, folder = SITE) {      // `folder`: another folder to serve instead, as test/scene-shots.mjs does with scene/
   const server = http.createServer((request, response) => {
-    let file = path.join(SITE, decodeURIComponent(request.url.split('?')[0]));
+    let file = path.join(folder, decodeURIComponent(request.url.split('?')[0]));
     if (file.endsWith(path.sep)) file = path.join(file, 'index.html');
-    if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    if (!file.startsWith(folder) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       response.writeHead(404, { 'content-type': TYPES['.html'] });
       return response.end(fs.readFileSync(path.join(SITE, '404.html')));
     }
