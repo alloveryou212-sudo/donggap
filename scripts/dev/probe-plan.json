@@ -2,694 +2,142 @@
  "floor": 150,
  "calls": [
   {
-   "name": "fit-busan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "busan",
-    "slugs": "services-fitness-golf--busan,services-fitness-gyms--busan,services-fitness-pt--busan,services-fitness-yoga--busan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-daegu",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "daegu",
-    "slugs": "services-fitness-golf--daegu,services-fitness-gyms--daegu,services-fitness-pt--daegu,services-fitness-yoga--daegu"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-daejeon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "daejeon",
-    "slugs": "services-fitness-golf--daejeon,services-fitness-gyms--daejeon,services-fitness-pt--daejeon,services-fitness-yoga--daejeon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gwangju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gwangju",
-    "slugs": "services-fitness-golf--gwangju,services-fitness-gyms--gwangju,services-fitness-pt--gwangju,services-fitness-yoga--gwangju"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-incheon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "incheon",
-    "slugs": "services-fitness-gyms--incheon,services-fitness-yoga--incheon"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-jeju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "jeju",
-    "slugs": "services-fitness-gyms--jeju,services-fitness-yoga--jeju"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-sejong",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "sejong",
-    "slugs": "services-fitness-golf--sejong,services-fitness-gyms--sejong,services-fitness-pt--sejong,services-fitness-yoga--sejong"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-ulsan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "ulsan",
-    "slugs": "services-fitness-golf--ulsan,services-fitness-gyms--ulsan,services-fitness-pt--ulsan,services-fitness-yoga--ulsan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-asan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "asan",
-    "slugs": "services-fitness-gyms--asan,services-fitness-yoga--asan"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-busan-haeundae",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "busan-haeundae",
-    "slugs": "services-fitness-golf--busan-haeundae,services-fitness-gyms--busan-haeundae,services-fitness-pt--busan-haeundae,services-fitness-yoga--busan-haeundae"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-busan-seomyeon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "busan-seomyeon",
-    "slugs": "services-fitness-golf--busan-seomyeon,services-fitness-gyms--busan-seomyeon,services-fitness-pt--busan-seomyeon,services-fitness-yoga--busan-seomyeon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-changwon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "changwon",
-    "slugs": "services-fitness-golf--changwon,services-fitness-gyms--changwon,services-fitness-pt--changwon,services-fitness-yoga--changwon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-cheonan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "cheonan",
-    "slugs": "services-fitness-golf--cheonan,services-fitness-gyms--cheonan,services-fitness-pt--cheonan,services-fitness-yoga--cheonan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-cheongju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "cheongju",
-    "slugs": "services-fitness-golf--cheongju,services-fitness-gyms--cheongju,services-fitness-pt--cheongju,services-fitness-yoga--cheongju"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-chuncheon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "chuncheon",
-    "slugs": "services-fitness-golf--chuncheon,services-fitness-gyms--chuncheon,services-fitness-pt--chuncheon,services-fitness-yoga--chuncheon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-daegu-suseong",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "daegu-suseong",
-    "slugs": "services-fitness-gyms--daegu-suseong,services-fitness-yoga--daegu-suseong"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-gangneung",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gangneung",
-    "slugs": "services-fitness-golf--gangneung,services-fitness-gyms--gangneung,services-fitness-pt--gangneung,services-fitness-yoga--gangneung"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-ansan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-ansan",
-    "slugs": "services-fitness-golf--gg-ansan,services-fitness-gyms--gg-ansan,services-fitness-pt--gg-ansan,services-fitness-yoga--gg-ansan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-anyang",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-anyang",
-    "slugs": "services-fitness-gyms--gg-anyang,services-fitness-pt--gg-anyang,services-fitness-yoga--gg-anyang"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-bucheon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-bucheon",
-    "slugs": "services-fitness-gyms--gg-bucheon,services-fitness-pt--gg-bucheon,services-fitness-yoga--gg-bucheon"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-bundang",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-bundang",
-    "slugs": "services-fitness-golf--gg-bundang,services-fitness-gyms--gg-bundang,services-fitness-pt--gg-bundang,services-fitness-yoga--gg-bundang"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-dongtan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-dongtan",
-    "slugs": "services-fitness-golf--gg-dongtan,services-fitness-gyms--gg-dongtan,services-fitness-pt--gg-dongtan,services-fitness-yoga--gg-dongtan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-gimpo",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-gimpo",
-    "slugs": "services-fitness-golf--gg-gimpo,services-fitness-gyms--gg-gimpo,services-fitness-pt--gg-gimpo,services-fitness-yoga--gg-gimpo"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-gunpo",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-gunpo",
-    "slugs": "services-fitness-gyms--gg-gunpo,services-fitness-pt--gg-gunpo,services-fitness-yoga--gg-gunpo"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-guri",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-guri",
-    "slugs": "services-fitness-gyms--gg-guri,services-fitness-pt--gg-guri,services-fitness-yoga--gg-guri"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-gwangmyeong",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-gwangmyeong",
-    "slugs": "services-fitness-golf--gg-gwangmyeong,services-fitness-gyms--gg-gwangmyeong,services-fitness-yoga--gg-gwangmyeong"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-hanam",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-hanam",
-    "slugs": "services-fitness-golf--gg-hanam,services-fitness-gyms--gg-hanam,services-fitness-yoga--gg-hanam"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-ilsan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-ilsan",
-    "slugs": "services-fitness-golf--gg-ilsan,services-fitness-gyms--gg-ilsan,services-fitness-pt--gg-ilsan,services-fitness-yoga--gg-ilsan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-namyangju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-namyangju",
-    "slugs": "services-fitness-golf--gg-namyangju,services-fitness-gyms--gg-namyangju,services-fitness-pt--gg-namyangju,services-fitness-yoga--gg-namyangju"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-paju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-paju",
-    "slugs": "services-fitness-golf--gg-paju,services-fitness-gyms--gg-paju,services-fitness-yoga--gg-paju"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-gg-pyeongtaek",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-pyeongtaek",
-    "slugs": "services-fitness-golf--gg-pyeongtaek,services-fitness-gyms--gg-pyeongtaek,services-fitness-pt--gg-pyeongtaek,services-fitness-yoga--gg-pyeongtaek"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-siheung",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-siheung",
-    "slugs": "services-fitness-gyms--gg-siheung,services-fitness-yoga--gg-siheung"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-gg-suwon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-suwon",
-    "slugs": "services-fitness-golf--gg-suwon,services-fitness-gyms--gg-suwon,services-fitness-pt--gg-suwon,services-fitness-yoga--gg-suwon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-uijeongbu",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-uijeongbu",
-    "slugs": "services-fitness-golf--gg-uijeongbu,services-fitness-gyms--gg-uijeongbu,services-fitness-pt--gg-uijeongbu,services-fitness-yoga--gg-uijeongbu"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gg-yongin",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gg-yongin",
-    "slugs": "services-fitness-gyms--gg-yongin,services-fitness-yoga--gg-yongin"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-gimhae",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gimhae",
-    "slugs": "services-fitness-golf--gimhae,services-fitness-gyms--gimhae,services-fitness-pt--gimhae,services-fitness-yoga--gimhae"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gumi",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gumi",
-    "slugs": "services-fitness-golf--gumi,services-fitness-gyms--gumi,services-fitness-pt--gumi,services-fitness-yoga--gumi"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-gwangju-sangmu",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "gwangju-sangmu",
-    "slugs": "services-fitness-gyms--gwangju-sangmu,services-fitness-pt--gwangju-sangmu,services-fitness-yoga--gwangju-sangmu"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-iksan",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "iksan",
-    "slugs": "services-fitness-golf--iksan,services-fitness-gyms--iksan,services-fitness-pt--iksan,services-fitness-yoga--iksan"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-incheon-bupyeong",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "incheon-bupyeong",
-    "slugs": "services-fitness-gyms--incheon-bupyeong,services-fitness-pt--incheon-bupyeong,services-fitness-yoga--incheon-bupyeong"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-incheon-songdo",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "incheon-songdo",
-    "slugs": "services-fitness-golf--incheon-songdo,services-fitness-gyms--incheon-songdo,services-fitness-pt--incheon-songdo,services-fitness-yoga--incheon-songdo"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-jeonju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "jeonju",
-    "slugs": "services-fitness-golf--jeonju,services-fitness-gyms--jeonju,services-fitness-pt--jeonju,services-fitness-yoga--jeonju"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-jinju",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "jinju",
-    "slugs": "services-fitness-golf--jinju,services-fitness-gyms--jinju,services-fitness-pt--jinju,services-fitness-yoga--jinju"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-mokpo",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "mokpo",
-    "slugs": "services-fitness-gyms--mokpo,services-fitness-pt--mokpo,services-fitness-yoga--mokpo"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-pohang",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "pohang",
-    "slugs": "services-fitness-golf--pohang,services-fitness-gyms--pohang,services-fitness-pt--pohang,services-fitness-yoga--pohang"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-seoul-dongdaemun",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-dongdaemun",
-    "slugs": "services-fitness-gyms--seoul-dongdaemun,services-fitness-yoga--seoul-dongdaemun"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-seoul-dongjak",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-dongjak",
-    "slugs": "services-fitness-gyms--seoul-dongjak,services-fitness-yoga--seoul-dongjak"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-seoul-gangbuk",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-gangbuk",
-    "slugs": "services-fitness-gyms--seoul-gangbuk,services-fitness-pt--seoul-gangbuk,services-fitness-yoga--seoul-gangbuk"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-seoul-gangdong",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-gangdong",
-    "slugs": "services-fitness-golf--seoul-gangdong,services-fitness-gyms--seoul-gangdong,services-fitness-yoga--seoul-gangdong"
-   },
-   "cost": 3
-  },
-  {
-   "name": "fit-seoul-gangnam",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-gangnam",
-    "slugs": "services-fitness-golf--seoul-gangnam,services-fitness-gyms--seoul-gangnam,services-fitness-pt--seoul-gangnam,services-fitness-yoga--seoul-gangnam"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-seoul-geumcheon",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-geumcheon",
-    "slugs": "services-fitness-golf--seoul-geumcheon,services-fitness-gyms--seoul-geumcheon,services-fitness-pt--seoul-geumcheon,services-fitness-yoga--seoul-geumcheon"
-   },
-   "cost": 4
-  },
-  {
-   "name": "fit-seoul-guro",
-   "path": "/questions/results",
-   "params": {
-    "language": "ko",
-    "region_id": "seoul-guro",
-    "slugs": "services-fitness-gyms--seoul-guro,services-fitness-yoga--seoul-guro"
-   },
-   "cost": 2
-  },
-  {
-   "name": "fit-seoul-gwanak",
-   "path": "/questions/results",
+   "name": "q-kpop-ko",
+   "path": "/categories/content-music-kpop/questions",
    "params": {
     "language": "ko",
-    "region_id": "seoul-gwanak",
-    "slugs": "services-fitness-gyms--seoul-gwanak,services-fitness-pt--seoul-gwanak,services-fitness-yoga--seoul-gwanak"
-   },
-   "cost": 3
+    "limit": "200"
+   }
   },
   {
-   "name": "fit-seoul-gwangjin",
+   "name": "r-kpop-ko",
    "path": "/questions/results",
+   "from": "q-kpop-ko",
+   "take": 12,
    "params": {
-    "language": "ko",
-    "region_id": "seoul-gwangjin",
-    "slugs": "services-fitness-gyms--seoul-gwangjin,services-fitness-pt--seoul-gwangjin,services-fitness-yoga--seoul-gwangjin"
-   },
-   "cost": 3
+    "language": "ko"
+   }
   },
   {
-   "name": "fit-seoul-jongno",
-   "path": "/questions/results",
+   "name": "q-trot-ko",
+   "path": "/categories/content-music-trot/questions",
    "params": {
     "language": "ko",
-    "region_id": "seoul-jongno",
-    "slugs": "services-fitness-gyms--seoul-jongno,services-fitness-yoga--seoul-jongno"
-   },
-   "cost": 2
+    "limit": "200"
+   }
   },
   {
-   "name": "fit-seoul-jung",
+   "name": "r-trot-ko",
    "path": "/questions/results",
+   "from": "q-trot-ko",
+   "take": 12,
    "params": {
-    "language": "ko",
-    "region_id": "seoul-jung",
-    "slugs": "services-fitness-gyms--seoul-jung"
-   },
-   "cost": 1
+    "language": "ko"
+   }
   },
   {
-   "name": "fit-seoul-mapo",
-   "path": "/questions/results",
+   "name": "q-ballad-ko",
+   "path": "/categories/content-music-ballad/questions",
    "params": {
     "language": "ko",
-    "region_id": "seoul-mapo",
-    "slugs": "services-fitness-gyms--seoul-mapo,services-fitness-yoga--seoul-mapo"
-   },
-   "cost": 2
+    "limit": "200"
+   }
   },
   {
-   "name": "fit-seoul-nowon",
+   "name": "r-ballad-ko",
    "path": "/questions/results",
+   "from": "q-ballad-ko",
+   "take": 12,
    "params": {
-    "language": "ko",
-    "region_id": "seoul-nowon",
-    "slugs": "services-fitness-gyms--seoul-nowon,services-fitness-pt--seoul-nowon,services-fitness-yoga--seoul-nowon"
-   },
-   "cost": 3
+    "language": "ko"
+   }
   },
   {
-   "name": "fit-seoul-seocho",
-   "path": "/questions/results",
+   "name": "q-kpop-en",
+   "path": "/categories/content-music-kpop/questions",
    "params": {
-    "language": "ko",
-    "region_id": "seoul-seocho",
-    "slugs": "services-fitness-gyms--seoul-seocho,services-fitness-pt--seoul-seocho,services-fitness-yoga--seoul-seocho"
-   },
-   "cost": 3
+    "language": "en",
+    "limit": "200"
+   }
   },
   {
-   "name": "fit-seoul-seodaemun",
+   "name": "r-kpop-en",
    "path": "/questions/results",
+   "from": "q-kpop-en",
+   "take": 12,
    "params": {
-    "language": "ko",
-    "region_id": "seoul-seodaemun",
-    "slugs": "services-fitness-gyms--seoul-seodaemun,services-fitness-pt--seoul-seodaemun,services-fitness-yoga--seoul-seodaemun"
-   },
-   "cost": 3
+    "language": "en"
+   }
   },
   {
-   "name": "fit-seoul-seongdong",
-   "path": "/questions/results",
+   "name": "q-kpop-ja",
+   "path": "/categories/content-music-kpop/questions",
    "params": {
-    "language": "ko",
-    "region_id": "seoul-seongdong",
-    "slugs": "services-fitness-gyms--seoul-seongdong,services-fitness-pt--seoul-seongdong,services-fitness-yoga--seoul-seongdong"
-   },
-   "cost": 3
+    "language": "ja",
+    "limit": "200"
+   }
   },
   {
-   "name": "fit-seoul-songpa",
+   "name": "r-kpop-ja",
    "path": "/questions/results",
+   "from": "q-kpop-ja",
+   "take": 12,
    "params": {
-    "language": "ko",
-    "region_id": "seoul-songpa",
-    "slugs": "services-fitness-gyms--seoul-songpa,services-fitness-pt--seoul-songpa,services-fitness-yoga--seoul-songpa"
-   },
-   "cost": 3
+    "language": "ja"
+   }
   },
   {
-   "name": "fit-seoul-yangcheon",
-   "path": "/questions/results",
+   "name": "rank-kpop-ko",
+   "path": "/categories/content-music-kpop/rankings",
    "params": {
     "language": "ko",
-    "region_id": "seoul-yangcheon",
-    "slugs": "services-fitness-golf--seoul-yangcheon,services-fitness-gyms--seoul-yangcheon,services-fitness-pt--seoul-yangcheon,services-fitness-yoga--seoul-yangcheon"
-   },
-   "cost": 4
+    "limit": "100"
+   }
   },
   {
-   "name": "fit-seoul-yeongdeungpo",
-   "path": "/questions/results",
+   "name": "rank-kpop-en",
+   "path": "/categories/content-music-kpop/rankings",
    "params": {
-    "language": "ko",
-    "region_id": "seoul-yeongdeungpo",
-    "slugs": "services-fitness-gyms--seoul-yeongdeungpo,services-fitness-pt--seoul-yeongdeungpo,services-fitness-yoga--seoul-yeongdeungpo"
-   },
-   "cost": 3
+    "language": "en",
+    "limit": "100"
+   }
   },
   {
-   "name": "fit-seoul-yongsan",
-   "path": "/questions/results",
+   "name": "rank-kpop-ja",
+   "path": "/categories/content-music-kpop/rankings",
    "params": {
-    "language": "ko",
-    "region_id": "seoul-yongsan",
-    "slugs": "services-fitness-gyms--seoul-yongsan,services-fitness-pt--seoul-yongsan,services-fitness-yoga--seoul-yongsan"
-   },
-   "cost": 3
+    "language": "ja",
+    "limit": "100"
+   }
   },
   {
-   "name": "fit-suncheon",
-   "path": "/questions/results",
+   "name": "rank-trot-ko",
+   "path": "/categories/content-music-trot/rankings",
    "params": {
     "language": "ko",
-    "region_id": "suncheon",
-    "slugs": "services-fitness-golf--suncheon,services-fitness-gyms--suncheon,services-fitness-pt--suncheon,services-fitness-yoga--suncheon"
-   },
-   "cost": 4
+    "limit": "100"
+   }
   },
   {
-   "name": "fit-wonju",
-   "path": "/questions/results",
+   "name": "hist-kpop-ko",
+   "path": "/categories/content-music-kpop/history",
    "params": {
-    "language": "ko",
-    "region_id": "wonju",
-    "slugs": "services-fitness-golf--wonju,services-fitness-gyms--wonju,services-fitness-pt--wonju,services-fitness-yoga--wonju"
-   },
-   "cost": 4
+    "language": "ko"
+   }
   },
   {
-   "name": "fit-yangsan",
-   "path": "/questions/results",
+   "name": "cit-kpop-ko",
+   "path": "/categories/content-music-kpop/citations",
    "params": {
-    "language": "ko",
-    "region_id": "yangsan",
-    "slugs": "services-fitness-golf--yangsan,services-fitness-gyms--yangsan,services-fitness-pt--yangsan,services-fitness-yoga--yangsan"
-   },
-   "cost": 4
+    "language": "ko"
+   }
   },
   {
-   "name": "fit-yeosu",
-   "path": "/questions/results",
+   "name": "cit-trot-ko",
+   "path": "/categories/content-music-trot/citations",
    "params": {
-    "language": "ko",
-    "region_id": "yeosu",
-    "slugs": "services-fitness-gyms--yeosu,services-fitness-pt--yeosu,services-fitness-yoga--yeosu"
-   },
-   "cost": 3
+    "language": "ko"
+   }
   }
  ]
 }
