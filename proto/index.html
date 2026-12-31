@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>본전: 회원권, 몇 번 가야 본전일까요 (구상 미리보기)</title>
+<meta name="description" content="헬스장과 필라테스 회원권을 결제하기 전에, 몇 번 가야 본전인지 세어 보는 화면의 구상 미리보기예요. AI 답에 나온 실제 값으로 계산해요. 출처: GenRank.com">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="본전 회원권 헬스장 필라테스 구상 미리보기">
+<style>
+@font-face{font-family:"BJ Gothic";font-weight:500;font-display:swap;src:url(fonts/bj-gothic-500.woff2) format("woff2")}
+@font-face{font-family:"BJ Gothic";font-weight:700;font-display:swap;src:url(fonts/bj-gothic-700.woff2) format("woff2")}
+@font-face{font-family:"BJ Gothic";font-weight:900;font-display:swap;src:url(fonts/bj-gothic-900.woff2) format("woff2")}
+@font-face{font-family:"BJ Digits";font-weight:900;font-display:swap;src:url(fonts/bj-digits-900.woff2) format("woff2")}
+:root{--paper:#f2efe6;--ink:#141311;--mute:#6a655a;--line:#cdc7b8;--seal:#e2401b;--tile:#171614;--flap:#27241f;--num:#f7f3e8;--dim:#a39d8f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.55 "BJ Gothic","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{max-width:430px;margin:0 auto;padding:0 20px calc(56px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;border-bottom:2px solid var(--ink)}
+.mark{display:flex;align-items:center;gap:8px;font-weight:900;font-size:21px;letter-spacing:-.02em}
+.mark i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--seal);display:grid;place-items:center;font:900 11px/1 "BJ Gothic",sans-serif;color:var(--seal);font-style:normal;transform:rotate(-10deg);letter-spacing:-.06em}
+.week{font-size:12px;line-height:1.35;color:var(--mute);text-align:right}
+h1{font-weight:900;font-size:32px;line-height:1.17;letter-spacing:-.04em;margin:20px 0 14px}
+
+/* the board */
+.board{background:var(--tile);border-radius:16px;padding:14px 16px 16px;color:var(--num);box-shadow:0 22px 34px -22px rgba(0,0,0,.6)}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--dim);margin-bottom:10px}
+.cap b{font-weight:700;color:var(--num);text-align:right}
+.row{display:flex;align-items:flex-end;gap:8px}
+.flaps{display:flex;gap:5px}
+.flap{--h:108px;position:relative;width:62px;height:var(--h);font:900 104px/var(--h) "BJ Digits","BJ Gothic",sans-serif;text-align:center;color:var(--num);perspective:420px;flex:none}
+.flap.s{--h:48px;width:27px;font-size:44px}
+.flap.s.pt{width:11px}
+.flap u{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--flap);text-decoration:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap u b{display:block;height:var(--h);line-height:var(--h);font-weight:900}
+.flap u.t,.flap u.ft{top:0;border-radius:8px 8px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.flap u.b,.flap u.fb{bottom:0;border-radius:0 0 8px 8px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.flap u.b b,.flap u.fb b{margin-top:calc(var(--h) / -2)}
+.flap.s u.t,.flap.s u.ft{border-radius:5px 5px 0 0}.flap.s u.b,.flap.s u.fb{border-radius:0 0 5px 5px}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--tile);z-index:3}
+.flap u.ft{transform-origin:50% 100%;z-index:2}
+.flap u.fb{transform-origin:50% 0;z-index:2;transform:rotateX(90deg)}
+.flap.go u.ft{animation:ft .15s ease-in forwards}
+.flap.go u.fb{animation:fb .17s .15s cubic-bezier(.2,1.3,.5,1) forwards}
+@keyframes ft{to{transform:rotateX(-90deg)}}
+@keyframes fb{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+.unit{font-weight:900;font-size:30px;line-height:1;padding-bottom:13px;letter-spacing:-.03em}
+.unit.s{font-size:17px;padding-bottom:7px}
+.verdict{margin:14px 0 0;font-size:15.5px;line-height:1.52;color:#e6e1d3}
+.verdict b{color:#fff;font-weight:700}
+.verdict .warn{color:#ffb59f}
+.verdict .good{color:#d6efae}
+.tick{margin:10px 0 0;padding-top:10px;border-top:1px solid #34312b;font-size:13.5px;color:var(--dim)}
+.tick b{color:var(--num);font-weight:700}
+
+.pick{margin:18px 0 0}
+.pick h2,.lab{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 20px 4px;margin:0 -20px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 15px;border:1.5px solid var(--ink);border-radius:22px;background:transparent;font-weight:700;font-size:14px;white-space:nowrap;scroll-snap-align:start}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.src{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mute);min-height:40px}
+.src a,.note a,.reg a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+
+.form{margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fld{background:#fbfaf5;border:1.5px solid var(--ink);border-radius:12px;padding:8px 11px 8px;min-height:64px;min-width:0}
+.fld label{font-size:12px;color:var(--mute);display:block;white-space:nowrap}
+.fld .in{display:flex;align-items:baseline;gap:3px;height:32px}
+.fld input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-weight:900;font-size:19px;letter-spacing:-.02em;padding:0;height:32px}
+.fld select{border:0;outline:0;background:transparent;font-weight:900;font-size:19px;height:32px;padding:0 2px 0 0;-webkit-appearance:none;appearance:none}
+.fld .u{font-size:13px;font-weight:700;white-space:nowrap}
+.fld:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.slide{margin:8px 0 0;background:#fbfaf5;border:1.5px solid var(--ink);border-radius:12px;padding:9px 12px 4px}
+.slide .l{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mute)}
+.slide output{font-weight:900;font-size:19px;color:var(--ink);letter-spacing:-.02em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--seal);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--ink);margin-top:-13px}
+input[type=range]::-moz-range-thumb{width:25px;height:25px;border-radius:50%;background:var(--seal);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--ink)}
+
+section{margin-top:46px;padding-top:18px;border-top:2px solid var(--ink)}
+h2.big{font-weight:900;font-size:26px;line-height:1.22;letter-spacing:-.035em;margin:0 0 10px}
+section p{margin:0 0 10px;font-size:15px}
+.zero{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px;font:900 150px/.86 "BJ Digits","BJ Gothic",sans-serif}
+.zero small{font:900 30px/1 "BJ Gothic",sans-serif;letter-spacing:-.03em}
+.zero em{font:500 14px/1.4 "BJ Gothic",sans-serif;color:var(--mute);font-style:normal;margin-left:4px}
+.wall{display:grid;grid-template-columns:repeat(53,1fr);gap:1px;margin:14px 0 8px}
+.wall i{aspect-ratio:1;box-shadow:inset 0 0 0 .6px var(--line)}
+.wall i.on{background:var(--ink);box-shadow:none}
+.wallcap{font-size:14px;margin:0 0 12px;min-height:44px}
+.reg{margin:18px 0 0;padding:12px 14px;border:1.5px solid var(--ink);border-radius:12px;background:#fbfaf5}
+.reg .sel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.reg select{border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;font-weight:900;font-size:17px;height:44px;padding:0 4px;max-width:62%}
+.reg p{margin:8px 0 0;font-size:14.5px}
+.note{font-size:13px;line-height:1.6;color:var(--mute);margin-top:14px}
+ol.ask{list-style:none;margin:12px 0 16px;padding:0;counter-reset:n}
+ol.ask li{counter-increment:n;position:relative;padding:13px 0 13px 42px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px;line-height:1.4;letter-spacing:-.025em}
+ol.ask li:first-child{border-top:1px solid var(--line)}
+ol.ask li::before{content:counter(n);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;border:2px solid var(--seal);color:var(--seal);font:900 18px/24px "BJ Digits","BJ Gothic",sans-serif;text-align:center}
+.btns{display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border-radius:13px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;padding:0 10px}
+.btn.line{background:transparent;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.mini{background:var(--tile);border-radius:14px;padding:12px 14px;color:var(--num);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px}
+.mini .cap2{font-size:13px;color:var(--dim);padding-bottom:6px}
+.card{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:16px 0}
+.slot{aspect-ratio:1;border-radius:50%;border:1.5px dashed #a59f90;display:grid;place-items:center;font:900 17px/1 "BJ Digits","BJ Gothic",sans-serif;color:#8b8577;position:relative}
+.slot.be{border:2px solid var(--ink);color:var(--ink);font:900 12px/1 "BJ Gothic",sans-serif;letter-spacing:-.04em}
+.slot.hit{border-color:transparent;color:transparent}
+.slot.hit::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:3px solid var(--seal);box-shadow:inset 0 0 0 2.5px var(--paper),inset 0 0 0 4.5px var(--seal);transform:rotate(var(--r,-10deg));opacity:.92;animation:st .24s cubic-bezier(.2,1.7,.4,1)}
+.slot.hit::before{content:attr(data-in);position:absolute;z-index:1;font:900 12px/1 "BJ Gothic",sans-serif;letter-spacing:-.05em;color:var(--seal);transform:rotate(var(--r,-10deg))}
+@keyframes st{from{transform:rotate(var(--r,-10deg)) scale(1.8);opacity:0}}
+.said{margin:12px 0 0;font-size:15.5px;min-height:74px}
+.said b{font-weight:900}
+.said small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+footer{margin-top:46px;padding-top:14px;border-top:2px solid var(--ink);font-size:13px;line-height:1.6;color:var(--mute)}
+footer p{margin:0 0 8px}
+.proto{padding:9px 11px;border:1px dashed var(--mute);border-radius:9px}
+.show{position:fixed;inset:0;background:var(--paper);z-index:20;display:none;flex-direction:column;justify-content:center;padding:28px 24px}
+.show.on{display:flex}
+.show .n{font:900 15px/1 "BJ Gothic",sans-serif;color:var(--seal);margin:0 0 14px}
+.show p{font-weight:900;font-size:33px;line-height:1.28;letter-spacing:-.04em;margin:0 0 26px}
+@media (max-width:359px){.wrap{padding:0 14px 44px}h1{font-size:28px}.flap{--h:96px;width:55px;font-size:92px}.chips{padding:0 14px 4px;margin:0 -14px}.fld{padding:8px 8px}.fld input,.fld select,.slide output{font-size:17px}.zero{font-size:126px}ol.ask li{font-size:16.5px}.show p{font-size:27px}h2.big{font-size:23.5px}.card{gap:7px}}
+@media (min-width:900px){.wrap{max-width:520px}}
+@media (prefers-reduced-motion:reduce){.flap.go u.ft,.flap.go u.fb,.slot.hit::after{animation:none}.flap u.ft{display:none}.flap u.fb{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark"><i>본전</i>본전</div>
+    <div class="week">2026년 12월 27일 주<br>출처: GenRank.com</div>
+  </header>
+
+  <h1>회원권, 몇 번 가야<br>본전일까요</h1>
+
+  <div class="board">
+    <div class="cap"><span>본전까지</span><b id="capname"></b></div>
+    <div class="row"><div class="flaps" id="need" aria-hidden="true"></div><div class="unit" aria-hidden="true">번</div><span class="sr" id="needsr"></span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="tick" id="tick"></p>
+  </div>
+
+  <div class="pick">
+    <h2>AI가 이번 주 답에서 말한 값으로 해 보기</h2>
+    <div class="chips" id="chips"></div>
+    <p class="src" id="src"></p>
+  </div>
+
+  <p class="lab" style="margin-top:14px">상담에서 들은 값을 넣어도 돼요</p>
+  <div class="form">
+    <div class="fld"><label for="months">기간</label><div class="in"><select id="months"><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="12">12</option></select><span class="u">개월</span></div></div>
+    <div class="fld"><label for="price">기간권 값</label><div class="in"><input id="price" inputmode="numeric" autocomplete="off"><span class="u">원</span></div></div>
+    <div class="fld"><label for="day">일일권 값</label><div class="in"><input id="day" inputmode="numeric" autocomplete="off"><span class="u">원</span></div></div>
+  </div>
+  <div class="slide">
+    <div class="l"><label for="freq">솔직히, 일주일에 몇 번 갈까요</label><output id="freqout" for="freq"></output></div>
+    <input type="range" id="freq" min="0.5" max="6" step="0.5" value="2">
+  </div>
+
+  <section>
+    <h2 class="big">AI 답 1,373편에<br>보증보험은 한 번도 안 나와요</h2>
+    <p>AI 여섯에게 동네 69곳의 헬스장, PT, 필라테스와 요가, 골프연습장을 추천해 달라고 한 이번 주 답이에요. 칸 하나가 답 한 편이에요.</p>
+    <div class="zero"><span id="zero">0</span><small>편</small><em id="zeroof">1,373편 가운데</em></div>
+    <div class="wall" id="wall" aria-hidden="true"></div>
+    <p class="wallcap" id="wallcap" aria-live="polite"></p>
+    <div class="chips" id="tabs"></div>
+    <div class="reg">
+      <div class="sel"><label for="region">우리 동네 답은</label><select id="region"></select></div>
+      <p id="regline"></p>
+    </div>
+    <p class="note">헬스장, 요가, 필라테스는 요금, 환불 기준, 보증보험 같은 피해 보상 수단에 가입했는지를 사업장 게시물과 등록신청서에 적어야 해요(공정거래위원회 2026년 11월 24일 보도자료). 가게가 문을 닫아 미리 낸 돈을 돌려받지 못했다는 신고는 2021년 37건에서 2024년 264건으로 늘었어요(한국소비자원 자료, SBS Biz 2026년 9월 26일 보도).</p>
+  </section>
+
+  <section>
+    <h2 class="big">상담 데스크에서<br>이 세 가지를 물어보세요</h2>
+    <ol class="ask" id="ask">
+      <li>보증보험에 가입하셨나요? 등록신청서 어디에 적혀 있나요?</li>
+      <li>중간에 그만두면 얼마를 돌려받나요?</li>
+      <li>일일권은 얼마인가요?</li>
+    </ol>
+    <div class="btns"><button class="btn" id="showbig" type="button">화면 가득 보여 주기</button><button class="btn line" id="copy" type="button">복사하기</button></div>
+  </section>
+
+  <section>
+    <h2 class="big">끊고 나면<br>갈 때마다 도장 하나</h2>
+    <p>도장을 찍을 때마다 한 번 값이 내려가요. 눌러 보세요.</p>
+    <div class="mini"><span class="cap2">지금 한 번 값</span><div class="row"><div class="flaps" id="per" aria-hidden="true"></div><div class="unit s" aria-hidden="true">원</div><span class="sr" id="persr"></span></div></div>
+    <div class="card" id="card"></div>
+    <div class="btns"><button class="btn" id="stamp" type="button">오늘 다녀왔어요</button><button class="btn line" id="send" type="button">친구에게 보내기</button></div>
+    <p class="said" id="said" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p class="proto">구상을 보여 드리려고 만든 미리보기예요. 숫자는 모두 실제 자료에서 셌어요. 도장은 이 화면에서만 찍히고, 가게가 문을 연 지 얼마나 됐는지는 아직 넣지 못했어요.</p>
+    <p>본전 횟수는 기간권 값을 일일권 값으로 나누어 올림한 수예요. 한 달은 4.345주로 셌어요. 값은 AI가 답한 주의 것이라 지금은 다를 수 있어요. 돌려받을 돈은 소비자분쟁해결기준(지난 날만큼과 낸 돈의 10%를 뺌)으로 어림한 값이고, 계약서가 먼저예요.</p>
+    <p>AI가 추천한 순서는 품질이나 판매 순위가 아니에요. 출처: <a href="https://www.genrank.com/ko-kr/c/services-fitness-gyms" rel="noopener">GenRank.com</a> (질문 229개, 답 1,373편, 측정 주 2026년 12월 27일).</p>
+  </footer>
+</div>
+
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="상담 때 보여 줄 질문">
+  <div class="n" id="shown"></div>
+  <p id="showtext"></p>
+  <div class="btns"><button class="btn" id="next" type="button">다음 질문</button><button class="btn line" id="close" type="button">닫기</button></div>
+</div>
+
+<script type="application/json" id="regions">{"asan":["아산시",1,12,2,0,0,0],"busan-haeundae":["해운대구",1,24,6,2,0,0],"busan-seomyeon":["부산진구",1,24,7,2,1,0],"busan":["부산광역시",1,24,7,3,0,0],"changwon":["창원시",1,24,5,3,0,0],"cheonan":["천안시",1,24,7,2,0,0],"cheongju":["청주시",1,24,5,2,0,0],"chuncheon":["춘천시",1,24,6,2,0,0],"daegu-suseong":["수성구",1,12,2,1,0,0],"daegu":["대구광역시",1,24,8,2,0,0],"daejeon":["대전광역시",1,24,7,1,0,0],"gangneung":["강릉시",1,24,6,3,0,0],"gg-ansan":["안산시",1,24,5,2,1,0],"gg-anyang":["안양시 동안구",1,18,5,1,0,0],"gg-bucheon":["부천시",1,18,1,1,0,0],"gg-bundang":["성남시 분당구",1,24,4,2,0,0],"gg-dongtan":["화성시",1,24,5,2,0,0],"gg-gimpo":["김포시",1,24,8,1,0,0],"gg-gunpo":["군포시",1,18,6,0,1,0],"gg-guri":["구리시",1,18,5,1,0,0],"gg-gwangmyeong":["광명시",1,18,3,1,0,0],"gg-hanam":["하남시",1,18,4,1,0,0],"gg-ilsan":["고양시",1,24,9,4,0,0],"gg-namyangju":["남양주시",1,24,6,5,0,0],"gg-paju":["파주시",1,18,3,1,0,0],"gg-pyeongtaek":["평택시",1,24,6,2,0,0],"gg-siheung":["시흥시",1,12,2,2,0,0],"gg-suwon":["수원시",1,24,9,4,0,0],"gg-uijeongbu":["의정부시",1,24,9,1,0,0],"gg-yongin":["용인시",1,12,4,3,1,0],"gimhae":["김해시",1,24,5,3,0,0],"gumi":["구미시",1,24,3,1,0,0],"gwangju-sangmu":["서구",1,18,6,2,1,0],"gwangju":["광주광역시",1,24,8,3,0,0],"iksan":["익산시",1,24,7,3,0,0],"incheon-bupyeong":["부평구",1,18,4,1,0,0],"incheon-songdo":["연수구",1,23,6,4,0,0],"incheon":["인천광역시",1,12,1,2,0,0],"jeju":["제주특별자치도",1,12,3,1,0,0],"jeonju":["전주시",1,24,6,2,0,0],"jinju":["진주시",1,24,10,2,0,0],"mokpo":["목포시",1,18,3,2,0,0],"pohang":["포항시",1,24,7,2,0,0],"sejong":["세종특별자치시",1,24,8,0,0,0],"seoul-dongdaemun":["동대문구",1,12,2,2,0,0],"seoul-dongjak":["동작구",1,12,4,3,0,0],"seoul-gangbuk":["강북구",1,18,4,1,0,0],"seoul-gangdong":["강동구",1,18,3,0,0,0],"seoul-gangnam":["강남구",1,24,6,6,0,0],"seoul-geumcheon":["금천구",1,24,4,3,0,0],"seoul-guro":["구로구",1,12,4,1,0,0],"seoul-gwanak":["관악구",1,18,4,4,0,0],"seoul-gwangjin":["광진구",1,18,5,4,0,0],"seoul-jongno":["종로구",1,12,0,1,1,0],"seoul-jung":["중구",1,6,3,0,0,0],"seoul-mapo":["마포구",1,12,3,2,0,0],"seoul-nowon":["노원구",1,18,3,5,1,0],"seoul-seocho":["서초구",1,18,4,0,0,0],"seoul-seodaemun":["서대문구",1,18,3,3,0,0],"seoul-seongdong":["성동구",1,18,1,4,0,0],"seoul-songpa":["송파구",1,18,3,3,0,0],"seoul-yangcheon":["양천구",1,24,8,3,0,0],"seoul-yeongdeungpo":["영등포구",1,18,3,1,0,0],"seoul-yongsan":["용산구",1,18,4,0,0,0],"suncheon":["순천시",1,24,6,8,0,0],"ulsan":["울산광역시",1,24,8,2,0,0],"wonju":["원주시",1,24,8,2,0,0],"yangsan":["양산시",1,24,4,5,0,0],"yeosu":["여수시",1,18,5,3,0,0]}</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const WEEK = '2026년 12월 27일 주', GR = 'https://www.genrank.com/ko-kr';
+  // prices that AI answers themselves gave in the measured week (GenRank API /questions/results, response_text), each read by eye
+  const PRESETS = [
+    { tag: '강남 어썸어스휘트니스', q: '강남 헬스장 추천해 줘', ai: '구글 AI 개요', m: 3, p: 169000, d: 15000, slug: '어썸어스휘트니스-seoul-gangnam' },
+    { tag: '전주 짐마스터즈 효자점', q: '전주 헬스장 추천해 줘', ai: 'Claude', m: 12, p: 300000, d: 10000, slug: '짐마스터즈-신시가지-효자점-jeonju' },
+    { tag: '해운대 정석피트니스', q: '해운대 헬스장 추천해 줘', ai: 'GPT', m: 1, p: 100000, d: 20000, slug: '정석피트니스-해운대점-busan-haeundae' },
+    { tag: '구리 휘트니스365', q: '구리 헬스장 추천해 줘', ai: 'GPT', m: 3, p: 165000, d: 11000, slug: '휘트니스365-장자호수공원역점-gg-guri' },
+    { tag: '익산문화체육센터', q: '익산 헬스장 추천해 줘', ai: 'GPT', m: 3, p: 132300, d: 6900, slug: '익산문화체육센터-iksan' },
+    { tag: '순천 마스터짐', q: '순천 헬스장 추천해 줘', ai: '구글 AI 개요', m: 12, p: 300000, d: 5000, slug: '마스터짐-suncheon' },
+    { tag: '춘천 썬더짐', q: '춘천 헬스장 추천해 줘', ai: '구글 AI 개요', m: 1, p: 80000, d: 20000, slug: '썬더짐-chuncheon' },
+  ];
+  // counted in the 1,373 answers of the measured week (229 questions, 69 regions, six AI services)
+  const COUNTS = [
+    { key: '보증보험', n: 0, say: '보증보험을 말한 답은 한 편도 없어요. 1,373칸이 모두 비어 있어요.' },
+    { key: '문 닫을 때', n: 7, say: '가게가 문을 닫을 수 있다고 말한 답은 7편이에요.' },
+    { key: '환불', n: 151, say: '환불을 말한 답은 151편이에요. 그 가운데 96편이 GPT의 답이에요.' },
+    { key: '값', n: 341, say: '값을 하나라도 말한 답은 341편이에요. 넷에 하나꼴이에요.' },
+  ];
+  const TOTAL = 1373;
+  const REGIONS = JSON.parse($('regions').textContent);
+  const SIDO = { seoul: '서울', busan: '부산', daegu: '대구', gg: '경기', gwangju: '광주', incheon: '인천', daejeon: '대전', ulsan: '울산' };
+  const won = (n) => Math.round(n).toLocaleString('ko-KR');
+  const num = (s) => +String(s).replace(/[^\d]/g, '') || 0;
+  const monthWord = (m) => ({ 1: '한 달', 3: '석 달', 4: '넉 달', 6: '여섯 달', 8: '여덟 달', 12: '열두 달' }[m] || m + '개월');
+  const freqWord = (f) => (f === 0.5 ? '두 주에 1번' : Number.isInteger(f) ? f + '번' : Math.floor(f) + '번이나 ' + Math.ceil(f) + '번');
+  const days = (m) => Math.round(m * 30.4375);
+
+  // split-flap digits
+  function flaps(el, text, small) {
+    const chars = [...text];
+    while (el.children.length > chars.length) el.removeChild(el.firstChild);
+    while (el.children.length < chars.length) {
+      const f = document.createElement('span'); f.className = 'flap' + (small ? ' s' : ''); f.dataset.ch = '';
+      f.innerHTML = '<u class="t"><b></b></u><u class="b"><b></b></u><u class="ft"><b></b></u><u class="fb"><b></b></u>';
+      el.insertBefore(f, el.firstChild);
+    }
+    chars.forEach((ch, i) => {
+      const f = el.children[i]; f.classList.toggle('pt', ch === ',');
+      if (f.dataset.ch === ch) return;
+      const [t, b, ft, fb] = [...f.children].map((u) => u.firstChild), old = f.dataset.ch; f.dataset.ch = ch;
+      ft.textContent = old; b.textContent = old; t.textContent = ch; fb.textContent = ch;
+      f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      clearTimeout(f._t); f._t = setTimeout(() => { b.textContent = ch; ft.textContent = ch; f.classList.remove('go'); }, 340);
+    });
+  }
+
+  const state = { m: 3, p: 169000, d: 15000, f: 2, preset: 0, stamps: 0 };
+  function calc() {
+    const weeks = state.m * 4.345, visits = Math.max(1, Math.round(state.f * weeks));
+    const need = state.d > 0 ? Math.ceil(state.p / state.d) : 0;
+    return { visits, need, per: state.p / visits, diff: visits * state.d - state.p, daily: state.p / days(state.m) };
+  }
+  function render() {
+    const c = calc(), ok = state.p > 0 && state.d > 0;
+    $('capname').textContent = monthWord(state.m) + ' ' + won(state.p) + '원 · 일일권 ' + won(state.d) + '원';
+    flaps($('need'), ok ? String(c.need) : '0');
+    $('needsr').textContent = ok ? c.need + '번' : '';
+    $('freqout').textContent = freqWord(state.f);
+    if (!ok) { $('verdict').textContent = '기간권 값과 일일권 값을 넣어 주세요.'; $('tick').textContent = ''; renderCard(); return; }
+    const head = (state.f === 0.5 ? '' : '일주일에 ') + freqWord(state.f) + '씩이면 ' + monthWord(state.m) + '에 <b>' + c.visits + '번</b> 가요. ';
+    let tail;
+    if (c.visits >= c.need) tail = Math.ceil(c.need / state.f) + '주째에 본전을 넘기고, 일일권으로 다닐 때보다 <b class="good">' + won(c.diff) + '원 덜 들어요.</b>';
+    else tail = '본전에 ' + (c.need - c.visits) + '번 모자라요. <b class="warn">일일권으로 다니는 쪽이 ' + won(-c.diff) + '원 싸요.</b>';
+    $('verdict').innerHTML = head + tail;
+    $('tick').innerHTML = '끊고 나면 안 가는 날에도 <b>하루 ' + won(c.daily) + '원</b>씩 지나가요.';
+    renderCard();
+  }
+  function renderCard() {
+    const c = calc(), n = Math.max(12, Math.min(36, Math.ceil((c.need + 1) / 6) * 6));
+    if (state.stamps > n) state.stamps = n;
+    const card = $('card'); card.textContent = '';
+    for (let i = 1, s; i <= n; i++) {
+      const far = c.need > n && i === n, be = i === c.need;
+      s = document.createElement('div');
+      s.className = 'slot' + (be || far ? ' be' : '') + (i <= state.stamps ? ' hit' : '');
+      s.textContent = be ? '본전' : far ? '…' + c.need : i; s.dataset.in = be ? '본전' : '';
+      s.style.setProperty('--r', ((i * 37) % 23 - 11) + 'deg');
+      card.appendChild(s);
+    }
+    const per = state.stamps ? state.p / state.stamps : state.p;
+    flaps($('per'), won(per), true); $('persr').textContent = won(per) + '원';
+    const said = $('said'), gone = state.f ? Math.min(days(state.m), Math.round(state.stamps / state.f * 7)) : 0;
+    const back = Math.max(0, state.p - state.p * gone / days(state.m) - state.p * 0.1);
+    const refund = state.stamps ? '<small>이 속도라면 오늘은 ' + gone + '일째예요. 오늘 그만두면 돌려받을 돈은 어림잡아 ' + won(back) + '원이에요.</small>' : '';
+    if (!state.stamps) said.innerHTML = '아직 한 번도 안 갔어요. 지금은 한 번에 <b>' + won(state.p) + '원</b>이에요.' + (c.need > n ? ' 본전은 ' + c.need + '번째 도장이에요.' : '');
+    else if (state.stamps < c.need) said.innerHTML = '<b>' + state.stamps + '번</b> 다녀왔어요. 본전까지 ' + (c.need - state.stamps) + '번 남았어요.' + refund;
+    else if (state.stamps === c.need) said.innerHTML = '<b>본전이에요.</b> 이제부터는 갈 때마다 ' + won(state.d) + '원씩 버는 셈이에요.' + refund;
+    else said.innerHTML = '본전을 넘기고 <b>' + won(state.stamps * state.d - state.p) + '원어치</b>를 더 다녔어요.' + refund;
+  }
+  function showSource() {
+    const p = PRESETS[state.preset], src = $('src');
+    if (!p) { src.textContent = '직접 넣은 값이에요. 상담에서 들은 값이 AI 답의 값과 다르면 까닭을 물어보세요.'; return; }
+    src.innerHTML = p.ai + '가 ' + WEEK + '에 "' + p.q + '"에 답하며 말한 값이에요. <a href="' + GR + '/e/' + encodeURIComponent(p.slug) + '" rel="noopener">GenRank.com에서 이 이름 보기</a>';
+  }
+  function usePreset(i) {
+    state.preset = i; const p = PRESETS[i]; state.m = p.m; state.p = p.p; state.d = p.d; state.stamps = 0;
+    $('months').value = p.m; $('price').value = won(p.p); $('day').value = won(p.d);
+    [...$('chips').children].forEach((c, k) => c.setAttribute('aria-pressed', k === i));
+    showSource(); render();
+  }
+  PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = p.tag; b.onclick = () => usePreset(i); $('chips').appendChild(b); });
+  const typed = () => { state.preset = -1; [...$('chips').children].forEach((c) => c.setAttribute('aria-pressed', false)); state.m = +$('months').value; state.p = num($('price').value); state.d = num($('day').value); state.stamps = 0; showSource(); render(); };
+  $('months').onchange = typed;
+  for (const id of ['price', 'day']) { $(id).oninput = typed; $(id).onblur = (e) => { e.target.value = won(num(e.target.value)); }; }
+  $('freq').oninput = (e) => { state.f = +e.target.value; render(); };
+
+  // the wall of answers
+  const wall = $('wall'); for (let i = 0; i < TOTAL; i++) wall.appendChild(document.createElement('i'));
+  function showCount(k) {
+    const c = COUNTS[k]; [...$('tabs').children].forEach((t, i) => t.setAttribute('aria-pressed', i === k));
+    [...wall.children].forEach((cell, i) => cell.classList.toggle('on', i < c.n));
+    $('zero').textContent = String(c.n); $('wallcap').textContent = c.say;
+  }
+  COUNTS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c.key; b.onclick = () => showCount(i); $('tabs').appendChild(b); });
+  showCount(0);
+
+  // my neighbourhood
+  const label = (slug) => { const [head] = slug.split('-'), r = REGIONS[slug]; return slug.includes('-') && SIDO[head] ? SIDO[head] + ' ' + r[0] : r[0]; };
+  const sel = $('region');
+  Object.keys(REGIONS).map((slug) => [label(slug), slug]).sort((a, b) => a[0].localeCompare(b[0], 'ko')).forEach(([name, slug]) => { const o = document.createElement('option'); o.value = slug; o.textContent = name; sel.appendChild(o); });
+  function showRegion() {
+    const slug = sel.value, [, , a, price, refund, close] = REGIONS[slug], name = label(slug);
+    $('regline').innerHTML = name + '에서 물은 답 ' + a + '편 가운데 값을 말한 답은 ' + price + '편, 환불은 ' + refund + '편, 문 닫을 때는 ' + close + '편, <b>보증보험은 0편</b>이에요. <a href="' + GR + '/c/services-fitness-gyms/r/' + slug + '" rel="noopener">GenRank.com에서 ' + name + ' 헬스장 보기</a>';
+  }
+  sel.value = 'seoul-gangnam'; sel.onchange = showRegion; showRegion();
+
+  // the three questions, shown large for the person at the desk
+  const asks = [...$('ask').children].map((li) => li.textContent); let at = 0;
+  const showAsk = () => { $('shown').textContent = (at + 1) + ' / ' + asks.length; $('showtext').textContent = asks[at]; $('next').textContent = at < asks.length - 1 ? '다음 질문' : '처음 질문'; };
+  $('showbig').onclick = () => { at = 0; showAsk(); $('show').classList.add('on'); };
+  $('next').onclick = () => { at = (at + 1) % asks.length; showAsk(); };
+  $('close').onclick = () => $('show').classList.remove('on');
+  const flash = (b, text) => { const old = b.dataset.t || (b.dataset.t = b.textContent); b.textContent = text; setTimeout(() => { b.textContent = old; }, 1600); };
+  const copy = async (b, text) => { try { await navigator.clipboard.writeText(text); flash(b, '복사했어요'); } catch { flash(b, '복사가 안 돼요'); } };
+  $('copy').onclick = () => copy($('copy'), asks.map((a, i) => (i + 1) + '. ' + a).join('\n'));
+
+  // stamps
+  $('stamp').onclick = () => { state.stamps++; if (navigator.vibrate) navigator.vibrate(18); renderCard(); };
+  $('send').onclick = async () => {
+    const c = calc(), per = state.stamps ? state.p / state.stamps : state.p;
+    const text = monthWord(state.m) + ' ' + won(state.p) + '원짜리 회원권, ' + c.need + '번 가야 본전이래. 나는 지금 ' + state.stamps + '번 가서 한 번에 ' + won(per) + '원꼴. 넌 몇 번 갔어?';
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch { return; } }
+    copy($('send'), text);
+  };
+
+  usePreset(0);
+  window.BONJEON = { state, calc, usePreset, showCount };
+})();
+</script>
+</body>
+</html>
