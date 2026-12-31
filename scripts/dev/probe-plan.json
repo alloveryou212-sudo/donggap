@@ -1,0 +1,16 @@
+{
+  "floor": 150,
+  "calls": [
+    { "name": "runs-national", "path": "/runs", "params": { "language": "ko", "scope": "national", "weeks": "6" } },
+    { "name": "runs-regional", "path": "/runs", "params": { "language": "ko", "scope": "regional", "weeks": "6" } },
+    { "name": "models-national", "path": "/models", "params": { "language": "ko", "scope": "national" } },
+    { "name": "models-regional", "path": "/models", "params": { "language": "ko", "scope": "regional" } },
+    { "name": "categories-ko", "path": "/categories", "params": { "language": "ko", "limit": "1000" } },
+    { "name": "categories-en", "path": "/categories", "params": { "language": "en", "limit": "1000" } },
+    { "name": "categories-ja", "path": "/categories", "params": { "language": "ja", "limit": "1000" } },
+    { "name": "regions-ko", "path": "/regions", "params": { "language": "ko" } },
+    { "name": "sources-all", "path": "/sources", "params": { "language": "ko", "scope": "all", "limit": "100" } },
+    { "name": "sources-regional", "path": "/sources", "params": { "language": "ko", "scope": "regional", "limit": "100" } },
+    { "name": "methodology", "path": "/methodology", "params": { "language": "ko" } }
+  ]
+}

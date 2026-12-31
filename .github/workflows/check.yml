@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/)."
+        description: "check: the tests and the pictures. video: record the demo video. scene: pictures of the scene (scene/). probe: read what the GenRank API returns (scripts/dev/probe-plan.json)."
         default: check
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browsers:
-    if: inputs.what != 'video' && inputs.what != 'scene'
+    if: inputs.what != 'video' && inputs.what != 'scene' && inputs.what != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -127,3 +127,32 @@ jobs:
           git add -A
           git commit -q -m "pictures of the scene from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" scene-shots
+
+  # a look at what the GenRank API returns (scripts/dev/probe.mjs and its plan). The key is a repository secret;
+  # the answers are kept on the branch `probe-data`, which is overwritten on every run.
+  probe:
+    if: inputs.what == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the calls in the plan
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node scripts/dev/probe.mjs out/probe
+      - name: Keep the answers on the branch `probe-data`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/probe/_log.json ]; then echo "::notice::Nothing was read."; exit 0; fi
+          cd out/probe
+          git init -q -b probe-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "answers of the GenRank API read by run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" probe-data
