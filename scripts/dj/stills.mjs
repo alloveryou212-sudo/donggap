@@ -41,7 +41,7 @@ const card = mk(cw * dpr, ch * dpr); { const c = fixFont(card.getContext('2d'));
   save(cv, 'share'); }
 console.log('stills in', out);
 // 4. moments of the strike on a phone-sized stage
-{ const W = 390, H = 664, c = { x: 106, y: 212, w: 178, h: 238 }, g = c.w / 300 * 1.2;
+{ const act = A.setActor(process.env.ACTOR || 'glove'); const W = 390, H = 664, c = { x: 106, y: 212, w: 178, h: 238 }, g = c.w / 300 * 1.2 * act.scale;
   const img = mk(c.w * 3, c.h * 3); { const x = fixFont(img.getContext('2d')); x.scale(3, 3); A.drawCart(x, c.w, c.h, item, F); }
   const print = A.makePrint(mk);
   for (const [name, outcome, variant, times] of [['slap1', 'slap', 1, [1200, 2300, 'wind', 'mid', 'A', 'B', 150, 330, 700]], ['slap2', 'slap', 2, [2300, 'wind', 'mid', 'B', 150, 330, 700]], ['slap3', 'slap', 3, [2300, 'mid', 'B', 150, 330, 700]], ['tok', 'tok', 1, ['c-80', 'c0', 'c120', 'c400']], ['pet', 'pet', 1, ['c0', 'c400', 'c900', 'c1300']], ['mine', 'mine', 1, ['c0', 'c200', 'c400']]]) {
@@ -53,6 +53,6 @@ console.log('stills in', out);
       const t = tm === 'wind' ? plan.strike - 1 : tm === 'mid' ? plan.strike + 50 : tm === 'A' ? plan.C + 10 : tm === 'B' ? plan.C + 60 : typeof tm === 'string' ? plan.C + +tm.slice(1) : tm < 1000 ? plan.C + tm : tm;
       const cv = mk(W, H), x = cv.getContext('2d'); x.fillStyle = A.PAPER; x.fillRect(0, 0, W, H); A.strikeFrame(x, t, P); sx.drawImage(cv, i * W, 0); sx.fillStyle = '#888'; sx.font = '12px sans-serif'; sx.fillText(String(tm), i * W + 8, 16);
     });
-    save(sheet, 'strike-' + name);
+    save(sheet, 'strike-' + (process.env.ACTOR ? process.env.ACTOR + '-' : '') + name);
   } }
 console.log('strike sheets done');

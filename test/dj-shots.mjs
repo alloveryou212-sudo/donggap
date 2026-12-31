@@ -42,7 +42,7 @@ async function run(label, engine, device, extra = {}, full = true) {
     const settled = async (ms = 11000) => { await page.waitForFunction(() => window.DJ.S.step === 'because' && !window.DJ.S.busy, null, { timeout: ms }); await sleep(reduced ? 250 : 1250); };
     const lineUp = (ms = 9000) => page.waitForFunction(() => window.DJ.S.step === 'said', null, { timeout: ms });
     const row = (text) => page.locator('#replies button', { hasText: text }).first();
-    const st = () => page.evaluate(() => ({ v: DJ.S.verdict, line: DJ.S.line, step: DJ.S.step, key: DJ.S.key, snd: DJ.snd(), rows: document.querySelectorAll('#because > div').length, fact: (document.querySelector('#because dd') || {}).textContent || '', href: (document.querySelector('#because a') || {}).href || '', over: document.querySelector('#verdict').scrollHeight - document.querySelector('#verdict').clientHeight }));
+    const st = () => page.evaluate(() => ({ v: DJ.S.verdict, line: DJ.S.line, step: DJ.S.step, key: DJ.S.key, snd: DJ.snd(), rows: document.querySelectorAll('#because > div').length, fact: (document.querySelector('#because dd.fact') || {}).textContent || '', href: (document.querySelector('#because a') || {}).href || '', over: document.querySelector('#verdict').scrollHeight - document.querySelector('#verdict').clientHeight }));
     const home = (si = 0) => page.evaluate((si) => { DJ.S.si = si; DJ.idle(); }, si);
     const two = async (a, b) => { await row(a).click(); await sleep(300); await row(b).click(); };
     const reduced = !!extra.reducedMotion;
@@ -56,12 +56,12 @@ async function run(label, engine, device, extra = {}, full = true) {
     const fonts = await page.evaluate(() => [document.fonts.check('700 20px "DJ Serif"', '등짝'), document.fonts.check('900 20px "DJ Sans"', '찰싹'), document.fonts.check('500 20px "DJ Sans"', '이거요')]);
     check(`${label}: the page's own fonts are in use`, fonts.every(Boolean), fonts.join(','));
     await row('이거요').click(); await sleep(450); await shot('02-ask');
-    check(`${label}: mom's first question is about what is at home`, (await page.locator('#momq').textContent()) === '집에 있는 건?' && (await page.locator('#replies button').count()) === 3);
+    check(`${label}: mom's first question is about what is already there`, (await page.locator('#momq').textContent()) === '쓸 곳에 이미 있는 건?' && (await page.locator('#replies button').count()) === 3);
     if (full) {
       // the logic, checked as data: every pair of answers has a rule, and no question is there for show
       const logic = await page.evaluate(() => { const out = { missing: [], flat: [] };
-        for (const [k, K] of Object.entries(DJ.KINDS)) { if (K.safe) continue; const T = DJ.TREE[K.tree || 'R'], firsts = new Set();
-          for (const [, id] of T.q1.a) { const q2 = T.q2[id]; if (!q2) { if (!DJ.RULES[id]) out.missing.push(k + ':' + id); else firsts.add(DJ.RULES[id].v); continue; } const vs = new Set(); for (const [, id2] of q2.a) { const r = DJ.RULES[id + '.' + id2]; if (!r) out.missing.push(k + ':' + id + '.' + id2); else { vs.add(r.v); firsts.add(id + r.v); } } if (vs.size < 2) out.flat.push(k + ':' + id); } }
+        for (const [k, K] of Object.entries(DJ.KINDS)) { if (K.safe) continue; const T = DJ.TREE[K.tree || 'R'];
+          for (const id of T.q1[1]) { const q2 = T.q2[id]; if (!q2) { out.missing.push(k + ':' + id); continue; } const vs = new Set(); for (const id2 of q2[1]) { const r = DJ.RULES[id + '.' + id2]; if (!r) out.missing.push(k + ':' + id + '.' + id2); else vs.add(r.v); } if (vs.size < 2) out.flat.push(k + ':' + id); } }
         return out; });
       check(`${label}: every pair of answers leads to a verdict`, logic.missing.length === 0, logic.missing.join(' '));
       check(`${label}: no second question gives the same verdict whatever is answered`, logic.flat.length === 0, logic.flat.join(' '));
@@ -72,13 +72,13 @@ async function run(label, engine, device, extra = {}, full = true) {
       await page.evaluate(() => { DJ.clear(); });
     }
     // a real strike: two answers, the hand, her line, then the reason
-    await page.evaluate(() => { DJ.S.variant = 1; }); const t0 = Date.now(); await row('있는데 멀쩡해요').click(); await sleep(350);
-    check(`${label}: the second question follows from the first answer`, (await page.locator('#momq').textContent()) === '지금 것으로 못 하는 게 뭔데?');
+    await page.evaluate(() => { DJ.S.variant = 1; }); const t0 = Date.now(); await row('있고 잘 돼요').click(); await sleep(350);
+    check(`${label}: the second question follows from the first answer`, (await page.locator('#momq').textContent()) === '잘 되는데 왜 또 사?');
     if (full) await shot('02b-ask2');
-    await row('딱히 없어요').click(); await lineUp(); await sleep(reduced ? 20 : 420); await shot('04-line-slap'); await settled(); const took = Date.now() - t0; await shot('05-because-slap');
+    await row('새것이 갖고 싶어서요').click(); await lineUp(); await sleep(reduced ? 20 : 420); await shot('04-line-slap'); await settled(); const took = Date.now() - t0; await shot('05-because-slap');
     let s = await st();
-    check(`${label}: a working one at home and nothing it lacks ends in a slap`, s.v === 'slap' && s.key === 'fine.nolack' && s.line === '에어프라이어가 둘이면 치킨도 두 마리 먹게?', `${s.v} / ${s.line} / ${took} ms`);
-    check(`${label}: under her line the reason has four parts, and the fact carries its source`, s.rows === 4 && /genrank\.com\/ko-kr\/q\//.test(s.href), `${s.rows} rows, ${s.href}`);
+    check(`${label}: one that works well and only wanting a new one ends in a slap`, s.v === 'slap' && s.key === 'fine.want' && s.line === '에어프라이어가 둘이면 닦을 바구니도 둘이야.', `${s.v} / ${s.line} / ${took} ms`);
+    check(`${label}: under her line the reason has four parts, and what comes with the thing carries its source`, s.rows === 4 && /genrank\.com\/ko-kr\/q\//.test(s.href), `${s.rows} rows, ${s.href}`);
     check(`${label}: the reason fits the screen without scrolling`, s.over <= 1, `over by ${s.over}px`);
     check(`${label}: sound runs after the first tap`, s.snd === 'running', s.snd);
     check(`${label}: the page stands straight again after the shake`, (await page.evaluate(() => document.querySelector('#app').style.transform)) === '');
@@ -92,27 +92,28 @@ async function run(label, engine, device, extra = {}, full = true) {
       check(`${label}: the picture to send is drawn`, png.length > 40000, `${Math.round(png.length / 1024)} KB`);
       await page.locator('#sheet .acts button', { hasText: '친구가 받을 화면 보기' }).click(); await sleep(500); await shot('08-recv');
       check(`${label}: the friend's screen opens on "잠깐 이리 와 봐."`, (await page.locator('#momq').textContent()) === '잠깐 이리 와 봐.');
-      await row('…네').click(); await settled(); await shot('09-recv-because'); s = await st(); check(`${label}: the friend gets the same hand, line and reason`, s.v === 'slap' && s.line === '에어프라이어가 둘이면 치킨도 두 마리 먹게?' && s.rows === 4, `${s.v} / ${s.line} / ${s.rows}`);
+      await row('…네').click(); await settled(); await shot('09-recv-because'); s = await st(); check(`${label}: the friend gets the same hand, line and reason`, s.v === 'slap' && s.line === '에어프라이어가 둘이면 닦을 바구니도 둘이야.' && s.rows === 4, `${s.v} / ${s.line} / ${s.rows}`);
       // changing an answer changes the hand
-      for (const [a, b, want, name] of [['있는데 멀쩡해요', '한 번에 다 안 들어가요', 'tok', '10-because-tok'], ['있는데 못 쓰겠어요', '고장 났어요', 'pet', '11-because-pet'], ['있는데 못 쓰겠어요', '고장 났어요', 'mine', '12-because-mine'], ['없어요', '언젠가요', 'slap', '13-because-someday'], ['없어요', '선물할 거예요', 'pet', '14-because-gift']]) {
+      for (const [a, b, want, name] of [['있고 잘 돼요', '모자란 게 하나 있어요', 'tok', '10-because-tok'], ['있는데 말썽이에요', '고장 났거나 제구실을 못 해요', 'pet', '11-because-pet'], ['있는데 말썽이에요', '작아졌어요, 쓸 사람이 늘었어요', 'mine', '12-because-mine'], ['없어요', '날은 아직이요', 'slap', '13-because-someday'], ['없어요', '선물이에요', 'tok', '14-because-gift']]) {
         await home(0); await sleep(200); await row('이거요').click(); await sleep(250); await two(a, b); await settled(); await shot(name); s = await st();
         check(`${label}: "${a}" then "${b}" gives ${want}`, s.v === want && s.over <= 1, `${s.v} / ${s.line} / over ${s.over}`);
       }
       // the same answers a second time give another joke
-      await home(0); await sleep(200); await row('이거요').click(); await sleep(250); await two('있는데 멀쩡해요', '딱히 없어요'); await settled(); s = await st();
-      check(`${label}: the same answers again give a different line`, s.line === '멀쩡한 걸 두고 뭘 또 사.', s.line);
+      await home(0); await sleep(200); await row('이거요').click(); await sleep(250); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await settled(); s = await st();
+      check(`${label}: the same answers again give a different line`, s.line === '집에 있는 애가 들으면 서운해.', s.line);
       // the two other ways to strike, run for real
-      for (const v of [2, 3]) { await home(0); await page.evaluate((v) => { DJ.S.variant = v; }, v); await sleep(200); await row('이거요').click(); await sleep(250); await two('있는데 멀쩡해요', '딱히 없어요'); await lineUp(); await sleep(420); await shot(`15-line-slap-way${v}`); await settled(); }
+      for (const [v, actor] of [[3, 'kkoma'], [1, 'glove'], [2, 'glove'], [3, 'glove']]) { await home(0); await page.evaluate(([v, actor]) => { DJ.S.variant = v; DJ.S.actor = actor; DJ.A.setActor(actor); }, [v, actor]); await sleep(200); await row('이거요').click(); await sleep(250); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await lineUp(); await sleep(420); await shot(`15-line-slap-${actor}-way${v}`); await settled(); }
+      await page.evaluate(() => { DJ.S.actor = 'kkoma'; DJ.A.setActor('kkoma'); });
       await row('친구도 한 대').click(); await sleep(600); const png3 = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-way3.png`), Buffer.from(png3.split(',')[1], 'base64'));
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await page.evaluate(() => { DJ.S.variant = 1; }); await home(0); await sleep(200);
-      check(`${label}: left to mom, the ways to strike take turns, the screen first`, await page.evaluate(() => { DJ.S.variant = 0; DJ.S.slaps = 0; const a = []; for (let i = 0; i < 4; i++) { a.push(DJ.way()); DJ.S.slaps++; } DJ.S.variant = 1; return a.join(''); }) === '3123');
+      check(`${label}: left to mom, the ways to strike take turns, the screen first`, await page.evaluate(() => { DJ.S.variant = 0; DJ.S.slaps = 0; const a = []; for (let i = 0; i < 4; i++) { a.push(DJ.way()); DJ.S.slaps++; } DJ.S.variant = 1; return a.join(''); }) === '3131');
       // gear for something you do: the questions are about doing it
       await home(1); await sleep(250); await shot('16-first-treadmill'); await row('이거요').click(); await sleep(300); await shot('17-ask-treadmill');
       check(`${label}: for gear mom asks how it is done now`, (await page.locator('#momq').textContent()) === '그거, 지금은 어떻게 하고 있는데?');
-      await two('아직 안 해요, 사면 할 거예요', '정했어요'); await lineUp(); await sleep(420); await shot('18-line-tok'); await settled(); await shot('19-because-tok-treadmill'); s = await st();
-      check(`${label}: not doing it yet, but a day is set: a tap and something to try first`, s.v === 'tok' && s.key === 'notyet.dated' && s.rows === 4 && s.over <= 1, `${s.v} / ${s.key} / over ${s.over}`);
+      await two('지금은 안 하고 있어요', '정했어요'); await lineUp(); await sleep(420); await shot('18-line-tok'); await settled(); await shot('19-because-tok-treadmill'); s = await st();
+      check(`${label}: not doing it yet, but a day is set: a tap and something to try first`, s.v === 'tok' && s.key === 'notyet.set' && s.rows === 4 && s.over <= 1, `${s.v} / ${s.key} / over ${s.over}`);
       // a broken one is replaced with a pat, and the fact is a public one
-      await home(2); await sleep(250); await shot('20-first-stick'); await row('이거요').click(); await sleep(300); await two('있는데 못 쓰겠어요', '고장 났어요'); await lineUp(); await sleep(900); await shot('21-line-pet'); await settled(); await shot('22-because-pet-stick'); s = await st();
+      await home(2); await sleep(250); await shot('20-first-stick'); await row('이거요').click(); await sleep(300); await two('있는데 말썽이에요', '고장 났거나 제구실을 못 해요'); await lineUp(); await sleep(900); await shot('21-line-pet'); await settled(); await shot('22-because-pet-stick'); s = await st();
       check(`${label}: a broken one gets a pat, with the agency's figure and its source`, s.v === 'pet' && /2만 9천 원/.test(s.fact) && /korea\.kr/.test(s.href) && s.over <= 1, `${s.v} / ${s.fact} / ${s.href}`);
       for (const [si, name] of [[3, '23-first-purifier'], [4, '24-first-coffee'], [5, '25-first-tumbler']]) { await home(si); await sleep(250); await shot(name); }
       // my own captures, of several shapes. Nothing leaves the device, and the thing is named by typing or by a tap.
@@ -127,10 +128,10 @@ async function run(label, engine, device, extra = {}, full = true) {
         const okAsk = (await page.locator('#momq').textContent()) === '이게 뭔데?' && (await page.locator('.name input').count()) === 1 && (await page.locator('#replies .chip').count()) === 10;
         await page.locator('.name input').fill(typed); await page.locator('.name button').click(); await sleep(350);
         const got = await page.evaluate(() => ({ k: DJ.S.kind, q: document.querySelector('#momq').textContent, named: DJ.S.named }));
-        check(`${label}: a ${kind} capture goes in, and "${typed}" is taken as ${want}`, okAsk && got.k === want && got.q === '집에 있는 건?', `${got.k} / ${got.q} / ${got.named}`);
+        check(`${label}: a ${kind} capture goes in, and "${typed}" is taken as ${want}`, okAsk && got.k === want && got.q === '쓸 곳에 이미 있는 건?', `${got.k} / ${got.q} / ${got.named}`);
       }
-      await shot('27-own-ask'); await two('있는데 멀쩡해요', '딱히 없어요'); await settled(); await shot('28-own-because'); s = await st();
-      check(`${label}: for a thing she does not know, mom says so and judges by the answers alone`, s.v === 'slap' && s.fact.includes('아는 게 없어') && s.href === '' && s.rows === 4, `${s.v} / ${s.fact}`);
+      await shot('27-own-ask'); await two('있고 잘 돼요', '새것이 갖고 싶어서요'); await settled(); await shot('28-own-because'); s = await st();
+      check(`${label}: for a thing she does not know, mom says so and judges by the answers alone`, s.v === 'slap' && s.fact.includes('엄마는 몰라') && s.href === '' && s.rows === 4, `${s.v} / ${s.fact}`);
       check(`${label}: the captures caused no request to anywhere`, outside.length === before && outside.length === 0, outside.slice(0, 3).join(' '));
       // holding off, three days later, the money that stayed
       await row('참을게요').click(); await sleep(300); await page.locator('.price input').fill('89000'); await page.locator('.price button').click(); await sleep(200); await shot('29-hold');

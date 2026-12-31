@@ -222,8 +222,9 @@
     // what mom said
     ctx.fillStyle = INK; let size = 68; ctx.font = `900 ${size}px ${F.sans}`; let lines = wrapAny(ctx, o.line, W - 2 * m);
     while (lines.length > 3 && size > 44) { size -= 4; ctx.font = `900 ${size}px ${F.sans}`; lines = wrapAny(ctx, o.line, W - 2 * m); }
-    const y0 = 990 + (3 - Math.min(3, lines.length)) * size * 0.3;
+    const y0 = (o.told ? 968 : 990) + (3 - Math.min(3, lines.length)) * size * 0.3;
     lines.slice(0, 4).forEach((l, i) => ctx.fillText(l, m, y0 + i * size * 1.22));
+    if (o.told) { ctx.fillStyle = '#55514b'; ctx.font = `500 27px ${F.sans}`; const tl = wrapAny(ctx, o.told, W - 2 * m).slice(0, 1); ctx.fillText(tl[0] || '', m, H - 116); }
     ctx.fillStyle = '#8b8780'; ctx.font = `500 25px ${F.sans}`; ctx.fillText(o.foot || '엄마 말은 농담이에요 · 출처: GenRank.com', m, H - 62);
     ctx.textAlign = 'right'; ctx.fillStyle = INK; ctx.font = `700 25px ${F.sans}`; ctx.fillText(o.addr || '', W - m, H - 62);
   }
@@ -233,9 +234,49 @@
   // The hand can be swapped for a character. An actor draws itself around the point that touches the card, in one of
   // four poses: ready (raised, waiting) · hit (the blow) · poke (one finger: 톡) · pat (쓰담). beckon asks for one too.
   // How it moves (crouch, stretch, squash, bounce) is not the actor's business: handAt gives sx and sy for that.
-  const ACTORS = { glove: { draw(ctx, pose, o) { glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o); }, print: makePrint } };
+  // 꼬마 엄마, as a stand-in drawing until the real one arrives: two heads tall, a tight perm, and a rubber glove bigger
+  // than her head. She is drawn in the glove's own space, hanging on to its cuff, so wherever the glove goes its weight
+  // drags her along. o.lag: how hard the glove is pulling just now (-1 … 1).
+  function kkoma(ctx, pose, o = {}) {
+    const m = o.mono || null, col = (c) => m || c, lag = o.lag || 0, SKIN = '#f6d9c3', BLUSH = '#f0a093';
+    const lean = pose === 'hit' ? -0.34 - lag * 0.2 : pose === 'ready' ? 0.06 - lag * 0.16 : pose === 'poke' ? 0.03 - lag * 0.1 : -0.03 - lag * 0.1;
+    const long = pose === 'hit' ? 1.12 : 1 + Math.min(0.1, Math.abs(lag) * 0.1);
+    ctx.save(); ctx.translate(10, 214); ctx.rotate(lean); ctx.scale(1 / Math.sqrt(long), long); ctx.translate(-10, -214); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = col(SKIN); ctx.lineWidth = 24; ctx.beginPath(); ctx.moveTo(92, 366); ctx.lineTo(26, 232); ctx.stroke();      // the arm inside the glove
+    ctx.translate(128, 454); ctx.scale(1.4, 1.4); ctx.translate(-92, -405);      // she stands beside the cuff, feet at (128, 454)
+    ctx.fillStyle = col(INK); ctx.beginPath(); ctx.arc(66, 342, 9, 0, TAU); ctx.fill(); for (const x of [72, 99]) { ctx.beginPath(); rrect(ctx, x, 384, 13, 19, 5); ctx.fill(); }
+    ctx.fillStyle = col(RED_D); for (const x of [79, 106]) { ctx.beginPath(); ctx.ellipse(x, 405, 12, 6.5, 0, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = col(INK); ctx.beginPath(); ctx.moveTo(64, 334); ctx.lineTo(120, 334); ctx.quadraticCurveTo(134, 362, 138, 388); ctx.quadraticCurveTo(92, 398, 46, 388); ctx.quadraticCurveTo(50, 362, 64, 334); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col(PAPER); ctx.beginPath(); rrect(ctx, 72, 346, 40, 40, 10); ctx.fill();
+    if (!m) { ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(82, 366); ctx.quadraticCurveTo(92, 372, 102, 366); ctx.stroke(); }
+    ctx.strokeStyle = col(SKIN); ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(118, 342);      // her other arm
+    if (pose === 'hit') { ctx.lineTo(148, 330); ctx.lineTo(168, 308); } else if (pose === 'pat' || pose === 'beckon') { ctx.lineTo(140, 334); ctx.lineTo(132, 312); } else { ctx.lineTo(146, 358); ctx.lineTo(126, 374); }
+    ctx.stroke();
+    const hx = 92, hy = 284;      // the head: a perm all round, then the face
+    ctx.fillStyle = col(INK); ctx.beginPath(); ctx.arc(hx, hy, 55, 0, TAU); ctx.fill();
+    for (let i = 0; i < 13; i++) { const a = Math.PI * (0.86 + i * 1.28 / 12), rr = 21 + (i % 2) * 3; ctx.beginPath(); ctx.arc(hx + Math.cos(a) * 52, hy + Math.sin(a) * 52, rr, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = col(SKIN); ctx.beginPath(); ctx.ellipse(hx, hy + 9, 46, 42, 0, 0, TAU); ctx.fill();
+    if (!m) {
+      ctx.fillStyle = BLUSH; ctx.globalAlpha = 0.75; for (const dx of [-29, 29]) { ctx.beginPath(); ctx.ellipse(hx + dx, hy + 22, 9, 5.5, 0, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
+      ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 3.6;
+      if (pose === 'hit') { for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx + d * 24, hy + 1); ctx.lineTo(hx + d * 11, hy + 8); ctx.lineTo(hx + d * 24, hy + 15); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(hx, hy + 31, 8.5, 9.5, 0, 0, TAU); ctx.fill(); }
+      else if (pose === 'pat' || pose === 'beckon') { for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + d * 17, hy + 11, 7, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); } ctx.beginPath(); ctx.arc(hx, hy + 22, 10, Math.PI * 0.14, Math.PI * 0.86); ctx.stroke(); }
+      else { for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + d * 17, hy + 10, pose === 'poke' ? 3.6 : 4.6, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(hx + d * 27, hy - 4); ctx.lineTo(hx + d * 9, hy + (pose === 'poke' ? 0 : 2)); ctx.stroke(); }
+        ctx.beginPath(); if (pose === 'poke') { ctx.moveTo(hx - 6, hy + 31); ctx.lineTo(hx, hy + 27); ctx.lineTo(hx + 6, hy + 31); } else { ctx.moveTo(hx - 6, hy + 29); ctx.lineTo(hx + 6, hy + 29); } ctx.stroke(); }
+    }
+    ctx.restore();
+    glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o);
+  }
+  const ACTORS = {
+    glove: { scale: 1, ways: [3, 1, 2], draw(ctx, pose, o) { glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o); } },
+    // sprites: when the real pictures come, four cut-outs take the place of the stand-in drawing (see useSprites)
+    kkoma: { scale: 0.62, ways: [3, 1], temp: true, sprites: null, draw(ctx, pose, o) { const sp = this.sprites && !(o && o.mono) && this.sprites[pose === 'beckon' ? 'pat' : pose]; if (sp) { const k = sp.h / sp.img.height; ctx.drawImage(sp.img, -sp.ax * k, -sp.ay * k, sp.img.width * k, sp.img.height * k); } else kkoma(ctx, pose, o); } },
+  };
   let ACT = ACTORS.glove;
   function setActor(a) { ACT = (typeof a === 'string' ? ACTORS[a] : a) || ACTORS.glove; return ACT; }
+  // sprites = { ready, hit, poke, pat }, each { img, ax, ay, h }: the cut-out picture, where the palm of the glove is in it
+  // (px), and how tall to draw it in the glove's units (the glove alone is about 430 tall).
+  function useSprites(name, sprites) { const a = ACTORS[name]; if (a) { a.sprites = sprites; a.temp = !sprites; } return a; }
   // ───── the strike: what is on the stage at every moment ─────
   const clamp = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, t) => a + (b - a) * t;
   const eOut = (t) => 1 - Math.pow(1 - clamp(t), 3), eIn = (t) => clamp(t) * clamp(t), eIO = (t) => { t = clamp(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
@@ -307,11 +348,15 @@
     }
     return { ...h, pose, a, sx, sy };
   }
+  function handLag(t, P) {
+    const a = handAt(t, P), b = handAt(t - 34, P); if (!a || !b) return 0;
+    const vx = (a.x - b.x) / 34, vy = (a.y - b.y) / 34; return Math.max(-1, Math.min(1, (-vx * Math.sin(a.r) + vy * Math.cos(a.r)) / 2.4));
+  }
   // P = { W, H, card:{x,y,w,h}, img, print, cracks, glass, g, plan, seed, still }. Draws one moment and says how the page should shake.
   function strikeFrame(ctx, t, P) {
     const p = P.plan, c = P.card, cx = c.x + c.w / 2, cy = c.y + c.h / 2, g = P.g, out = { x: 0, y: 0, r: 0, flash: 0 };
     const slap = p.outcome === 'slap', side = p.variant === 2, glass = p.variant === 3;
-    const h = handAt(t, P), hitH = slap ? handAt(p.C + 1, P) : null;
+    const h = handAt(t, P), hitH = slap ? handAt(p.C + 1, P) : null; if (h) h.lag = handLag(t, P);
     const ip = { x: cx + 8, y: cy - 10 };
     const tc = t - p.C;
     // the room goes quiet
@@ -363,7 +408,7 @@
     if (p.outcome === 'pet' && tc >= 250) { ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.lineCap = 'round'; [[c.x + c.w + 2, c.y + 18, 9, 250], [c.x + c.w + 20, c.y + 52, 6, 620], [c.x - 10, c.y + 34, 7, 980]].forEach(([x, y, r, d]) => { const k = seg(tc, d, d + 260), f = 1 - seg(tc, d + 700, d + 1000); if (k <= 0 || f <= 0) return; ctx.globalAlpha = f; const q = r * eOut(k); ctx.beginPath(); ctx.moveTo(x - q, y); ctx.lineTo(x + q, y); ctx.moveTo(x, y - q); ctx.lineTo(x, y + q); ctx.stroke(); }); ctx.restore(); }
     // the hand, with its trail while it falls
     if (h) {
-      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x, hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sx || 1), hh.s * (hh.sy || 1)); ACT.draw(ctx, hh.pose, mono ? { mono } : {}); ctx.restore(); };
+      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x, hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sx || 1), hh.s * (hh.sy || 1)); ACT.draw(ctx, hh.pose, { mono: mono || null, lag: hh.lag || 0 }); ctx.restore(); };
       if (slap && t >= p.strike && tc < 0) for (const [back, al] of [[26, 0.14], [13, 0.3]]) { const g2 = handAt(Math.max(p.strike, t - back), P); if (g2) draw(g2, al); }
       draw(h, 1, fA ? PAPER : null);
     }
@@ -572,6 +617,6 @@
     ctx.restore();
   }
 
-  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON, PHOTO, photo, drawShot, drawShotTall, ACTORS, setActor, actor: () => ACT };
+  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON, PHOTO, photo, drawShot, drawShotTall, ACTORS, setActor, useSprites, actor: () => ACT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DJART = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
