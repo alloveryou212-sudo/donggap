@@ -39,7 +39,7 @@ a{color:inherit}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
 #slot{position:relative;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #card{position:absolute;display:block;touch-action:none}
-#word{position:absolute;right:-6px;top:4%;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--red);transform:rotate(-8deg);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
+#word{position:absolute;right:16px;top:0;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--red);transform:rotate(-8deg);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
 #word.small{font-size:min(19vw,84px);color:var(--ink)}
 #word.soft{font-size:min(13vw,56px);letter-spacing:-.05em}
 #word.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.5,.3,1)}
@@ -93,10 +93,10 @@ a{color:inherit}
 <div id="app">
   <header class="top"><span class="mark">등짝</span><button id="snd" type="button" aria-pressed="true">소리 켬</button></header>
   <section id="say" aria-live="polite"><p id="who"><span>엄마</span><button id="why" type="button" hidden>왜요?</button></p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
-  <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 장바구니 캡처"></canvas></div><div id="word" aria-hidden="true"></div></section>
+  <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 장바구니 캡처"></canvas></div></section>
   <nav id="replies" aria-label="내 대답"></nav>
   <footer class="foot"><span id="fnote">캡처는 기기 안에서만 써요</span><span><button id="draft" type="button">초안</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
-  <canvas id="glass" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="glass" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="word" aria-hidden="true"></div>
 </div>
 <div id="veil" hidden></div>
 <section id="sheet" hidden role="dialog" aria-modal="true"></section>
@@ -369,7 +369,7 @@ function leave(P) {      // the card and the screen as the hand leaves them
   }
   requestAnimationFrame(() => { slot.style.transition = ''; });
 }
-function showWord(v) { const [t, cls] = WORD[v]; word.textContent = t; word.className = cls + ' on'; }
+function showWord(v) { const [t, cls] = WORD[v], st = $('#stage'); word.style.top = Math.round(st.offsetTop + st.clientHeight * 0.03) + 'px'; word.textContent = t; word.className = cls + ' on'; }
 function strike(v, line) {
   S.busy = true; S.verdict = v; S.line = line; S.step = 'strike'; app.classList.add('hush'); word.className = '';
   const P = setup(v, Math.random()), p = P.plan, x = fx.getContext('2d'), fired = {}, t0 = performance.now(); if (v === 'slap') S.slaps++;
