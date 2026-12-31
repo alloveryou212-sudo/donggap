@@ -61,7 +61,8 @@
       const comma = /,/.test(m[1]), won = !!m[2] || /^원/.test(nx);
       const v = +m[1].replace(/[,.]/g, ''); if (v < 500 || v > 30000000) return;
       const after = m[3] + ' ' + nx + ' ' + (L.toks[i + 2] ? L.toks[i + 2].t : '');
-      const side = /적립|추가|이상|할인쿠폰/.test(after) || /최대|산간|제주|배송비|추가|적립|머니|이상구매/.test(pv);
+      if (!won && /^(회|개|명|건|점|매|장|일|년|번|위|kg|g|ml|L|cm|mm)/.test((m[3] || '') + nx)) return;      // "2,000회": a count, not money
+      const side = /적립|추가|이상|할인쿠폰/.test(after) || /최대|산간|제주|배송비|추가|적립|머니|이상구매/.test(pv) || /이상|배송비/.test(L.text);
       out.push({ v, won, comma, h: tk.w.h, y: tk.w.y0, x: (tk.w.x0 + tk.w.x1) / 2, side });
     });
     return out;
@@ -71,8 +72,8 @@
     return pick(am);
   }
   function pick(am) {
-    if (!am.length) return null; const hmax = Math.max(...am.map((a) => a.h)), top = am.filter((a) => a.h >= hmax * 0.75), lead = top.reduce((b, a) => (a.h > b.h ? a : b), top[0]);
-    const near = top.filter((a) => Math.abs(a.y - lead.y) < 0.09); return near.reduce((b, a) => (a.v < b.v ? a : b), near[0]);
+    if (!am.length) return null; const hmax = Math.max(...am.map((a) => a.h)), top = am.filter((a) => a.h >= hmax * 0.8), lead = top.reduce((b, a) => (a.h > b.h ? a : b), top[0]);
+    const near = top.filter((a) => Math.abs(a.y - lead.y) < 0.06); return near.reduce((b, a) => (a.v < b.v ? a : b), near[0]);
   }
   function isList(am) {      // several things with prices of their own: two rows of prices side by side, or four prices in a column a row apart
     const rows = []; for (const a of am) { if (!a.comma && !a.won) continue; let r = rows.find((q) => Math.abs(q.y - a.y) < 0.014); if (!r) rows.push(r = { y: a.y, xs: [] }); r.xs.push(a.x); }
@@ -100,7 +101,8 @@
       if (!hits.length) continue;
       const long = Math.min(1.5, 0.75 + toks.filter((t) => [...t].length >= 2).length * 0.12);      // a product name is a line of several words
       const edge = L.y < 0.065 || L.y > 0.93 ? 0.35 : 1;      // the shop's own bars at the top and the bottom
-      const byPrice = paid && L.y >= paid.y - 0.26 && L.y <= paid.y + 0.012 ? 1.5 : 1;      // the name stands just above what it costs
+      const up = paid ? paid.y - L.y : -1, byPrice = up >= -0.012 && up <= 0.12 ? 1.8 : up > 0.12 && up <= 0.26 ? 1.2 : 1;      // the name stands just above what it costs; words in the picture above it count less
+      const perk = /포인트|적립|혜택|카드사|무이자|웹툰/.test(L.text) ? 0.45 : 1;      // a line about points and perks is not about the thing
       hits.forEach((hgt, j) => {
         if (hgt.n === 1 && byPrice === 1) return;      // a word of one syllable ("팩", "책") counts only where the name stands
         const E = LEX[hgt.i], acc = !!(E[3] && E[3].acc), prev = hits[j - 1], next = hits[j + 1];
@@ -108,10 +110,11 @@
         let head;
         if (acc) head = prev && hgt.a - prev.b <= 1 ? 1.7 : 0.45;
         else if (next && LEX[next.i][3] && LEX[next.i][3].acc && next.a - hgt.b <= 1) head = 0.45;
-        else if (next && !L.crumb && LEX[next.i][1] === E[1] && next.a - hgt.b <= 2) { head = 0.5; pairs.add(Math.min(hgt.i, next.i) + '-' + Math.max(hgt.i, next.i)); }      // "padding coat": the last word is the thing, the one before says what kind
+        else if (next && !L.crumb && next.i !== hgt.i && !(LEX[next.i][3] && LEX[next.i][3].acc) && next.a - hgt.b <= 2 && !(plus > 0 && next.a >= plus)) { head = 0.45; pairs.add(Math.min(hgt.i, next.i) + '-' + Math.max(hgt.i, next.i)); }      // "padding coat", "matte lipstick", "camping chair": in Korean the last word is the thing, the one before only says what kind
         else head = j === hits.length - 1 ? 1.35 : 1;
-        const big = Math.min(2.2, Math.max(0.6, hgt.w.h / hMed)), conf = Math.max(0.3, (hgt.w.c || 60) / 100), after = plus > 0 && hgt.a >= plus ? 0.3 : 1;
-        let s = hgt.q * big * head * conf * long * after * edge * byPrice * (hgt.tail || 1) * (isShop ? 0.25 : 1) * (L.crumb ? 1.4 : 1); if (isFor && !acc) { s *= 0.5; forWord = true; }
+        const big = Math.min(1.6, Math.max(0.6, hgt.w.h / hMed)), conf = Math.max(0.3, (hgt.w.c || 60) / 100), after = plus > 0 && hgt.a >= plus ? 0.3 : 1;
+        const like = L.toks[hgt.b + 1] && /^(같|처럼|대신|보다|느낌)/.test(L.toks[hgt.b + 1].t) ? 0.5 : 1;      // "…크림 같은 선크림": only a likeness
+        let s = hgt.q * big * head * conf * long * after * edge * byPrice * perk * like * (hgt.tail || 1) * (isShop ? 0.25 : 1) * (L.crumb ? 1.4 : 1); if (isFor && !acc) { s *= 0.5; forWord = true; }
         score.set(hgt.i, (score.get(hgt.i) || 0) + s); if (!seen.has(hgt.i) || seen.get(hgt.i).s < s) seen.set(hgt.i, { s, k: hgt.k, q: hgt.q });
       });
     }
@@ -120,8 +123,8 @@
     const [i, s] = ranked[0], e = LEX[i], q = seen.get(i).q;
     // "롱 패딩 코트": two words for one thing on one line do not argue with each other
     const rival = ranked.slice(1).find(([j]) => !pairs.has(Math.min(i, j) + '-' + Math.max(i, j))), second = rival ? rival[1] : 0;
-    const sure = !list && s >= 1.2 && s >= second * 1.45 && !(forWord && s < 2.2) && q >= 0.6;
-    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''}` };
+    const sure = !list && s >= (paid ? 1.2 : 1.8) && s >= second * 1.45 && !(forWord && s < 2.2) && q >= 0.6;
+    return { name: e[0], entry: e, sure, list, price: list ? null : price, others: ranked.slice(1, 4).map(([j]) => LEX[j][0]), word: seen.get(i).k, exact: q >= 0.95, why: `${seen.get(i).k} ${s.toFixed(2)} vs ${second.toFixed(2)}${forWord ? ' for' : ''}${list ? ' list' : ''} [${ranked.slice(1, 4).map(([j, v]) => LEX[j][0] + ' ' + v.toFixed(1)).join(', ')}]` };
   }
   g.DJTELL = { tell, jamo, dist, matchToken, priceOf };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
