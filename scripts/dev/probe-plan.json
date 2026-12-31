@@ -1,16 +1,247 @@
 {
-  "floor": 150,
-  "calls": [
-    { "name": "runs-national", "path": "/runs", "params": { "language": "ko", "scope": "national", "weeks": "6" } },
-    { "name": "runs-regional", "path": "/runs", "params": { "language": "ko", "scope": "regional", "weeks": "6" } },
-    { "name": "models-national", "path": "/models", "params": { "language": "ko", "scope": "national" } },
-    { "name": "models-regional", "path": "/models", "params": { "language": "ko", "scope": "regional" } },
-    { "name": "categories-ko", "path": "/categories", "params": { "language": "ko", "limit": "1000" } },
-    { "name": "categories-en", "path": "/categories", "params": { "language": "en", "limit": "1000" } },
-    { "name": "categories-ja", "path": "/categories", "params": { "language": "ja", "limit": "1000" } },
-    { "name": "regions-ko", "path": "/regions", "params": { "language": "ko" } },
-    { "name": "sources-all", "path": "/sources", "params": { "language": "ko", "scope": "all", "limit": "100" } },
-    { "name": "sources-regional", "path": "/sources", "params": { "language": "ko", "scope": "regional", "limit": "100" } },
-    { "name": "methodology", "path": "/methodology", "params": { "language": "ko" } }
-  ]
+ "floor": 150,
+ "calls": [
+  {
+   "name": "q-korean-gangnam",
+   "path": "/categories/places-dining-korean/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-korean-gangnam",
+   "path": "/questions/results",
+   "from": "q-korean-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-cafes-gangnam",
+   "path": "/categories/places-cafes/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-cafes-gangnam",
+   "path": "/questions/results",
+   "from": "q-cafes-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-hair-gangnam",
+   "path": "/categories/services-beauty-hair/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-hair-gangnam",
+   "path": "/questions/results",
+   "from": "q-hair-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-dental-gangnam",
+   "path": "/categories/services-health-dental/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-dental-gangnam",
+   "path": "/questions/results",
+   "from": "q-dental-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-gyms-gangnam",
+   "path": "/categories/services-fitness-gyms/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-gyms-gangnam",
+   "path": "/questions/results",
+   "from": "q-gyms-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-english-gangnam",
+   "path": "/categories/services-education-english/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "r-english-gangnam",
+   "path": "/questions/results",
+   "from": "q-english-gangnam",
+   "take": 3,
+   "params": {
+    "language": "ko",
+    "region_id": "seoul-gangnam"
+   }
+  },
+  {
+   "name": "q-hair-bundang",
+   "path": "/categories/services-beauty-hair/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200",
+    "region_id": "gg-bundang"
+   }
+  },
+  {
+   "name": "r-hair-bundang",
+   "path": "/questions/results",
+   "from": "q-hair-bundang",
+   "take": 2,
+   "params": {
+    "language": "ko",
+    "region_id": "gg-bundang"
+   }
+  },
+  {
+   "name": "q-dining-national",
+   "path": "/categories/places-dining/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "r-dining-national",
+   "path": "/questions/results",
+   "from": "q-dining-national",
+   "take": 2,
+   "params": {
+    "language": "ko"
+   }
+  },
+  {
+   "name": "q-ramen-national",
+   "path": "/categories/products-food-instant/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "r-ramen-national",
+   "path": "/questions/results",
+   "from": "q-ramen-national",
+   "take": 2,
+   "params": {
+    "language": "ko"
+   }
+  },
+  {
+   "name": "q-cvs-national",
+   "path": "/categories/services-retail-convenience/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "r-cvs-national",
+   "path": "/questions/results",
+   "from": "q-cvs-national",
+   "take": 2,
+   "params": {
+    "language": "ko"
+   }
+  },
+  {
+   "name": "q-shampoo-national",
+   "path": "/categories/products-beauty-haircare/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "r-shampoo-national",
+   "path": "/questions/results",
+   "from": "q-shampoo-national",
+   "take": 2,
+   "params": {
+    "language": "ko"
+   }
+  },
+  {
+   "name": "cit-hair",
+   "path": "/categories/services-beauty-hair/citations",
+   "params": {
+    "language": "ko",
+    "limit": "50",
+    "urls": "5"
+   }
+  },
+  {
+   "name": "cit-korean",
+   "path": "/categories/places-dining-korean/citations",
+   "params": {
+    "language": "ko",
+    "limit": "50",
+    "urls": "5"
+   }
+  },
+  {
+   "name": "matrix-hair",
+   "path": "/categories/services-beauty-hair/matrix",
+   "params": {
+    "language": "ko",
+    "limit": "30"
+   }
+  },
+  {
+   "name": "graph-korean",
+   "path": "/categories/places-dining-korean/graph",
+   "params": {
+    "language": "ko"
+   }
+  },
+  {
+   "name": "rank-hair",
+   "path": "/categories/services-beauty-hair/rankings",
+   "params": {
+    "language": "ko",
+    "limit": "30"
+   }
+  }
+ ]
 }

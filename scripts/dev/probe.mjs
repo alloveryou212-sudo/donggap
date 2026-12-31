@@ -36,8 +36,15 @@ async function call(c) {
   }
 }
 
+const answers = {};
 for (const c of plan.calls) {
-  const j = await call(c);
+  // a call can take its question slugs from an earlier answer in the same run: { from: '<name>', take: 3 }
+  if (c.from) {
+    const qs = (answers[c.from]?.questions || []).filter((q) => q.status !== 'retired').slice(0, c.take || 3).map((q) => q.slug);
+    if (!qs.length) { log.push({ name: c.name, skipped: 'no questions in ' + c.from }); continue; }
+    c.params = { ...c.params, slugs: qs.join(',') }; c.cost = qs.length;
+  }
+  const j = await call(c); answers[c.name] = j;
   console.log(`${c.name}: ${j ? 'ok' : 'no answer'} (day left ${dayLeft}, month left ${monthLeft})`);
 }
 fs.writeFileSync(path.join(out, '_log.json'), JSON.stringify(log, null, 1));
