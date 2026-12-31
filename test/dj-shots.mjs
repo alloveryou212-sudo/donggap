@@ -55,6 +55,8 @@ async function run(label, engine, device, extra = {}, full = true) {
     check(`${label}: the first words are mom's`, (await page.locator('#momq').textContent()) === '뭐 사려고?');
     const fonts = await page.evaluate(() => [document.fonts.check('700 20px "DJ Serif"', '등짝'), document.fonts.check('900 20px "DJ Sans"', '찰싹'), document.fonts.check('500 20px "DJ Sans"', '이거요')]);
     check(`${label}: the page's own fonts are in use`, fonts.every(Boolean), fonts.join(','));
+    const tap = await page.evaluate(() => { const out = []; for (const b of document.querySelectorAll('#replies button')) { const r = b.getBoundingClientRect(); for (const f of [0.15, 0.5, 0.85]) { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f); if (!e || !(e === b || b.contains(e))) out.push(`${b.textContent.trim().slice(0, 8)}@${f}: ${e ? e.id || e.tagName : 'none'}`); } } return out; });
+    check(`${label}: nothing invisible lies over the answers`, tap.length === 0, tap.join(', '));
     await row('이거요').click(); await sleep(450); await shot('02-ask');
     check(`${label}: mom's first question is about what is already there`, (await page.locator('#momq').textContent()) === '쓸 곳에 이미 있는 건?' && (await page.locator('#replies button').count()) === 3);
     if (full) {
@@ -152,7 +154,7 @@ async function run(label, engine, device, extra = {}, full = true) {
     check(`${label}: no script error`, errors.length === 0, errors.slice(0, 3).join(' | '));
     check(`${label}: every file loads and nothing is asked of another site`, bad.length === 0 && outside.length === 0, [...bad, ...outside].slice(0, 3).join(' '));
     report.notes.push(`${label}: vibrate ${await page.evaluate(() => typeof navigator.vibrate)}, share ${await page.evaluate(() => typeof navigator.share)}, canShare ${await page.evaluate(() => typeof navigator.canShare)}`);
-  } catch (e) { check(`${label}: the walk finished`, false, String(e && e.message).slice(0, 300)); try { await page.screenshot({ path: path.join(out, `${label}-zz-where-it-stopped.png`) }); } catch (e2) {} }
+  } catch (e) { check(`${label}: the walk finished`, false, String(e && e.message).slice(0, 1400)); try { await page.screenshot({ path: path.join(out, `${label}-zz-where-it-stopped.png`) }); } catch (e2) {} }
   finally { await browser.close(); }
 }
 

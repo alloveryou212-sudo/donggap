@@ -37,8 +37,8 @@ a{color:inherit}
 @keyframes slam{from{opacity:0;transform:scale(1.12) translateY(-4px)}}
 #hint{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-#slot{position:relative;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-#card{position:absolute;display:block;touch-action:none}
+#slot{position:relative;flex:none;touch-action:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#card{position:absolute;display:block;pointer-events:none}
 #word{position:absolute;right:16px;top:0;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--ink);transform:rotate(-7deg);transform-origin:100% 100%;opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
 #word.small{font-size:min(19vw,84px)}
 #word.soft{font-size:min(13vw,56px);letter-spacing:-.05em;color:var(--red)}
