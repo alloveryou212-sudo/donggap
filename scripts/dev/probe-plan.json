@@ -2,141 +2,65 @@
  "floor": 150,
  "calls": [
   {
-   "name": "q-kpop-ko",
-   "path": "/categories/content-music-kpop/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "r-kpop-ko",
-   "path": "/questions/results",
-   "from": "q-kpop-ko",
-   "take": 12,
-   "params": {
-    "language": "ko"
-   }
-  },
-  {
-   "name": "q-trot-ko",
-   "path": "/categories/content-music-trot/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "r-trot-ko",
-   "path": "/questions/results",
-   "from": "q-trot-ko",
-   "take": 12,
-   "params": {
-    "language": "ko"
-   }
-  },
-  {
-   "name": "q-ballad-ko",
-   "path": "/categories/content-music-ballad/questions",
-   "params": {
-    "language": "ko",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "r-ballad-ko",
-   "path": "/questions/results",
-   "from": "q-ballad-ko",
-   "take": 12,
-   "params": {
-    "language": "ko"
-   }
-  },
-  {
-   "name": "q-kpop-en",
-   "path": "/categories/content-music-kpop/questions",
-   "params": {
-    "language": "en",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "r-kpop-en",
-   "path": "/questions/results",
-   "from": "q-kpop-en",
-   "take": 12,
-   "params": {
-    "language": "en"
-   }
-  },
-  {
-   "name": "q-kpop-ja",
-   "path": "/categories/content-music-kpop/questions",
-   "params": {
-    "language": "ja",
-    "limit": "200"
-   }
-  },
-  {
-   "name": "r-kpop-ja",
-   "path": "/questions/results",
-   "from": "q-kpop-ja",
-   "take": 12,
+   "name": "regions-ja",
+   "path": "/regions",
    "params": {
     "language": "ja"
    }
   },
   {
-   "name": "rank-kpop-ko",
-   "path": "/categories/content-music-kpop/rankings",
+   "name": "regions-en",
+   "path": "/regions",
+   "params": {
+    "language": "en"
+   }
+  },
+  {
+   "name": "q-people-ent-ko",
+   "path": "/categories/people-entertainment/questions",
    "params": {
     "language": "ko",
-    "limit": "100"
+    "limit": "200"
    }
   },
   {
-   "name": "rank-kpop-en",
-   "path": "/categories/content-music-kpop/rankings",
+   "name": "q-people-creators-ko",
+   "path": "/categories/people-creators/questions",
    "params": {
-    "language": "en",
-    "limit": "100"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "rank-kpop-ja",
-   "path": "/categories/content-music-kpop/rankings",
+   "name": "q-people-sports-ko",
+   "path": "/categories/people-sports/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "q-orgs-sports-ko",
+   "path": "/categories/orgs-sports/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "q-esports-ko",
+   "path": "/categories/content-gaming-esports/questions",
+   "params": {
+    "language": "ko",
+    "limit": "200"
+   }
+  },
+  {
+   "name": "q-dining-ja",
+   "path": "/categories/places-dining/questions",
    "params": {
     "language": "ja",
-    "limit": "100"
-   }
-  },
-  {
-   "name": "rank-trot-ko",
-   "path": "/categories/content-music-trot/rankings",
-   "params": {
-    "language": "ko",
-    "limit": "100"
-   }
-  },
-  {
-   "name": "hist-kpop-ko",
-   "path": "/categories/content-music-kpop/history",
-   "params": {
-    "language": "ko"
-   }
-  },
-  {
-   "name": "cit-kpop-ko",
-   "path": "/categories/content-music-kpop/citations",
-   "params": {
-    "language": "ko"
-   }
-  },
-  {
-   "name": "cit-trot-ko",
-   "path": "/categories/content-music-trot/citations",
-   "params": {
-    "language": "ko"
+    "limit": "200"
    }
   }
  ]
