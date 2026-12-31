@@ -25,16 +25,17 @@ a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px;flex:none}
 .mark{font:700 20px/1 var(--serif);letter-spacing:-.02em}
 #snd{font-weight:500;font-size:13px;color:var(--mute);min-height:44px;padding-left:14px}
-#say{flex:none;min-height:124px;padding-top:10px;transition:opacity .28s}
-#who{margin:0;font-weight:500;font-size:12px;letter-spacing:.16em;color:var(--mute)}
-#momq{margin:8px 0 0;font:700 33px/1.26 var(--serif);letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
+#say{flex:none;height:150px;padding-top:6px;transition:opacity .28s}
+#who{margin:0;display:flex;justify-content:space-between;align-items:center;height:24px;font-weight:500;font-size:12px;letter-spacing:.16em;color:var(--mute)}
+#why{font-weight:700;font-size:13px;letter-spacing:-.01em;color:var(--ink);border-bottom:1px solid var(--ink);height:22px;position:relative}
+#why::after{content:"";position:absolute;inset:-12px -10px}
+#momq{margin:4px 0 0;font:700 33px/1.26 var(--serif);letter-spacing:-.03em;word-break:keep-all;text-wrap:balance}
 #momq.shout{font:900 38px/1.17 var(--sans);letter-spacing:-.045em}
 #momq.in{animation:in .32s cubic-bezier(.2,.8,.2,1)}
 #momq.shout.in{animation:slam .34s cubic-bezier(.2,1.4,.3,1)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 @keyframes slam{from{opacity:0;transform:scale(1.12) translateY(-4px)}}
-#hint{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--mute);min-height:20px}
-#hint button{color:var(--ink);font-weight:700;border-bottom:1px solid var(--ink);min-height:30px}
+#hint{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
 #slot{position:relative;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #card{position:absolute;display:block;touch-action:none}
@@ -44,16 +45,16 @@ a{color:inherit}
 #word.on{opacity:1;animation:stamp .5s cubic-bezier(.2,1.5,.3,1)}
 #word.off{opacity:0;transition:opacity .25s}
 @keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.7)}}
-#replies{flex:none;transition:opacity .28s}
-.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-top:1px solid var(--hair);font-weight:500;font-size:18px;letter-spacing:-.02em;padding:0 2px}
+#replies{flex:none;min-height:153px;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .28s}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;flex:none;border-top:1px solid var(--hair);font-weight:500;font-size:18px;letter-spacing:-.02em;padding:0 2px}
 .row:last-child{border-bottom:1px solid var(--hair)}
 .row i{font-style:normal;color:#b9b5ad;font-size:17px;transition:transform .15s}
 .row:active i{transform:translateX(4px)}
-.row.quiet{font-size:15px;color:var(--mute);min-height:46px}
+.row.quiet{font-size:15px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px}
 .chip{min-height:44px;padding:0 15px;border:1px solid rgba(20,19,18,.24);border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.02em}
 .chip:active,.row:active{opacity:.55}
-.price{display:flex;gap:10px;align-items:center;min-height:54px;border-top:1px solid var(--hair)}
+.price{display:flex;gap:10px;align-items:center;min-height:50px;flex:none;border-top:1px solid var(--hair)}
 .price input{flex:1;min-width:0;font:500 18px var(--sans);border:0;background:none;color:var(--ink);outline:0;padding:0 2px;height:44px}
 .price button{font-weight:700;font-size:15px;min-height:44px;padding:0 4px;border-bottom:1px solid var(--ink)}
 #app.hush #say,#app.hush #replies{opacity:0;pointer-events:none}
@@ -81,14 +82,14 @@ a{color:inherit}
 #sheet h3{margin:14px 0 8px;font-weight:700;font-size:13px;color:var(--mute);letter-spacing:.02em}
 #hap{position:absolute;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 [hidden]{display:none!important}
-@media (max-height:700px){#say{min-height:104px}#momq{font-size:28px}#momq.shout{font-size:32px}.row{min-height:48px;font-size:17px}}
+@media (max-height:700px){#say{height:132px}.row{min-height:47px;font-size:17px}#replies{min-height:144px}}
 @media (prefers-reduced-motion:reduce){#momq.in,#word.on,#sheet{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="top"><span class="mark">등짝</span><button id="snd" type="button" aria-pressed="true">소리 켬</button></header>
-  <section id="say" aria-live="polite"><p id="who">엄마</p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
+  <section id="say" aria-live="polite"><p id="who"><span>엄마</span><button id="why" type="button" hidden>왜요?</button></p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
   <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 장바구니 캡처"></canvas></div><div id="word" aria-hidden="true"></div></section>
   <nav id="replies" aria-label="내 대답"></nav>
   <footer class="foot"><span id="fnote">캡처는 이 기기 안에서만 써요</span><span><button id="draft" type="button">초안 조작</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
@@ -208,12 +209,15 @@ function layout() {
 const cardRect = () => { const a = app.getBoundingClientRect(), r = slot.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: CW, h: CH }; };
 
 // ───── mom's words and my answers ─────
-function say(text, mode, hint) {
-  const q = $('#momq'); q.textContent = text; q.className = (mode === 'shout' ? 'shout ' : '') + 'in';
-  if (mode === 'shout') { let size = Math.min(38, H < 700 ? 32 : 38); q.style.fontSize = size + 'px'; while (q.scrollHeight > size * 1.17 * 3.2 && size > 24) { size -= 2; q.style.fontSize = size + 'px'; } } else q.style.fontSize = '';
-  setHint(hint || '');
+function say(text, mode, hint, why) {
+  const q = $('#momq'); q.textContent = text; q.className = (mode === 'shout' ? 'shout ' : '') + 'in'; setHint(hint || ''); $('#why').hidden = !why;
+  // her words always fit their place: three lines at most, smaller if they must be
+  let size = mode === 'shout' ? 38 : 33; q.style.fontSize = size + 'px';
+  const room = $('#say').clientHeight - 6 - 24 - 4 - ($('#hint').offsetHeight ? $('#hint').offsetHeight + 6 : 0);
+  while (q.offsetHeight > room && size > 20) { size -= 1; q.style.fontSize = size + 'px'; }
 }
-function setHint(h) { const el = $('#hint'); el.textContent = ''; if (!h) return; if (typeof h === 'string') el.textContent = h; else el.append(...h); }
+function setHint(h) { $('#hint').textContent = h || ''; }
+$('#why').addEventListener('click', () => proof());
 function rows(list) {
   const nav = $('#replies'); nav.textContent = '';
   for (const r of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'row' + (r.quiet ? ' quiet' : ''); b.append(r.t); const i = document.createElement('i'); i.textContent = r.mark || '→'; b.append(i); b.addEventListener('click', () => { if (S.busy) return; audio(); r.on(); }); nav.append(b); }
@@ -223,8 +227,7 @@ function chips(list) {
   for (const r of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.t; b.addEventListener('click', () => { if (S.busy) return; audio(); r.on(); }); box.append(b); }
   nav.append(box);
 }
-const link = (t, on) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', on); return b; };
-function reset() { S.after = null; slot.style.transform = ''; app.classList.remove('broken'); glass.getContext('2d').clearRect(0, 0, W, H); word.className = ''; }
+function reset() { const had = !!S.after; S.after = null; if (had) setTimeout(fit, 0); slot.style.transform = ''; app.classList.remove('broken'); glass.getContext('2d').clearRect(0, 0, W, H); word.className = ''; }
 
 function idle() {
   reset(); S.step = 'idle'; S.mode = 'me'; S.own = null; S.kind = 'airfryer'; buildImg(); paintCard(); tally();
@@ -275,9 +278,9 @@ function momHand() {      // "내가 엄마 되기": I choose the hand for a fri
 }
 function said() {
   S.step = 'said'; const v = S.verdict, K = KINDS[S.kind];
-  const why = K.safe ? '' : [link('왜요?', () => proof())];
-  say(S.line, v === 'slap' ? 'shout' : '', why);
-  if (S.mode === 'mom') return rows([{ t: '친구에게 돌려보내기', on: share }, { t: '엄마 말 바꾸기', on: () => { const ls = linesOf(S.kind, v); S.li = (S.li + 1) % Math.max(1, ls.length); S.line = ls[S.li] || FALLBACK[v]; say(S.line, v === 'slap' ? 'shout' : '', why); } }, { t: '처음으로', quiet: true, on: idle }]);
+  const why = !K.safe;
+  say(S.line, v === 'slap' ? 'shout' : '', '', why);
+  if (S.mode === 'mom') return rows([{ t: '친구에게 돌려보내기', on: share }, { t: '엄마 말 바꾸기', on: () => { const ls = linesOf(S.kind, v); S.li = (S.li + 1) % Math.max(1, ls.length); S.line = ls[S.li] || FALLBACK[v]; say(S.line, v === 'slap' ? 'shout' : '', '', why); } }, { t: '처음으로', quiet: true, on: idle }]);
   if (S.mode === 'recv') return rows([{ t: '나도 한 대 보내기', on: share }, { t: '내 캡처 넣을게요', on: () => pickFile('me') }, { t: '처음으로', quiet: true, on: idle }]);
   if (v === 'slap' || v === 'tok') rows([{ t: '그래도 살래요', on: buyAnyway }, { t: '참을게요', on: hold }, { t: '친구도 한 대', on: share }]);
   else rows([{ t: '살게요', on: () => { say('그래. 영수증은 챙겨 둬.'); rows([{ t: '처음으로', on: idle }]); } }, { t: '친구에게 자랑하기', on: share }, { t: '다른 것도 보여 드릴게요', quiet: true, on: idle }]);
@@ -343,7 +346,7 @@ $('#snd').addEventListener('click', () => { S.sound = !S.sound; store.set('dj.sn
 // ───── the strike ─────
 function setup(v, hold) {
   const c = cardRect(), plan = A.plan({ outcome: v, variant: S.variant, hold }), seed = (Math.random() * 1e9) | 0;
-  const P = { W, H, card: c, img: S.img, print: PRINT, g: (c.w / 300) * 0.95, plan, seed, still: reduced };
+  const P = { W, H, card: c, img: S.img, print: PRINT, g: (c.w / 300) * 1.2, plan, seed, still: reduced };
   const hh = v === 'slap' ? A.handAt(plan.C + 1, P) : null;
   P.cracks = A.makeCracks(c.w, c.h, hh ? Math.max(24, Math.min(c.w - 24, hh.x - c.x)) : c.w / 2, hh ? Math.max(24, Math.min(c.h - 24, hh.y - c.y - 8)) : c.h / 2, seed);
   if (hh) { P.hit = A.stampPrint(mk, S.img, P, hh); P.hh = hh; if (S.variant === 3) P.glass = A.makeCracks(W, H, hh.x, hh.y, seed + 3, 11); }
@@ -393,10 +396,10 @@ function proof() {
     s.append(el('h2', '', '엄마가 그렇게 말한 까닭'));
     const dl = el('dl');
     dl.append(el('dt', 'joke', '엄마 말'), el('dd', '', '농담이에요. 물건의 종류와 고른 대답을 보고 손과 말이 정해져요.'));
-    const dd = el('dd'); dd.append(el('b', '', '세는 중이에요. '), `“${K.ask}” 같은 물음에 AI 여섯 곳이 준 답 가운데 ${K.count}을 말한 답이 몇 편인지 세고 있어요. 세기가 끝나면 숫자와 측정한 주가 여기에 나와요. `);
+    const dd = el('dd'); dd.append(el('b', '', '세는 중이에요. '), `“${K.ask}” 같은 물음에 AI 여섯 곳이 준 답을 읽고, 엄마처럼 “집에 있는 건?”, “얼마나 쓸 건데?”, “사지 마”를 말한 답이 몇 편인지 세고 있어요. 세기가 끝나면 숫자와 측정한 주가 여기에 나와요. `);
     const a = el('a', '', 'GenRank.com에서 이 분야 보기'); a.href = 'https://www.genrank.com/ko-kr/c/' + K.cat; a.target = '_blank'; a.rel = 'noopener'; dd.append(a);
     dl.append(el('dt', 'fact', 'AI 답에서 센 것'), dd);
-    const d3 = el('dd'); d3.append(el('b', '', '찾는 중이에요. '), '나중에 드는 돈은 공공 자료나 만든 회사의 자료로 댈 수 있는 값만 적어요. 댈 수 없는 값은 쓰지 않아요.');
+    const d3 = el('dd'); d3.append(el('b', '', '찾는 중이에요. '), `나중에 드는 돈과 일(${K.count})은 공공 자료나 만든 회사의 자료로 댈 수 있는 값만 적어요. 댈 수 없는 값은 쓰지 않아요.`);
     dl.append(el('dt', 'pub', '공공 자료'), d3); s.append(dl);
     const acts = el('div', 'acts'); acts.append(sheetRow('닫기', closeSheet)); s.append(acts);
   });
@@ -466,7 +469,8 @@ function start() {
   if (m) receive(m[1], m[2], m[3]); else idle();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!S.busy && !S.after) { buildImg(); paintCard(); } });
 }
-let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!S.busy) { layout(); } }, 120); });
+let lastStage = ''; const fit = () => { const st = $('#stage'), key = st.clientWidth + 'x' + st.clientHeight + 'x' + app.clientWidth + 'x' + app.clientHeight; if (key === lastStage || S.busy || S.after) return; lastStage = key; layout(); };
+if (window.ResizeObserver) new ResizeObserver(fit).observe($('#stage')); window.addEventListener('resize', () => setTimeout(fit, 120));
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 // for the checks: draw one moment of a strike without running it

@@ -41,7 +41,7 @@ const card = mk(cw * dpr, ch * dpr); { const c = fixFont(card.getContext('2d'));
   save(cv, 'share'); }
 console.log('stills in', out);
 // 4. moments of the strike on a phone-sized stage
-{ const W = 390, H = 844, c = { x: 60, y: 250, w: 270, h: 360 }, g = c.w / 300 * 0.95;
+{ const W = 390, H = 664, c = { x: 106, y: 212, w: 178, h: 238 }, g = c.w / 300 * 1.2;
   const img = mk(c.w * 3, c.h * 3); { const x = fixFont(img.getContext('2d')); x.scale(3, 3); A.drawCart(x, c.w, c.h, item, F); }
   const print = A.makePrint(mk);
   for (const [name, outcome, variant, times] of [['slap1', 'slap', 1, [1200, 2300, 'wind', 'mid', 'A', 'B', 150, 330, 700]], ['slap2', 'slap', 2, [2300, 'wind', 'mid', 'B', 150, 330, 700]], ['slap3', 'slap', 3, [2300, 'mid', 'B', 150, 330, 700]], ['tok', 'tok', 1, ['c-80', 'c0', 'c120', 'c400']], ['pet', 'pet', 1, ['c0', 'c400', 'c900', 'c1300']], ['mine', 'mine', 1, ['c0', 'c200', 'c400']]]) {

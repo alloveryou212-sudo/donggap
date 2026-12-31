@@ -68,7 +68,7 @@ async function run(label, engine, device, extra = {}, full = true) {
     check(`${label}: the page stands straight again after the shake`, (await page.evaluate(() => document.querySelector('#app').style.transform)) === '');
     const q2 = await quality(page); check(`${label}: after the strike the three next steps are on the screen`, q2.footIn && q2.small.length === 0 && (await page.locator('#replies button').count()) === 3, q2.small.join(', '));
     if (full) {
-      await page.locator('#hint button').click(); await sleep(400); await shot('05-why'); check(`${label}: "왜요?" shows the joke, the counted fact and the public data apart`, (await page.locator('#sheet dt').count()) === 3);
+      await page.locator('#why').click(); await sleep(400); await shot('05-why'); check(`${label}: "왜요?" shows the joke, the counted fact and the public data apart`, (await page.locator('#sheet dt').count()) === 3);
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await sleep(200);
       await row('친구도 한 대').click(); await sleep(600); await shot('06-share');
       const png = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-slap.png`), Buffer.from(png.split(',')[1], 'base64'));
