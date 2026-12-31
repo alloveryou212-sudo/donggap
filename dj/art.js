@@ -229,6 +229,13 @@
   }
 
 
+  // ───── who strikes ─────
+  // The hand can be swapped for a character. An actor draws itself around the point that touches the card, in one of
+  // four poses: ready (raised, waiting) · hit (the blow) · poke (one finger: 톡) · pat (쓰담). beckon asks for one too.
+  // How it moves (crouch, stretch, squash, bounce) is not the actor's business: handAt gives sx and sy for that.
+  const ACTORS = { glove: { draw(ctx, pose, o) { glove(ctx, pose === 'poke' ? 'point' : pose === 'beckon' ? 'cup' : 'open', o); }, print: makePrint } };
+  let ACT = ACTORS.glove;
+  function setActor(a) { ACT = (typeof a === 'string' ? ACTORS[a] : a) || ACTORS.glove; return ACT; }
   // ───── the strike: what is on the stage at every moment ─────
   const clamp = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, t) => a + (b - a) * t;
   const eOut = (t) => 1 - Math.pow(1 - clamp(t), 3), eIn = (t) => clamp(t) * clamp(t), eIO = (t) => { t = clamp(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
@@ -263,38 +270,42 @@
     const apex = side ? { x: c.x + c.w + 46 * g, y: cy - 26, s: 1.26 * g, r: -0.92 } : { x: cx + 40, y: c.y + c.h * 0.2, s: (glass ? 1.42 : 1.3) * g, r: -0.1 };
     const hit = side ? { x: cx + 12, y: cy + 4, s: 0.95 * g, r: -1.42 } : { x: cx + 8, y: cy + 12, s: 0.93 * g, r: -0.12 };
     const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k), r: lerp(a.r, b.r, k) });
-    let h, pose = 'open', a = 1, sq = 0;
+    let h, pose = 'ready', a = 1, sx = 1, sy = 1;      // sx across the hand, sy along it: 1 = at rest
     if (t < p.rise0) return null;
-    if (t < p.rise1) h = mix(from, apex, eOut(seg(t, p.rise0, p.rise1)));
-    else if (t < p.wind) { h = { ...apex }; const j = (t - p.rise1) / 1000; h.x += Math.sin(j * 61) * 1.1; h.y += Math.cos(j * 47) * 1.3 - Math.min(6, j * 9); h.r += Math.sin(j * 33) * 0.006; }
+    if (t < p.rise1) { const k = seg(t, p.rise0, p.rise1); h = mix(from, apex, eOut(k)); sy = 1 + 0.07 * Math.sin(Math.PI * k) * (1 - k); sx = 1 - 0.03 * Math.sin(Math.PI * k) * (1 - k); }
+    else if (t < p.wind) { h = { ...apex }; const j = (t - p.rise1) / 1000; h.x += Math.sin(j * 61) * 1.1; h.y += Math.cos(j * 47) * 1.3 - Math.min(6, j * 9); h.r += Math.sin(j * 33) * 0.006;
+      const set = Math.exp(-j * 11) * Math.cos(j * 36); sy = 1 - 0.06 * set + 0.012 * Math.sin(j * 5.2); sx = 1 + 0.045 * set - 0.008 * Math.sin(j * 5.2); }      // it settles with a small bounce, then breathes
     else if (p.outcome === 'slap') {
       const back = side ? { x: apex.x + 30 * g, y: apex.y - 8, s: 1.34 * g, r: -0.52 } : { x: apex.x + 6, y: apex.y - 20, s: apex.s * 1.1, r: apex.r - 0.07 };
-      if (t < p.strike) h = mix({ ...apex, y: apex.y - 6 }, back, eOut(seg(t, p.wind, p.strike)));
-      else if (t < p.C) h = mix(back, hit, eIn(seg(t, p.strike, p.C)));
-      else if (t < p.C + 95) { h = { ...hit }; sq = 1; }
-      else { const k = eIn(seg(t, p.C + 95, p.C + 520)); const out = side ? { x: -230 * g, y: cy - 150, s: 1.2 * g, r: -2.2 } : { x: hit.x + 170, y: H + 320 * g, s: 1.18 * g, r: 0.36 }; h = mix(hit, out, k); if (k >= 1) return null; }
+      pose = 'hit';
+      if (t < p.strike) { const k = eOut(seg(t, p.wind, p.strike)); h = mix({ ...apex, y: apex.y - 6 }, back, k); sy = 1 - 0.15 * k; sx = 1 + 0.11 * k; }      // crouch
+      else if (t < p.C) { const k = seg(t, p.strike, p.C); h = mix(back, hit, eIn(k)); sy = lerp(0.85, 1.24, k); sx = lerp(1.11, 0.87, k); }      // stretch
+      else if (t < p.C + 95) { h = { ...hit }; sy = 0.74; sx = 1.25; }      // flat against the card
+      else { const tau = (t - p.C - 95) / 1000, d = Math.exp(-tau * 9) * Math.cos(tau * 31); sy = 1 - 0.26 * d; sx = 1 + 0.25 * d;      // and it bounces off
+        const k = eIn(seg(t, p.C + 95, p.C + 520)); const out = side ? { x: -230 * g, y: cy - 150, s: 1.2 * g, r: -2.2 } : { x: hit.x + 170, y: H + 320 * g, s: 1.18 * g, r: 0.36 }; h = mix(hit, out, k); if (k >= 1) return null; }
     } else if (p.outcome === 'tok') {
-      pose = 'point';
+      pose = 'poke';
       // the tip of the finger lands a little above the middle of the card
       const tx = cx - 6, ty = c.y + c.h * 0.34, s = 1.0 * g, r = 0.1, ox = -56, oy = -190;
       const at = (d) => ({ x: tx - (ox * Math.cos(r) - (oy + d) * Math.sin(r)) * s, y: ty - (ox * Math.sin(r) + (oy + d) * Math.cos(r)) * s, s, r });
       const hover = at(-26), touch = at(0);
-      if (t < p.C - 70) h = mix({ ...apex, y: apex.y - 6 }, hover, eIO(seg(t, p.wind, p.C - 150)));
-      else if (t < p.C) h = mix(hover, touch, eIn(seg(t, p.C - 70, p.C)));
-      else if (t < p.C + 110) h = mix(touch, hover, eOut(seg(t, p.C, p.C + 110)));
+      if (t < p.C - 70) { h = mix({ ...apex, y: apex.y - 6 }, hover, eIO(seg(t, p.wind, p.C - 150))); const k = seg(t, p.C - 190, p.C - 70); sy = 1 - 0.07 * k; sx = 1 + 0.04 * k; }
+      else if (t < p.C) { const k = seg(t, p.C - 70, p.C); h = mix(hover, touch, eIn(k)); sy = lerp(0.93, 1.12, k); sx = lerp(1.04, 0.95, k); }
+      else if (t < p.C + 110) { const k = seg(t, p.C, p.C + 110); h = mix(touch, hover, eOut(k)); const d = Math.cos(k * Math.PI); sy = 1 - 0.12 * d * (1 - k * 0.5); sx = 1 + 0.07 * d * (1 - k * 0.5); }
       else { const k = eIn(seg(t, p.C + 260, p.C + 700)); h = mix(hover, { x: hover.x + 120, y: H + 320 * g, s, r: 0.3 }, k); if (k >= 1) return null; }
     } else if (p.outcome === 'pet') {
+      pose = 'pat';
       const rest = { x: cx + 30, y: cy + 46, s: 1.0 * g, r: 0.1 };
       if (t < p.C) h = mix({ ...apex, y: apex.y - 6 }, rest, eIO(seg(t, p.wind, p.C)));
-      else if (t < p.C + 1400) { const j = (t - p.C) / 1400, sw = Math.sin(j * TAU * 2); h = { x: rest.x - 6 + sw * 30 * g, y: rest.y - j * 40, s: rest.s, r: rest.r + sw * 0.07 }; }
+      else if (t < p.C + 1400) { const j = (t - p.C) / 1400, sw = Math.sin(j * TAU * 2); h = { x: rest.x - 6 + sw * 30 * g, y: rest.y - j * 40, s: rest.s, r: rest.r + sw * 0.07 }; sy = 1 - 0.07 * Math.abs(sw); sx = 1 + 0.05 * Math.abs(sw); }
       else { const k = eIn(seg(t, p.C + 1400, p.C + 1900)); h = mix({ x: rest.x - 6, y: rest.y - 40, s: rest.s, r: rest.r }, { x: rest.x + 130, y: H + 320 * g, s: rest.s, r: 0.3 }, k); if (k >= 1) return null; }
     } else {
       // "one for mom too": the hand comes to rest beside the card, palm open, and beckons
       const rest = { x: c.x + c.w * 0.8, y: c.y + c.h + 8, s: 0.9 * g, r: -0.42 };
       if (t < p.C) h = mix({ ...apex, y: apex.y - 6 }, rest, eIO(seg(t, p.wind, p.C)));
-      else { h = { ...rest }; const j = t - p.C; pose = j < 1000 && Math.floor(j / 170) % 2 === 0 ? 'cup' : 'open'; if (pose === 'cup') h.y -= 5; }
+      else { h = { ...rest }; const j = t - p.C; pose = j < 1000 && Math.floor(j / 170) % 2 === 0 ? 'beckon' : 'ready'; if (pose === 'beckon') { h.y -= 5; sy = 0.95; sx = 1.04; } }
     }
-    return { ...h, pose, a, sq };
+    return { ...h, pose, a, sx, sy };
   }
   // P = { W, H, card:{x,y,w,h}, img, print, cracks, glass, g, plan, seed, still }. Draws one moment and says how the page should shake.
   function strikeFrame(ctx, t, P) {
@@ -352,7 +363,7 @@
     if (p.outcome === 'pet' && tc >= 250) { ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.lineCap = 'round'; [[c.x + c.w + 2, c.y + 18, 9, 250], [c.x + c.w + 20, c.y + 52, 6, 620], [c.x - 10, c.y + 34, 7, 980]].forEach(([x, y, r, d]) => { const k = seg(tc, d, d + 260), f = 1 - seg(tc, d + 700, d + 1000); if (k <= 0 || f <= 0) return; ctx.globalAlpha = f; const q = r * eOut(k); ctx.beginPath(); ctx.moveTo(x - q, y); ctx.lineTo(x + q, y); ctx.moveTo(x, y - q); ctx.lineTo(x, y + q); ctx.stroke(); }); ctx.restore(); }
     // the hand, with its trail while it falls
     if (h) {
-      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x, hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sq ? 1.07 : 1), hh.s * (hh.sq ? 0.93 : 1)); glove(ctx, hh.pose, mono ? { mono } : {}); ctx.restore(); };
+      const draw = (hh, alpha, mono) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(hh.x, hh.y); ctx.rotate(hh.r); ctx.scale(hh.s * (hh.sx || 1), hh.s * (hh.sy || 1)); ACT.draw(ctx, hh.pose, mono ? { mono } : {}); ctx.restore(); };
       if (slap && t >= p.strike && tc < 0) for (const [back, al] of [[26, 0.14], [13, 0.3]]) { const g2 = handAt(Math.max(p.strike, t - back), P); if (g2) draw(g2, al); }
       draw(h, 1, fA ? PAPER : null);
     }
@@ -390,6 +401,177 @@
     return cv;
   }
 
-  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON };
+  // ───── product pictures: drawn here, of things with no brand, lit like a studio shot ─────
+  const lin = (c, x0, y0, x1, y1, st) => { const g = c.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const radg = (c, x, y, r0, r1, st) => { const g = c.createRadialGradient(x, y, r0, x, y, r1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  function floorShadow(c, x, y, rx, ry, a = 0.28) { c.save(); c.translate(x, y); c.scale(1, ry / rx); c.fillStyle = radg(c, 0, 0, rx * 0.15, rx, [[0, `rgba(30,28,26,${a})`], [0.6, `rgba(30,28,26,${a * 0.45})`], [1, 'rgba(30,28,26,0)']]); c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill(); c.restore(); }
+  function backdrop(c, w, h, dark) {
+    c.fillStyle = dark ? lin(c, 0, 0, 0, h, [[0, '#2a2a2c'], [0.6, '#222224'], [0.74, '#1b1b1d'], [1, '#202022']]) : lin(c, 0, 0, 0, h, [[0, '#f7f6f3'], [0.58, '#f0eeea'], [0.74, '#e6e3de'], [1, '#eeebe7']]);
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = radg(c, w * 0.42, h * 0.3, 0, w * 0.7, [[0, dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.75)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, 0, w, h);
+  }
+  // each is drawn in a 300 x 300 box, standing on the floor at about y = 250
+  const PHOTO = {
+    airfryer(c) {
+      floorShadow(c, 152, 250, 104, 17, 0.34);
+      const body = () => { c.beginPath(); c.moveTo(82, 100); c.bezierCurveTo(82, 58, 218, 58, 218, 100); c.lineTo(224, 222); c.bezierCurveTo(224, 256, 76, 256, 76, 222); c.closePath(); };
+      c.save(); body(); c.fillStyle = lin(c, 76, 0, 224, 0, [[0, '#18181a'], [0.16, '#3c3c40'], [0.4, '#29292c'], [0.78, '#161618'], [1, '#0c0c0d']]); c.fill(); body(); c.clip();
+      c.fillStyle = radg(c, 122, 76, 2, 96, [[0, 'rgba(255,255,255,.26)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(60, 40, 190, 130);
+      c.fillStyle = lin(c, 0, 92, 0, 126, [[0, '#060607'], [1, '#1c1c1f']]); c.beginPath(); rrect(c, 104, 94, 92, 30, 14); c.fill();
+      c.fillStyle = '#ff8a4c'; for (const [x, w] of [[124, 4], [131, 4], [138, 4], [150, 2], [158, 4], [165, 4]]) c.fillRect(x, 105, w, 8);
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(114, 109, 2, 0, TAU); c.fill(); c.beginPath(); c.arc(186, 109, 2, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(78, 142); c.quadraticCurveTo(150, 153, 222, 142); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.11)'; c.lineWidth = 1; c.beginPath(); c.moveTo(78, 145); c.quadraticCurveTo(150, 156, 222, 145); c.stroke();
+      c.fillStyle = lin(c, 76, 0, 224, 0, [[0, '#5d5d61'], [0.22, '#e2e2e5'], [0.5, '#9b9b9f'], [0.8, '#56565a'], [1, '#2f2f31']]); c.fillRect(70, 234, 160, 7);
+      c.restore();
+      c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); rrect(c, 127, 170, 50, 44, 13); c.fill();
+      c.fillStyle = lin(c, 0, 160, 0, 204, [[0, '#55555a'], [0.45, '#2c2c2f'], [1, '#121214']]); c.beginPath(); rrect(c, 124, 160, 52, 44, 13); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); rrect(c, 131, 164, 38, 5, 2.5); c.fill();
+    },
+    treadmill(c) {
+      floorShadow(c, 150, 246, 138, 15, 0.32);
+      c.fillStyle = lin(c, 0, 206, 0, 250, [[0, '#2d2e31'], [1, '#0d0e0f']]); c.beginPath(); c.moveTo(20, 226); c.lineTo(236, 204); c.lineTo(276, 214); c.lineTo(276, 228); c.lineTo(58, 252); c.lineTo(20, 240); c.closePath(); c.fill();
+      c.fillStyle = lin(c, 20, 0, 276, 0, [[0, '#35363a'], [0.5, '#505157'], [1, '#2a2b2e']]); c.beginPath(); c.moveTo(34, 226); c.lineTo(230, 206); c.lineTo(262, 214); c.lineTo(64, 238); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let i = 0; i < 9; i++) { const k = i / 9; c.beginPath(); c.moveTo(34 + 196 * k, 226 - 20 * k); c.lineTo(64 + 198 * k, 238 - 24 * k); c.stroke(); }
+      c.fillStyle = lin(c, 0, 220, 0, 252, [[0, '#d2d3d6'], [1, '#6c6d71']]); c.beginPath(); c.moveTo(58, 242); c.lineTo(276, 218); c.lineTo(276, 227); c.lineTo(58, 251); c.closePath(); c.fill();
+      c.fillStyle = lin(c, 0, 186, 0, 226, [[0, '#45464a'], [1, '#151617']]); c.beginPath(); c.moveTo(220, 205); c.quadraticCurveTo(250, 186, 280, 204); c.lineTo(282, 224); c.lineTo(232, 215); c.closePath(); c.fill();
+      const post = (x0, y0, x1, y1, w, a) => { c.save(); c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = lin(c, x0 - w, 0, x0 + w, 0, [[0, a ? '#3c3d40' : '#5a5b5f'], [0.5, a ? '#8e8f93' : '#d0d1d4'], [1, a ? '#3c3d40' : '#66676b']]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); };
+      post(268, 206, 250, 96, 7, true); post(248, 212, 226, 92, 9, false);
+      c.fillStyle = lin(c, 0, 62, 0, 106, [[0, '#303134'], [1, '#101112']]); c.beginPath(); c.moveTo(194, 80); c.lineTo(264, 70); c.quadraticCurveTo(270, 70, 270, 76); c.lineTo(270, 96); c.lineTo(202, 108); c.quadraticCurveTo(194, 108, 194, 100); c.closePath(); c.fill();
+      c.fillStyle = lin(c, 206, 80, 258, 98, [[0, '#24505f'], [1, '#0b1a20']]); c.beginPath(); c.moveTo(208, 84); c.lineTo(256, 77); c.lineTo(258, 92); c.lineTo(211, 100); c.closePath(); c.fill();
+      c.fillStyle = '#7fe0c8'; c.fillRect(216, 87, 12, 2); c.fillRect(216, 92, 20, 2); c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(208, 84); c.lineTo(232, 80.5); c.lineTo(222, 98); c.lineTo(211, 100); c.closePath(); c.fill();
+      c.lineCap = 'round'; c.strokeStyle = '#17181a'; c.lineWidth = 9; c.beginPath(); c.moveTo(204, 104); c.quadraticCurveTo(176, 106, 148, 120); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; c.beginPath(); c.moveTo(204, 101); c.quadraticCurveTo(176, 103, 150, 116); c.stroke();
+      c.strokeStyle = '#26272a'; c.lineWidth = 7; c.beginPath(); c.moveTo(262, 88); c.quadraticCurveTo(236, 88, 212, 98); c.stroke();
+      c.fillStyle = '#0c0c0d'; c.beginPath(); c.ellipse(40, 247, 9, 6, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(262, 232, 8, 5, 0, 0, TAU); c.fill();
+    },
+    stick(c) {
+      floorShadow(c, 176, 252, 96, 12, 0.3);
+      c.save(); c.translate(98, 74); c.rotate(1.02);
+      c.fillStyle = lin(c, 0, -6, 0, 6, [[0, '#8f5f3e'], [0.35, '#f0c39c'], [0.7, '#b77f55'], [1, '#6e452b']]); c.beginPath(); rrect(c, 56, -5.5, 150, 11, 5); c.fill();
+      c.strokeStyle = '#111214'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, -10); c.quadraticCurveTo(-42, -8, -36, 26); c.stroke();
+      c.fillStyle = lin(c, -52, 0, -18, 0, [[0, '#2b2c2f'], [0.5, '#4b4c50'], [1, '#1b1c1e']]); c.beginPath(); rrect(c, -52, 20, 30, 40, 7); c.fill();
+      c.fillStyle = lin(c, 0, -22, 0, 22, [[0, '#55565b'], [0.3, '#8a8b90'], [0.6, '#3a3b3f'], [1, '#18191b']]); c.beginPath(); rrect(c, -14, -21, 76, 42, 16); c.fill();
+      c.fillStyle = '#c46a3a'; c.beginPath(); rrect(c, 44, -21, 8, 42, 3); c.fill();
+      c.fillStyle = 'rgba(190,205,214,.5)'; c.beginPath(); rrect(c, 8, 18, 38, 50, 12); c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.2; c.stroke();
+      c.fillStyle = 'rgba(70,72,78,.55)'; c.beginPath(); rrect(c, 18, 26, 18, 34, 8); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); rrect(c, 12, 24, 4, 34, 2); c.fill();
+      c.restore();
+      c.fillStyle = lin(c, 0, 228, 0, 250, [[0, '#4a4b50'], [1, '#141516']]); c.beginPath(); c.moveTo(150, 240); c.quadraticCurveTo(150, 228, 164, 228); c.lineTo(238, 228); c.quadraticCurveTo(254, 228, 254, 242); c.lineTo(254, 250); c.lineTo(150, 250); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(196,106,58,.9)'; c.fillRect(156, 244, 92, 3); c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); rrect(c, 166, 231, 60, 3, 1.5); c.fill();
+      c.fillStyle = '#2a2b2e'; c.beginPath(); c.arc(203, 229, 9, Math.PI, 0); c.fill();
+    },
+    purifier(c) {
+      floorShadow(c, 150, 250, 82, 13, 0.26);
+      c.save(); c.beginPath(); rrect(c, 90, 56, 120, 194, 28); c.fillStyle = lin(c, 90, 0, 210, 0, [[0, '#c4c5c8'], [0.2, '#ffffff'], [0.55, '#f2f2f3'], [0.85, '#d3d4d7'], [1, '#b3b4b8']]); c.fill(); c.clip();
+      for (let r = 0; r < 13; r++) for (let q = 0; q < 15; q++) { const x = 98 + q * 7.4 + (r % 2) * 3.7, y = 146 + r * 7.2, k = Math.abs(x - 150) / 60; c.fillStyle = `rgba(70,73,79,${0.5 - k * 0.3})`; c.beginPath(); c.ellipse(x, y, 1.9 * (1 - k * 0.45), 1.9, 0, 0, TAU); c.fill(); }
+      c.fillStyle = 'rgba(0,0,0,.07)'; c.fillRect(90, 132, 120, 1.4);
+      c.restore();
+      c.fillStyle = lin(c, 0, 58, 0, 84, [[0, '#3a3b3f'], [1, '#17181a']]); c.beginPath(); c.ellipse(150, 70, 48, 12, 0, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; for (const rr of [40, 30, 20, 10]) { c.beginPath(); c.ellipse(150, 70, rr, rr / 4, 0, 0, TAU); c.stroke(); }
+      c.strokeStyle = '#38c6b0'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(136, 112); c.lineTo(164, 112); c.stroke();
+    },
+    tumbler(c) {
+      floorShadow(c, 150, 250, 64, 11, 0.3);
+      c.strokeStyle = lin(c, 190, 0, 232, 0, [[0, '#6f8474'], [0.5, '#aabdae'], [1, '#5b6e60']]); c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(188, 108); c.lineTo(222, 112); c.quadraticCurveTo(230, 114, 228, 126); c.lineTo(222, 166); c.quadraticCurveTo(220, 176, 208, 176); c.lineTo(186, 176); c.stroke();
+      c.fillStyle = lin(c, 106, 0, 194, 0, [[0, '#6b8071'], [0.2, '#c4d5c8'], [0.5, '#9db2a2'], [0.82, '#748a7a'], [1, '#55685a']]); c.beginPath(); c.moveTo(106, 86); c.lineTo(194, 86); c.lineTo(190, 186); c.quadraticCurveTo(188, 196, 182, 200); c.lineTo(178, 244); c.quadraticCurveTo(178, 250, 172, 250); c.lineTo(128, 250); c.quadraticCurveTo(122, 250, 122, 244); c.lineTo(118, 200); c.quadraticCurveTo(112, 196, 110, 186); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); rrect(c, 118, 96, 6, 86, 3); c.fill();
+      c.fillStyle = lin(c, 102, 0, 198, 0, [[0, '#9a9b9f'], [0.25, '#f4f4f5'], [0.6, '#cfd0d3'], [1, '#85868a']]); c.beginPath(); rrect(c, 102, 70, 96, 18, 6); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(102, 85, 96, 2);
+      c.save(); c.translate(160, 72); c.rotate(0.07); c.fillStyle = lin(c, -4, 0, 4, 0, [[0, '#d9dadd'], [0.4, '#ffffff'], [1, '#c2c3c6']]); c.beginPath(); rrect(c, -4, -50, 8, 52, 3); c.fill(); c.restore();
+    },
+    coffee(c) {
+      floorShadow(c, 156, 250, 98, 14, 0.3);
+      c.fillStyle = 'rgba(176,196,208,.6)'; c.beginPath(); rrect(c, 84, 92, 44, 156, 8); c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.stroke(); c.fillStyle = 'rgba(120,160,185,.35)'; c.beginPath(); rrect(c, 86, 128, 40, 118, 6); c.fill();
+      c.fillStyle = lin(c, 112, 0, 206, 0, [[0, '#1a1a1c'], [0.22, '#47474b'], [0.5, '#2a2a2d'], [1, '#0e0e0f']]); c.beginPath(); rrect(c, 112, 84, 92, 166, 16); c.fill();
+      c.fillStyle = lin(c, 0, 80, 0, 132, [[0, '#4a4a4e'], [0.5, '#232326'], [1, '#111113']]); c.beginPath(); rrect(c, 112, 82, 128, 48, 18); c.fill();
+      c.fillStyle = lin(c, 0, 70, 0, 84, [[0, '#f0f0f2'], [1, '#8c8d91']]); c.beginPath(); rrect(c, 128, 72, 84, 11, 5.5); c.fill();
+      c.fillStyle = '#0b0b0c'; c.beginPath(); rrect(c, 208, 128, 16, 10, 3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); rrect(c, 120, 90, 110, 4, 2); c.fill();
+      c.fillStyle = lin(c, 0, 232, 0, 250, [[0, '#55565a'], [1, '#18191b']]); c.beginPath(); rrect(c, 172, 234, 78, 16, 5); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 9; i++) c.fillRect(178 + i * 8, 237, 1.2, 6);
+      c.fillStyle = lin(c, 198, 0, 232, 0, [[0, '#d9d9db'], [0.3, '#ffffff'], [1, '#c5c6c9']]); c.beginPath(); c.moveTo(198, 198); c.lineTo(234, 198); c.lineTo(230, 230); c.quadraticCurveTo(229, 234, 224, 234); c.lineTo(208, 234); c.quadraticCurveTo(203, 234, 202, 230); c.closePath(); c.fill();
+      c.fillStyle = '#5a3a26'; c.beginPath(); c.ellipse(216, 199, 17, 3.2, 0, 0, TAU); c.fill(); c.fillStyle = '#c8a27a'; c.beginPath(); c.ellipse(216, 199, 11, 2, 0, 0, TAU); c.fill();
+      c.fillStyle = '#39c08a'; c.beginPath(); c.arc(190, 106, 3, 0, TAU); c.fill();
+    },
+    box(c) {
+      floorShadow(c, 150, 250, 100, 14, 0.28);
+      c.fillStyle = lin(c, 70, 0, 230, 0, [[0, '#b98d5e'], [1, '#a0764b']]); c.beginPath(); c.moveTo(70, 132); c.lineTo(230, 132); c.lineTo(230, 250); c.lineTo(70, 250); c.closePath(); c.fill();
+      c.fillStyle = '#d2a878'; c.beginPath(); c.moveTo(70, 132); c.lineTo(104, 104); c.lineTo(264, 104); c.lineTo(230, 132); c.closePath(); c.fill();
+      c.fillStyle = '#8e6740'; c.beginPath(); c.moveTo(230, 132); c.lineTo(264, 104); c.lineTo(264, 222); c.lineTo(230, 250); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(246,236,214,.85)'; c.beginPath(); c.moveTo(140, 132); c.lineTo(174, 104); c.lineTo(194, 104); c.lineTo(160, 132); c.closePath(); c.fill(); c.fillRect(140, 132, 20, 34);
+    },
+  };
+  function photo(ctx, id, x, y, w, h, dark) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y); backdrop(ctx, w, h, dark);
+    const s = Math.min(w, h) / 300 * 1.04; ctx.translate(w / 2 - 150 * s, h * 0.53 - 160 * s); ctx.scale(s, s); (PHOTO[id] || PHOTO.box)(ctx); ctx.restore();
+  }
+  // ───── the sample capture: a product page of a shop that does not exist ─────
+  // it = { photo, store, title, rate, reviews, price, was, off, coupon, ship, clock }. o.dark: a dark screen. o.kind: 'detail' | 'order'
+  function star(c, x, y, r, fill) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.46 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = fill; c.fill(); }
+  function statusBar(ctx, F, T, clock) {
+    ctx.fillStyle = T.ink; ctx.font = `700 10.5px ${F.sans}`; ctx.textAlign = 'left'; ctx.fillText(clock || '1:07', 18, 17);
+    for (let i = 0; i < 4; i++) ctx.fillRect(232 + i * 4.2, 15 - i * 1.8, 2.8, 3 + i * 1.8);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = T.ink; for (const r of [3, 6.5]) { ctx.beginPath(); ctx.arc(258, 17, r, -Math.PI * 0.78, -Math.PI * 0.22); ctx.stroke(); } ctx.beginPath(); ctx.arc(258, 16.4, 1.1, 0, TAU); ctx.fill();
+    ctx.lineWidth = 1; ctx.globalAlpha = 0.5; ctx.beginPath(); rrect(ctx, 267, 8.5, 18, 9.5, 2.6); ctx.stroke(); ctx.globalAlpha = 1; ctx.beginPath(); rrect(ctx, 268.6, 10.1, 6, 6.3, 1.4); ctx.fillStyle = '#f0443a'; ctx.fill();
+  }
+  function drawShot(ctx, w, h, it, F, o = {}) {
+    const s = w / 300, H = h / s, dark = !!o.dark;
+    const T = dark ? { bg: '#121213', ink: '#f2f1ee', mute: '#9a9792', hair: '#2a2a2c', soft: '#1e1e20', btn: '#f2f1ee', btnText: '#121213' } : { bg: '#ffffff', ink: '#17171a', mute: '#8b8a88', hair: '#ecebe8', soft: '#f5f4f2', btn: '#17171a', btnText: '#ffffff' };
+    ctx.save(); ctx.scale(s, s); ctx.textBaseline = 'alphabetic'; ctx.fillStyle = T.bg; ctx.fillRect(0, 0, 300, H);
+    statusBar(ctx, F, T, it.clock);
+    ctx.fillStyle = T.mute; ctx.font = `500 7.5px ${F.sans}`; ctx.textAlign = 'center'; ctx.fillText('보기로 그린 화면', 150, 16.5);
+    // the bar of the shop
+    ctx.strokeStyle = T.ink; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(22, 33); ctx.lineTo(16, 39); ctx.lineTo(22, 45); ctx.stroke();
+    ctx.fillStyle = T.ink; ctx.font = `700 12px ${F.sans}`; ctx.textAlign = 'center'; ctx.fillText(o.kind === 'order' ? '주문서' : '보기상점', 150, 43);
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(253, 38, 5, 0, TAU); ctx.moveTo(257, 42); ctx.lineTo(260.5, 45.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(271, 34); ctx.lineTo(273.5, 34); ctx.lineTo(276, 43); ctx.lineTo(284, 43); ctx.lineTo(285.5, 37); ctx.lineTo(274.5, 37); ctx.stroke(); ctx.beginPath(); ctx.arc(277.5, 46, 1, 0, TAU); ctx.arc(283, 46, 1, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#f0443a'; ctx.beginPath(); ctx.arc(286, 33, 4.6, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 6.5px ${F.sans}`; ctx.fillText('1', 286, 35.4);
+    ctx.textAlign = 'left';
+    if (o.kind === 'order') {      // an order sheet: who it goes to is covered, as a real one should be before it is shown to anyone
+      ctx.fillStyle = T.soft; ctx.beginPath(); rrect(ctx, 14, 60, 272, 58, 8); ctx.fill();
+      ctx.fillStyle = T.ink; ctx.font = `700 10.5px ${F.sans}`; ctx.fillText('배송지', 26, 79); ctx.fillStyle = T.mute; ctx.font = `500 9.5px ${F.sans}`; ctx.fillText('받는 분과 주소는 가렸어요', 26, 95); ctx.fillStyle = T.hair; ctx.beginPath(); rrect(ctx, 26, 101, 150, 7, 3.5); ctx.fill();
+      photo(ctx, it.photo, 14, 132, 76, 76, dark); ctx.fillStyle = T.ink; ctx.font = `600 11px ${F.sans}`; wrap(ctx, it.title, 180).slice(0, 2).forEach((l, i) => ctx.fillText(l, 102, 148 + i * 15));
+      ctx.fillStyle = T.mute; ctx.font = `500 9.5px ${F.sans}`; ctx.fillText('수량 1 · ' + (it.opt || '기본'), 102, 184); ctx.fillStyle = T.ink; ctx.font = `800 13px ${F.sans}`; ctx.fillText(won(it.price), 102, 203);
+      ctx.fillStyle = T.hair; ctx.fillRect(14, 224, 272, 1);
+      const rows = [['상품 금액', won(it.was || it.price)], ['할인', it.was ? '-' + won(it.was - it.price) : '0원'], ['배송비', '무료']]; ctx.font = `500 10.5px ${F.sans}`;
+      rows.forEach(([a, b], i) => { ctx.fillStyle = T.mute; ctx.textAlign = 'left'; ctx.fillText(a, 14, 246 + i * 19); ctx.textAlign = 'right'; ctx.fillStyle = T.ink; ctx.fillText(b, 286, 246 + i * 19); });
+      ctx.fillStyle = T.hair; ctx.fillRect(14, 296, 272, 1); ctx.textAlign = 'left'; ctx.fillStyle = T.ink; ctx.font = `700 11.5px ${F.sans}`; ctx.fillText('결제할 금액', 14, 318); ctx.textAlign = 'right'; ctx.fillStyle = '#f0443a'; ctx.font = `800 16px ${F.sans}`; ctx.fillText(won(it.price), 286, 319);
+      ctx.fillStyle = T.btn; ctx.beginPath(); rrect(ctx, 14, H - 50, 272, 38, 8); ctx.fill(); ctx.fillStyle = T.btnText; ctx.textAlign = 'center'; ctx.font = `700 13px ${F.sans}`; ctx.fillText(won(it.price) + ' 결제하기', 150, H - 26);
+      ctx.restore(); return;
+    }
+    // the picture
+    const ph = Math.min(190, H - 232); photo(ctx, it.photo, 0, 52, 300, ph, dark);
+    ctx.fillStyle = 'rgba(20,20,22,.55)'; ctx.beginPath(); rrect(ctx, 258, 52 + ph - 24, 30, 15, 7.5); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `600 8.5px ${F.sans}`; ctx.textAlign = 'center'; ctx.fillText('1 / 8', 273, 52 + ph - 13.4);
+    if (it.tag) { ctx.fillStyle = '#17171a'; ctx.beginPath(); rrect(ctx, 12, 62, 44, 16, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 8.5px ${F.sans}`; ctx.fillText(it.tag, 34, 73.4); }
+    ctx.textAlign = 'left'; let y = 52 + ph + 19;
+    ctx.fillStyle = T.mute; ctx.font = `500 9.5px ${F.sans}`; ctx.fillText((it.store || '보기전자 공식스토어') + ' ›', 14, y); y += 17;
+    ctx.fillStyle = T.ink; ctx.font = `600 12.5px ${F.sans}`; const tl = wrap(ctx, it.title, 272).slice(0, 2); tl.forEach((l, i) => ctx.fillText(l, 14, y + i * 16.5)); y += tl.length * 16.5 + 1;
+    for (let i = 0; i < 5; i++) star(ctx, 19 + i * 10.4, y - 3.4, 4.6, i < Math.round(parseFloat(it.rate || '4.7')) ? '#f5a524' : T.hair);
+    ctx.fillStyle = T.ink; ctx.font = `700 10px ${F.sans}`; ctx.fillText(it.rate || '4.7', 69, y); ctx.fillStyle = T.mute; ctx.font = `500 10px ${F.sans}`; ctx.fillText(`(${(it.reviews || 2314).toLocaleString('ko-KR')})`, 86, y); y += 22;
+    let x = 14; if (it.was) { const off = Math.round((1 - it.price / it.was) * 100) + '%'; ctx.fillStyle = '#f0443a'; ctx.font = `800 16px ${F.sans}`; ctx.fillText(off, x, y); x += ctx.measureText(off).width + 6; }
+    ctx.fillStyle = T.ink; ctx.font = `800 17px ${F.sans}`; const pt = won(it.price); ctx.fillText(pt, x, y); x += ctx.measureText(pt).width + 7;
+    if (it.was) { ctx.fillStyle = T.mute; ctx.font = `500 10px ${F.sans}`; const wt = won(it.was); ctx.fillText(wt, x, y - 1); ctx.fillRect(x, y - 4.6, ctx.measureText(wt).width, 0.9); } y += 12;
+    ctx.strokeStyle = '#f0443a'; ctx.lineWidth = 1; ctx.beginPath(); rrect(ctx, 14.5, y - 0.5, 56, 17, 4); ctx.stroke(); ctx.fillStyle = '#f0443a'; ctx.font = `700 9px ${F.sans}`; ctx.fillText('쿠폰 받기 ↓', 20, y + 11.4);
+    ctx.fillStyle = T.ink; ctx.font = `500 9.5px ${F.sans}`; ctx.fillText((it.coupon || '최대 12,000원') + ' 더 할인', 78, y + 11.4); y += 31;
+    ctx.fillStyle = '#0b8a5e'; ctx.font = `700 10px ${F.sans}`; const sh = it.ship || '내일(금) 도착'; ctx.fillText(sh, 14, y); ctx.fillStyle = T.mute; ctx.font = `500 10px ${F.sans}`; ctx.fillText(' · 무료배송 · ' + (it.left || '오늘 자정까지 이 가격'), 14 + ctx.measureText(sh).width + 8, y);
+    // the bar at the bottom
+    const by = H - 46; ctx.fillStyle = T.bg; ctx.fillRect(0, by - 6, 300, 52); ctx.fillStyle = T.hair; ctx.fillRect(0, by - 6, 300, 1);
+    ctx.strokeStyle = T.mute; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(30, by + 26); ctx.bezierCurveTo(12, by + 14, 19, by + 4, 30, by + 12); ctx.bezierCurveTo(41, by + 4, 48, by + 14, 30, by + 26); ctx.stroke();
+    ctx.strokeStyle = T.ink; ctx.lineWidth = 1; ctx.beginPath(); rrect(ctx, 56.5, by + 0.5, 108, 35, 6); ctx.stroke(); ctx.fillStyle = T.ink; ctx.font = `700 11.5px ${F.sans}`; ctx.textAlign = 'center'; ctx.fillText('장바구니', 110.5, by + 22);
+    ctx.fillStyle = T.btn; ctx.beginPath(); rrect(ctx, 172, by, 114, 36, 6); ctx.fill(); ctx.fillStyle = T.btnText; ctx.fillText('바로 구매', 229, by + 22);
+    ctx.restore();
+  }
+  // a long capture: the whole product page as one tall picture (for trying captures of other shapes)
+  function drawShotTall(ctx, w, F, it, o = {}) {
+    const s = w / 300, T = o.dark ? { bg: '#121213', ink: '#f2f1ee', mute: '#9a9792', soft: '#1e1e20' } : { bg: '#ffffff', ink: '#17171a', mute: '#8b8a88', soft: '#f5f4f2' };
+    drawShot(ctx, w, 400 * s, it, F, o); ctx.save(); ctx.scale(s, s); ctx.fillStyle = T.bg; ctx.fillRect(0, 354, 300, 1100 - 354);
+    ctx.fillStyle = T.ink; ctx.font = `700 12px ${F.sans}`; ctx.textAlign = 'left'; ctx.fillText('상품 정보', 14, 384);
+    for (let i = 0; i < 3; i++) { photo(ctx, it.photo, 14, 400 + i * 190, 272, 176, o.dark); }
+    ctx.fillText('후기 ' + (it.reviews || 2314).toLocaleString('ko-KR'), 14, 996);
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = T.soft; ctx.beginPath(); rrect(ctx, 14, 1008 + i * 30, 272, 22, 5); ctx.fill(); }
+    ctx.restore();
+  }
+
+  const api = { INK, PAPER, RED, RED_D, RED_L, rng, rrect, glove, makePrint, drawCart, makeCracks, drawShards, drawGlassCracks, drawShare, wrapAny, won, plan, handAt, strikeFrame, cardAfter, cardWhole, stampPrint, ICON, PHOTO, photo, drawShot, drawShotTall, ACTORS, setActor, actor: () => ACT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DJART = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
