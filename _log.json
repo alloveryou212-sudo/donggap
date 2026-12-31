@@ -1,0 +1,107 @@
+[
+ {
+  "name": "r-01",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "home-appliances-small-best-air-fryer,home-appliances-small-transactional-air-fryer,home-appliances-small-best-blender,home-appliances-small-best-juicer,home-appliances-small-best-rice-cooker,home-appliances-small-best-general,home-appliances-small-best-food-disposer,home-appliances-small-best-food-disposer-2,home-grills-best-electric-grill,home-grills-best-smoke-free-grill,home-garden-best-indoor-gardening,home-coffee-machines-best-fully-automatic,budget-coffee-machines-ko,coffee-machines-overall-ko,espresso-machines-home-baristas-ko,home-coffee-machines-best-drip-filter,home-coffee-machines-transactional-capsule,home-coffee-machines-best-semi-automatic,home-coffee-machines-best-office-use,home-vacuums-best-cordless-stick,home-vacuums-best-robot-vacuum,budget-friendly-vacuum-cleaners-ko,home-vacuums-best-wet-dry-mop,home-vacuums-best-general,home-vacuums-best-bed-cleaning"
+  },
+  "ok": true,
+  "bytes": 2053782,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 329,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-02",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "home-vacuums-best-cordless-stick-2,home-vacuums-transactional-cordless-stick,home-air-best-humidity,air-purifiers-offer-value-money-ko,home-air-best-fan,home-air-best-pet,home-air-best-portable,home-air-transactional-maintenance,home-air-best-large-space,home-appliances-major-transactional-air-conditioner,home-air-best-heating,home-water-purifiers-best-general-2,home-water-purifiers-best-general,home-water-purifiers-best-general-3,home-water-purifiers-best-general-4,home-water-purifiers-transactional-general,home-water-purifiers-best-general-5,home-bidets-best-general,home-bidets-best-general-2,home-bidets-best-general-3,home-bidets-transactional-general,home-appliances-major-best-washing-machine,home-appliances-major-best-kimchi-refrigerator,home-appliances-major-best-dishwasher,home-appliances-major-best-clothing-care"
+  },
+  "ok": true,
+  "bytes": 1954604,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 304,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-03",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "home-appliances-major-best-refrigerator,home-appliances-major-best-induction,home-furniture-best-office-chair,home-mattresses-best-motion-bed,height-adjustable-desks,single-recliner-chairs,home-tableware-best-tumbler,home-decor-best-lighting-candle,home-lighting-best-mood-light,budget-projectors-ko,electronics-projectors-best-general,portable-mini-projectors-camping-travel-ko,home-theater-projectors-ko,projectors-with-built-in-streaming-apps,drones-overall-ko,electronics-drones-best-general,e-readers-overall-ko,budget-e-readers-ko,e-readers-pdfs-note-taking-ko,electronics-ereaders-best-general,color-ebook-readers,electronics-gaming-best-general,electronics-peripherals-best-general-2,electronics-wearables-best-general,electronics-wearables-best-general-3"
+  },
+  "ok": true,
+  "bytes": 1832998,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 279,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-04",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "electronics-wearables-best-general-4,electronics-wearables-best-general-2,all-one-printers-home-offices-ko,printers-overall-ko,printers-have-lowest-ink-running-costs-ko,electronics-printers-best-general-2,mirrorless-cameras-professionals-ko,beginner-cameras-learning-photography-ko,electronics-cameras-best-general,electronics-cameras-best-general-2,y2k-vintage-digital-cameras,action-cameras-vlogging-sports-ko,360-degree-cameras,smartphone-gimbals,electronics-gaming-best-general-4,electronics-gaming-best-general-2,electronics-smarthome-best-general-2,electronics-smarthome-best-general,electronics-smarthome-best-general-4,electronics-speakers-best-general-2,electronics-storage-best-general,electronics-phones-best-general-6,electronics-phones-best-general,noise-cancelling-headphones-available-ko,electronics-audio-best-general"
+  },
+  "ok": true,
+  "bytes": 1506599,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 254,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-05",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "electronics-tvs-best-general-4,soundbars-home-theater-setups-ko,health-massage-best-neck-shoulder,massage-guns-offer-value-money-ko,health-massage-best-massage-chair,health-massage-transactional-massage-chair,massage-devices-post-workout-recovery-ko,health-massage-best-leg-massager,health-vision-best-eye-massager,health-monitors-best-body-composition,sports-fitness-best-general-2,sports-fitness-best-general-3,sports-fitness-best-general,home-gym-equipment-brands,home-fitness-equipment-brands-offer-value-ko,sports-fitness-best-general-4,sports-camping-best-general,camping-gear-backpacking-trips-ko,sports-camping-best-general-2,budget-friendly-camping-gear-brands-ko,sports-camping-best-general-3,home-grills-best-griddle,home-grills-best-charcoal-grill-2,home-grills-best-gas-grill,sports-cycling-best-general-2"
+  },
+  "ok": true,
+  "bytes": 2158793,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 229,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-06",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "value-money-bikes-ko,bikes-commuting-ko,sports-cycling-best-general,sports-golf-best-general-2,sports-golf-best-general-3,golf-equipment-beginner-golfers-ko,sports-golf-best-general,golf-clubs-offer-value-price-ko,fishing-gear-offers-value-money-ko,sports-fishing-best-general-5,ski-snowboard-gear-offers-value-ko,sports-water-best-general-2,sports-water-best-general-5,sports-racquet-best-general,sports-racquet-best-general-3,beauty-devices-best-hair-dryer,beauty-devices-best-general,beauty-devices-best-hair-iron,beauty-devices-best-led-mask,beauty-devices-best-lifting-device,beauty-devices-home-skin-care-ko,beauty-devices-best-galvanic,hair-styling-tools-offer-value-money-ko,compact-travel-hair-dryers,curling-irons-big-waves"
+  },
+  "ok": true,
+  "bytes": 2183297,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 204,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ },
+ {
+  "name": "r-07",
+  "path": "/questions/results",
+  "params": {
+   "language": "ko",
+   "slugs": "easy-automatic-hair-curlers,flat-irons-very-curly-hair,mini-flat-irons-bangs-short-hair,round-head-rotating-electric-toothbrushes,kids-electric-toothbrushes,epilators-pull-hair-from-root,music-best-general-4,music-best-general-3,music-best-general-5,music-best-general-6,pets-tech-best-automatic-feeder-2,pets-tech-best-automatic-litter-box,pet-gadgets-monitoring-pets-home-alone-ko,pets-tech-best-automatic-feeder,pet-tech-devices-offer-value-money-ko,pet-tech-gadgets-ko,pets-tech-best-smart-water-fountain,pets-toys-best-interactive-electric,pets-tech-best-pet-camera,pets-toys-transactional-interactive-electric,pets-grooming-best-dryer,pets-beds-best-pet-house-2,pets-walking-best-general-5,doll-action-figure-brands-popular-ko,baby-dolls-transactional-character-figure"
+  },
+  "ok": true,
+  "bytes": 1855657,
+  "perMinute": 30,
+  "dayLimit": "1000",
+  "dayLeft": 179,
+  "monthLimit": "10000",
+  "monthLeft": 9281
+ }
+]
