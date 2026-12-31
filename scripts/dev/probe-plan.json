@@ -2,155 +2,115 @@
  "floor": 150,
  "calls": [
   {
-   "name": "q-dining-jp-osaka-namba",
-   "path": "/categories/places-dining/questions",
+   "name": "q-home",
+   "path": "/categories/products-home/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-osaka-namba"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-dining-jp-osaka-namba",
-   "path": "/questions/results",
-   "from": "q-dining-jp-osaka-namba",
-   "take": 4,
+   "name": "q-electronics",
+   "path": "/categories/products-electronics/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-osaka-namba"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-cafes-jp-osaka-namba",
-   "path": "/categories/places-cafes/questions",
+   "name": "q-health",
+   "path": "/categories/products-health/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-osaka-namba"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-cafes-jp-osaka-namba",
-   "path": "/questions/results",
-   "from": "q-cafes-jp-osaka-namba",
-   "take": 4,
+   "name": "q-sports",
+   "path": "/categories/products-sports/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-osaka-namba"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-dining-jp-fukuoka-hakata",
-   "path": "/categories/places-dining/questions",
+   "name": "q-pets",
+   "path": "/categories/products-pets/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-fukuoka-hakata"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-dining-jp-fukuoka-hakata",
-   "path": "/questions/results",
-   "from": "q-dining-jp-fukuoka-hakata",
-   "take": 4,
+   "name": "q-baby",
+   "path": "/categories/products-baby/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-fukuoka-hakata"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-cafes-jp-fukuoka-hakata",
-   "path": "/categories/places-cafes/questions",
+   "name": "q-vehicles",
+   "path": "/categories/products-vehicles/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-fukuoka-hakata"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-cafes-jp-fukuoka-hakata",
-   "path": "/questions/results",
-   "from": "q-cafes-jp-fukuoka-hakata",
-   "take": 4,
+   "name": "q-music",
+   "path": "/categories/products-music/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-fukuoka-hakata"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-dining-jp-tokyo-shinjuku",
-   "path": "/categories/places-dining/questions",
+   "name": "q-beauty-devices",
+   "path": "/categories/products-beauty-devices/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-tokyo-shinjuku"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-dining-jp-tokyo-shinjuku",
-   "path": "/questions/results",
-   "from": "q-dining-jp-tokyo-shinjuku",
-   "take": 4,
+   "name": "q-beauty-hair-tools",
+   "path": "/categories/products-beauty-hair-tools/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-tokyo-shinjuku"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-cafes-jp-tokyo-shinjuku",
-   "path": "/categories/places-cafes/questions",
+   "name": "q-beauty-toothbrushes",
+   "path": "/categories/products-beauty-toothbrushes/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-tokyo-shinjuku"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-cafes-jp-tokyo-shinjuku",
-   "path": "/questions/results",
-   "from": "q-cafes-jp-tokyo-shinjuku",
-   "take": 4,
+   "name": "q-beauty-epilators",
+   "path": "/categories/products-beauty-epilators/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-tokyo-shinjuku"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "q-dining-jp-kyoto-shijo-kawaramachi",
-   "path": "/categories/places-dining/questions",
+   "name": "q-fashion-bags",
+   "path": "/categories/products-fashion-bags/questions",
    "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-kyoto-shijo-kawaramachi"
+    "language": "ko",
+    "limit": "200"
    }
   },
   {
-   "name": "r-dining-jp-kyoto-shijo-kawaramachi",
-   "path": "/questions/results",
-   "from": "q-dining-jp-kyoto-shijo-kawaramachi",
-   "take": 4,
+   "name": "q-fashion-watches",
+   "path": "/categories/products-fashion-watches/questions",
    "params": {
-    "language": "ja",
-    "region_id": "jp-kyoto-shijo-kawaramachi"
-   }
-  },
-  {
-   "name": "q-cafes-jp-kyoto-shijo-kawaramachi",
-   "path": "/categories/places-cafes/questions",
-   "params": {
-    "language": "ja",
-    "limit": "200",
-    "region_id": "jp-kyoto-shijo-kawaramachi"
-   }
-  },
-  {
-   "name": "r-cafes-jp-kyoto-shijo-kawaramachi",
-   "path": "/questions/results",
-   "from": "q-cafes-jp-kyoto-shijo-kawaramachi",
-   "take": 4,
-   "params": {
-    "language": "ja",
-    "region_id": "jp-kyoto-shijo-kawaramachi"
+    "language": "ko",
+    "limit": "200"
    }
   }
  ]
