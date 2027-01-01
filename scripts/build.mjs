@@ -798,20 +798,6 @@ function linkPicture(svg, want, bg, draw, lead, until) {
   keptArrows++; return paint(windowOn(svg, want, lead, until, true));
 }
 function images() {
-  // the first page's link picture: one line about two people, large and straight (it is read at a few hundred pixels wide in a list), beside the night tree
-  // with the example family on it, the years between them softly in their colours
-  write('og.png', png(1200, 630, 1, (ctx) => {
-    const V = WE_WIDE, k = 700 / V.H, ex = WE_EX.map(([who, y]) => ({ who, y })), ys = ex.map((p) => p.y);
-    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, 1200, 630);
-    ctx.save(); ctx.translate(930 - V.cx * k, 315 - V.cy * k); ctx.scale(k, k);
-    drawWe(ctx, { ...V, Y0: WE_DATA.Y0, Y1: WE_DATA.Y1, by: WE_DATA.by, people: ex.map(({ who, y }) => ({ who, y, w: 1, names: (WE_DATA.top[y] || []).slice(0, 2).map((t) => t[0]) })), colour: 0, armOn: 1, armYear: ys[ys.length - 1], sheen: 3, spans: [[Math.min(...ys), Math.max(...ys)]] });
-    ctx.restore();
-    ctx.fillStyle = BONE; ctx.textBaseline = 'alphabetic';
-    ctx.font = '34px "Pretendard 900"'; ctx.fillText('동갑내기', 64, 88); const bw = ctx.measureText('동갑내기').width; ctx.font = '36px "Noto Serif KR 900"'; ctx.fillText('同甲', 64 + bw + 12, 89);
-    ctx.font = '84px "Pretendard 900"'; OG_LINES.forEach((t, i) => ctx.fillText(t, 60, 204 + i * 96));
-    ctx.font = '27px "Pretendard 600"'; ctx.globalAlpha = 0.92; ctx.fillText('식구가 링크로 이어 심는 나이테', 64, 548);
-    ctx.font = '21px "Pretendard 600"'; ctx.globalAlpha = 0.7; ctx.fillText(`출처: GenRank.com · ${WEEK}`, 64, 590); ctx.globalAlpha = 1;
-  }));
   // found/: the count that only this tree shows, with the names behind it
   write('found/og.png', png(1200, 630, 1, (ctx) => {
     const g0 = gz(Y1), F = FOUND, big = teenOn ? F.teens.length : Y1 - F.halfY, of = F.teens.filter((x) => x.cat === F.teenCat);
@@ -832,10 +818,6 @@ function images() {
     write(`y/${y}/og.png`, linkPicture(a.toString(), 440, gz(y).pal.bg, (ctx) => Yr.drawHero(ctx, y, {}), 14, /추천하는 이름|이름이 없어요/));      // from under the neighbour's label to under the line that says how many names AI still recommends
     write(`y/${y}/card.png`, png(CW * 3, CH * 3, 3, (ctx) => Card.drawCard(ctx, y, { site: SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') + `/y/${y}` : null })));
   }
-  // 묻는 카드와 답하는 카드: the picture a tree's link arrives with. One per ring (the sender's year) and one per gap between two rings.
-  { const by = WE_DATA.by, brand = { brand: WE_BRAND[0], hj: WE_BRAND[1] };
-    for (let y = model.Y0; y <= Y1; y++) write(`to/${y}/og.png`, png(CARD_W, CARD_H, 1, (ctx) => drawAsk(ctx, { ...brand, y, Y0: model.Y0, Y1, by, names: (WE_DATA.top[y] || []).slice(0, 2).map((t) => t[0]), who: WE_SAY.me, seat: WE_SAY.cardSeat, lines: [WE_SAY.cardAskL1, WE_SAY.cardAskL2], src: WE_DATA.week })));
-    for (let g = 0; g <= Y1 - model.Y0; g++) write(`tie/og/${g}.png`, png(CARD_W, CARD_H, 1, (ctx) => drawTie(ctx, { ...brand, gap: g, big: gapWords(g, WE_SAY.same), lines: [g ? WE_SAY.cardTieL1 : WE_SAY.cardTieL0, g > 1 ? WE_SAY.cardTieL2.replace('{n}', g - 1) : ''] }))); }
   // the mark for a phone's home screen: the five rings on bone
   write('apple-touch-icon.png', png(180, 180, 1, (ctx) => { ctx.fillStyle = BONE; ctx.fillRect(0, 0, 180, 180); for (const [r, c] of [[72, PAL[1].bg], [58, PAL[0].bg], [45, PAL[2].bg], [31, PAL[3].bg], [16, PAL[4].bg]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(90, 90, r, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = PAL[4].bg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(90, 90, 31, 0, Math.PI * 2); ctx.stroke(); }));
   if (cutLines) console.log(`link pictures with an edge through a line of words: ${cutLines}`);

@@ -22,7 +22,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: check
+  group: check-${{ github.ref_name }}-${{ inputs.what }}
   cancel-in-progress: true
 jobs:
   browsers:
