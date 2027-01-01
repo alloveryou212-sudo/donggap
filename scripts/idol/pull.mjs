@@ -92,14 +92,14 @@ const box = new Map(), linked = new Set(), titles = [...pageOf.keys()];
 for (let i = 0; i < titles.length; i += 40) {
   const part = titles.slice(i, i + 40), r = await wiki({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: part.join('|') }, 'boxes of the groups'); if (!r) continue;
   const to = through(r), pages = new Map((r.pages || []).map((p) => [p.title, p]));
-  for (const t of part) { const p = pages.get(to(t)), text = p && p.revisions && p.revisions[0].slots.main.content; if (!text) continue; const now = boxField(text, /\|\s*(?:현재\s*)?(?:구성원|멤버)\s*=/), was = boxField(text, /\|\s*(?:이전|예전|전|과거|옛)\s*(?:구성원|멤버)\s*=/); if (!now || !linksIn(now).length) continue; const e = { now: linksIn(now), was: linksIn(was), total: itemsIn(now).length }; box.set(pageOf.get(t), e); for (const x of [...e.now, ...e.was]) linked.add(x); }
+  for (const t of part) { const p = pages.get(to(t)), text = p && p.revisions && p.revisions[0].slots.main.content; if (!text) continue; const now = boxField(text, /\|\s*(?:현재\s*)?(?:구성원|멤버)\s*=/), was = boxField(text, /\|\s*(?:이전|예전|전|과거|옛)\s*(?:구성원|멤버)\s*=/); if (!now || !linksIn(now).length) continue; const e = { now: linksIn(now), was: linksIn(was), total: itemsIn(now).length, plain: itemsIn(now.replace(/\[\[[^\]]*\]\]/g, '')) }; box.set(pageOf.get(t), e); for (const x of [...e.now, ...e.was]) linked.add(x); }
 }
 const itemOf = new Map(), lt = [...linked];
 for (let i = 0; i < lt.length; i += 50) { const part = lt.slice(i, i + 50), r = await wiki({ prop: 'pageprops', ppprop: 'wikibase_item', titles: part.join('|') }, 'items of the members'); if (!r) continue; const to = through(r), pages = new Map((r.pages || []).map((p) => [p.title, p])); for (const t of part) { const p = pages.get(to(t)); if (p && p.pageprops && p.pageprops.wikibase_item) itemOf.set(t, p.pageprops.wikibase_item); } }
 const changed = [], totals = new Map();
 for (const [g, e] of box) {
   const now = new Set(e.now.map((x) => itemOf.get(x)).filter(Boolean)), was = new Set(e.was.map((x) => itemOf.get(x)).filter((x) => x && !now.has(x))); if (now.size < 1) continue; totals.set(g, Math.max(e.total, now.size));
-  for (const [p, a] of memberOf) { const x = a.find((y) => y.q === g); if (!x) continue; const f = now.has(p) ? 0 : 1; if (x.f !== f) { changed.push([gName.get(g)?.ko || g, p, f ? 'not in the list of members now' : 'in the list of members now']); x.f = f; } now.delete(p); }
+  for (const [p, a] of memberOf) { const x = a.find((y) => y.q === g); if (!x) continue; const f = now.has(p) ? 0 : x.f ? 1 : e.plain.length && !was.has(p) ? 2 : 1; if (x.f !== f) { if (f !== 2) changed.push([gName.get(g)?.ko || g, p, f ? 'not in the list of members now' : 'in the list of members now']); x.f = f; } now.delete(p); }
   for (const p of now) { addMem(p, g, 0); changed.push([gName.get(g)?.ko || g, p, 'added from the list']); } for (const p of was) if (!(memberOf.get(p) || []).some((y) => y.q === g)) addMem(p, g, 1);
 }
 report.groupBoxes = { groups: groupIds.length, withAPage: pageOf.size, withAList: box.size, changed: changed.length, examples: changed.slice(0, 60) };
@@ -145,6 +145,7 @@ const convicted = new Set(); for (const b of await askMany(everyone, (part) => `
 const strip = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '').trim(), titleOf = new Map();
 for (const b of await askMany([...everyone, ...groupIds], (part) => `SELECT ?p ?t WHERE { VALUES ?p { ${vals(part)} } ?a schema:about ?p ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:name ?t . }`, 'titles of the Korean pages', 200)) titleOf.set(q(b, 'p'), strip(v(b, 't')));
 for (const [g, e] of gName) if (titleOf.get(g)) e.ko = titleOf.get(g);
+for (const [p, a] of memberOf) for (const x of a) if (x.f === 2) { const names = [titleOf.get(p), nameOf.get(p)?.ko, nameOf.get(p)?.en].filter(Boolean).map((t) => t.replace(/\s/g, '').toLowerCase()); x.f = box.get(x.q).plain.some((i) => { const k = i.replace(/\(.*$/, '').replace(/\s/g, '').toLowerCase(); return k.length > 1 && names.some((n) => n === k || n.endsWith(k)); }) ? 0 : 1; if (x.f) changed.push([gName.get(x.q)?.ko || x.q, p, 'not in the list of members now']); }
 const onTree = new Map(S.names.filter((n) => n.qid).map((n) => [n.qid, n]));
 const stars = [], left = { notAPerson: 0, noDate: 0, notToTheDay: 0, datesDisagree: 0, noName: 0, convicted: 0, notAnswered: 0 }, leftWeek = [];
 for (const id of everyone) {
