@@ -14,7 +14,11 @@ async function api(host, params) {
 }
 const LIMIT = (+process.env.MINUTES || 50) * 60, late = () => performance.now() / 1000 > LIMIT;      // what was read by then is written down; the rest is counted as not looked at
 const page = new Map();      // item -> { ko, en } titles
-for (let i = 0; i < P.length; i += 50) { if (i % 2500 === 0) console.log(i, Math.round(performance.now() / 1000), 's'); const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: P.slice(i, i + 50).map((s) => s.q).join('|'), props: 'sitelinks', sitefilter: 'kowiki|enwiki' }); if (j) for (const [q, e] of Object.entries(j.entities)) page.set(q, { ko: e.sitelinks?.kowiki?.title, en: e.sitelinks?.enwiki?.title }); }
+// the titles of both pages, a thousand people to a question
+for (let i = 0; i < P.length; i += 1000) {
+  const sparql = `SELECT ?x ?site ?t WHERE { VALUES ?x { ${P.slice(i, i + 1000).map((s) => 'wd:' + s.q).join(' ')} } VALUES ?site { <https://ko.wikipedia.org/> <https://en.wikipedia.org/> } ?a schema:about ?x ; schema:isPartOf ?site ; schema:name ?t . }`;
+  for (let k = 0; k < 4; k++) { calls++; try { const res = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ query: sparql }), signal: AbortSignal.timeout(90000) }); if (!res.ok) { console.log('titles', i, res.status, res.headers.get('retry-after')); await sleep(1000 * Math.max(+res.headers.get('retry-after') || 0, 10)); continue; } for (const b of (await res.json()).results.bindings) { const q = b.x.value.split('/').pop(), l = b.site.value.slice(8, 10); page.set(q, { ...page.get(q), [l]: b.t.value }); } await sleep(1500); break; } catch (e) { console.log('titles', i, e.message); await sleep(8000); if (k === 3) trouble.push('titles ' + i); } }
+}
 console.log(`${page.size} people looked up, ${calls} calls, ${trouble.length} in trouble, ${Math.round(performance.now() / 1000)} s`);
 const p2 = (x) => String(x).padStart(2, '0'), iso = (y, m, d) => (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 && +y > 1850 ? `${y}-${p2(m)}-${p2(d)}` : null), MON = 'january february march april may june july august september october november december'.split(' ');
 const clean = (t) => t.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/&nbsp;/g, ' ');
@@ -23,7 +27,7 @@ const koDate = (s) => { const t = s.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '
 const tpl = (s, re) => { const m = re.exec(s); if (!m) return null; const a = m[1].split('|').map((x) => x.trim()).filter((x) => /^\d+$/.test(x)); return a.length >= 3 ? iso(a[0], a[1], a[2]) : null; };
 function readKo(raw) {
   const t = clean(raw), box = field(t, /\|\s*(?:출생일|생년월일|출생|태어난 날|birth_date)\s*=/), dead = field(t, /\|\s*(?:사망일|사망|death_date)\s*=/), body = t.replace(/\{\{[^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*\}\}/g, ''), at = body.search(/'''/), lead = body.slice(Math.max(0, at), at + 420);
-  return { box: tpl(box, /\{\{\s*(?:출생일과 나이|출생일|생일|birth date and age|birth date|bda)\s*\|([^{}]*)\}\}/i) || koDate(box), lead: koDate(lead), year: +(/\[\[분류:(\d{4})년 출생/.exec(t) || [])[1] || null, died: /\d/.test(dead) || /\[\[분류:\d{4}년 사망/.test(t) ? 1 : 0, living: /\[\[분류:살아있는 사람/.test(t) ? 1 : 0, lunar: /음력/.test(box + lead) ? 1 : 0, ...(/음력/.test(box + lead) ? { say: (box + ' / ' + lead).replace(/\s+/g, ' ').slice(0, 260) } : {}) };
+  return { box: tpl(box, /\{\{\s*(?:출생일과 나이|출생일|생일|birth date and age|birth date|bda)\s*\|([^{}]*)\}\}/i) || koDate(box), lead: koDate(lead), year: +(/\[\[분류:(\d{4})년 출생/.exec(t) || [])[1] || null, died: /\d/.test(dead) || /^'''[^()]{0,60}\([^()]{0,160}\d일\s*~\s*\d{4}년/.test(lead) || /\[\[분류:\d{4}년 사망/.test(t) ? 1 : 0, living: /\[\[분류:살아있는 사람/.test(t) ? 1 : 0, lunar: /음력/.test(box + lead) ? 1 : 0, ...(/음력/.test(box + lead) ? { say: (box + ' / ' + lead).replace(/\s+/g, ' ').slice(0, 260) } : {}) };
 }
 function readEn(raw) {
   const t = clean(raw), body = t.replace(/\{\{[^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*\}\}/g, ''), at = body.search(/'''/), lead = body.slice(Math.max(0, at), at + 420), m = /born[^()]{0,90}?(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/i.exec(lead), w = /born[^()]{0,90}?(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i.exec(lead);
@@ -32,9 +36,9 @@ function readEn(raw) {
 const got = new Map();
 await Promise.all([['ko', readKo], ['en', readEn]].map(async ([lang, read]) => {
   const list = P.filter((s) => page.get(s.q)?.[lang]).map((s) => [s.q, page.get(s.q)[lang]]);
-  for (let i = 0; i < list.length && !late(); i += 40) { if (i % 400 === 0) console.log(lang, i, 'of', list.length, Math.round(performance.now() / 1000), 's', calls, 'calls', trouble.slice(-1)[0] || '');
-    const part = list.slice(i, i + 40), texts = new Map(), to = new Map(); let more = {};
-    do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions|categories', rvprop: 'content', rvslots: 'main', rvsection: '0', cllimit: 'max', clshow: '!hidden', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) { if (p.revisions) texts.set(p.title, (texts.get(p.title) || '') + p.revisions[0].slots.main.content); if (p.categories) texts.set(p.title, (texts.get(p.title) || '') + '\n' + p.categories.map((c) => `[[${c.title}]]`).join('\n')); } more = j.continue || null; } while (more);
+  for (let i = 0; i < list.length && !late(); i += 50) { if (i % 500 === 0) console.log(lang, i, 'of', list.length, Math.round(performance.now() / 1000), 's', calls, 'calls', trouble.slice(-1)[0] || '');
+    const part = list.slice(i, i + 50), texts = new Map(), to = new Map(); let more = {};
+    do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) { if (p.revisions) texts.set(p.title, (texts.get(p.title) || '') + p.revisions[0].slots.main.content); if (p.categories) texts.set(p.title, (texts.get(p.title) || '') + '\n' + p.categories.map((c) => `[[${c.title}]]`).join('\n')); } more = j.continue || null; } while (more);
     for (const [q, title] of part) { let n = title, k = 0; while (to.has(n) && k++ < 5) n = to.get(n); const x = texts.get(n); if (x) { const e = got.get(q) || {}; e[lang] = read(x); got.set(q, e); } }
   }
 }));
