@@ -41,6 +41,10 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .gate span { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 4px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
 .gate i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-style: normal; font-size: 14px; padding-left: 3px; }
 .gate:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+/* the second field is the first one turned over: paper, with the name in the colour */
+.list h1 { margin: 18px 0 8px; font-weight: 900; font-size: 46px; line-height: 1.1; letter-spacing: -0.045em; } .list h2 { margin: 30px 0 6px; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; }
+.list p { margin: 0 0 8px; line-height: 2; } .list span { white-space: nowrap; margin-right: 10px; } .list a { font-weight: 700; } .list .small { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 24px; }
+#app[data-view="tree"] > #door { display: none !important; }
 @media (hover: hover) { .gate:hover b { transform: scale(1.02); } }
 .door .hint { margin: 0; padding: 12px 22px 0; font-weight: 700; font-size: 15px; }
 .door .unoff { margin: 0; padding: 3px 22px 8px; font-size: 13px; line-height: 1.5; color: var(--dim); }

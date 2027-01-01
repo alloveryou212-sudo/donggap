@@ -208,7 +208,7 @@ const sayAttr = (say) => { for (const v of Object.values(say)) use('ps', v); ret
 const yearIndex = (root, cur) => `<nav class="yx" aria-label="해 고르기">${'<i></i>'.repeat(model.Y0 % 10)}${Array.from({ length: Y1 - model.Y0 + 1 }, (_, i) => { const y = model.Y0 + i, z = L.cnt(y) ? '' : ' class="z"'; return y === cur ? `<span aria-current="page"${z}>${y}</span>` : `<a href="${root}y/${y}/"${z}>${y}</a>`; }).join('')}</nav><p><a href="${root}pith/">고갱이: ${model.Y0 - 1}년과 그 전에 태어난 이름</a></p>`;
 const KINDS_N = `${numCount(model.kinds.length)} 갈래`;      // 열 갈래
 const kindsNav = (root, cur) => `<nav aria-label="${KINDS_N}"><ul class="kc">${model.kinds.map((k) => (k === cur ? `<li><span aria-current="page">${esc(k.k)}</span></li>` : `<li><a href="${root}k/${k.key}/">${esc(k.k)}</a></li>`)).join('')}</ul></nav>`;
-const SITE_NAV = [['home', '첫 화면', ''], ['read', '나이테 읽기', '#read'], ['kinds', '갈래', '#kinds'], ['pith', `고갱이(${model.Y0}년 전)`, 'pith/'], ['find', '이름 찾기', 'find/'], ['found', '발견', 'found/'], ['about', '만든 방법', 'about/']];
+const SITE_NAV = [['home', '첫 화면', ''], ['read', '모든 이름의 나무', 'tree/'], ['kinds', '갈래', 'tree/#kinds'], ['pith', `고갱이(${model.Y0}년 전)`, 'pith/'], ['find', '이름 찾기', 'find/'], ['found', '발견', 'found/'], ['about', '만든 방법', 'about/']];
 // o.rings: [[words, year or null, address]] for the rings next to this page · o.cur: which entry of the site's own list this page is · o.index: carry the year index (o.year marks the ring the page is)
 function footer(root, o = {}) {
   const rings = (o.rings || []).map(([words, y, href]) => `<a class="cap" href="${href}">${words}${y != null ? ` <span class="n">${y}</span>` : ''}</a>`).join('');
@@ -501,7 +501,7 @@ ${(() => { const Q = quizOf(TODAY_ISO, quiz, Y1); return Q ? `<div class="we-qui
 // ---------- pages
 const DESC_TAIL = `출처: GenRank.com, ${WEEK}.`;
 function homePage() {
-  const root = './', U = { ...urls(root), kinds: '#kinds' }, g = gz(Y1);
+  const root = '../', U = { ...urls(root), kinds: '#kinds' }, g = gz(Y1);      // the tree of every name AI recommends this week: /tree/ (the first page is star/, put in place by scripts/star/site.mjs)
   const marked = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');      // digits in the digits' face, as the pages set them
   const a = new SvgCtx(mc); Home.drawHome(a, U);
   const b = new SvgCtx(mc), r = Reading.drawReading(b, U);
@@ -542,13 +542,12 @@ ${FD.grown.length ? `<li><b>정치인, 과학자, 예술가, 기업인 <span cla
 <ol class="rows" id="tdr">${born.slice(0, DAY_ROWS).map((x) => dayRow(root, x)).join('')}</ol>
 <p class="small" id="tdm" style="margin-top:1em">${born.length ? (born.length > DAY_ROWS ? `이날 태어난 이름은 모두 <span class="n">${N(born.length)}</span>개예요. AI 추천 순위가 앞선 다섯 이름을 적었어요.` : `이날 태어난 이름은 <span class="n">${N(born.length)}</span>개예요.`) : `<span class="n">${TM}</span>월 <span class="n">${TD}</span>일에 태어난 이름은 아직 나무에 없어요. 전날이나 다음 날을 눌러 보세요.`}</p>
 <p class="keep" id="tdb"><button type="button" class="cap" data-step="-1" hidden>전날</button><button type="button" class="cap" data-step="1" hidden>다음 날</button><button type="button" class="cap" data-step="0" hidden>오늘로</button></p>`, { id: 'today', style: 'padding-top:.4em' }).replace('<div class="doc" id="today">', `<div class="doc" id="today" data-day="${TODAY}" data-year="${THIS_YEAR}" data-src="js/days.js" data-rows="${DAY_ROWS}" data-say="${sayAttr(sayDay)}">`);
-  const we = weBlock(root, chg);
-  // the two blocks that are not the family tree stand folded at the end of the page: a card with one name of the same age, and the names born today
+    // the two blocks that are not the family tree stand folded at the end of the page: a card with one name of the same age, and the names born today
   const foldSay = ['동갑 이름 하나 골라 카드 보내기', '오늘 태어난 이름 보기']; use('pk', foldSay.join(''));
   const more = `<div class="more" id="more"><details class="fold sec" id="nowf"><summary>${foldSay[0]}</summary>${now}</details>\n<details class="fold sec" id="todayf"><summary>${foldSay[1]}</summary>${today}</details></div>`;
-  const body = `<main>\n${h1('식구가 링크로 이어 심는 나이테 한 그루. AI가 이번 주에 추천한 영화, 책, 사람, 앱 가운데 누가 우리와 동갑인지 보여요')}${we}${found}\n${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${when}\n${back}\n${more}\n</main>\n${footer(root, { cur: 'home', index: true })}`;
+  const body = `<main>\n${h1('AI가 이번 주에 추천한 이름이 모두 선 나무. 영화, 책, 사람, 앱이 태어난 해의 나이테에 서 있어요')}${slice(a.toString(), H, '동갑내기: 올해의 나이테와 나무 전체', 'home', g.pal.bg)}${slice(b.toString(), r.h, '나이테 읽기: 갈래마다 중간 나이테', 'read', g.pal.bg)}${kinds}\n${found}\n${back}\n</main>\n${footer(root, { cur: 'read', index: true })}`;
   const ld = ldOf({ ...SITE_LD, description: desc }, { '@type': 'Dataset', name: `동갑내기: AI가 추천한 이름의 태어난 해 (${WEEK})`, description: `GenRank.com이 ${WEEK}에 집계한 AI 추천 이름 ${N(model.total + UNDATED)}개 가운데 태어난 해(개봉, 출간, 출생, 설립, 출시)를 공개 자료에서 찾은 ${N(model.total)}개를 해마다 묶은 자료예요.`, ...(SITE ? { url: SITE } : {}), inLanguage: 'ko', dateModified: model.week.start, isBasedOn: SRC, keywords: ['AI 추천', 'GenRank', '동갑', '나이테', '간지'] });
-  write('index.html', page({ root, pathname: '', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx', 'acts', 'we'], ld, theme: NIGHT, head: `<script src="${root}js/we.js" defer></script>\n` }));
+  write('tree/index.html', page({ root, pathname: 'tree/', title, desc, bg: g.pal.bg, fg: g.pal.fg, body, og: 'og.png', css: ['home', 'rows', 'kinds', 'yx', 'acts'], ld }));
 }
 function yearPage(year) {
   const g = gz(year), k = L.cnt(year), names = model.namesOf[year] || [], root = '../../';
@@ -693,8 +692,8 @@ function aboutPage() {
       const pic = (at, alt) => { const x = P(at); return x && x.og && !has('no-images') ? `<figure><img src="${root}${x.og}" width="1200" height="630" loading="lazy" decoding="async" alt="${esc(alt)}"><figcaption>${esc(alt)}</figcaption></figure>` : ''; };
       return {
         pages: N(PAGES.filter((x) => !x.noindex).length + 1), titles: N(new Set([...PAGES.filter((x) => !x.noindex).map((x) => x.title), title]).size), pics: N(new Set([...PAGES.filter((x) => x.og).map((x) => x.og), 'og.png']).size),      // this page is written after the count: its own title and picture are counted in
-        pgList: [row('', '첫 화면 /', 0), row(`y/${exY}/`, `해마다 /y/${exY}/`, Y1 - model.Y0 + 1), row(`k/${kind0.key}/`, `갈래마다 /k/${kind0.key}/`, model.kinds.length), row(`n/${nm.id}/`, `이름마다 /n/${nm.id}/`, model.names.length), row('found/', '발견 /found/', 0), row('find/', '이름 찾기 /find/', 0), row('pith/', '고갱이 /pith/', 0)].join(''),
-        pgPics: [pic('', '첫 화면의 공유 그림'), pic(`y/${exY}/`, `${exY}년 나이테의 공유 그림`), pic(`k/${kind0.key}/`, `${kind0.k} 갈래의 공유 그림`), pic('found/', '발견 쪽의 공유 그림')].join(''),
+        pgList: [row('tree/', '모든 이름의 나무 /tree/', 0), row(`y/${exY}/`, `해마다 /y/${exY}/`, Y1 - model.Y0 + 1), row(`k/${kind0.key}/`, `갈래마다 /k/${kind0.key}/`, model.kinds.length), row(`n/${nm.id}/`, `이름마다 /n/${nm.id}/`, model.names.length), row('found/', '발견 /found/', 0), row('find/', '이름 찾기 /find/', 0), row('pith/', '고갱이 /pith/', 0)].join(''),
+        pgPics: [pic(`y/${exY}/`, `${exY}년 나이테의 공유 그림`), pic(`k/${kind0.key}/`, `${kind0.k} 갈래의 공유 그림`), pic('found/', '발견 쪽의 공유 그림')].join(''),
         emptyRing: emptyY ? `<a id="er" href="${root}y/${emptyY}/"><span class="n">${emptyY}</span>년 나이테</a>처럼 이름이 없는 나이테는 "이 나이테에는 이름이 없어요"라고 적고, 이름이 선 가까운 나이테를 권해요.` : '이름이 없는 나이테가 생기면 "이 나이테에는 이름이 없어요"라고 적고, 이름이 선 가까운 나이테를 권해요.',
         sitemap: SITE ? ` 모든 주소는 <a href="${root}sitemap.xml">sitemap.xml</a>에 있어요.` : '',
       };
@@ -908,17 +907,16 @@ homePage();
 for (let y = model.Y0; y <= Y1; y++) yearPage(y);
 for (const kind of model.kinds) kindPage(kind);
 for (const it of model.names) namePage(it);
-pithPage(); findPage(); foundPage(); linkPages(); aboutPage(); notFound();
+pithPage(); findPage(); foundPage(); aboutPage(); notFound();
 if (!has('no-images')) images();
 for (const f of fs.readdirSync(path.join(ROOT, 'src/client'))) write(`js/${f}`, fs.readFileSync(path.join(ROOT, 'src/client', f)));
 write('js/card.js', cardBundle());
-write('js/we.js', weBundle());
 daysFile();
 for (let y = model.Y0; y <= Y1; y++) { const P = pickOf(y); write(`y/${y}/pick.js`, `self.DG_PICK&&DG_PICK(${JSON.stringify(P ? P.data : { year: y, k: 0, names: [] })});\n`); }      // what the first page asks for when it shows this ring
 // the mark as an app's icon (the five rings on bone, with room round them for a round mask), and the manifest that lets a phone keep the site on its home screen
 { const mark = (size) => png(size, size, 1, (ctx) => { const k = size / 180 * 0.86, c = size / 2; ctx.fillStyle = BONE; ctx.fillRect(0, 0, size, size); for (const [r, col] of [[72, PAL[1].bg], [58, PAL[0].bg], [45, PAL[2].bg], [31, PAL[3].bg], [16, PAL[4].bg]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(c, c, r * k, 0, Math.PI * 2); ctx.fill(); } ctx.strokeStyle = PAL[4].bg; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(c, c, 31 * k, 0, Math.PI * 2); ctx.stroke(); });
   write('icon-192.png', mark(192)); write('icon-512.png', mark(512));
-  write('manifest.webmanifest', JSON.stringify({ name: '동갑내기 同甲', short_name: '동갑내기', description: '식구가 링크로 이어 심는 나이테. AI가 추천한 이름 가운데 누가 우리와 동갑인지 봐요. 출처: GenRank.com', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: NIGHT, theme_color: NIGHT, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }) + '\n'); }
+  write('manifest.webmanifest', JSON.stringify({ name: '동갑내기 同甲', short_name: '동갑내기', description: '사랑하는 모든 사람이 한 나무에. 생일 0시에 그 사람의 나이테가 밝아져요. 출처: GenRank.com', lang: 'ko', start_url: './', scope: './', display: 'standalone', background_color: NIGHT, theme_color: NIGHT, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }) + '\n'); }
 write('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${RINGS}</svg>`);
 write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}sitemap.xml\n` : ''}`);
 if (SITE) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.filter((f) => f.endsWith('index.html') && !/^(to|tie)\//.test(f)).map((f) => `<url><loc>${esc(SITE + encodeURI(f.replace(/index\.html$/, '')))}</loc><lastmod>${model.week.start}</lastmod></url>`).join('\n')}\n</urlset>\n`);

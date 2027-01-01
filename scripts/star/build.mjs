@@ -7,7 +7,7 @@
 //   address of the name, or by the name when exactly one person on the tree bears it).
 import fs from 'node:fs';
 import path from 'node:path';
-const [starsPath = 'data/stars.json', hmPath = 'data/hm-week.json', OUT = 'star'] = process.argv.slice(2);
+const [starsPath = 'data/stars.json', hmPath = 'data/answers-week.json', OUT = 'star'] = process.argv.slice(2);
 const S = JSON.parse(fs.readFileSync('data/site.json', 'utf8')), D = JSON.parse(fs.readFileSync(starsPath, 'utf8'));
 const Y0 = 1900, bark = S.bark, by = Array.from({ length: bark - Y0 + 1 }, () => 0);
 for (const n of S.names) if (n.y >= Y0 && n.y <= bark) by[n.y - Y0]++;
@@ -15,9 +15,8 @@ const clean = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 // answers of the week (Korean questions about music and entertainment): name or address -> [answers, AIs]
 const hm = new Map(); let hmInfo = null;
 if (fs.existsSync(hmPath)) {
-  const rows = JSON.parse(fs.readFileSync(hmPath, 'utf8')), lang = rows.find((r) => r.t === 'lang' && r.l === 'ko');
-  hmInfo = lang ? { answers: lang.n, questions: lang.nq, week: lang.weeks?.[0]?.[0], models: lang.models } : null;
-  for (const r of rows) if (r.t === 'e' && r.l === 'ko') { const pairs = r.d[2], e = [pairs.length / 2, new Set(pairs.filter((_, i) => i % 2)).size]; hm.set('slug:' + r.d[1], e); if (!hm.has('name:' + r.d[0])) hm.set('name:' + r.d[0], e); else hm.set('name:' + r.d[0], null); }
+  const A = JSON.parse(fs.readFileSync(hmPath, 'utf8')); hmInfo = { answers: A.n, questions: A.nq, week: A.week, ais: A.ais };
+  for (const [name, slug, n, k] of A.e) { hm.set('slug:' + slug, [n, k]); hm.set('name:' + name, hm.has('name:' + name) ? null : [n, k]); }
 }
 const hasHangul = (t) => /[\uAC00-\uD7A3]/.test(t || ''), hangulFirst = (...c) => clean(c.find((t) => t && hasHangul(t)) || c.find(Boolean) || '');
 const week = new Map((D.groups || []).map((g) => [g.q, g]));
@@ -50,11 +49,16 @@ const top = (() => { let best = -1; groups.forEach((g, i) => { if (!g[6] || g[13
 rep.groups = groups.length; rep.groupsOnGenRank = groups.filter((g) => g[6]).length; rep.groupsWithDay = groups.filter((g) => g[4]).length; rep.top = top >= 0 ? groups[top].slice(0, 11) : null;
 const days = new Set(rows.map((r) => r[3])), calledDays = new Set(rows.filter((r) => r[9] & 7).map((r) => r[3]));
 rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.counted = D.counted; rep.week = S.week; rep.answers = hmInfo;
-const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.models.length } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
-const out = { ...head, stars: rows, groups: groups.map((g) => [...g.slice(0, 13), g[14]]), top };
+const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.ais } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
+// pages of their own: every group, and everyone GenRank or the week's answers name. The address is GenRank's word for the name where there is one.
+const taken = new Set(), slugOf = (want, y) => { let t = String(want).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'x'; if (taken.has(t)) t += '-' + y; while (taken.has(t)) t += '-2'; taken.add(t); return t; };
+for (const g of groups) g[15] = slugOf(g[2] && /^[\x20-\x7e]+$/.test(g[2]) ? g[2] : g[1], g[3] || 'g'); taken.clear();
+for (const r of [...rows].sort((a, b) => b[7] - a[7])) if (r[9] & 7) r[12] = slugOf(r[1] && /^[\x20-\x7e]+$/.test(r[1]) ? r[1] : r[0], r[2]);
+const row = (g, m) => [...g.slice(0, 11), m || g[11], g[12], g[14], g[15]];
+const out = { ...head, stars: rows, groups: groups.map((g) => row(g)), top };
 // the first screen does not wait for everyone: a small file with the first tree's own people comes first
 const door = ['방탄소년단', '리센느'].map((n) => groups.findIndex((g) => g[1] === n && g[6])).filter((i) => i >= 0), few = [...new Set(door.flatMap((i) => groups[i][11]))]; out.door = door;      // the two names the page opens with: the maker's choice, not a place in any list
-const first = door.length ? { ...head, partial: 1, count: rows.length, stars: few.map((i) => rows[i]), groups: door.map((i) => { const g = groups[i]; return [...g.slice(0, 11), g[11].map((x) => few.indexOf(x)), g[12], g[14]]; }), top: 0, door: door.map((_, i) => i) } : null;
+const first = door.length ? { ...head, partial: 1, count: rows.length, stars: few.map((i) => rows[i]), groups: door.map((i) => { const g = groups[i]; return row(g, g[11].map((x) => few.indexOf(x))); }), top: 0, door: door.map((_, i) => i) } : null;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(out)); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rep, null, 1));
 if (first) fs.writeFileSync(path.join(OUT, 'first.json'), JSON.stringify(first));

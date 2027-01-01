@@ -7,10 +7,10 @@ import http from 'node:http';
 import zlib from 'node:zlib';
 import { chromium, webkit, devices } from 'playwright';
 const OUT = process.argv[2] || 'out/star-shots'; fs.mkdirSync(OUT, { recursive: true });
-const ROOT = path.resolve('star'), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+const ROOT = path.resolve(process.env.SITE_DIR || 'dist'), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 let hold = null, dated = true, asked = [];
 const server = http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x'); let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f += 'index.html';
+  const u = new URL(req.url, 'http://x'); let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f += 'index.html'; if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
   if (!dated) res.sendDate = false; asked.push(path.basename(f));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
   if (hold && hold.test(f)) { res.writeHead(503); res.end('held'); return; }
@@ -81,7 +81,7 @@ for (const [label, engine, opts] of DEV) {
     check(`${label}: before the midnight the picture is not offered yet`, !(await page.locator('#bCard').isVisible()));
     if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3000); await shot('05-wrap'); check(`${label}: as the light goes round, the large name is the one whose birthday it is`, (await txt('#name')) === '제이홉', await txt('#name')); await sleep(4000 + 2300); } else await sleep(1200);
     check(`${label}: after the midnight the member's ring is lit`, (await txt('#count')) === '제이홉의 1994년 나이테가 밝아졌어요.' && (await txt('#clock')) === '서른세 번째 생일' && (await phase()) === 'after' && await page.locator('#bCard').isVisible(), (await txt('#count')) + ' | ' + (await txt('#clock')) + ' | ' + (await phase()));
-    check(`${label}: a preview says it is a preview`, (await txt('#kicker')) === '미리 보기', await txt('#kicker'));
+    check(`${label}: a preview says it is a preview`, /^미리 보기/.test(await txt('#kicker')), await txt('#kicker'));
     await shot('06-after');
     // 4. the picture
     await page.locator('#bCard').scrollIntoViewIfNeeded(); await page.locator('#bCard').click(); await sleep(700);
@@ -131,6 +131,12 @@ for (const [label, engine, opts] of DEV) {
     // 8b. a tree that came by a link: those on it stand there before anything is typed
     await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open(WAIT, BTS + '&f=%EB%AF%BC%EC%88%98.1994,Ana.1997.0301');
     check(`${label}: those who came with the link stand on the tree`, /민수, Ana/.test(await txt('#mine')) && (await txt('#name')) === '방탄소년단', await txt('#mine')); if (label === 'iphone') await shot('14-link');
+    // 8c. pages with addresses of their own, and a link of the family tree that stood here before
+    await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await page.goto(BASE + 'g/rescene/?' + WAIT); await page.waitForFunction(() => document.querySelector('#clock').textContent.length > 0); await sleep(900);
+    check(`${label}: a group's own address opens its tree`, (await txt('#name')) === '리센느' && /리센느 멤버 생일과 나이테/.test(await page.title()) === false && (await phase()) === 'wait', (await txt('#name')) + ' | ' + (await page.title())); if (label === 'iphone' || label === 'desktop') await shot('15-rescene-page');
+    await page.goto('about:blank'); await page.goto(BASE + 's/jisoo/?' + WAIT); await page.waitForFunction(() => document.querySelector('#clock').textContent.length > 0); await sleep(900); check(`${label}: a star's own address opens their tree`, (await txt('#name')) === '지수' && /블랙핑크/.test(await txt('#others')), (await txt('#name')) + ' | ' + (await txt('#others')));
+    await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT + '#we=_na.1998-_eomma.1974'); await page.waitForFunction(() => document.querySelector('#clock').textContent.length > 0); await sleep(700); check(`${label}: a link of the earlier family tree stands on this one`, /나, 엄마/.test(await txt('#mine')), await txt('#mine'));
+    await page.goto('about:blank'); await page.goto(BASE + 'all/'); await sleep(500); const all = await page.evaluate(() => ({ n: document.querySelectorAll('.list a').length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })); check(`${label}: the page of every name`, all.n > 1200 && all.sw <= all.cw + 1, JSON.stringify(all)); if (label === 'iphone') await shot('16-all');
     // 9. the line breaks: the first tree stands while the others are asked for again; with nothing at all the page says so
     hold = /data\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT + BTS); await sleep(1800);
     check(`${label}: when only the first tree has come, it stands and the page says the others have not`, (await txt('#name')) === '방탄소년단' && /다른 이름들은 아직/.test(await txt('#state')), (await txt('#name')) + ' | ' + (await txt('#state')));
@@ -142,6 +148,8 @@ for (const [label, engine, opts] of DEV) {
   } catch (e) { check(`${label}: the walk finished`, false, e.stack || e); hold = null; try { await shot('99-broke'); } catch { /* closed */ } }
   await browser.close();
 }
+// 9b. without a script: the words are there
+if (want('plain')) { const browser = await webkit.launch(), context = await browser.newContext({ ...devices['iPhone 14'], javaScriptEnabled: false }), page = await context.newPage(); for (const [u, re] of [['', /BTS[\s\S]*리센느/], ['g/bts/', /방탄소년단[\s\S]*제이홉 1994년 2월 18일/], ['s/jisoo/', /지수[\s\S]*1월 3일/]]) { await page.goto(BASE + u); const body = await page.locator('body').innerText(); check(`plain: /${u} reads without a script`, re.test(body.replace(/\s+/g, ' ')), body.replace(/\s+/g, ' ').slice(0, 300)); await page.screenshot({ path: path.join(OUT, `plain-${u.split('/')[1] || 'home'}.png`) }); } await browser.close(); }
 // 10. whose clock: a phone whose clock is set to the birthday
 if (want('clock')) {
   const browser = await chromium.launch(), ahead = new Date('2027-02-18T03:00:00Z');

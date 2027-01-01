@@ -107,7 +107,7 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install fonttools brotli
       - name: Build the page's data and fonts from what is in the repository
-        run: node scripts/star/build.mjs data/stars.json data/hm-week.json star && node scripts/star/fonts.mjs
+        run: npm ci && node scripts/build.mjs --no-images && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/star/site.mjs dist --no-images
       - name: Get the browsers
         run: |
           npm i --no-save playwright@1

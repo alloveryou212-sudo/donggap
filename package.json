@@ -1,9 +1,9 @@
 {
   "name": "donggap",
   "version": "1.0.0",
-  "description": "동갑내기: 식구가 링크로 이어 심는 나이테. AI가 이번 주에 추천한 이름을 태어난 해의 나이테에 세웁니다",
+  "description": "동갑내기: 사랑하는 모든 사람이 한 나무에. 생일 0시에 그 사람의 나이테가 밝아집니다",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/star/site.mjs dist",
     "preview": "node scripts/build.mjs && node scripts/dev/preview.mjs dist preview",
     "test": "node scripts/dev/t_preview.cjs preview && node scripts/dev/t_we.cjs dist"
   },

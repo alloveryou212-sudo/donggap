@@ -38,7 +38,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}/
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}   # the about page links the code and says where to report a wrong year
-        run: node scripts/build.mjs
+        run: node scripts/build.mjs && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/star/site.mjs dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

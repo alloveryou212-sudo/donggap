@@ -1,0 +1,15 @@
+// After a new week: the week's answer counts, and who stands on the trees. Nothing is replaced by less than it was: if a source answers
+// badly, last week's file stays and the page says which week it is of.   usage: node scripts/star/refresh.mjs
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } }, run = (...a) => execFileSync('node', a, { stdio: 'inherit' });
+run('scripts/star/answers.mjs');
+const week = read('data/site.json').week.start, had = read('data/stars.json');
+if (had && had.week && had.week.start === week) console.log(`the people are of this week already (${week})`);
+else {
+  try {
+    run('scripts/idol/pull.mjs', 'out/idol'); const now = read('out/idol/data.json'), n = now?.stars?.length || 0, was = had?.stars?.length || 0, in0 = (d) => (d?.stars || []).filter((s) => s.g).length;
+    if (n < was * 0.95 || in0(now) < in0(had) * 0.9) console.log(`::notice::${n} people against ${was}: not taken, last week's list stays`);
+    else { fs.copyFileSync('out/idol/data.json', 'data/stars.json'); fs.copyFileSync('out/idol/report.json', 'data/stars.report.json'); console.log(`${n} people (${was} before)`); }
+  } catch (e) { console.log(`::notice::the people were not read (${e.message.split('\n')[0]}): last week's list stays`); }
+}

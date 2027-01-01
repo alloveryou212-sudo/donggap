@@ -40,7 +40,10 @@ const called = (r) => r[9] & 7, weight = (r) => (r[9] & 1 ? 4 : 0) + (r[9] & 4 ?
 const num = (n) => n.toLocaleString(t().loc);
 const cleanNick = (s) => Array.from(String(s || '').replace(/[<>&"'#=,\s]+/g, ' ').trim()).slice(0, 12).join('');
 const parseFans = (s) => String(s || '').split(',').map((x) => { const m = /^(.+?)\.(\d{4})(?:\.(\d\d)(\d\d))?$/.exec(x); if (!m) return {}; let n = ''; try { n = decodeURIComponent(m[1]); } catch { n = ''; } return { n: cleanNick(n), y: +m[2], ...(m[3] && +m[3] >= 1 && +m[3] <= 12 && +m[4] >= 1 && +m[4] <= 31 ? { d: m[3] + '-' + m[4] } : {}) }; }).filter((p) => p.n && Number.isInteger(p.y) && p.y >= 1900 && p.y <= 2100).slice(0, 8);
-const param = (k) => new URLSearchParams(location.hash.replace(/^#/, '')).get(k) || Q.get(k);
+// where the site begins, and whose tree this page is: written into the head of each page
+const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || '', ROOT = new URL(meta('root') || './', location.href.split(/[?#]/)[0]), FIRST = new URL('first.json', import.meta.url), ALL = new URL('data.json', import.meta.url);
+const param = (k) => { const own = meta('tree'), h = new URLSearchParams(location.hash.replace(/^#/, '')), any = h.get('s') || h.get('g') || Q.get('s') || Q.get('g'); return !any && own.startsWith(k + '=') ? own.slice(2) : asked1(k); };
+const asked1 = (k) => new URLSearchParams(location.hash.replace(/^#/, '')).get(k) || Q.get(k);
 const treeOf = (g) => ({ kind: 'g', id: g[0], g, ms: g[11].map((i) => D.stars[i]) });
 
 async function get(url) {
@@ -53,7 +56,7 @@ async function get(url) {
 }
 // a clock that is moved while the page is open (or a phone that slept) is asked about once more
 let d0 = Date.now(), p0 = performance.now(), asking = false;
-function watchClock() { if (asking || Math.abs((Date.now() - d0) - (performance.now() - p0)) < 90e3) return; asking = true; get('./first.json').catch(() => {}).then(() => { d0 = Date.now(); p0 = performance.now(); asking = false; }); }
+function watchClock() { if (asking || Math.abs((Date.now() - d0) - (performance.now() - p0)) < 90e3) return; asking = true; get(FIRST).catch(() => {}).then(() => { d0 = Date.now(); p0 = performance.now(); asking = false; }); }
 let started = false;
 function begin() {
   if (started) return; started = true;
@@ -66,8 +69,8 @@ function begin() {
 async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
   say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
-  const first = !D && !param('s') ? get('./first.json').then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get('./data.json'); if (first) await first; D = all; rest = 'done'; begin(); if (!atDoor) route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
+  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; begin(); if (!atDoor) route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -97,17 +100,19 @@ function door() {
   const L = t(), box = $('gates'), gs = doorGroups(), fams = []; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
   $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); box.textContent = '';
-  for (const g of gs) {
-    const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), f = famOf(e.who ? e.who[2] : g[3]), a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
+  gs.forEach((g, k) => {
+    const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
     span.append(L.doorNext(e.who ? nm(e.who) : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', g[2] && g[2].length <= 3 ? g[2] : gnm(g)), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
-  }
+  });
   paintField(fams[0]); gateFit();
 }
+// the second name stands on the first one's paper: bone, with the letters in the colour
+const turned = (f) => (f.key === 'bone' || f.key === 'yellow' ? famOf(1992) : { ...famOf(1990), fg: f.field });
 function gateFit() {
   if (!atDoor) return;
   for (const a of $('gates').children) {
-    const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.display = 'inline-block'; const k = b.getBoundingClientRect().width / 100; b.style.display = '';
+    const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
     const size = Math.min(room / k, (h - 84) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
     // the group's own tree behind the name, larger than the field, without words and in the field's own tones
     const { T, e, f, c } = a._, side = Math.round(Math.max(w, h) * 1.35), dpr = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px'; c.style.margin = `${-side / 2}px 0 0 ${-side / 2}px`;
@@ -121,6 +126,8 @@ function paintField(f) {
   document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
 }
 function route(keep) {
+  const old = /[#&]we=([^&]+)/.exec(location.hash);      // a link of the family tree that stood here before: its people stand on this one
+  if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
   const sid = param('s'), gid = param('g'), go = play; play = false;
   if (!sid && !gid && (D.door || []).length) { door(); return; }
   atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree';
@@ -164,7 +171,7 @@ function words() {
     if (g) { o.append(L.groupTree + ': ', link('#g=' + g[0], gnm(g))); }
     const sameDay = D.stars.filter((r) => r[3] === A.r[3] && r !== A.r).sort((p, q) => weight(q) - weight(p) || p[2] - q[2]); if (sameDay.length) { if (g) o.append(el('br')); put(sameDay, 4, L.same); }
   }
-  const wk = /^\d{4}-(\d\d)-(\d\d)/.exec(D.week || ''); $('src').textContent = L.src(wk ? L.md(+wk[1], +wk[2]) : D.week); $('note').textContent = L.note;
+  const wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''); $('src').textContent = L.src(wk ? L.md(+wk[1], +wk[2]) : ''); $('note').textContent = L.note;
   phaseWords(true); seat();
 }
 function phaseNow() {
@@ -293,7 +300,7 @@ function folkSheet(box) {
 // the link a person chooses to send: what goes in it is said beside it, and birthdays go only when they say so
 function linkRows(box) {
   const L = t(), note = el('p', '', L.linkNote), dated = fansNow().some((f) => f.d); let days = false;
-  const url = () => { const fs = fansNow().slice(-8); return location.origin + location.pathname + '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + (fs.length ? '&f=' + fs.map((p) => encodeURIComponent(p.n) + '.' + p.y + (days && p.d ? '.' + p.d.replace('-', '') : '')).join(',') : ''); };
+  const url = () => { const fs = fansNow().slice(-8); const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug, at = own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href : location.origin + location.pathname; return at + (own ? (fs.length ? '#' : '') : '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + (fs.length ? '&' : '')) + (fs.length ? 'f=' + fs.map((p) => encodeURIComponent(p.n) + '.' + p.y + (days && p.d ? '.' + p.d.replace('-', '') : '')).join(',') : ''); };
   if (dated) { const l = el('label', 'tick'), c = document.createElement('input'); c.type = 'checkbox'; c.onchange = () => { days = c.checked; note.textContent = days ? L.linkNoteD : L.linkNote; }; l.append(c, el('span', '', L.withDays)); box.append(l); }
   const lk = rowBtn(L.cardLink, async () => { try { await navigator.clipboard.writeText(url()); lk.firstElementChild.textContent = L.copied; } catch { const [l, i] = field(L.cardLink, { type: 'text', readOnly: true, value: url() }); i.style.fontSize = '15px'; lk.replaceWith(l); i.focus(); i.select(); } });
   box.append(lk, note);
@@ -332,7 +339,7 @@ $('bCard').onclick = () => {
   const kick = E.y != null ? L.sayB(n) : L.said(n), head = `${name}, ${kick}`;
   openSheet(head, (box) => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);
-    const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec(D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
+    const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
     const en = (E.folk ? [treeName()] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
     drawCard(c.getContext('2d'), { fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
       lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers ? (g || E.folk ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: L.cNote, stamp: preview ? L.stamp : '' } });

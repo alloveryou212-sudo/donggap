@@ -15,9 +15,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const PAGE_KINDS = {
   // line: 엄마가 만 스물네 살이 되던 해에 내가 태어났어요.
-  home: ({ line, total, tail }) => ({ pathname: '', og: 'og.png',
-    title: '동갑내기 同甲: 식구가 이어 심는 나이테, 우리와 동갑인 AI 추천 이름',
-    desc: `내 나이테를 켜고 엄마 자리를 비워 링크로 보내면, 엄마가 제 해를 넣는 순간 두 나이테가 이어지고 "${line}" 같은 한 줄이 나와요. 이번 주에 AI가 추천한 이름 ${N(total)}개 가운데 누가 우리와 동갑이고 몇 개가 우리보다 어린지도 함께 보여요. ${tail}` }),
+  home: ({ total, tail }) => ({ pathname: 'tree/', og: 'og.png', title: `AI가 이번 주에 추천한 이름 ${N(total)}개의 나무${BRAND}`,
+    desc: `영화, 책, 게임, 사람, 회사까지 AI가 이번 주에 추천한 이름 ${N(total)}개를 태어난 해의 나이테에 세웠어요. 갈래마다 이름의 절반이 태어난 해와, 이 나무에서만 보이는 숫자를 봐요. ${tail}` }),
   year: ({ year, g, names, tail }) => { const k = names.length; return { pathname: `y/${year}/`, og: `y/${year}/og.png`,
     title: k ? `${year}년생 ${g.animal}띠와 동갑인 이름 ${N(k)}개: ${g.ko}년${BRAND}` : `${year}년 ${g.ko}년, ${g.el.adj} ${g.animal}의 해${BRAND}`,
     desc: k ? `${year}년(${g.ko}년, ${g.el.adj} ${g.animal}의 해)에 태어나 이번 주에도 AI가 추천하는 이름 ${N(k)}개: ${names.slice(0, 4).map((x) => x.n).join(', ')}${k > 4 ? ' 외' : ''}. 같은 나이테에 선 이름이 동갑이에요. ${tail}`
