@@ -267,7 +267,7 @@ function step(dt, ph) {
 }
 const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && ['count', 'wrap', 'after'].includes(phaseNow().p);
 const press = () => { const s = scene(); s.hold = nowS(); if (!raf) loop(); phaseWords(false); };
-function letGo() { const s = S; if (!s.hold) return; const long = nowS() - s.hold; s.hold = 0; if (phaseNow().p === 'after' && (s.c >= ENOUGH || (reduced && long > 0.05))) burst(); else phaseWords(false); }
+function letGo() { const s = S; if (!s.hold) return; const long = nowS() - s.hold; s.hold = 0; if (phaseNow().p === 'after' && (s.c >= ENOUGH || long >= ENOUGH * GATHER || (reduced && long > 0.05))) burst(); else phaseWords(false); }
 {
   const f = $('cv').parentElement, off = (e) => { if (S.hold) e.preventDefault(); };
   for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || !canDraw() || e.target.closest('button')) return; press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words

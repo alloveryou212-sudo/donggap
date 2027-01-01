@@ -176,7 +176,8 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
   #app { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 50vw, calc(100vh - 110px)); column-gap: 72px; align-content: start; padding-top: 28px; }
   .top { grid-column: 1 / -1; }
   .hero { grid-column: 1; grid-row: 2; align-self: end; }
-  .tree { grid-column: 2; grid-row: 2 / span 4; margin: 0; align-self: center; }
+  .tree { grid-column: 2; grid-row: 2 / span 4; margin: 0; align-self: start; position: sticky; top: max(20px, calc((100vh - min(640px, 50vw, 100vh - 110px)) / 2)); }      /* beside the words and always whole on the screen, however long the words run */
+  .clock.said { font-size: 56px; }
   #cv { width: 100%; }
   .say { grid-column: 1; grid-row: 3; }
   .rows { grid-column: 1; grid-row: 4; }
