@@ -9,9 +9,10 @@ const D = JSON.parse(fs.readFileSync('data/stars.json', 'utf8')), P = D.stars.fi
 async function api(host, params) {
   for (let i = 0; ; i++) {
     calls++; let res; try { res = await fetch(`https://${host}/w/api.php`, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: '2', ...params }), signal: AbortSignal.timeout(60000) }); } catch (e) { if (i >= 3) { trouble.push(host + ' ' + e.message); return null; } await sleep(3000 * (i + 1)); continue; }
-    const j = res.ok ? await res.json().catch(() => null) : null; if (j && !j.error) { await sleep(150); return j; } if (i >= 4) { trouble.push(`${host} ${res.status} ${j && j.error ? j.error.code : ''}`); return null; } await sleep(1000 * Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 4 * (i + 1))));
+    const j = res.ok ? await res.json().catch(() => null) : null; if (j && !j.error) { await sleep(150); return j; } if (i < 3) console.log(host, res.status, j && j.error ? j.error.code : '', 'retry-after', res.headers.get('retry-after')); if (i >= 4) { trouble.push(`${host} ${res.status} ${j && j.error ? j.error.code : ''}`); return null; } await sleep(1000 * Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 4 * (i + 1))));
   }
 }
+const LIMIT = (+process.env.MINUTES || 50) * 60, late = () => performance.now() / 1000 > LIMIT;      // what was read by then is written down; the rest is counted as not looked at
 const page = new Map();      // item -> { ko, en } titles
 for (let i = 0; i < P.length; i += 50) { if (i % 2500 === 0) console.log(i, Math.round(performance.now() / 1000), 's'); const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: P.slice(i, i + 50).map((s) => s.q).join('|'), props: 'sitelinks', sitefilter: 'kowiki|enwiki' }); if (j) for (const [q, e] of Object.entries(j.entities)) page.set(q, { ko: e.sitelinks?.kowiki?.title, en: e.sitelinks?.enwiki?.title }); }
 console.log(`${page.size} people looked up, ${calls} calls, ${trouble.length} in trouble, ${Math.round(performance.now() / 1000)} s`);
@@ -31,15 +32,15 @@ function readEn(raw) {
 const got = new Map();
 await Promise.all([['ko', readKo], ['en', readEn]].map(async ([lang, read]) => {
   const list = P.filter((s) => page.get(s.q)?.[lang]).map((s) => [s.q, page.get(s.q)[lang]]);
-  for (let i = 0; i < list.length; i += 40) { if (i % 2000 === 0) console.log(lang, i, 'of', list.length, Math.round(performance.now() / 1000), 's');
+  for (let i = 0; i < list.length && !late(); i += 40) { if (i % 400 === 0) console.log(lang, i, 'of', list.length, Math.round(performance.now() / 1000), 's', calls, 'calls', trouble.slice(-1)[0] || '');
     const part = list.slice(i, i + 40), texts = new Map(), to = new Map(); let more = {};
-    do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) if (p.revisions) texts.set(p.title, p.revisions[0].slots.main.content); more = j.continue || null; } while (more);
+    do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions|categories', rvprop: 'content', rvslots: 'main', rvsection: '0', cllimit: 'max', clshow: '!hidden', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) { if (p.revisions) texts.set(p.title, (texts.get(p.title) || '') + p.revisions[0].slots.main.content); if (p.categories) texts.set(p.title, (texts.get(p.title) || '') + '\n' + p.categories.map((c) => `[[${c.title}]]`).join('\n')); } more = j.continue || null; } while (more);
     for (const [q, title] of part) { let n = title, k = 0; while (to.has(n) && k++ < 5) n = to.get(n); const x = texts.get(n); if (x) { const e = got.get(q) || {}; e[lang] = read(x); got.set(q, e); } }
   }
 }));
-const say = { people: P.length, agree: 0, agreeBoth: 0, differ: [], died: [], yearOnly: 0, none: 0, lunar: [] }, out = {};
+const say = { people: P.length, agree: 0, agreeBoth: 0, differ: [], died: [], yearOnly: 0, none: 0, unread: 0, lunar: [] }, out = {};
 for (const s of P) {
-  const e = got.get(s.q) || {}, mine = `${s.y}-${s.d}`, all = ['ko', 'en'].flatMap((l) => (e[l] ? [e[l].box, e[l].lead] : [])).filter(Boolean), same = all.filter((x) => x === mine).length, other = [...new Set(all.filter((x) => x !== mine))], years = ['ko', 'en'].map((l) => e[l]?.year).filter(Boolean);
+  if (!got.has(s.q) && (page.get(s.q)?.ko || page.get(s.q)?.en)) { say.unread++; continue; } const e = got.get(s.q) || {}, mine = `${s.y}-${s.d}`, all = ['ko', 'en'].flatMap((l) => (e[l] ? [e[l].box, e[l].lead] : [])).filter(Boolean), same = all.filter((x) => x === mine).length, other = [...new Set(all.filter((x) => x !== mine))], years = ['ko', 'en'].map((l) => e[l]?.year).filter(Boolean);
   const r = { ok: same ? 1 : 0, ...(other.length ? { other } : {}), ...(years.some((y) => y !== s.y) ? { years } : {}), ...(e.ko?.died || e.en?.died ? { died: 1 } : {}), ...(e.ko?.lunar ? { lunar: e.ko.say } : {}), src: ['ko', 'en'].filter((l) => e[l] && [e[l].box, e[l].lead].includes(mine)).join('+') }; const ot = ['ko', 'en'].map((l) => e[l] && (e[l].box || e[l].lead)); if (!same && ot[0] && ot[0] === ot[1] && other.length === 1) r.fix = ot[0];      // both pages give one other date
   if (page.get(s.q)?.ko) r.t = page.get(s.q).ko; out[s.q] = r;      // t: the title of the Korean page; a name in brackets there has namesakes
   const row = [s.q, s.n, mine, { ko: e.ko && [e.ko.box, e.ko.lead, e.ko.year], en: e.en && [e.en.box, e.en.lead, e.en.year] }]; if (r.died) say.died.push(row); if (other.length || r.years) say.differ.push(row); else if (same) { say.agree++; if (r.src === 'ko+en') say.agreeBoth++; } else if (years.length) say.yearOnly++; else say.none++; if (r.lunar) say.lunar.push([...row, r.lunar]);

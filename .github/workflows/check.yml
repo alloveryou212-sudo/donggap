@@ -103,6 +103,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/idol/verify.mjs out/verify
+        env:
+          MINUTES: '40'
       - name: Keep the answer on the branch `star-facts`
         env:
           GH_TOKEN: ${{ github.token }}
