@@ -118,7 +118,7 @@ export function lightOf({ wrap = 0, t = -1, before = 0, still = false }) {
   return { wrap, t: shut ? T : -1, bloom: up, halo: shut ? 0.58 + 0.42 * up : 0.34 * clamp(wrap * 5), shade: shut ? (far ? 0 : Math.exp(-T / 1.8)) : wrap > 0 ? 1 : before, rot: shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-T / 11)) : 1.2 - 0.9 * (1 - wrap) };
 }
 export const AURA = 2.3, LASTS = 40;      // how far the light reaches, in radii of the tree; how many seconds until the sheen has come to rest
-const WAVES = [[0, 1], [0.42, 0.6], [0.95, 0.38]], RUN = 3.6, go = (t) => 1 - (1 - t) ** 2.2;
+const WAVES = [[0, 1], [0.9, 0.34]], RUN = 3.6, go = (t) => 1 - (1 - t) ** 2.2;
 const MOTES = Array.from({ length: 84 }, (_, i) => { const u = (k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }; return { a: (i + u(1)) / 84 * TAU, far: 0.25 + 1.3 * u(2) ** 1.3, s: 0.35 + u(3) ** 3 * 1.5, d: u(4) * 0.6, life: 2.2 + u(5) * 2.4, turn: (u(6) - 0.5) * 0.5, c: Math.floor(u(7) * 8) }; });
 // The soft part of the light, drawn small on a canvas of its own (ctx must hold nothing else) and laid behind and over the tree.
 // First where there is light and how much, in white; then one wheel of colours over all of it; then the travelling ends and the dust.
@@ -229,7 +229,7 @@ export function drawCard(ctx, c) {
 }
 function layCard(ctx, c, at) {
   const W = 1080, H = 1350, fam = c.fam, F = c.fonts, m = 72;
-  ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H); if (at.lay) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, at.horizon); ctx.clip(); at.lay(ctx, 0.85); ctx.restore(); }      // the light ends where the small print begins
+  ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H); if (at.lay) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, at.horizon); ctx.clip(); at.lay(ctx, 0.85); if (!c.word) { const f = ctx.createLinearGradient(0, at.horizon - 130, 0, at.horizon); f.addColorStop(0, fam.field + '00'); f.addColorStop(1, fam.field); ctx.fillStyle = f; ctx.fillRect(0, at.horizon - 130, W, 131); } ctx.restore(); }      // the light ends where the small print begins
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fam.fg;
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
   const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);

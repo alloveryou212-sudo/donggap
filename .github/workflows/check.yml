@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","plain,clock,slow","words-iphone","words-android","words-se","words-desktop","preview"]' || format('["{0}"]', inputs.only)) }}
+        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","plain,clock,slow","words-iphone","words-android","words-se","words-desktop","preview","light"]' || format('["{0}"]', inputs.only)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -118,7 +118,7 @@ jobs:
           npm i --no-save playwright@1
           npx playwright install --with-deps chromium webkit
       - name: Is every Korean letter of the pages in the pages' own fonts?
-        run: node test/letters.mjs dist && node test/letter.test.mjs
+        run: node test/letters.mjs dist && node test/letter.test.mjs && node test/flash.mjs
       - name: Walk the page
         env:
           ONLY: ${{ matrix.part }}
