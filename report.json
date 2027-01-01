@@ -1,0 +1,1143 @@
+{
+ "when": "2027-01-01T00:53:23.191Z",
+ "checks": [
+  {
+   "name": "iphone: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "iphone: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 266px"
+  },
+  {
+   "name": "iphone: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":979,\"right\":12,\"w\":134,\"h\":233}"
+  },
+  {
+   "name": "iphone: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "iphone: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "iphone: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "iphone: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":912,\"second\":false,\"why\":\"스니커즈 4.01 vs 0.00 [신발 1.6, 쿠션 1.3]\"}"
+  },
+  {
+   "name": "iphone: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":979,\"right\":12,\"w\":132,\"h\":231}"
+  },
+  {
+   "name": "iphone: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":390,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "iphone: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "iphone: a friend who opens the link for the trainer gets the same hand",
+   "ok": true,
+   "detail": "slap w3.wrare 친구가 엄마를 불렀어요. 운동화 사려던 걸 들켰대요."
+  },
+  {
+   "name": "iphone: shoes, \"없어요\" then \"날 잡힌 자리가 있어요\" gives pet",
+   "ok": true,
+   "detail": "pet / 사. 그날 사진은 엄마한테 보내고. / over 0"
+  },
+  {
+   "name": "iphone: shoes, \"한두 개요\" then \"쓰임이 달라요\" gives tok",
+   "ok": true,
+   "detail": "tok / 어디가 다른지 엄마한테 설명해 봐. 날짜 두 개만. / over 0"
+  },
+  {
+   "name": "iphone: shoes, \"한두 개요\" then \"안 맞거나 해졌어요\" gives pet",
+   "ok": true,
+   "detail": "pet / 사. 못 쓰는 건 오늘 내놓고. / over 0"
+  },
+  {
+   "name": "iphone: shoes, \"한두 개요\" then \"신고 갈 날이 잡혀 있어요\" gives pet",
+   "ok": true,
+   "detail": "pet / 사. 그런 자리는 제대로 신고 가는 거야. / over 0"
+  },
+  {
+   "name": "iphone: shoes, \"셋은 넘어요\" then \"지금은 다 안 맞아요\" gives pet",
+   "ok": true,
+   "detail": "pet / 사. 안 맞는 걸 참고 신는 게 아니야. / over 0"
+  },
+  {
+   "name": "iphone: for a present mom asks what the one who gets it wants",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: a present that is really for me is struck",
+   "ok": true,
+   "detail": "slap / 선물이라며."
+  },
+  {
+   "name": "iphone: told she is wrong, mom asks what it is and offers things to tap",
+   "ok": true,
+   "detail": "그럼 뭔데?"
+  },
+  {
+   "name": "iphone: a thing that is used up is asked how much is left",
+   "ok": true,
+   "detail": "지금 쓰는 건 얼마나 남았어?"
+  },
+  {
+   "name": "iphone: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: every pair of answers leads to a verdict",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: no second question gives the same verdict whatever is answered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: every thing of the list, as mine and as a present, has a verdict for every pair of answers, and no question is for show",
+   "ok": true,
+   "detail": "210 things, 416 walks,  "
+  },
+  {
+   "name": "iphone: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 6787 ms"
+  },
+  {
+   "name": "iphone: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "iphone: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "iphone: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "iphone: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "iphone: the \"왜요?\" sheet is on the screen, not only in the page",
+   "ok": true,
+   "detail": "{\"op\":\"1\",\"tf\":\"none\",\"vis\":\"visible\",\"disp\":\"block\",\"z\":\"21\",\"rect\":[0,80,390,584],\"vh\":664,\"top\":\"H2 in sheet\",\"anim\":\"\",\"appTf\":\"none\",\"bg\":\"rgb(244, 241, 234)\"}"
+  },
+  {
+   "name": "iphone: \"왜요?\" tells the joke, the questions, the count and the fact apart, and says how captures are read and what she remembers",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "name": "iphone: the picture to send is drawn",
+   "ok": true,
+   "detail": "516 KB"
+  },
+  {
+   "name": "iphone: the friend's screen opens on \"잠깐 이리 와 봐.\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: the friend gets the same hand, line and reason",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 4"
+  },
+  {
+   "name": "iphone: \"있고 잘 돼요\" then \"모자란 게 하나 있어요\" gives tok",
+   "ok": true,
+   "detail": "tok / 모자란 건 하나라며. 사면 집에 둘이야. / over 0"
+  },
+  {
+   "name": "iphone: \"있는데 이걸론 안 돼요\" then \"못 쓰게 됐어요\" gives pet",
+   "ok": true,
+   "detail": "pet / 사. 헌 건 구석에 모셔 두지 말고. / over 0"
+  },
+  {
+   "name": "iphone: \"있는데 이걸론 안 돼요\" then \"크기나 용량이 모자라요\" gives mine",
+   "ok": true,
+   "detail": "mine / 사는 김에 엄마 것도 하나 담아라. / over 0"
+  },
+  {
+   "name": "iphone: \"없어요\" then \"없이도 잘 지냈어요\" gives slap",
+   "ok": true,
+   "detail": "slap / 없이도 잘 살았잖아. 엄마도 그래. / over 0"
+  },
+  {
+   "name": "iphone: \"없어요\" then \"그 일을 아예 못 하고 있어요\" gives mine",
+   "ok": true,
+   "detail": "mine / 사는 김에 엄마 것도 하나 담아라. / over 0"
+  },
+  {
+   "name": "iphone: \"없어요\" then \"다른 걸로 하고 있어요\" gives tok",
+   "ok": true,
+   "detail": "tok / 되긴 된다는 거네. / over 0"
+  },
+  {
+   "name": "iphone: the same answers again give a different line",
+   "ok": true,
+   "detail": "집에 있는 애가 들으면 서운해."
+  },
+  {
+   "name": "iphone: left to mom, the ways to strike take turns, the screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: for gear mom asks how it is done now",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: not doing it yet, but a day is set: a tap and something to try first",
+   "ok": true,
+   "detail": "tok / notyet.set / over 0"
+  },
+  {
+   "name": "iphone: a broken one gets a pat, with the agency's figure and its source",
+   "ok": true,
+   "detail": "pet / 쓰다 보면 배터리 가는 값이 따라와. 소비자원이 견준 일곱 개는 2만 9천 원에서 16만 원이었어. 한국소비자원 · 2021년 12월 ↗ / https://www.korea.kr/briefing/policyBriefingView.do?newsId=156488643"
+  },
+  {
+   "name": "iphone: my capture of running shoes: mom names them herself",
+   "ok": true,
+   "detail": "러닝화네? 또? / 캡처에서 ‘러닝화’와 79,000원을 읽었어요."
+  },
+  {
+   "name": "iphone: and goes on to the question for things worn",
+   "ok": true,
+   "detail": "비슷한 거, 지금 몇 개 있어?"
+  },
+  {
+   "name": "iphone: my capture of a puffer jacket on a dark screen: mom names it herself",
+   "ok": true,
+   "detail": "패딩이네? 또? / 캡처에서 ‘패딩’과 159,000원을 읽었어요."
+  },
+  {
+   "name": "iphone: a thing named in English only: she reads the English too and names it",
+   "ok": true,
+   "detail": "코트네? 또? / 캡처에서 ‘coat’와 189,000원을 읽었어요. / {\"name\":\"코트\",\"sure\":true,\"list\":false,\"word\":\"coat\",\"price\":189000,\"ms\":1278,\"second\":true,\"why\":\"coat 1.50 vs 0.00 []\"}"
+  },
+  {
+   "name": "iphone: several things with prices of their own: she does not pick one, she asks which",
+   "ok": true,
+   "detail": "여러 개네. 그중에 뭘 살 건데? / {\"name\":\"운동화\",\"sure\":false,\"list\":true,\"word\":\"러닝화\",\"price\":null,\"ms\":859,\"second\":false,\"why\":\"러닝화 5.30 vs 2.91 list [패딩 2.9, 선크림 1.5, 에어프라이어 1.4]\"}"
+  },
+  {
+   "name": "iphone: a picture with no words: she does not pretend, she asks",
+   "ok": true,
+   "detail": "이게 뭔데? / 글자는 읽었는데 무슨 물건인지는 못 찾았어요. 골라 주거나 이름을 적어 주세요."
+  },
+  {
+   "name": "iphone: a long capture: the thing is read near its top, not the filter named after it",
+   "ok": true,
+   "detail": "공기청정기네? / 캡처에서 ‘공기청정기’와 219,000원을 읽었어요."
+  },
+  {
+   "name": "iphone: when I say no and type \"로청\", it is taken as a robot vacuum",
+   "ok": true,
+   "detail": "robot / 지금 쓰는 게 있어?"
+  },
+  {
+   "name": "iphone: a thing that is not on her list: she says she could not tell",
+   "ok": true,
+   "detail": "이게 뭔데? / 글자는 읽었는데 무슨 물건인지는 못 찾았어요. 골라 주거나 이름을 적어 주세요. / {\"name\":null,\"sure\":false,\"list\":false,\"price\":99000,\"ms\":508,\"second\":true,\"why\":\"no word of a thing\"}"
+  },
+  {
+   "name": "iphone: a typed name she does not know is kept as typed and asked the plain questions",
+   "ok": true,
+   "detail": "etc / 지금 쓰는 게 있어? / 캣타워"
+  },
+  {
+   "name": "iphone: for a thing with no sourced fact, no fact is made up: three lines of reason",
+   "ok": true,
+   "detail": "slap /  / 3"
+  },
+  {
+   "name": "iphone: the captures caused no request to anywhere",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: three days later mom asks first, by the name I typed, about the very condition she set",
+   "ok": true,
+   "detail": "그 캣타워, 엄마가 뭐랬지? / 사흘 전 엄마 말: “지금 것을 못 쓰게 되면 사.”"
+  },
+  {
+   "name": "iphone: \"not yet\" keeps the thing waiting three more days",
+   "ok": true,
+   "detail": "그럼 아직이야. 사흘 뒤에 또 물어볼게."
+  },
+  {
+   "name": "iphone: the money that stayed is counted",
+   "ok": true,
+   "detail": "참은 물건 1개 · 굳은 돈 89,000원"
+  },
+  {
+   "name": "iphone: a trainer for a set day is patted the first time",
+   "ok": true,
+   "detail": "pet / 사. 그날 안 신고 나가면 엄마가 신는다."
+  },
+  {
+   "name": "iphone: \"I'll buy it\" is remembered, and she says she will ask in three days",
+   "ok": true,
+   "detail": "그래. 영수증은 챙겨 둬. / 사흘 뒤에 열면 엄마가 잘 쓰는지 물어봐요."
+  },
+  {
+   "name": "iphone: the same thing again within a week, with the same good answers, is only tapped",
+   "ok": true,
+   "detail": "tok / 그거 엊그제도 샀잖아. / 3"
+  },
+  {
+   "name": "iphone: three days after a pat she asks how the thing is doing, by its name and its verb",
+   "ok": true,
+   "detail": "그 스니커즈, 사서 잘 신고 있어?"
+  },
+  {
+   "name": "iphone: \"still untouched\" is remembered",
+   "ok": true,
+   "detail": "그럴 줄 알았다. 다음엔 엄마가 한 번 더 따진다."
+  },
+  {
+   "name": "iphone: the next pat, for another thing, becomes a tap that names the untouched one",
+   "ok": true,
+   "detail": "tok / 지난번에 산 스니커즈, 아직 그대로라며."
+  },
+  {
+   "name": "iphone: that is said once: the same answers are patted again",
+   "ok": true,
+   "detail": "pet / 사. 그날 안 입고 나가면 엄마가 입는다."
+  },
+  {
+   "name": "iphone: as the mom I choose the hand, and a line of that kind comes",
+   "ok": true,
+   "detail": "slap / 안 돼. 내려놔."
+  },
+  {
+   "name": "iphone: medicine and safety things are never struck",
+   "ok": true,
+   "detail": "pet / 그런 건 아끼는 거 아니야. 사."
+  },
+  {
+   "name": "iphone: a typed name that is medicine goes to the things mom never strikes",
+   "ok": true,
+   "detail": "S S S -"
+  },
+  {
+   "name": "iphone: letters inside another word, things in brackets and look-alike words no longer name the wrong thing",
+   "ok": true,
+   "detail": "의자! | 햄버거! | 스마트워치! | 덤벨! | -? | 약?"
+  },
+  {
+   "name": "iphone: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "iphone: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "android: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 400px"
+  },
+  {
+   "name": "android: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":1007,\"right\":3,\"w\":150,\"h\":266}"
+  },
+  {
+   "name": "android: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "android: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "android: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "android: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":972,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}"
+  },
+  {
+   "name": "android: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":1007,\"right\":3,\"w\":151,\"h\":267}"
+  },
+  {
+   "name": "android: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":412,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "android: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "android: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 6721 ms"
+  },
+  {
+   "name": "android: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "android: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "android: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "android: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "android: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "android: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "se: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 173px"
+  },
+  {
+   "name": "se: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":188,\"right\":39,\"w\":91,\"h\":154}"
+  },
+  {
+   "name": "se: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "se: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "se: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "se: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":923,\"second\":false,\"why\":\"스니커즈 3.87 vs 0.00 [신발 1.7, 쿠션 1.3]\"}"
+  },
+  {
+   "name": "se: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":188,\"right\":39,\"w\":87,\"h\":152}"
+  },
+  {
+   "name": "se: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":320,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "se: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "se: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 6748 ms"
+  },
+  {
+   "name": "se: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "se: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "se: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "se: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "se: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "se: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "kakao: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 266px"
+  },
+  {
+   "name": "kakao: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":979,\"right\":12,\"w\":132,\"h\":232}"
+  },
+  {
+   "name": "kakao: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "kakao: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "kakao: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "kakao: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":1144,\"second\":false,\"why\":\"스니커즈 4.01 vs 0.00 [신발 1.6, 쿠션 1.3]\"}"
+  },
+  {
+   "name": "kakao: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":979,\"right\":12,\"w\":131,\"h\":231}"
+  },
+  {
+   "name": "kakao: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":390,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "kakao: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "kakao: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 6787 ms"
+  },
+  {
+   "name": "kakao: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "kakao: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "kakao: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "kakao: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "kakao: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kakao: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "still: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 400px"
+  },
+  {
+   "name": "still: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":1007,\"right\":3,\"w\":149,\"h\":266}"
+  },
+  {
+   "name": "still: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "still: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "still: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "still: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":962,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}"
+  },
+  {
+   "name": "still: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":1007,\"right\":3,\"w\":149,\"h\":266}"
+  },
+  {
+   "name": "still: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":412,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "still: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "still: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 4951 ms"
+  },
+  {
+   "name": "still: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "still: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "still: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "still: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "still: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "still: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: the smallest type on the first screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at fnote:캡처는 기기 안에서만 "
+  },
+  {
+   "name": "desktop: every answer on the first screen is 44px tall or more",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: nothing scrolls sideways and the foot is on the screen",
+   "ok": true,
+   "detail": "overflow 0, card 369px"
+  },
+  {
+   "name": "desktop: the first words are mom's, and one line under them says what this is",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: the little mom stands by the capture on the first screen, glove up, inside the screen",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":148,\"right\":396,\"w\":149,\"h\":266}"
+  },
+  {
+   "name": "desktop: the page's own fonts are in use",
+   "ok": true,
+   "detail": "true,true,true"
+  },
+  {
+   "name": "desktop: nothing invisible lies over the answers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: while she reads, she says so, promises the capture stays here, and leans in to look",
+   "ok": true,
+   "detail": "어디 보자. / 캡처의 글자를 이 기기 안에서 읽어요. 어디로도 안 보내요. / pal reading"
+  },
+  {
+   "name": "desktop: mom says what the first sample is before I do",
+   "ok": true,
+   "detail": "스니커즈네? 또?"
+  },
+  {
+   "name": "desktop: she read it off the capture, the word and the price",
+   "ok": true,
+   "detail": "캡처에서 ‘스니커즈’와 89,000원을 읽었어요. {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":821,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}"
+  },
+  {
+   "name": "desktop: the three answers under her guess are 44px tall or more and on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: for shoes mom asks how many like it there are",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: she is still there while she asks",
+   "ok": true,
+   "detail": "{\"on\":true,\"ink\":148,\"right\":396,\"w\":150,\"h\":266}"
+  },
+  {
+   "name": "desktop: once she has struck, the little figure by the capture is gone (her face stays by her name)",
+   "ok": true,
+   "detail": "{\"on\":false,\"ink\":0,\"right\":1280,\"w\":0,\"h\":0}"
+  },
+  {
+   "name": "desktop: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact",
+   "ok": true,
+   "detail": "slap / w3.wrare / 3 / over 0"
+  },
+  {
+   "name": "desktop: the little mom's face is beside her name while she asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: mom's first question is about what is already there",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: the second question follows from the first answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: one that works well and only wanting a new one ends in a slap",
+   "ok": true,
+   "detail": "slap / 에어프라이어가 둘이면 닦을 바구니도 둘이야. / 6517 ms"
+  },
+  {
+   "name": "desktop: under her line the reason has four parts, and what comes with the thing carries its source",
+   "ok": true,
+   "detail": "4 rows, https://www.genrank.com/ko-kr/q/home-appliances-small-best-air-fryer"
+  },
+  {
+   "name": "desktop: the reason fits the screen without scrolling",
+   "ok": true,
+   "detail": "over by 0px"
+  },
+  {
+   "name": "desktop: sound runs after the first tap",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "desktop: the page stands straight again after the shake",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: her face stays beside her name on the reason screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: after the strike the three next steps are on the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: the smallest type on the reason screen is 11.5px or more",
+   "ok": true,
+   "detail": "11.5px at DT:네 말"
+  },
+  {
+   "name": "desktop: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: every file loads and nothing is asked of another site",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notes": [
+  "iphone: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":912,\"second\":false,\"why\":\"스니커즈 4.01 vs 0.00 [신발 1.6, 쿠션 1.3]\"}",
+  "iphone: why sheet {\"op\":\"1\",\"tf\":\"none\",\"vis\":\"visible\",\"disp\":\"block\",\"z\":\"21\",\"rect\":[0,80,390,584],\"vh\":664,\"top\":\"H2 in sheet\",\"anim\":\"\",\"appTf\":\"none\",\"bg\":\"rgb(244, 241, 234)\"}",
+  "iphone: read own shoes {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"러닝화\",\"price\":79000,\"ms\":506,\"second\":false,\"why\":\"러닝화 3.88 vs 0.00 [쿠션 1.3]\"}",
+  "iphone: read own clothes-dark {\"name\":\"패딩\",\"sure\":true,\"list\":false,\"word\":\"패딩\",\"price\":159000,\"ms\":622,\"second\":false,\"why\":\"패딩 3.52 vs 0.00 []\"}",
+  "iphone: read own english {\"name\":\"코트\",\"sure\":true,\"list\":false,\"word\":\"coat\",\"price\":189000,\"ms\":1278,\"second\":true,\"why\":\"coat 1.50 vs 0.00 []\"}",
+  "iphone: read own several {\"name\":\"운동화\",\"sure\":false,\"list\":true,\"word\":\"러닝화\",\"price\":null,\"ms\":859,\"second\":false,\"why\":\"러닝화 5.30 vs 2.91 list [패딩 2.9, 선크림 1.5, 에어프라이어 1.4]\"}",
+  "iphone: read own no-words {\"name\":null,\"sure\":false,\"list\":false,\"price\":null,\"ms\":245,\"second\":true,\"why\":\"no word of a thing\"}",
+  "iphone: read own tall {\"name\":\"공기청정기\",\"sure\":true,\"list\":false,\"word\":\"공기청정기\",\"price\":219000,\"ms\":695,\"second\":false,\"why\":\"공기청정기 2.55 vs 1.26 [필터 1.3]\"}",
+  "iphone: read own wide {\"name\":null,\"sure\":false,\"list\":false,\"price\":99000,\"ms\":508,\"second\":true,\"why\":\"no word of a thing\"}",
+  "iphone: vibrate undefined, share undefined, canShare undefined",
+  "android: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":972,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}",
+  "android: vibrate function, share undefined, canShare undefined",
+  "se: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":923,\"second\":false,\"why\":\"스니커즈 3.87 vs 0.00 [신발 1.7, 쿠션 1.3]\"}",
+  "se: vibrate undefined, share undefined, canShare undefined",
+  "kakao: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":1144,\"second\":false,\"why\":\"스니커즈 4.01 vs 0.00 [신발 1.6, 쿠션 1.3]\"}",
+  "kakao: vibrate undefined, share undefined, canShare undefined",
+  "still: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":962,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}",
+  "still: vibrate function, share undefined, canShare undefined",
+  "desktop: read the sample trainer {\"name\":\"운동화\",\"sure\":true,\"list\":false,\"word\":\"스니커즈\",\"price\":89000,\"ms\":821,\"second\":false,\"why\":\"스니커즈 4.05 vs 0.00 [쿠션 1.3, 신발 1.3]\"}",
+  "desktop: vibrate function, share undefined, canShare undefined"
+ ],
+ "summary": "223 of 223 checks passed"
+}
