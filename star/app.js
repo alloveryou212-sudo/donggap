@@ -264,7 +264,7 @@ function paint(force) {
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
   const L = lit ? lightOf({ wrap, t: live ? since : since < 0 ? -1 : Infinity, before, still: reduced && wrap >= 1 }) : null, lay = L && L.halo > 0 ? aura(w, L) : null; if (!lay && au.width > 1) au.width = au.height = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay };
+  const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay, alone: true, few };
   if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L });
 }
 // the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be (data-whole: all of it, for the film of the page), and the tree takes the same picture over its rings

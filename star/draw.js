@@ -153,7 +153,7 @@ export function drawAura(ctx, o) {
 // o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
 //      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
 //      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight, without fans' rings and without names) |
-//      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); aura: (ctx) => lays the soft light down }
+//      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); alone: nothing but the tree is on this canvas; aura: (ctx) => lays the soft light down }
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
@@ -198,9 +198,9 @@ export function drawTree(ctx, o) {
   if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); });
   // the rest of the tree is turned down, and the light lies over it; where a wave passes, the fine lines between the years catch it
   if (evt && L && (L.halo > 0 || L.shade > 0)) {
-    ctx.save(); ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); ctx.globalAlpha = 1; if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
+    ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); ctx.globalAlpha = 1; if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
     const k = o.rings.find((x) => x.ev);
-    if (k && L.t >= 0 && L.t < RUN) { const mid = sc.mid(k.y), [mx, my] = centre(g, mid); ctx.save(); ctx.strokeStyle = wheel(ctx, mx, my, L.rot * 1.3 + 0.6, P.glow, sc.R); for (const [d, s] of WAVES.slice(0, 2)) { const t = (L.t - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.95; if (al < 0.04) continue; ctx.globalAlpha = al; ctx.lineWidth = Math.max(1, sc.R * 0.0075); line(ctx, g, r); } } ctx.restore(); }
+    if (k && !o.few && L.t >= 0 && L.t < RUN) { const mid = sc.mid(k.y), [mx, my] = centre(g, mid); ctx.save(); ctx.strokeStyle = wheel(ctx, mx, my, L.rot * 1.3 + 0.6, P.glow, sc.R); for (const [d, s] of WAVES.slice(0, 2)) { const t = (L.t - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.95; if (al < 0.04) continue; ctx.globalAlpha = al; ctx.lineWidth = Math.max(1, sc.R * 0.0075); line(ctx, g, r); } } ctx.restore(); }
   }
   if (named) each((k, q) => { if (!k.ev) rest(k, q, false, true); });
   if (evt) for (const k of o.rings) {
