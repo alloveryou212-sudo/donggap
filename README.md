@@ -4,7 +4,7 @@
 
 **사이트: https://alloveryou212-sudo.github.io/donggap/**
 
-![첫 화면의 BTS와 리센느, 제이홉의 생일 자정, 같은 나무에 선 엄마의 생일, 받은 그림](docs/scenes.png)
+![첫 화면의 BTS와 리센느, 제이홉의 생일 자정, 내 한마디가 크게 선 그림, 링크를 받은 사람이 이어 쓴 말, 엄마에게 쓴 한마디](docs/scenes.png)
 
 | 한눈에 | |
 |---|---|
