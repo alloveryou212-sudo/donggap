@@ -127,10 +127,13 @@ export function drawAura(ctx, o) {
   const P = LIGHTS[fam.key], ri = sc.inner(k.y), ro = sc.outer(k.y), mid = (ri + ro) / 2, w = ro - ri, R = sc.R, shut = L.wrap >= 1, a = shut ? Math.PI : Math.max(0.004, roundOf(L.wrap) * Math.PI), [mx, my] = centre(g, mid), reach = R * AURA;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ctx.fillStyle = '#FFFFFF';
   const path = (r) => { ctx.beginPath(); if (shut) loop(ctx, g, r); else trace(ctx, g, r, -a, a); };
-  // the halo along the lit ring: many faint strokes, each wider than the last
-  const n = o.few ? 7 : 24, far = R * (0.5 + 0.55 * L.bloom); for (let i = 1; i <= n; i++) { ctx.globalAlpha = L.halo * 1.25 * (1 - (i - 0.5) / n) ** 1.5 / n * 2.1; ctx.lineWidth = w * 0.9 + 2 * far * (i / n) ** 1.7; path(mid); ctx.stroke(); }
   // a soft band of light round the heart of the tree, at radius r, half as wide as W to each side
-  const soft = (r, W, al) => { const [x, y] = centre(g, Math.min(r, R * 1.1)), r0 = Math.max(0, r - W), r1 = r + W, b = ctx.createRadialGradient(x, y, r0, x, y, r1); for (let i = 0; i <= 12; i++) { const q = i / 12, v = Math.exp(-(((q - 0.5) * 2) ** 2) * 4.2) * (1 - Math.abs(q - 0.5) * 2) ** 0.35; b.addColorStop(q, `rgba(255,255,255,${v.toFixed(4)})`); } ctx.globalAlpha = al; ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, r1, 0, TAU); if (r0 > 0) ctx.arc(x, y, r0, 0, TAU, true); ctx.fill(); };
+const BELL = (q) => Math.exp(-(q * q) * 4.2) * (1 - q) ** 0.35, PEAK = (q) => (1 - q) ** 2.4;
+  const soft = (r, W, al, shape = BELL, core = 0) => { const [x, y] = centre(g, Math.min(r, R * 1.1)), r0 = Math.max(0, r - W), r1 = r + W, b = ctx.createRadialGradient(x, y, r0, x, y, r1); for (let i = 0; i <= 16; i++) { const at = r0 + (r1 - r0) * i / 16, v = shape(clamp((Math.abs(at - r) - core) / (W - core))); b.addColorStop(i / 16, `rgba(255,255,255,${v.toFixed(4)})`); } ctx.globalAlpha = al; ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, r1, 0, TAU); if (r0 > 0) ctx.arc(x, y, r0, 0, TAU, true); ctx.fill(); };
+  // the halo along the lit ring. Closed, it is one soft band; on its way round, a few faint strokes, each wider than the last
+  const far = R * (0.5 + 0.55 * L.bloom);
+  if (shut) soft(mid, w * 0.45 + far, L.halo * 0.82, PEAK, w * 0.45);
+  else { const n = o.few ? 6 : 11; for (let i = 1; i <= n; i++) { ctx.globalAlpha = L.halo * 1.25 * (1 - (i - 0.5) / n) ** 1.5 / n * 2.1; ctx.lineWidth = w * 0.9 + 2 * far * (i / n) ** 1.7; path(mid); ctx.stroke(); } }
   if (shut) {
     // the aura that stands round the whole tree: it comes up as the first wave passes the bark and sinks to a breath of light
     const c = L.t === Infinity ? 0 : ease((L.t - 0.25) / 0.8) * Math.exp(-Math.max(0, L.t - 1.05) / 1.9); soft(R * (0.98 + 0.1 * c), R * (0.5 + 0.55 * c), 0.1 + 0.4 * c);
@@ -200,7 +203,8 @@ export function drawTree(ctx, o) {
   if (evt && L && (L.halo > 0 || L.shade > 0)) {
     ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); ctx.globalAlpha = 1; if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
     const k = o.rings.find((x) => x.ev);
-    if (k && !o.few && L.t >= 0 && L.t < RUN) { const mid = sc.mid(k.y), [mx, my] = centre(g, mid); ctx.save(); ctx.strokeStyle = wheel(ctx, mx, my, L.rot * 1.3 + 0.6, P.glow, sc.R); for (const [d, s] of WAVES.slice(0, 2)) { const t = (L.t - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.95; if (al < 0.04) continue; ctx.globalAlpha = al; ctx.lineWidth = Math.max(1, sc.R * 0.0075); line(ctx, g, r); } } ctx.restore(); }
+    if (k && !o.few && L.t >= 0 && L.t < RUN) { const mid = sc.mid(k.y), [mx, my] = centre(g, mid); ctx.save(); ctx.strokeStyle = wheel(ctx, mx, my, L.rot * 1.3 + 0.6, P.glow, sc.R); const lots = Array.from({ length: 7 }, () => []); for (const [d, s] of WAVES) { const t = (L.t - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.95; if (al >= 0.06) lots[Math.min(6, Math.floor(al * 7))].push(r); } }
+      ctx.lineWidth = Math.max(1, sc.R * 0.0075); lots.forEach((rs, i) => { if (!rs.length) return; ctx.globalAlpha = (i + 0.5) / 7; ctx.beginPath(); for (const r of rs) loop(ctx, g, r); ctx.stroke(); }); ctx.restore(); }
   }
   if (named) each((k, q) => { if (!k.ev) rest(k, q, false, true); });
   if (evt) for (const k of o.rings) {
