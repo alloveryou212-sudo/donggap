@@ -74,7 +74,7 @@ for (const b of await askMany(groupIds, (part) => `SELECT ?g ?ko ?en ?mul WHERE 
 const WIKI = 'https://ko.wikipedia.org/w/api.php';
 async function wiki(params, label) {
   for (let i = 0; ; i++) {
-    calls++; let res; try { res = await fetch(WIKI + '?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', maxlag: '5', ...params }), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(40000) }); } catch (e) { if (i >= 2) { trouble.push(`${label}: ${e.message}`); return null; } await sleep(3000 * (i + 1)); continue; }
+    calls++; let res; try { res = await fetch(WIKI + '?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...params }), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(40000) }); } catch (e) { if (i >= 2) { trouble.push(`${label}: ${e.message}`); return null; } await sleep(3000 * (i + 1)); continue; }
     if (res.ok) { const j = await res.json(); if (!j.error) { await sleep(400); return j.query || {}; } if (i >= 2) { trouble.push(`${label}: ${j.error.code}`); return null; } } else if (i >= 2) { trouble.push(`${label}: HTTP ${res.status}`); return null; }
     await sleep(1000 * Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 5 * (i + 1))));
   }
@@ -103,6 +103,9 @@ for (const [g, e] of box) {
   for (const p of now) { addMem(p, g, 0); changed.push([gName.get(g)?.ko || g, p, 'added from the list']); } for (const p of was) if (!(memberOf.get(p) || []).some((y) => y.q === g)) addMem(p, g, 1);
 }
 report.groupBoxes = { groups: groupIds.length, withAPage: pageOf.size, withAList: box.size, changed: changed.length, examples: changed.slice(0, 60) };
+
+// other names a group goes by (에스파 for aespa), for the search
+const alias = {}; for (const b of await askMany(groupIds, (part) => `SELECT ?g ?a WHERE { VALUES ?g { ${vals(part)} } { ?g skos:altLabel ?a } UNION { ?g rdfs:label ?a } FILTER(lang(?a) IN ("ko", "en", "ja")) }`, 'other names of the groups', 100)) { const g = q(b, 'g'), a = v(b, 'a').replace(/\|/g, ' '); if (!alias[g]) alias[g] = []; if (!alias[g].includes(a)) alias[g].push(a); }
 
 // 3. the country and the occupations, from the week's own names
 const seed = [...new Set([...kpopMembers, ...S.names.filter((n) => n.qid && n.b === '출생' && (n.catKey === 'people-entertainment' || n.catKey === 'content-music-kpop' || n.catKey === 'content-music-trot' || n.catKey === 'content-music-ballad')).map((n) => n.qid)])];
@@ -169,5 +172,5 @@ for (const n of weekPeople) { const e = report.byCategory[n.cat] || (report.byCa
 report.weekPeopleNoItem = S.names.filter((n) => !n.qid && STAR.test(n.catKey) && n.b === '출생').length;
 const md = (s) => s.d, alive = stars.filter((s) => !s.x), daysAll = new Set(alive.map(md)), daysCalled = new Set(alive.filter((s) => s.a || (s.g || []).some((x) => x[3] && !x[1])).map(md));
 report.days = { withABirthday: daysAll.size, withACalledBirthday: daysCalled.size, of: 366 };
-save({ made: report.made, week: S.week, source: 'Wikidata', genre: report.genres[0] || null, country: report.country, occupations: report.occupations, counted, left, groups, totals: Object.fromEntries(totals), stars });
+save({ made: report.made, week: S.week, source: 'Wikidata', genre: report.genres[0] || null, country: report.country, occupations: report.occupations, counted, left, groups, totals: Object.fromEntries(totals), alias, stars });
 console.log(JSON.stringify({ ...report, perGroup: undefined, occupationsNotUsed: undefined }).slice(0, 4000));

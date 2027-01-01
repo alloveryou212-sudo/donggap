@@ -87,7 +87,9 @@ export function specOf({ kind, star, members = [], fans = [], ny, evY = null, Y0
   const E = evY == null ? ny : evY; let ev = rings.get(E); if (!ev) { ev = { y: E, label: null, subs: [], st: 'year' }; rings.set(E, ev); } ev.ev = true;
   const open = {}, fanShare = Math.min(0.125, 0.3 / Math.max(1, fanRings));
   for (const r of rings.values()) open[r.y] = r.st === 'lit' ? 0.135 : r.st === 'stand' ? 0.13 : r.st === 'fan' ? fanShare : kind === 's' ? 0.11 : 0.09;
-  return { rings: [...rings.values()], scale: { Y0, Y1: ny, from: Math.min(...rings.keys()), by, open, ...(kind === 'g' ? { pith: 0.05, heart: 0.07 } : {}) } };
+  // a long row of names on the innermost ring needs room to bend: the heart of the tree grows with it
+  const units = (s) => Array.from(s || '').reduce((a, c) => a + (/[\u1100-\uD7A3]/.test(c) ? 1 : 0.58), 0), inner = [...rings.values()].sort((a, b) => a.y - b.y)[0], heart = Math.min(0.24, Math.max(0.12, units(inner.label) * 0.03 - 0.05));
+  return { rings: [...rings.values()], scale: { Y0, Y1: ny, from: Math.min(...rings.keys()), by, open, ...(kind === 'g' ? { pith: 0.05, heart: heart - 0.05 } : {}) } };
 }
 
 // ---------- the tree

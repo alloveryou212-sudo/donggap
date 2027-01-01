@@ -49,7 +49,7 @@ for (const [label, engine, opts] of DEV) {
     check(`${label}: it says whose birthday comes next, when, in Korean time, and how long is left`, /^제이홉 · 2월 18일 0시 \(한국 시각\)/.test(await txt('#when')) && /^46일1[34]:\d\d:\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
     if (label === 'desktop') check(`${label}: a viewer elsewhere also reads it in their own time`, /내 시각으로는/.test(await txt('#when')), await txt('#when'));
     check(`${label}: what AI said of the name stands beside a link to GenRank`, /AI 답 635편 가운데 57편/.test(await txt('#ai')) && (await page.locator('#ai a').getAttribute('href')).startsWith('https://www.genrank.com/ko-kr/e/'), await txt('#ai'));
-    check(`${label}: the nearest midnight of all is one tap away`, /지수/.test(await txt('#bSoon')) && /1월 3일/.test(await txt('#bSoon')), await txt('#bSoon'));
+    check(`${label}: the nearest midnight of all is one tap away`, /(오늘 생일|가장 가까운 자정) · 1월 \d일/.test(await txt('#bSoon')), await txt('#bSoon'));
     const fit = await measure(page);
     check(`${label}: nothing runs off the side`, fit.sw <= fit.cw + 1, JSON.stringify(fit));
     check(`${label}: the preview of the midnight is on the first screen`, fit.pill <= fit.vh, JSON.stringify(fit));
@@ -58,12 +58,10 @@ for (const [label, engine, opts] of DEV) {
     check(`${label}: everything to tap is 44px tall or more`, fit.tap.length === 0, fit.tap.join(', '));
     check(`${label}: the tree is drawn`, fit.cv[2] === 255, JSON.stringify(fit.cv));
     await shot('01-wait');
-    // 2. a fan's ring: a nickname and a birth year, kept on this device
-    await page.locator('#bMe').scrollIntoViewIfNeeded(); await page.locator('#bMe').click(); await sleep(500);
-    await page.locator('.field input').nth(0).fill('포동'); await page.locator('.field input').nth(1).fill('1995'); await shot('02-me-sheet');
-    await page.locator('.panel .row.strong').click(); await sleep(400);
+    // 2. those who stand here too: me (a name and a year), then mother (with a birthday). All kept on this device
+    const plant = async (n, y, d) => { await page.locator('.field input').nth(0).fill(n); await page.locator('.field input').nth(1).fill(y); if (d) await page.locator('.field input').nth(2).fill(d); await page.locator('.panel .row.strong').click(); await sleep(350); };
+    await page.locator('#bMe').scrollIntoViewIfNeeded(); await page.locator('#bMe').click(); await sleep(500); await plant('포동', '1995'); await page.locator('#shX').click(); await sleep(250);
     check(`${label}: a fan born the same year as a member is told so`, (await txt('#mine')) === '포동의 자리는 1995년 테. 같은 테에 선 동갑: 지민, 뷔.', await txt('#mine'));
-    check(`${label}: the nickname and year stay on the device`, await page.evaluate(() => localStorage.getItem('dg-fan') === JSON.stringify({ n: '포동', y: 1995 })));
     await top(); await sleep(200); await shot('03-with-me');
     // 3. the midnight, as a preview
     await page.locator('#bPrev').click(); await sleep(reduce(opts) ? 300 : 2500);
@@ -79,6 +77,16 @@ for (const [label, engine, opts] of DEV) {
     await shot('07-card'); if (label === 'iphone' || label === 'android') await keepCard(page, `${label}-card.png`);
     await page.locator('#shX').click(); await sleep(300); await top(); await page.locator('#bPrev').click(); await sleep(400);
     check(`${label}: back to now, the time left is shown again`, (await phase()) === 'wait' && (await txt('#name')) === '방탄소년단' && /^46일/.test(await txt('#clock')), (await phase()) + ' | ' + (await txt('#clock')));
+    // 4b. mother stands on the same tree, and her midnight is the same scene
+    await page.locator('#bMe').scrollIntoViewIfNeeded(); await page.locator('#bMe').click(); await sleep(400); await plant('엄마', '1969', '1350'); const bad = await page.locator('.msg').textContent(); await plant('엄마', '1969', '0127'); await shot('02-folks-sheet');
+    check(`${label}: a date that does not exist is turned back with a word`, /네 자리로/.test(bad), bad);
+    check(`${label}: names and birthdays stay on the device`, await page.evaluate(() => localStorage.getItem('dg-folks') === JSON.stringify([{ n: '포동', y: 1995 }, { n: '엄마', y: 1969, d: '01-27' }])), await page.evaluate(() => localStorage.getItem('dg-folks')));
+    const says = await page.locator('.panel p').allTextContents(); await page.locator('.tick input').check(); const says2 = await page.locator('.panel p').allTextContents(); await page.locator('.tick input').uncheck();
+    check(`${label}: the page says what the link carries, with and without birthdays`, says.some((x) => /생일 날짜는 빼고/.test(x)) && says2.some((x) => /생일 날짜가 들어가요/.test(x)), says2.at(-1));
+    await page.locator('.folks .who', { hasText: '엄마' }).click(); await sleep(reduce(opts) ? 2600 : 5000 + 7000 + 2300);
+    check(`${label}: mother's midnight is the same scene`, (await txt('#name')) === '엄마' && (await txt('#count')) === '엄마의 1969년 나이테가 밝아졌어요.' && (await txt('#clock')) === '쉰여덟 번째 생일' && /^엄마 · 1월 27일 0시/.test(await txt('#when')) && !/한국 시각/.test(await txt('#when')), [await txt('#name'), await txt('#when'), await txt('#clock'), await txt('#count'), await txt('#mine')].join(' | '));
+    await shot('06b-mother'); await page.locator('#bCard').scrollIntoViewIfNeeded(); await page.locator('#bCard').click(); await sleep(600); if (label === 'iphone') await keepCard(page, 'iphone-card-mother.png'); await page.locator('#shX').click(); await sleep(250);
+    await top(); await page.locator('#bPrev').click(); await sleep(400); check(`${label}: then mother's birthday is the next midnight of this tree`, /^엄마 · 1월 27일/.test(await txt('#when')), await txt('#when'));
     // 5. another name: found by typing, and the page takes the colour of that star's year
     await page.locator('#bFind').scrollIntoViewIfNeeded(); await page.locator('#bFind').click(); await sleep(400); await page.locator('.field input').fill('에스파'); await sleep(200); notes.push(`${label}: typing 에스파 finds: ${(await page.locator('.hits b').allTextContents()).join(', ')}`); await page.locator('.field input').fill('winter'); await sleep(300); await shot('08-find');
     const hits = await page.locator('.hits b').allTextContents(); check(`${label}: a name is found by typing, in Latin letters too`, hits.includes('윈터'), hits.join(','));
@@ -107,6 +115,9 @@ for (const [label, engine, opts] of DEV) {
       check(`${label}: ${l}: the wait fits`, m3.sw <= m3.cw + 1 && m3.pill <= m3.vh && m3.tree <= m3.vh + 1, [await txt('#when'), await txt('#clock'), m3.sw + '/' + m3.cw, m3.tree + '/' + m3.vh].join(' | '));
       if (label === 'iphone') await shot(`13-${l}-wait`);
     }
+    // 8b. a tree that came by a link: those on it stand there before anything is typed
+    await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open(WAIT, BTS + '&f=%EB%AF%BC%EC%88%98.1994,Ana.1997.0301');
+    check(`${label}: those who came with the link stand on the tree`, /민수, Ana/.test(await txt('#mine')) && (await txt('#name')) === '방탄소년단', await txt('#mine')); if (label === 'iphone') await shot('14-link');
     // 9. the line breaks: the first tree stands while the others are asked for again; with nothing at all the page says so
     hold = /data\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT); await sleep(1800);
     check(`${label}: when only the first tree has come, it stands and the page says the others have not`, (await txt('#name')) === '방탄소년단' && /다른 이름들은 아직/.test(await txt('#state')), (await txt('#name')) + ' | ' + (await txt('#state')));

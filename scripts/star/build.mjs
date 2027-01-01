@@ -42,7 +42,7 @@ const groups = [];
 for (const g of gmap.values()) {
   if (g.m.length < 2) continue; const w = week.get(g.q), ko = hangulFirst(w && w.n, g.ko, w && w.ko), en = clean((w && w.en) || g.en || ''), ai = w ? hm.get('slug:' + w.slug) || hm.get('name:' + w.n) || null : null;
   g.m.sort((a, b) => rows[a][2] - rows[b][2] || rows[a][3].localeCompare(rows[b][3]));
-  groups.push([g.q, ko, en && en !== ko ? en : 0, w && w.y ? w.y : 0, w && w.d ? w.d : 0, w ? w.slug : 0, w ? 1 : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, w ? w.cat : 0, w ? w.r : 0, g.m, Math.max(g.m.length, (D.totals || {})[g.q] || 0), w ? w.catKey : 0]);
+  groups.push([g.q, ko, en && en !== ko ? en : 0, w && w.y ? w.y : 0, w && w.d ? w.d : 0, w ? w.slug : 0, w ? 1 : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, w ? w.cat : 0, w ? w.r : 0, g.m, Math.max(g.m.length, (D.totals || {})[g.q] || 0), w ? w.catKey : 0, ((D.alias || {})[g.q] || []).filter((x) => x !== ko && x !== en).slice(0, 8).join('|') || 0]);
 }
 groups.sort((a, b) => b[6] - a[6] || a[1].localeCompare(b[1], 'ko'));
 // the tree a first visit opens on: the group that stands first in GenRank's music artists this week
@@ -51,7 +51,7 @@ rep.groups = groups.length; rep.groupsOnGenRank = groups.filter((g) => g[6]).len
 const days = new Set(rows.map((r) => r[3])), calledDays = new Set(rows.filter((r) => r[9] & 7).map((r) => r[3]));
 rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.counted = D.counted; rep.week = S.week; rep.answers = hmInfo;
 const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.models.length } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
-const out = { ...head, stars: rows, groups: groups.map((g) => g.slice(0, 13)), top };
+const out = { ...head, stars: rows, groups: groups.map((g) => [...g.slice(0, 13), g[14]]), top };
 // the first screen does not wait for everyone: a small file with the first tree's own people comes first
 const first = top >= 0 ? { ...head, partial: 1, count: rows.length, stars: groups[top][11].map((i) => rows[i]), groups: [[...groups[top].slice(0, 11), groups[top][11].map((_, i) => i), groups[top][12]]], top: 0 } : null;
 fs.mkdirSync(OUT, { recursive: true });
