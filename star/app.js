@@ -173,6 +173,7 @@ function words() {
   const sel = $('lang'); sel.value = LANG; sel.setAttribute('aria-label', L.pick);
   const when = $('when'); when.textContent = ''; if (A.kind === 'g' || E.folk) when.append(el('b', '', whose() || L.began), ' · '); when.append(E.folk ? L.whenL(b.m, b.d) : L.when(b.m, b.d));
   const loc = new Date(E.at); if (!E.folk && loc.getTimezoneOffset() !== -540) when.append(el('small', '', L.local(new Intl.DateTimeFormat(L.loc, { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(loc))));
+  const md = E.folk ? E.folk.d : E.who ? E.who[3] : ''; if (md === '02-29' && b.m === 3) when.append(el('small', '', L.leap(b.y)));      // born on a leap day, in a year without one
   // what AI said of the name this week, with the link right beside it
   const ai = $('ai'); ai.textContent = ''; const see = (slug) => { const a = link(slug ? D.src + 'e/' + encodeURIComponent(slug) : D.src, L.see + ' ↗'); a.target = '_blank'; a.rel = 'noopener'; return a; };
   const row = A.kind === 'g' ? A.g : A.r, slug = A.kind === 'g' ? A.g[5] : A.r[6], cnt = row[7], ais = row[8], flag = A.kind === 'g' ? (cnt ? 4 : 0) | (A.g[6] ? 1 : 0) : A.r[9];
@@ -273,7 +274,8 @@ function letGo() { const s = S; if (!s.hold) return; const long = nowS() - s.hol
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, letGo); addEventListener('blur', () => { S.hold = 0; });
 }
 $('bDraw').onclick = () => { if (!canDraw()) return; scene().auto = true; toTree(); if (!raf) loop(); };
-const toTree = () => { const r = cv.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) cv.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); };
+// the tree in view, with room above it for the light to rise into
+const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, Math.max(0, innerHeight - r.height - 20)); if (r.bottom > innerHeight || r.top < air - 2) scrollTo({ top: Math.max(0, scrollY + (r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 6, r.top - air) : r.top - air)), behavior: reduced ? 'auto' : 'smooth' }); };
 // what the page says of it: above the tree what to do, or what came out; below it the four and their odds
 function drawWords(ph, force) {
   const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; return; }

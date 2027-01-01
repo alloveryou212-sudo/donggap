@@ -85,6 +85,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .tree, .clock.said { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 #app[data-draw="wait"] .tree, #app[data-draw="got"] .tree { cursor: pointer; }
 #app[data-draw="wait"] .hero > *, #app[data-draw="got"] .hero > * { text-shadow: 0 0 3px var(--field), 0 0 16px var(--field); } .hero .pill { text-shadow: none; }      /* the light passes behind the words, and they stay readable */
+#app[data-draw="wait"] .now, #app[data-draw="got"] .now { flex-wrap: nowrap; } #app[data-draw="wait"][data-preview=""] #bPrev { visibility: hidden; }      /* on the day there is one thing to do first */
 .clock.small { font-size: clamp(21px, 6.4vw, 30px); }
 .clock .pct { font-family: var(--digits); font-weight: 900; font-size: .78em; color: var(--fg); letter-spacing: 0; margin-left: .32em; }
 .draw { margin: 14px 0 4px; } .draw p { margin: 0; font-weight: 700; font-size: 16px; } .draw .small { font-weight: 500; font-size: 14px; color: var(--dim); }

@@ -123,7 +123,7 @@ const KIND = [
 ];
 const TINT = {
   dark: { sunset: ['#8F83FF', '#D77BEA', '#FF7DB0', '#FF9476', '#FFC062', '#FFEBA6'], aurora: ['#DFFFF0', '#8DFFD0', '#4FF0B8', '#49C9F2', '#8C8CFF', '#E07BF2'] },
-  pale: { sunset: ['#A78CFF', '#E98AE0', '#FF7FA8', '#FF8B70', '#FFC27A', '#FFF6D6'], aurora: ['#F6FFF8', '#C4FFE2', '#74EDCB', '#6CC9F5', '#8F90FF', '#D283F2'] },
+  pale: { sunset: ['#A78CFF', '#E98AE0', '#FF7FA8', '#FF8B70', '#FFC27A', '#FFF6D6'], aurora: ['#FFFFFF', '#FAFFF6', '#D9FAE6', '#7FDDE8', '#8C97FF', '#D283F2'] },
 };
 const BOW = ['#FF7272', '#FF8F5E', '#FFB054', '#FFD65C', '#DDEB6A', '#93EC86', '#5FE6BE', '#5CD3EE', '#6DB2FF', '#8C98FF', '#AE8BFF', '#CC90FF'];
 // what the light is doing. wrap: 0..1 on its way round; t: seconds since it burst (Infinity = long ago, under 0 = the ring has closed and waits to be
@@ -132,7 +132,7 @@ export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0,
   const shut = wrap >= 1, c = ease(charge), K = KIND[kind], T = still && t >= 0 ? Infinity : t, far = T === Infinity, lit = shut && T >= 0;
   const up = !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
   const rest = lit ? 0.58 + 0.42 * up : 0.6 + 0.4 * up;
-  return { wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, now, bloom: up, halo: shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
+  return { wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) * clamp((LASTS - age) / 6) : 0, now, bloom: up, halo: shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
     rot: (shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-(lit ? T : age) / 11)) : 1.2 - 0.9 * (1 - wrap)) + 0.9 * c };
 }
 export const AURA = 2.3, LASTS = 40;      // how far the light reaches, in radii of the tree; how many seconds until the sheen has come to rest
@@ -163,7 +163,7 @@ export function drawAura(ctx, o) {
   }
   ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1;
   if (L.kind === 1) { const b = ctx.createLinearGradient(o.cx + R * 0.25, o.cy - R * 1.5, o.cx - R * 0.25, o.cy + R * 1.35); TN.sunset.forEach((c, i) => b.addColorStop(i / (TN.sunset.length - 1), c)); ctx.fillStyle = b; }
-  else if (L.kind === 2) { const [x, y] = centre(g, mid), b = ctx.createRadialGradient(x, y, mid * 0.4, x, y, R * 2.05); [0, 0.16, 0.34, 0.5, 0.7, 1].forEach((p, i) => b.addColorStop(p, TN.aurora[i])); ctx.fillStyle = b; }
+  else if (L.kind === 2) { const [x, y] = centre(g, mid), b = ctx.createRadialGradient(x, y, mid * 0.4, x, y, R * 2.05); (DARK(fam) ? [0, 0.16, 0.34, 0.5, 0.7, 1] : [0, 0.3, 0.44, 0.53, 0.7, 1]).forEach((p, i) => b.addColorStop(p, TN.aurora[i])); ctx.fillStyle = b; }
   else ctx.fillStyle = wheel(ctx, mx, my, L.rot * 1.3, P.glow, R * 2);
   ctx.fillRect(o.cx - reach * 1.1, o.cy - reach * 1.1, reach * 2.2, reach * 2.2);
   if (L.lit && L.kind === 3) bows(ctx, o, g, L, mid, (1 - 0.8 * C));
@@ -172,7 +172,11 @@ export function drawAura(ctx, o) {
   // the two ends on their way round; where they meet a light stays, and there it bursts
   const rad = R * 0.32 + w * 0.6, foot = spot(g, mid, Math.PI);
   if (!shut) for (const at of [-a, a]) blob(...spot(g, mid, at), rad, 0.85 * clamp(L.wrap * 8), P.glow[at < 0 ? 3 : 1]);
-  else if (!L.lit) blob(...foot, rad * (0.62 + 0.5 * C), 0.5 + 0.45 * C, P.glow[2]);
+  else if (!L.lit) {
+    blob(...foot, rad * (0.62 + 0.5 * C), 0.5 + 0.45 * C, P.glow[2]);
+    // here a finger may go: soft rings open from the meeting point, one after the other, as if it had been touched
+    if (L.calls > 0) for (const d of [0, 0.5]) { const t = (L.now / 2.6 + d) % 1; ctx.globalAlpha = L.calls * 0.75 * clamp(t * 6) * (1 - t) ** 1.6; ctx.lineWidth = R * 0.028 * (1 - 0.5 * t); ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(...foot, R * (0.08 + 0.3 * out3(t)), 0, TAU); ctx.stroke(); }
+  }
   else if (L.u < 1.6) blob(...foot, rad * (1.1 + 1.5 * out3(L.u / 1.6)) * K.grand, (1 - L.u / 1.6) ** 2, own[2]);
   // fine dust: while a finger presses it runs in to the ring; the closing throws it off again, slowing as it goes
   if (C > 0 && !o.few) for (const m of MOTES) { const q = (L.now * (0.62 + 0.3 * m.turn) + m.d * 1.67 + m.far) % 1, r = ro + R * (0.12 + 0.95 * m.far) * (1 - q) ** 1.6, [x, y] = spot(g, Math.min(r, reach * 0.95), m.a + m.turn * (1 - q)); blob(x, y, R * 0.036 * (0.6 + m.s), C * Math.min(1, q * 4) * (1 - q ** 6) * 0.75, P.glow[m.c % P.glow.length]); }
