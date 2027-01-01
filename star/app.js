@@ -70,7 +70,7 @@ async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
   say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
   const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; begin(); if (!atDoor) route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; begin(); if (atDoor) doorRows(); else route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -105,13 +105,27 @@ function door() {
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
     span.append(L.doorNext(e.who ? nm(e.who) : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', g[2] && g[2].length <= 3 ? g[2] : gnm(g)), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
   });
-  paintField(fams[0]); gateFit();
+  doorRows(); paintField(fams[0]); gateFit();
+}
+function doorRows() {
+  const L = t();
+  // what a second visit opens with: the tree one's own people stand on, and the nearest real midnight with its clock running
+  const last = /^([gs])=(.+)$/.exec(store.get('dg-last') || ''), lg = last && last[1] === 'g' && D.groups.find((x) => x[0] === last[2]), ls = last && last[1] === 's' && D.stars.find((x) => x[11] === last[2]), back = $('doorBack'); back.hidden = !folks.length || !(lg || ls);
+  if (!back.hidden) { const T = lg ? treeOf(lg) : { kind: 's', id: ls[11], r: ls, ms: [] }, e = nextEvent(T, realNow()), b = e.day || kst(e.at); back.href = '#' + last[0]; back.firstElementChild.textContent = ''; back.firstElementChild.append(folks.map((f) => f.n).join(', '), el('small', '', [lg ? gnm(lg) : nm(ls), e.folk ? e.folk.n : e.who ? (lg ? nm(e.who) : '') : L.began, L.md(b.m, b.d)].filter(Boolean).join(' · '))); }
+  const nb = D.partial ? null : nearest(realNow()), so = $('doorSoon'); so.hidden = !nb; so._ = nb;
+  if (nb) { const b = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(b.m, b.d)), el('b', 'run', '')); so.querySelector('small').append(so.querySelector('.run')); doorClock(); }
+}
+function doorClock() {
+  const so = $('doorSoon'); if (!atDoor || so.hidden || !so._) return; const ms = so._.a - realNow(), run = so.querySelector('.run'); if (!run) return;
+  if (ms <= 0) { if (run.textContent) doorRows(); return; } const s = Math.ceil(ms / 1000), p = (x) => String(x).padStart(2, '0'), h = Math.floor(s / 3600); run.textContent = `${p(h)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
 }
 // the second name stands on the first one's paper: bone, with the letters in the colour
 const turned = (f) => (f.key === 'bone' || f.key === 'yellow' ? famOf(1992) : { ...famOf(1990), fg: f.field });
 function gateFit() {
   if (!atDoor) return;
-  for (const a of $('gates').children) {
+  // the two fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
+  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 320, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
+  for (const a of gs.children) {
     const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
     const size = Math.min(room / k, (h - 84) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
     // the group's own tree behind the name, larger than the field, without words and in the field's own tones
@@ -130,7 +144,7 @@ function route(keep) {
   if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
   const sid = param('s'), gid = param('g'), go = play; play = false;
   if (!sid && !gid && (D.door || []).length) { door(); return; }
-  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree';
+  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (sid || gid) store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
   const next = r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
   const same = A && A.id === next.id; A = next; planted = parseFans(param('f'));
@@ -241,7 +255,7 @@ function paint(force) {
   drawTree(ctx, { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), layer: 'ev', ripple: !reduced && ph.p === 'after' ? (ph.dt - WRAP) / FANLIGHT : 0 });
 }
 const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + FANLIGHT + 400); };
-function tick() { if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 function loop() { raf = requestAnimationFrame(() => { raf = 0; phaseWords(false); paint(false); if (moving()) loop(); }); }
 // the whole tree on the first screen: as wide as the page, or as tall as what the words above leave. Measured once for a tree, so nothing moves at midnight.
 function seat() { const r = cv.parentElement.getBoundingClientRect(), room = document.documentElement.clientHeight - (r.top + scrollY) - 10; cv.style.width = innerWidth >= 900 ? '' : Math.round(Math.max(200, Math.min(r.width, room))) + 'px'; }
