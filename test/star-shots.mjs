@@ -282,6 +282,21 @@ for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'
   } catch (e) { check(`${tag}: walked to the end`, false, e.stack || e); }
   dated = true; await browser.close();
 }
+// one singer who stands alone: from the door to the midnight, a word, a son or daughter on the same tree, in the languages
+if (want('solo')) for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['se', webkit, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['android', chromium, { ...devices['Pixel 7'] }], ['desktop', chromium, { viewport: { width: 1440, height: 900 } }]]) {
+  const browser = await engine.launch(), tag = `solo ${label}`, errors = [];
+  try {
+    const context = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage(), { txt, phase, shot } = tools(page, 'solo-' + label); page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(BASE + '?lang=ko&now=2027-01-02T10:00:00%2B09:00'); await page.waitForSelector('.gate:nth-child(3)'); await page.locator('.gate').nth(2).click(); await page.waitForFunction(() => document.querySelector('#app').dataset.phase === 'after', null, { timeout: 30000 }); await sleep(900); await shot('1-ready');
+    const s = await page.evaluate(() => { const v = document.querySelector('#cv').getBoundingClientRect(); return { name: document.querySelector('#name').textContent, lead: document.querySelector('#lead').textContent, ray: document.querySelector('#ray')?.textContent, ai: document.querySelector('#ai').textContent, foot: Math.round(v.bottom), vh: innerHeight, wide: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 }; });
+    check(`${tag}: one tap on the door, and the midnight of 임영웅 stands there with the answers that called the name`, s.name === '임영웅' && /AI 답 45편/.test(s.lead + s.ray) && s.foot <= s.vh + 1 && s.wide, JSON.stringify(s));
+    await hold(page, 1700); await sleep(6000); await shot('2-piece'); check(`${tag}: a piece comes, and the way to one's words`, /%$/.test(await txt('#clock')) && await page.locator('#bSay').isVisible(), await txt('#clock')); await page.evaluate(() => scrollTo(0, innerHeight * 0.85)); await sleep(400); await shot('3-below'); await page.evaluate(() => scrollTo(0, 0));
+    if (await page.locator('#shX').isVisible()) await page.locator('#shX').click(); await page.locator('#bMe').evaluate((e) => e.click()).catch(() => {}); await sleep(500); await shot('4-folks');
+    await page.goto('about:blank'); await page.goto(BASE + '?lang=ko&now=2027-06-16T00:00:20%2B09:00#s=Q90872620&f=' + encodeURIComponent('엄마') + '.1969,' + encodeURIComponent('딸') + '.1998'); await page.waitForFunction(() => document.querySelector('#app').dataset.phase === 'after'); await sleep(1200); await shot('5-with-mother'); check(`${tag}: mother and daughter stand on the same tree, on his birthday`, (await txt('#name')) === '임영웅', await txt('#name'));
+    check(`${tag}: no script error`, !errors.length, errors.join(' | ')); await context.close();
+  } catch (e) { check(`${tag}: walked to the end`, false, (e.stack || e) + ' ' + errors.join(' | ')); }
+  await browser.close();
+}
 // 10. whose clock: a phone whose clock is set to the birthday
 if (want('clock')) {
   const browser = await chromium.launch(), ahead = new Date('2027-02-18T03:00:00Z');
