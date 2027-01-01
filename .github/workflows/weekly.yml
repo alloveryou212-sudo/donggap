@@ -43,11 +43,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - name: Is the API key there?
+      - name: Is the API key there, and is this not a night on which the site is being looked at?
         id: key
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          HOLD: '2027-01-05'      # days (Korean time) on which the nightly run reads nothing and changes nothing. A run started by hand always goes
+          EVENT: ${{ github.event_name }}
         run: |
+          case " $HOLD " in *" $(TZ=Asia/Seoul date +%F) "*) if [ "$EVENT" = schedule ]; then echo "::notice::Held tonight: the site stays as it is."; exit 0; fi;; esac
           if [ -n "$GENRANK_API_KEY" ]; then echo "set=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::GENRANK_API_KEY is not set yet. Nothing was read."; fi
       - uses: actions/checkout@v4
         if: steps.key.outputs.set == 'yes'
