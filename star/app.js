@@ -267,9 +267,9 @@ function paint(force) {
   const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay };
   if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L });
 }
-// the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be, and the tree takes the same picture over its rings
+// the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be (data-whole: all of it, for the film of the page), and the tree takes the same picture over its rings
 function aura(w, L) {
-  const ext = sc.R * AURA, c = cv.getBoundingClientRect(), f = au.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = c.left + w / 2, x0 = Math.max(0, cx - ext), x1 = Math.min(vw, cx + ext), W = x1 - x0, H = 2 * ext, k = Math.min(1, (few ? 300 : vw >= 900 ? 860 : 620) / H), pw = Math.round(W * k), phh = Math.round(H * k);
+  const ext = sc.R * AURA, c = cv.getBoundingClientRect(), f = au.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = c.left + w / 2, all = au.dataset.whole, x0 = all ? cx - ext : Math.max(0, cx - ext), x1 = all ? cx + ext : Math.min(vw, cx + ext), W = x1 - x0, H = 2 * ext, k = Math.min(1, (few ? 300 : vw >= 900 ? 860 : 620) / H), pw = Math.round(W * k), phh = Math.round(H * k);
   if (au.width !== pw || au.height !== phh) { au.width = pw; au.height = phh; }
   const css = `left:${(x0 - f.left).toFixed(1)}px;top:${(c.top + w / 2 - ext - f.top).toFixed(1)}px;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px`; if (au.dataset.at !== css) { au.dataset.at = css; au.style.cssText = css; }
   actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
