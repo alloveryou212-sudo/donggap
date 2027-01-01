@@ -33,12 +33,13 @@ for (const [label, engine, opts] of DEV) {
     // 1. two days before: the next birthday among the names AI called stands large, with the time left
     await open('now=2027-01-02T10:00:00%2B09:00&lang=ko');
     check(`${label}: the next birthday among the names AI called stands large`, (await txt('#name')) === '지수', await txt('#name'));
-    check(`${label}: it says when, in Korean time, and how long is left`, /1월 3일 0시 \(한국 시각\)/.test(await txt('#when')) && /13:5\d:\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
+    check(`${label}: it says when, in Korean time, and how long is left`, /1월 3일 0시 \(한국 시각\)/.test(await txt('#when')) && /(13:5\d|14:00):\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
     if (label === 'desktop') check(`${label}: a viewer elsewhere also reads it in their own time`, /내 시각으로는/.test(await txt('#when')), await txt('#when'));
     check(`${label}: what AI said of the name stands beside a link to GenRank`, /AI 답 635편 가운데 \d+편/.test(await txt('#ai')) && (await page.locator('#ai a').getAttribute('href')).startsWith('https://www.genrank.com/'), await txt('#ai'));
-    const fit = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight, pill: document.querySelector('#bPrev').getBoundingClientRect().bottom, h1: parseFloat(getComputedStyle(document.querySelector('#name')).fontSize), small: Math.min(...[...document.querySelectorAll('p, button, a, small')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => parseFloat(getComputedStyle(e).fontSize))), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight).join(', '), cv: (() => { const c = document.querySelector('#cv'), x = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return [c.width, c.height, x[3]]; })() }));
+    const fit = await page.evaluate(() => ({ tree: document.querySelector('#cv').getBoundingClientRect().bottom, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight, pill: document.querySelector('#bPrev').getBoundingClientRect().bottom, h1: parseFloat(getComputedStyle(document.querySelector('#name')).fontSize), small: Math.min(...[...document.querySelectorAll('p, button, a, small')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => parseFloat(getComputedStyle(e).fontSize))), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight).join(', '), cv: (() => { const c = document.querySelector('#cv'), x = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return [c.width, c.height, x[3]]; })() }));
     check(`${label}: nothing runs off the side`, fit.sw <= fit.cw + 1, JSON.stringify(fit));
     check(`${label}: the preview of the midnight is on the first screen`, fit.pill <= fit.vh, JSON.stringify(fit));
+    check(`${label}: the whole tree is on the first screen`, fit.tree <= fit.vh + 1, `${fit.tree} of ${fit.vh}`);
     check(`${label}: the web fonts are in use and the smallest type is 13px or more`, /DG Gothic/.test(fit.fonts) && fit.small >= 13, JSON.stringify(fit));
     check(`${label}: the tree is drawn`, fit.cv[2] === 255, JSON.stringify(fit.cv));
     await shot('01-wait');
@@ -51,8 +52,9 @@ for (const [label, engine, opts] of DEV) {
     await page.evaluate(() => scrollTo(0, 0)); await sleep(200); await shot('03-with-me');
     // 3. the midnight, as a preview
     await page.locator('#bPrev').click(); await sleep(reduce(opts) ? 300 : 2500);
+    check(`${label}: before the midnight the picture is not offered yet`, !(await page.locator('#bCard').isVisible()));
     if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3400); await shot('05-wrap'); await sleep(3600 + 2300); } else await sleep(1200);
-    check(`${label}: after the midnight the ring has closed and the count has gone up by one`, (await txt('#count')) === '서른두 번째 나이테가 둘러졌어요.' && (await page.locator('#app').getAttribute('data-phase')) === 'after', (await txt('#count')) + ' | ' + (await page.locator('#app').getAttribute('data-phase')));
+    check(`${label}: after the midnight the ring has closed and the count has gone up by one`, (await txt('#count')) === '서른두 번째 나이테가 둘러졌어요.' && (await txt('#clock')) === '서른두 번째 나이테' && (await page.locator('#app').getAttribute('data-phase')) === 'after' && await page.locator('#bCard').isVisible(), (await txt('#count')) + ' | ' + (await page.locator('#app').getAttribute('data-phase')));
     check(`${label}: a preview says it is a preview`, (await txt('#kicker')) === '미리 보기', await txt('#kicker'));
     await shot('06-after');
     // 4. the picture
@@ -63,7 +65,7 @@ for (const [label, engine, opts] of DEV) {
     if (label === 'iphone' || label === 'android') { const data = await page.evaluate(() => document.querySelector('canvas.card').toDataURL('image/png')); fs.writeFileSync(path.join(OUT, `${label}-card.png`), Buffer.from(data.split(',')[1], 'base64')); }
     await page.locator('#shX').click(); await sleep(300);
     await page.evaluate(() => scrollTo(0, 0)); await page.locator('#bPrev').click(); await sleep(400);
-    check(`${label}: back to now, the time left is shown again`, (await txt('#kicker')) === '다음 생일 자정' && /13:5\d/.test(await txt('#clock')), (await txt('#kicker')) + ' | ' + (await txt('#clock')));
+    check(`${label}: back to now, the time left is shown again`, (await page.locator('#app').getAttribute('data-phase')) === 'wait' && /13:5\d/.test(await txt('#clock')), (await page.locator('#app').getAttribute('data-phase')) + ' | ' + (await txt('#clock')));
     // 5. another name: found by typing, and the page takes the colour of that star's year
     await page.locator('#bFind').scrollIntoViewIfNeeded(); await page.locator('#bFind').click(); await sleep(400); await page.locator('.field input').fill('윈터'); await sleep(300); await shot('08-find');
     const hits = await page.locator('.hits b').allTextContents(); check(`${label}: a name is found by typing`, hits.includes('윈터'), hits.join(','));

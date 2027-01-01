@@ -110,11 +110,11 @@ for (const id of everyone) {
   const day = new Set(use.filter((b) => +v(b, 'prec') >= 11).map((b) => v(b, 'dob').slice(0, 10)));
   if (!use.length) { drop('noDate'); continue; } if (day.size === 0) { drop('notToTheDay'); continue; } if (day.size > 1) { drop('datesDisagree'); continue; }
   const name = nm.ko || nm.en; if (!name) { drop('noName'); continue; }
-  const d = [...day][0], t = onTree.get(id), g = (memberOf.get(id) || []).map((x) => { const gn = gName.get(x.q) || {}, on = onTree.get(x.q); return [gn.ko || gn.en || x.q, x.f, gn.en && gn.en !== gn.ko ? gn.en : 0, on ? 1 : 0]; });
+  const d = [...day][0], t = onTree.get(id), g = (memberOf.get(id) || []).map((x) => { const gn = gName.get(x.q) || {}, on = onTree.get(x.q); return [gn.ko || gn.en || x.q, x.f, gn.en && gn.en !== gn.ko ? gn.en : 0, on ? 1 : 0, x.q]; });
   stars.push({ q: id, n: name, ...(nm.en && nm.en !== name ? { en: nm.en } : {}), y: +d.slice(0, 4), d: d.slice(5), ...(occOf.has(id) ? { o: [...occOf.get(id)] } : {}), ...(g.length ? { g } : {}), ...(rows.some((b) => v(b, 'dod')) ? { x: 1 } : {}), ...(t ? { a: { r: t.r, cat: t.cat, catKey: t.catKey, i: t.i, slug: t.slug, n: t.n } } : {}) });
 }
 stars.sort((a, b) => a.y - b.y || a.d.localeCompare(b.d) || a.n.localeCompare(b.n, 'ko'));
-const groups = weekGroups.map((n) => ({ n: n.n, q: n.qid, y: n.y, d: n.d || null, b: n.b, r: n.r, cat: n.cat, catKey: n.catKey, i: n.i, slug: n.slug }));
+const groups = weekGroups.map((n) => ({ n: n.n, ko: gName.get(n.qid)?.ko || null, en: gName.get(n.qid)?.en || null, q: n.qid, y: n.y, d: n.d || null, b: n.b, r: n.r, cat: n.cat, catKey: n.catKey, i: n.i, slug: n.slug }));
 report.stars = stars.length; report.alive = stars.filter((s) => !s.x).length; report.onGenRank = stars.filter((s) => s.a).length; report.inAGroupOnGenRank = stars.filter((s) => (s.g || []).some((x) => x[3] && !x[1])).length; report.left = left; report.leftWeek = leftWeek;
 report.byDecade = {}; for (const s of stars) { const k = Math.floor(s.y / 10) * 10; report.byDecade[k] = (report.byDecade[k] || 0) + 1; }
 const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 10);

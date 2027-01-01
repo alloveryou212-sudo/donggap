@@ -25,7 +25,7 @@ const T = {
     before: (a, b) => `지금은 ${numCount(a)} 테. 자정에 ${numAdj(b)} 번째 나이테가 둘러져요.`, after: (b) => `${numAdj(b)} 번째 나이테가 둘러졌어요.`, ringNth: (b) => `${numAdj(b)} 번째`,
     mine: (fan, y, k, star) => (k === 0 ? `${fan}의 자리는 ${y}년 테. ${star}의 테와 같은 테예요.` : k > 0 ? `${fan}의 자리는 ${y}년 테. ${star}의 테에서 ${numCount(k)} 테 안쪽이에요.` : `${fan}의 자리는 ${y}년 테. ${star}의 테에서 ${numCount(-k)} 테 바깥이에요.`),
     ai: (n, k, m, six) => `이번 주 AI 답 ${n}편 가운데 ${k}편이 부른 이름이에요. AI ${six}곳 중 ${m}곳.`, aiRank: '이번 주 GenRank 순위에 오른 이름이에요.', aiGroup: (g) => `${g} 멤버예요. 이번 주 GenRank에 오른 그룹이에요.`, aiNone: '이번 주 AI 답에 나온 이름은 아니에요. 생일은 공개 자료에서 확인했어요.', see: 'GenRank에서 보기',
-    bPrev: '자정 미리 보기', bAgain: '자정 다시 보기', bBack: '지금으로 돌아가기', bMe: '내 자리 넣기', bMeEdit: '내 자리 고치기', bFind: '다른 이름 찾기', bCard: '오늘의 그림 받기', bCardPrev: '그림 미리 보기',
+    bPrev: '미리 보기', bAgain: '다시 보기', bBack: '돌아가기', bPrevLong: '자정 미리 보기', bAgainLong: '자정 다시 보기', bBackLong: '지금으로 돌아가기', said: (b) => `${numAdj(b)} 번째 나이테`, bMe: '내 자리 넣기', bMeEdit: '내 자리 고치기', bFind: '다른 이름 찾기', bCard: '오늘의 그림 받기', bCardPrev: '그림 미리 보기',
     same: '같은 날', more: (n) => ` 외 ${n}명`, src: (w) => `부른 횟수의 출처: GenRank.com · ${w} 주 측정. 이름과 생일: Wikidata.`,
     note: '비공식 팬 나무예요. 본인이나 소속사와는 관계없어요. 별명과 태어난 해는 이 기기에만 둬요. 자정은 한국 시각이에요.',
     loading: '나무를 불러오는 중이에요.', slow: '조금 오래 걸리고 있어요.', fail: '나무를 불러오지 못했어요.', retry: '다시 받기', close: '닫기',
@@ -42,7 +42,7 @@ const T = {
     before: (a, b) => `${a} rings now. At midnight the ${ordEn(b)} ring closes.`, after: (b) => `The ${ordEn(b)} ring has closed.`, ringNth: (b) => `${ordEn(b)} ring`,
     mine: (fan, y, k, star) => (k === 0 ? `${fan} stands on the ${y} ring, the same ring as ${star}.` : k > 0 ? `${fan} stands on the ${y} ring, ${k} ${k === 1 ? 'ring' : 'rings'} inside ${star}'s.` : `${fan} stands on the ${y} ring, ${-k} ${k === -1 ? 'ring' : 'rings'} outside ${star}'s.`),
     ai: (n, k, m, six) => `Named in ${k} of ${n} AI answers this week, by ${m} of ${six} AI services (Korean questions).`, aiRank: 'In this week\'s GenRank rankings.', aiGroup: (g) => `A member of ${g}, a group in this week's GenRank rankings.`, aiNone: 'Not named in this week\'s AI answers. The birthday is from public data.', see: 'See on GenRank',
-    bPrev: 'Preview the midnight', bAgain: 'Watch the midnight again', bBack: 'Back to now', bMe: 'Add my ring', bMeEdit: 'Change my ring', bFind: 'Find another name', bCard: 'Get today\'s picture', bCardPrev: 'Preview the picture',
+    bPrev: 'Preview', bAgain: 'Again', bBack: 'Back', bPrevLong: 'Preview the midnight', bAgainLong: 'Watch the midnight again', bBackLong: 'Back to now', said: (b) => `The ${ordEn(b)} ring`, bMe: 'Add my ring', bMeEdit: 'Change my ring', bFind: 'Find another name', bCard: 'Get today\'s picture', bCardPrev: 'Preview the picture',
     same: 'Same day', more: (n) => ` and ${n} more`, src: (w) => `Counts: GenRank.com, week of ${w}. Names and birthdays: Wikidata.`,
     note: 'An unofficial fan tree, not connected to the people named or their agencies. Your nickname and birth year stay on this device. Midnight is Korean time.',
     loading: 'Loading the tree.', slow: 'This is taking a while.', fail: 'The tree did not load.', retry: 'Try again', close: 'Close',
@@ -149,7 +149,7 @@ function phaseWords(force) {
     const cnt = $('count'), say = ph.p === 'after' || ph.p === 'wrap' ? L.after(nth) : L.before(nth - 1, nth);
     if (!force && lastPhase && ph.p === 'wrap' && !reduced) { setTimeout(() => { cnt.classList.add('swap'); setTimeout(() => { cnt.textContent = say; cnt.classList.remove('swap'); }, 650); }, WRAP - 900); } else cnt.textContent = say;
     const card = $('bCard'); card.hidden = ph.p !== 'after'; setRow('bCard', preview ? L.bCardPrev : L.bCard);
-    setRow('bPrev', pv ? L.bBack : ph.p === 'after' ? L.bAgain : L.bPrev);
+    setRow('bPrev', pv ? L.bBack : ph.p === 'after' ? L.bAgain : L.bPrev); $('bPrev').setAttribute('aria-label', pv ? L.bBackLong : ph.p === 'after' ? L.bAgainLong : L.bPrevLong);
     const mine = $('mine'); if (me) { mine.hidden = false; mine.textContent = L.mine(me.n, me.y, S[2] - me.y, nm(S)); } else mine.hidden = true;
     $('cv').setAttribute('aria-label', L.tree(nm(S), S[2], ph.p === 'after' || ph.p === 'wrap' ? nth : nth - 1));
     lastPhase = ph.p;
@@ -160,10 +160,10 @@ function phaseWords(force) {
     const left = Math.max(0, Math.ceil(-ph.dt / 1000));
     if (left !== lastSec || force) {
       lastSec = left; const d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), s = left % 60, p2 = (n) => String(n).padStart(2, '0');
-      c.textContent = ''; if (d) c.append(String(d), el('span', 'u', L.day)); c.append(`${p2(h)}:${p2(m)}:${p2(s)}`, el('small', '', L.left));
+      c.className = 'clock' + (d ? ' days' : ''); c.textContent = ''; if (d) c.append(String(d), el('span', 'u', L.day)); c.append(`${p2(h)}:${p2(m)}:${p2(s)}`, el('small', '', L.left));
       if (ph.p === 'count' && !reduced) { big.textContent = String(left); big.classList.add('on'); } else big.classList.remove('on');
     }
-  } else { if (lastSec !== -2 || force) { lastSec = -2; const bb = kst(at); c.textContent = ''; c.append(LANG === 'ko' ? `${bb.m}.${bb.d}` : `${MON[bb.m - 1]} ${bb.d}`, el('small', '', LANG === 'ko' ? `${numAdj(nth)} 번째 나이테` : `${ordEn(nth)} ring`)); } big.classList.remove('on'); }
+  } else { if (lastSec !== -2 || force) { lastSec = -2; c.className = 'clock said'; c.textContent = L.said(nth); } big.classList.remove('on'); }
 }
 
 // ---------- the tree
@@ -188,7 +188,10 @@ function loop() { raf = requestAnimationFrame(() => { raf = 0; phaseWords(false)
 addEventListener('resize', () => paint(true));
 
 // ---------- a preview of the midnight, for those who cannot wait for it
-function startPreview(sec = 5) { const a = nextOf(S[3], realNow()); at = a; pv = { at: a, t0: performance.now(), from: a - sec * 1000 }; lastPhase = ''; lastSec = -1; phaseWords(true); tick(); }
+function startPreview(sec = 5) {
+  const a = nextOf(S[3], realNow()); at = a; pv = { at: a, t0: performance.now(), from: a - sec * 1000 }; lastPhase = ''; lastSec = -1; phaseWords(true); tick();
+  const r = cv.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) cv.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });      // the whole tree in view for the moment
+}
 function stopPreview() { pv = null; at = nextOf(S[3], realNow()); lastPhase = ''; lastSec = -1; phaseWords(true); paint(true); }
 $('bPrev').onclick = () => { if (pv) stopPreview(); else startPreview(reduced ? 1 : 5); };
 $('lang').onclick = () => { LANG = LANG === 'ko' ? 'en' : 'ko'; store.set('dg-lang', LANG); lastPhase = ''; words(); paint(true); };

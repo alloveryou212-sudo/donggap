@@ -64,10 +64,6 @@ export function drawTree(ctx, o) {
   ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.6, sc.r0 * 0.22), 0, TAU); ctx.fillStyle = fam.fg; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
   // the rings: a tone of the one family for each year, by that year's own place in the ten-year round
   for (let y = sc.from; y <= sc.Y1; y++) ring(ctx, cx, cy, sc.inner(y), sc.outer(y), toneOf(fam, y));
-  // hairlines only where two rings share a tone, and only where the rings are wide enough to carry one calmly
-  ctx.lineWidth = 0.6; ctx.strokeStyle = fam.line;
-  for (let y = sc.from; y < sc.Y1; y++) if (toneOf(fam, y) === toneOf(fam, y + 1) && sc.width(y) > 2.2) { ctx.beginPath(); ctx.arc(cx, cy, sc.outer(y), 0, TAU); ctx.stroke(); }
-  if (sc.from > sc.Y0) { ctx.beginPath(); ctx.arc(cx, cy, sc.rH, 0, TAU); ctx.stroke(); }
   // the bark
   ctx.beginPath(); ctx.arc(cx, cy, sc.R + 1.2, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = fam.tones[0]; ctx.stroke();
 
@@ -81,7 +77,7 @@ export function drawTree(ctx, o) {
   };
   // this year's ring: not yet the star's (a dotted line), the light on its way round, or closed and settled
   const ny = o.now, nri = sc.inner(ny) + 0.5, nro = sc.outer(ny) - 0.5, nr = (nri + nro) / 2;
-  if (o.ghost && !(o.wrap > 0)) { ctx.save(); ctx.setLineDash([2, 5]); ctx.lineWidth = 1.4; ctx.strokeStyle = fam.fg; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(cx, cy, nr, 0, TAU); ctx.stroke(); ctx.restore(); }
+  if (o.ghost && !(o.wrap > 0)) { ctx.save(); ctx.setLineDash([0.1, 6.4]); ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = fam.fg; ctx.globalAlpha = 0.72; ctx.beginPath(); ctx.arc(cx, cy, nr, 0, TAU); ctx.stroke(); ctx.restore(); }
   if (o.wrap > 0 && o.wrap < 1) {
     const a = Math.max(0.004, ease(o.wrap) * Math.PI);      // from twelve o'clock both ways round, meeting at the foot of the tree; the two ends are round
     ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = nro - nri; ctx.strokeStyle = fam.hi; ctx.beginPath(); ctx.arc(cx, cy, nr, -a - Math.PI / 2, a - Math.PI / 2); ctx.stroke(); ctx.restore();
