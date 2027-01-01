@@ -93,10 +93,15 @@ jobs:
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" idol-data
 
   # The star page in real browsers: pictures and report.json go to the branch `star-shots`.
+  # Each device and each subject is walked on a machine of its own, side by side; the last job lays the parts together.
   idol-shots:
     if: inputs.what == 'idolshots'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","plain,clock,slow","words-iphone","words-android","words-se","words-desktop"]' || format('["{0}"]', inputs.only)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -116,15 +121,28 @@ jobs:
         run: node test/letters.mjs dist && node test/letter.test.mjs
       - name: Walk the page
         env:
-          ONLY: ${{ inputs.only }}
+          ONLY: ${{ matrix.part }}
         run: node test/star-shots.mjs out/star-shots
-      - name: Keep the pictures on the branch `star-shots`
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: part-${{ strategy.job-index }}
+          path: out/star-shots
+  idol-shots-together:
+    if: always() && inputs.what == 'idolshots' && needs.idol-shots.result != 'cancelled'
+    needs: idol-shots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Lay the parts together and keep them on the branch `star-shots`
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ ! -f out/star-shots/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
-          cd out/star-shots
+          mkdir -p out && cp parts/*/*.png out/ 2>/dev/null || true
+          node -e "const fs=require('fs');const order=(a,b)=>+a.split('-')[1]-+b.split('-')[1];const R=fs.readdirSync('parts').sort(order).filter(d=>fs.existsSync('parts/'+d+'/report.json')).map(d=>JSON.parse(fs.readFileSync('parts/'+d+'/report.json','utf8')));const checks=R.flatMap(r=>r.checks),notes=R.flatMap(r=>r.notes),ok=checks.filter(c=>c.ok).length;fs.writeFileSync('out/report.json',JSON.stringify({summary:ok+' of '+checks.length+' checks passed, in '+R.length+' parts',checks,notes},null,1))"
+          cd out
           git init -q -b star-shots
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
