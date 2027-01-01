@@ -44,6 +44,9 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 /* the second field is the first one turned over: paper, with the name in the colour */
 .list h1 { margin: 18px 0 8px; font-weight: 900; font-size: 46px; line-height: 1.1; letter-spacing: -0.045em; } .list h2 { margin: 30px 0 6px; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; }
 .list p { margin: 0 0 8px; line-height: 2; } .list span { white-space: nowrap; margin-right: 10px; } .list a { font-weight: 700; } .list .small { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 24px; }
+#app[data-view="list"] { max-width: 640px; }
+.twins .lead { line-height: 1.6; font-size: 17px; margin-bottom: 20px; } .twins section { padding: 18px 0 16px; border-top: 1px solid var(--line); } .twins .day { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.5; color: var(--dim); }
+.twins h2 { margin: 2px 0 6px; font-size: clamp(30px, 9.4vw, 44px); line-height: 1.15; letter-spacing: -0.05em; } .twins h2 a { text-decoration: none; font-weight: 900; } .twins h2 i { font-style: normal; opacity: .55; margin: 0 .06em; } .twins section .small { margin: 0; font-size: 14px; line-height: 1.7; }
 #app[data-view="tree"] > #door { display: none !important; }
 @media (hover: hover) { .gate:hover b { transform: scale(1.02); } }
 .door .hint { margin: 0; padding: 12px 22px 0; font-weight: 700; font-size: 15px; }

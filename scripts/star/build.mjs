@@ -54,6 +54,8 @@ const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark
 const taken = new Set(), slugOf = (want, y) => { let t = String(want).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'x'; if (taken.has(t)) t += '-' + y; while (taken.has(t)) t += '-2'; taken.add(t); return t; };
 for (const g of groups) g[15] = slugOf(g[2] && /^[\x20-\x7e]+$/.test(g[2]) ? g[2] : g[1], g[3] || 'g'); taken.clear();
 for (const r of [...rows].sort((a, b) => b[7] - a[7])) if (r[9] & 7) r[12] = slugOf(r[1] && /^[\x20-\x7e]+$/.test(r[1]) ? r[1] : r[0], r[2]);
+// people the week names who were born on the very same day of the same year: seen only when names stand on their birthdays
+const born = new Map(); for (const r of rows) if (r[9] & 7) (born.get(r[2] + r[3]) || born.set(r[2] + r[3], []).get(r[2] + r[3])).push(r); const twins = [...born.values()].filter((a) => a.length > 1).sort((a, b) => b.reduce((s, r) => s + r[7] + (r[9] & 2 ? 6 : 0), 0) - a.reduce((s, r) => s + r[7] + (r[9] & 2 ? 6 : 0), 0)); head.twins = twins.length; rep.twins = twins.length;
 const row = (g, m) => [...g.slice(0, 11), m || g[11], g[12], g[14], g[15]];
 const out = { ...head, stars: rows, groups: groups.map((g) => row(g)), top };
 // the first screen does not wait for everyone: a small file with the first tree's own people comes first

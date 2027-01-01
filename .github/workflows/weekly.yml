@@ -65,7 +65,7 @@ jobs:
       - if: steps.key.outputs.set == 'yes'
         run: npm ci
       - if: steps.key.outputs.set == 'yes'
-        run: python3 -m pip install fonttools brotli
+        run: python3 -m pip install fonttools brotli pillow
       # What GenRank answered is kept outside the repository, in this repository's Actions cache: the answers themselves are not handed on.
       # The repository keeps what the site shows (data/site.json) and what Wikidata and Wikipedia said about the names.
       - name: Bring back what GenRank answered before

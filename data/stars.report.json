@@ -1,5 +1,5 @@
 {
- "made": "2027-01-01T02:42:02.050Z",
+ "made": "2027-01-01T02:54:11.462Z",
  "week": {
   "y": 2026,
   "w": 53,
@@ -43,8 +43,8 @@
    3
   ],
   [
-   "Q851213",
-   "electronic dance music",
+   "Q850412",
+   "contemporary R&B",
    3
   ]
  ],
@@ -54,58 +54,8 @@
   "groups": 590,
   "withAPage": 554,
   "withAList": 271,
-  "changed": 533,
+  "changed": 377,
   "examples": [
-   [
-    "롤링 스톤스",
-    "Q2447310",
-    "not in the list of members now"
-   ],
-   [
-    "롤링 스톤스",
-    "Q463695",
-    "not in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q1851284",
-    "not in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q2554895",
-    "not in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q295948",
-    "in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q318694",
-    "in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q345400",
-    "in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q598026",
-    "not in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q503701",
-    "not in the list of members now"
-   ],
-   [
-    "AC/DC",
-    "Q1756558",
-    "not in the list of members now"
-   ],
    [
     "레드 제플린",
     "Q165467",
@@ -122,94 +72,19 @@
     "in the list of members now"
    ],
    [
+    "롤링 스톤스",
+    "Q2447310",
+    "not in the list of members now"
+   ],
+   [
+    "롤링 스톤스",
+    "Q463695",
+    "not in the list of members now"
+   ],
+   [
     "퀸",
     "Q6847086",
     "not in the list of members now"
-   ],
-   [
-    "JYJ",
-    "Q482519",
-    "not in the list of members now"
-   ],
-   [
-    "JYJ",
-    "Q482783",
-    "not in the list of members now"
-   ],
-   [
-    "JYJ",
-    "Q6681158",
-    "added from the list"
-   ],
-   [
-    "오아시스",
-    "Q193459",
-    "in the list of members now"
-   ],
-   [
-    "오아시스",
-    "Q216708",
-    "in the list of members now"
-   ],
-   [
-    "오아시스",
-    "Q345348",
-    "in the list of members now"
-   ],
-   [
-    "오아시스",
-    "Q353388",
-    "in the list of members now"
-   ],
-   [
-    "오아시스",
-    "Q7436842",
-    "not in the list of members now"
-   ],
-   [
-    "오아시스",
-    "Q932502",
-    "not in the list of members now"
-   ],
-   [
-    "시크릿",
-    "Q491568",
-    "in the list of members now"
-   ],
-   [
-    "시크릿",
-    "Q497761",
-    "in the list of members now"
-   ],
-   [
-    "시크릿",
-    "Q140397204",
-    "added from the list"
-   ],
-   [
-    "S",
-    "Q484812",
-    "added from the list"
-   ],
-   [
-    "산울림",
-    "Q855091",
-    "added from the list"
-   ],
-   [
-    "산울림",
-    "Q2529757",
-    "added from the list"
-   ],
-   [
-    "산울림",
-    "Q46185",
-    "added from the list"
-   ],
-   [
-    "산울림",
-    "Q128309",
-    "added from the list"
    ],
    [
     "R.E.M.",
@@ -272,89 +147,214 @@
     "added from the list"
    ],
    [
-    "소닉 유스",
-    "Q2233826",
+    "천상지희 The Grace",
+    "Q541255",
+    "in the list of members now"
+   ],
+   [
+    "천상지희 The Grace",
+    "Q1437672",
+    "in the list of members now"
+   ],
+   [
+    "천상지희 The Grace",
+    "Q2366171",
+    "in the list of members now"
+   ],
+   [
+    "천상지희 The Grace",
+    "Q461117",
+    "in the list of members now"
+   ],
+   [
+    "푸 파이터스",
+    "Q1960239",
     "not in the list of members now"
    ],
    [
-    "소닉 유스",
-    "Q540095",
+    "푸 파이터스",
+    "Q447720",
     "not in the list of members now"
    ],
    [
-    "소닉 유스",
-    "Q2517950",
+    "푸 파이터스",
+    "Q2728860",
     "not in the list of members now"
    ],
    [
-    "소닉 유스",
-    "Q2851054",
+    "핑클",
+    "Q232491",
+    "in the list of members now"
+   ],
+   [
+    "핑클",
+    "Q487560",
+    "in the list of members now"
+   ],
+   [
+    "핑클",
+    "Q490056",
+    "in the list of members now"
+   ],
+   [
+    "핑클",
+    "Q625121",
+    "in the list of members now"
+   ],
+   [
+    "체리필터",
+    "Q20444241",
+    "added from the list"
+   ],
+   [
+    "SM TOWN",
+    "Q236355",
     "not in the list of members now"
    ],
    [
-    "소닉 유스",
-    "Q1377218",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q482847",
+    "added from the list"
    ],
    [
-    "소닉 유스",
-    "Q3129816",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q192983",
+    "added from the list"
    ],
    [
-    "소닉 유스",
-    "Q547373",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q239693",
+    "added from the list"
    ],
    [
-    "동방신기",
-    "Q12587510",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q20153",
+    "added from the list"
    ],
    [
-    "토킹 헤즈",
-    "Q2695530",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q269836",
+    "added from the list"
    ],
    [
-    "토킹 헤즈",
-    "Q438635",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q494717",
+    "added from the list"
    ],
    [
-    "라르크 앙 시엘",
-    "Q306277",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q489459",
+    "added from the list"
    ],
    [
-    "라르크 앙 시엘",
-    "Q307042",
-    "not in the list of members now"
+    "SM TOWN",
+    "Q17466114",
+    "added from the list"
    ],
    [
-    "라르크 앙 시엘",
+    "SM TOWN",
+    "Q23725822",
+    "added from the list"
+   ],
+   [
+    "SM TOWN",
+    "Q100877982",
+    "added from the list"
+   ],
+   [
+    "SM TOWN",
+    "Q121075203",
+    "added from the list"
+   ],
+   [
+    "SM TOWN",
+    "Q131746784",
+    "added from the list"
+   ],
+   [
+    "SM TOWN",
+    "Q131154617",
+    "added from the list"
+   ],
+   [
+    "슈퍼플라이",
     "Q177220",
     "added from the list"
    ],
    [
-    "라르크 앙 시엘",
-    "Q78987",
+    "래드윔프스",
+    "Q177220",
     "added from the list"
    ],
    [
-    "라르크 앙 시엘",
-    "Q11248554",
+    "래드윔프스",
+    "Q6607",
     "added from the list"
    ],
    [
-    "라르크 앙 시엘",
+    "래드윔프스",
     "Q46185",
     "added from the list"
    ],
    [
-    "라르크 앙 시엘",
-    "Q386854",
+    "래드윔프스",
+    "Q128309",
     "added from the list"
+   ],
+   [
+    "강타 & 바네스",
+    "Q482847",
+    "in the list of members now"
+   ],
+   [
+    "강타 & 바네스",
+    "Q702542",
+    "in the list of members now"
+   ],
+   [
+    "슈퍼주니어-T",
+    "Q483175",
+    "not in the list of members now"
+   ],
+   [
+    "슈퍼주니어-T",
+    "Q494222",
+    "not in the list of members now"
+   ],
+   [
+    "가리온",
+    "Q24862475",
+    "not in the list of members now"
+   ],
+   [
+    "가리온",
+    "Q73368426",
+    "not in the list of members now"
+   ],
+   [
+    "가리온",
+    "Q1049467",
+    "added from the list"
+   ],
+   [
+    "AC/DC",
+    "Q1851284",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q2554895",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q295948",
+    "in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q318694",
+    "in the list of members now"
    ]
   ]
  },
@@ -365,13 +365,13 @@
    194
   ],
   [
-   "Q17",
-   "Japan",
+   "Q30",
+   "United States",
    15
   ],
   [
-   "Q30",
-   "United States",
+   "Q17",
+   "Japan",
    15
   ],
   [
@@ -466,13 +466,13 @@
    2
   ],
   [
-   "Q1979154",
-   "model",
+   "Q1954956",
+   "musical theatre actor",
    1
   ],
   [
-   "Q1954956",
-   "musical theatre actor",
+   "Q1979154",
+   "model",
    1
   ],
   [
@@ -548,13 +548,13 @@
    4
   ],
   [
-   "Q3501317",
-   "fashion designer",
+   "Q2490358",
+   "choreographer",
    4
   ],
   [
-   "Q2490358",
-   "choreographer",
+   "Q3501317",
+   "fashion designer",
    4
   ],
   [
@@ -578,13 +578,13 @@
    2
   ],
   [
-   "Q482980",
-   "author",
+   "Q43845",
+   "businessperson",
    2
   ],
   [
-   "Q43845",
-   "businessperson",
+   "Q482980",
+   "author",
    2
   ],
   [
@@ -593,23 +593,13 @@
    2
   ],
   [
-   "Q1028181",
-   "painter",
-   1
-  ],
-  [
    "Q267936",
    "executive director",
    1
   ],
   [
-   "Q8246794",
-   "blogger",
-   1
-  ],
-  [
-   "Q5097093",
-   "chief strategy officer",
+   "Q1028181",
+   "painter",
    1
   ],
   [
@@ -618,8 +608,18 @@
    1
   ],
   [
+   "Q5097093",
+   "chief strategy officer",
+   1
+  ],
+  [
    "Q6625963",
    "novelist",
+   1
+  ],
+  [
+   "Q8246794",
+   "blogger",
    1
   ],
   [
@@ -643,13 +643,13 @@
    1
   ],
   [
-   "Q584301",
-   "bassist",
+   "Q483501",
+   "artist",
    1
   ],
   [
-   "Q483501",
-   "artist",
+   "Q584301",
+   "bassist",
    1
   ],
   [
@@ -663,6 +663,11 @@
    1
   ],
   [
+   "Q1930187",
+   "journalist",
+   1
+  ],
+  [
    "Q2059704",
    "television director",
    1
@@ -670,11 +675,6 @@
   [
    "Q2350126",
    "opera vocal coach",
-   1
-  ],
-  [
-   "Q1930187",
-   "journalist",
    1
   ],
   [
@@ -693,8 +693,8 @@
    1
   ],
   [
-   "Q27658988",
-   "reality television participant",
+   "Q17125263",
+   "YouTuber",
    1
   ]
  ],
@@ -779,12 +779,12 @@
  "candidates": 14540,
  "weekGroups": 142,
  "weekPeople": 592,
- "calls": 432,
+ "calls": 434,
  "trouble": [],
  "stars": 12457,
  "alive": 11909,
  "onGenRank": 566,
- "inAGroupOnGenRank": 378,
+ "inAGroupOnGenRank": 398,
  "left": {
   "notAPerson": 106,
   "noDate": 856,
@@ -802,34 +802,6 @@
   [
    "상원",
    "noDate"
-  ],
-  [
-   "Colin Golding",
-   "noDate"
-  ],
-  [
-   "William Campbell Shears",
-   "noDate"
-  ],
-  [
-   "Dave Foster",
-   "notToTheDay"
-  ],
-  [
-   "조니 그린우드",
-   "datesDisagree"
-  ],
-  [
-   "Scott McLeod",
-   "notToTheDay"
-  ],
-  [
-   "GM08",
-   "notAPerson"
-  ],
-  [
-   "TB3",
-   "notAPerson"
   ],
   [
    "Masaki Matsuura",
@@ -858,6 +830,34 @@
   [
    "Q142079557",
    "noName"
+  ],
+  [
+   "Colin Golding",
+   "noDate"
+  ],
+  [
+   "William Campbell Shears",
+   "noDate"
+  ],
+  [
+   "Dave Foster",
+   "notToTheDay"
+  ],
+  [
+   "조니 그린우드",
+   "datesDisagree"
+  ],
+  [
+   "Scott McLeod",
+   "notToTheDay"
+  ],
+  [
+   "GM08",
+   "notAPerson"
+  ],
+  [
+   "TB3",
+   "notAPerson"
   ],
   [
    "Xinlong",
@@ -1357,12 +1357,12 @@
   [
    "ENHYPEN",
    6,
-   "성훈 니키"
+   "제이 제이크 성훈 선우 니키"
   ],
   [
    "NMIXX",
    6,
-   "릴리"
+   "릴리 해원 설윤 배이 지우 규진"
   ],
   [
    "Brown Eyed Soul",
@@ -1392,7 +1392,7 @@
   [
    "ALPHA DRIVE ONE",
    8,
-   "김준서"
+   "김준서 안신"
   ],
   [
    "BANGTANTV",
@@ -1477,7 +1477,7 @@
   [
    "Superfly",
    1,
-   ""
+   "오치 시호"
   ],
   [
    "데이식스",
@@ -1532,7 +1532,7 @@
   [
    "RADWIMPS",
    5,
-   ""
+   "노다 요지로"
   ],
   [
    "Coldplay",
@@ -1617,7 +1617,7 @@
   [
    "혁오",
    5,
-   "오혁"
+   "임동건 이인우 임현제 오혁"
   ],
   [
    "The Chainsmokers",
@@ -1657,7 +1657,7 @@
   [
    "보이넥스트도어",
    6,
-   "리우 태산"
+   "성호 리우 태산 이한"
   ],
   [
    "SWV",
@@ -1812,7 +1812,7 @@
   [
    "BUMP OF CHICKEN",
    4,
-   "후지와라 모토오"
+   "후지와라 모토오 마스 히데오 나오이 요시후미 마스카와 히로아키"
   ],
   [
    "드래곤포니",
@@ -1892,7 +1892,7 @@
   [
    "L'Arc-en-Ciel",
    7,
-   "Ken Hyde"
+   "Ken Hyde Tetsuya"
   ]
  ],
  "byCategory": {
@@ -2010,7 +2010,7 @@
  "weekPeopleNoItem": 25,
  "days": {
   "withABirthday": 366,
-  "withACalledBirthday": 317,
+  "withACalledBirthday": 318,
   "of": 366
  }
 }

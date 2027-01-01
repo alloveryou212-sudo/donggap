@@ -99,7 +99,7 @@ const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
   const L = t(), box = $('gates'), gs = doorGroups(), fams = []; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
-  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); box.textContent = '';
+  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); $('doorTwins').hidden = !(D.twins && meta('root')); setRow('doorTwins', L.twins(D.twins || 0)); $('doorTwins').href = new URL('twins/', ROOT).href; box.textContent = '';
   gs.forEach((g, k) => {
     const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
@@ -167,9 +167,10 @@ function words() {
   const put = (rows, max, head) => { o.append(head + ': '); rows.slice(0, max).forEach((r, i) => { if (i) o.append(', '); o.append(link('#s=' + r[11], nm(r))); }); if (rows.length > max) o.append(L.more(rows.length - max)); };
   if (A.kind === 'g') put(A.ms, 24, L.onTree);
   else if (!D.partial) {
+    const same1 = D.stars.filter((r) => r !== A.r && r[2] === A.r[2] && r[3] === A.r[3] && (called(r) || called(A.r))).slice(0, 3); if (same1.length) { put(same1, 3, L.twin); o.append(el('br')); }
     const at = D.stars.indexOf(A.r), g = D.groups.filter((x) => x[11].includes(at)).sort((p, q) => q[6] - p[6] || q[11].length - p[11].length)[0];
     if (g) { o.append(L.groupTree + ': ', link('#g=' + g[0], gnm(g))); }
-    const sameDay = D.stars.filter((r) => r[3] === A.r[3] && r !== A.r).sort((p, q) => weight(q) - weight(p) || p[2] - q[2]); if (sameDay.length) { if (g) o.append(el('br')); put(sameDay, 4, L.same); }
+    const sameDay = D.stars.filter((r) => r[3] === A.r[3] && r !== A.r && !same1.includes(r)).sort((p, q) => weight(q) - weight(p) || p[2] - q[2]); if (sameDay.length) { if (g) o.append(el('br')); put(sameDay, 4, L.same); }
   }
   const wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''); $('src').textContent = L.src(wk ? L.md(+wk[1], +wk[2]) : ''); $('note').textContent = L.note;
   phaseWords(true); seat();
