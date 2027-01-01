@@ -1,6 +1,7 @@
 // A second look at every birthday on the trees. The dates come from Wikidata; here the same person's page on the Korean and the English Wikipedia
 // is read, and the date in its box, in its first lines and in its categories is set beside ours. Also read: whether the page says the person has died.
 // Run in Actions (it needs the network). It changes nothing by itself: scripts/star/build.mjs leaves out who does not hold.
+// It also keeps the title of the Korean page, because a name with a bracket behind it is one of several who bear it.
 // usage: node scripts/idol/verify.mjs [out-dir]
 import fs from 'node:fs'; import path from 'node:path'; import { UA, sleep } from '../lib/http.mjs';
 const OUT = process.argv[2] || 'out/verify'; fs.mkdirSync(OUT, { recursive: true });
@@ -27,18 +28,18 @@ function readEn(raw) {
   return { box: tpl(t, /\{\{\s*(?:birth date and age|birth date|birth-date and age|bda|birth based on age as of date)\s*\|([^{}]*)\}\}/i), lead: m ? iso(m[3], MON.indexOf(m[1].toLowerCase()) + 1, m[2]) : w ? iso(w[3], MON.indexOf(w[2].toLowerCase()) + 1, w[1]) : null, year: +(/\[\[Category:\s*(\d{4}) births/i.exec(t) || [])[1] || null, died: /\{\{\s*(?:death date|dda)\b/i.test(t) || /\[\[Category:\s*\d{4} deaths/i.test(t) ? 1 : 0, living: /\[\[Category:\s*Living people/i.test(t) ? 1 : 0 };
 }
 const got = new Map();
-for (const [lang, read] of [['ko', readKo], ['en', readEn]]) {
+await Promise.all([['ko', readKo], ['en', readEn]].map(async ([lang, read]) => {
   const list = P.filter((s) => page.get(s.q)?.[lang]).map((s) => [s.q, page.get(s.q)[lang]]);
   for (let i = 0; i < list.length; i += 40) {
     const part = list.slice(i, i + 40), texts = new Map(), to = new Map(); let more = {};
     do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) if (p.revisions) texts.set(p.title, p.revisions[0].slots.main.content); more = j.continue || null; } while (more);
     for (const [q, title] of part) { let n = title, k = 0; while (to.has(n) && k++ < 5) n = to.get(n); const x = texts.get(n); if (x) { const e = got.get(q) || {}; e[lang] = read(x); got.set(q, e); } }
   }
-}
+}));
 const say = { people: P.length, agree: 0, agreeBoth: 0, differ: [], died: [], yearOnly: 0, none: 0, lunar: [] }, out = {};
 for (const s of P) {
   const e = got.get(s.q) || {}, mine = `${s.y}-${s.d}`, all = ['ko', 'en'].flatMap((l) => (e[l] ? [e[l].box, e[l].lead] : [])).filter(Boolean), same = all.filter((x) => x === mine).length, other = [...new Set(all.filter((x) => x !== mine))], years = ['ko', 'en'].map((l) => e[l]?.year).filter(Boolean);
-  const r = { ok: same ? 1 : 0, ...(other.length ? { other } : {}), ...(years.some((y) => y !== s.y) ? { years } : {}), ...(e.ko?.died || e.en?.died ? { died: 1 } : {}), ...(e.ko?.lunar ? { lunar: e.ko.say } : {}), src: ['ko', 'en'].filter((l) => e[l] && [e[l].box, e[l].lead].includes(mine)).join('+') }; out[s.q] = r;
+  const r = { ok: same ? 1 : 0, ...(other.length ? { other } : {}), ...(years.some((y) => y !== s.y) ? { years } : {}), ...(e.ko?.died || e.en?.died ? { died: 1 } : {}), ...(e.ko?.lunar ? { lunar: e.ko.say } : {}), src: ['ko', 'en'].filter((l) => e[l] && [e[l].box, e[l].lead].includes(mine)).join('+') }; if (page.get(s.q)?.ko) r.t = page.get(s.q).ko; out[s.q] = r;      // t: the title of the Korean page; a name in brackets there has namesakes
   const row = [s.q, s.n, mine, { ko: e.ko && [e.ko.box, e.ko.lead, e.ko.year], en: e.en && [e.en.box, e.en.lead, e.en.year] }]; if (r.died) say.died.push(row); if (other.length || r.years) say.differ.push(row); else if (same) { say.agree++; if (r.src === 'ko+en') say.agreeBoth++; } else if (years.length) say.yearOnly++; else say.none++; if (r.lunar) say.lunar.push([...row, r.lunar]);
 }
 say.calls = calls; say.trouble = trouble; fs.writeFileSync(path.join(OUT, 'verify.json'), JSON.stringify({ made: new Date().toISOString(), of: D.made, people: out })); fs.writeFileSync(path.join(OUT, 'verify.report.json'), JSON.stringify(say, null, 1));
