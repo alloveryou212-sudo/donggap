@@ -10,3 +10,7 @@ data/cache/weeks/
 data/cache/latest.json
 data/cache/entities.json
 data/cache/need-details.json
+star/data.json
+star/fonts/
+star/names.chars.txt
+star/report.json

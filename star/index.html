@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>동갑내기: 생일 자정에 나이테가 한 줄 둘러지는 나무</title>
+<meta name="description" content="스타의 생일 0시(한국 시각)에 나무에 새 나이테가 한 줄 둘러집니다. 내 해의 나이테에 별명으로 서서 그날의 그림을 받으세요. 이름이 AI 답에 나온 횟수의 출처: GenRank.com">
+<meta name="theme-color" content="#2A4496">
+<link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" data-phase="load">
+  <header class="top">
+    <a class="brand" href="./" aria-label="동갑내기 同甲, 처음으로"><b>동갑내기</b><span class="hj" aria-hidden="true">同甲</span></a>
+    <button id="lang" class="lang" type="button" aria-label="Show this page in English">EN</button>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <p id="kicker" class="kicker"></p>
+    <h1 id="name"></h1>
+    <p id="sub" class="sub"></p>
+    <p id="when" class="when"></p>
+    <p id="clock" class="clock" role="timer" aria-live="off"></p>
+    <button id="bPrev" class="pill" type="button"><span></span><i aria-hidden="true">▶</i></button>
+  </section>
+
+  <figure class="tree">
+    <canvas id="cv" role="img" aria-label=""></canvas>
+    <p id="big" class="big" aria-hidden="true"></p>
+  </figure>
+
+  <section class="say">
+    <p id="count" class="count"></p>
+    <p id="mine" class="mine" hidden></p>
+    <p id="ai" class="ai"></p>
+  </section>
+
+  <nav class="rows" aria-label="할 수 있는 일">
+    <button id="bCard" class="row strong" type="button" hidden><span></span><i aria-hidden="true">→</i></button>
+    <button id="bMe" class="row" type="button"><span></span><i aria-hidden="true">→</i></button>
+    <button id="bFind" class="row" type="button"><span></span><i aria-hidden="true">→</i></button>
+  </nav>
+
+  <footer class="foot">
+    <p id="others" class="others"></p>
+    <p id="src" class="src"></p>
+    <p id="note" class="note"></p>
+  </footer>
+
+  <p id="state" class="state" role="status"></p>
+</main>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h2 id="shT"></h2>
+    <div id="shB"></div>
+    <button id="shX" class="row quiet" type="button"><span></span><i aria-hidden="true">×</i></button>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -66,7 +66,7 @@ if (KPOP) for (const b of await safe(() => ask(`SELECT ?g ?m ?end WHERE { ?g wdt
 report.memberships = memberOf.size; report.weekMembers = weekMembers.size;
 // the names of the groups
 const groupIds = [...new Set([...memberOf.values()].flat().map((x) => x.q))], gName = new Map();
-for (const b of await askMany(groupIds, (part) => `SELECT ?g ?ko ?en WHERE { VALUES ?g { ${vals(part)} } OPTIONAL { ?g rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?g rdfs:label ?en FILTER(lang(?en) = "en") } }`, 'group names', 120)) gName.set(q(b, 'g'), { ko: v(b, 'ko'), en: v(b, 'en') });
+for (const b of await askMany(groupIds, (part) => `SELECT ?g ?ko ?en ?mul WHERE { VALUES ?g { ${vals(part)} } OPTIONAL { ?g rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?g rdfs:label ?en FILTER(lang(?en) = "en") } OPTIONAL { ?g rdfs:label ?mul FILTER(lang(?mul) = "mul") } }`, 'group names', 120)) gName.set(q(b, 'g'), { ko: v(b, 'ko'), en: v(b, 'en') || v(b, 'mul') });
 
 // 3. the country and the occupations, from the week's own names
 const seed = [...new Set([...kpopMembers, ...S.names.filter((n) => n.qid && n.b === '출생' && (n.catKey === 'people-entertainment' || n.catKey === 'content-music-kpop' || n.catKey === 'content-music-trot' || n.catKey === 'content-music-ballad')).map((n) => n.qid)])];
@@ -97,7 +97,8 @@ const rowsOf = new Map();
 const det = await askMany(everyone, (part) => `SELECT ?p ?dob ?prec ?rk ?dod ?human WHERE { VALUES ?p { ${vals(part)} } BIND(EXISTS { ?p wdt:P31 wd:Q5 } AS ?human) OPTIONAL { ?p p:P569 ?st . ?st psv:P569 ?dv ; wikibase:rank ?rk . ?dv wikibase:timeValue ?dob ; wikibase:timePrecision ?prec . } OPTIONAL { ?p wdt:P570 ?dod } }`, 'dates', 150);
 for (const b of det) { const id = q(b, 'p'); (rowsOf.get(id) || rowsOf.set(id, []).get(id)).push(b); }
 const nameOf = new Map();
-for (const b of await askMany(everyone, (part) => `SELECT ?p ?ko ?en WHERE { VALUES ?p { ${vals(part)} } OPTIONAL { ?p rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en) = "en") } }`, 'names', 150)) nameOf.set(q(b, 'p'), { ko: v(b, 'ko'), en: v(b, 'en') });
+// (a name that is written the same in every language with Latin letters may be kept once, under "mul": it stands in for the English name)
+for (const b of await askMany(everyone, (part) => `SELECT ?p ?ko ?en ?mul WHERE { VALUES ?p { ${vals(part)} } OPTIONAL { ?p rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en) = "en") } OPTIONAL { ?p rdfs:label ?mul FILTER(lang(?mul) = "mul") } }`, 'names', 150)) nameOf.set(q(b, 'p'), { ko: v(b, 'ko'), en: v(b, 'en') || v(b, 'mul') });
 
 const onTree = new Map(S.names.filter((n) => n.qid).map((n) => [n.qid, n]));
 const stars = [], left = { notAPerson: 0, noDate: 0, notToTheDay: 0, datesDisagree: 0, noName: 0, notAnswered: 0 }, leftWeek = [];

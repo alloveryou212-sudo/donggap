@@ -92,3 +92,41 @@ jobs:
           git commit -q -m "members and birth dates from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" idol-data
 
+  # The star page in real browsers: pictures and report.json go to the branch `star-shots`.
+  idol-shots:
+    if: inputs.what == 'idolshots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install fonttools brotli
+      - name: Build the page's data and fonts from what is in the repository
+        run: node scripts/star/build.mjs data/stars.json data/hm-week.json star && node scripts/star/fonts.mjs
+      - name: Get the browsers
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium webkit
+      - name: Walk the page
+        env:
+          ONLY: ${{ inputs.only }}
+        run: node test/star-shots.mjs out/star-shots
+      - name: Keep the pictures on the branch `star-shots`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/star-shots/report.json ]; then echo "::notice::No pictures were made."; exit 0; fi
+          cd out/star-shots
+          git init -q -b star-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-shots
+
