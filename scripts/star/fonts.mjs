@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 // Japanese words are set whole in the reader's own system font (Pretendard has the kana and not the kanji, and a line in two faces reads badly)
-const names = fs.readFileSync('star/names.chars.txt', 'utf8'), own = ['star/index.html', 'star/app.js', 'star/draw.js', 'star/lang.js', 'scripts/star/site.mjs'].map((f) => fs.readFileSync(f, 'utf8')).join('').replace(/[\u3000-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/g, '');
+const names = fs.readFileSync('star/names.chars.txt', 'utf8'), own = ['star/index.html', 'star/app.js', 'star/draw.js', 'star/lang.js', 'scripts/star/site.mjs'].map((f) => fs.readFileSync(f, 'utf8')).join('').concat(fs.existsSync('dist/found/index.html') ? (/<title>([^<]*)/.exec(fs.readFileSync('dist/found/index.html', 'utf8')) || [])[1] : '', '십 대는 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 명 모두 그중 트로트 가수 분야').replace(/[\u3000-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/g, '');
 const text = names + own + ' 0123456789·,.:()…↗→▶×';
 const all = [...new Set(text)].filter((c) => c >= ' ').join(''), latin = [...all].filter((c) => c < '\u0250').join('');
 const used = { pk: all, pb: all, ps: ' ', pm: all, sb: '同甲甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥', n9: latin, n8: '0123456789:. ' };
