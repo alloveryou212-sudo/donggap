@@ -100,10 +100,10 @@ float fres(float c, float f0){ return f0 + (1. - f0)*pow(1. - clamp(c, 0., 1.), 
 // the name cut into the piece. It lies a little under the front of it and bends with the years (TX: red the letters, green the breath of light round them).
 // INK.x: is anything cut; INK.y: 1 where the piece stands still, so all of it is lit. Else it is faint, and the light runs over it as the piece turns.
 void cutIn(vec3 p, vec3 d, vec3 n, vec3 front, inout vec3 col){ if (INK.x < .5) return; float on = smoothstep(.12, .5, dot(n, TN)); if (on <= 0.) return;
-  vec3 w = p + refract(d, n, .72)*.045; vec2 q = vec2(dot(w, TU), dot(w, TV)), t = q*.5 + .5, e = vec2(.0032, 0.); vec4 m = texture2D(TX, t); vec2 g = vec2(texture2D(TX, t + e.xy).r - texture2D(TX, t - e.xy).r, texture2D(TX, t + e.yx).r - texture2D(TX, t - e.yx).r);
+  vec3 w = p + refract(d, n, .72)*(K > 5.5 ? .012 : .045); vec2 q = vec2(dot(w, TU), dot(w, TV)), t = q*.5 + .5, e = vec2(.0032, 0.); vec4 m = texture2D(TX, t); vec2 g = vec2(texture2D(TX, t + e.xy).r - texture2D(TX, t - e.xy).r, texture2D(TX, t + e.yx).r - texture2D(TX, t - e.yx).r);
   float at = front.x*2.1 + .12, run = exp(-pow((q.x + .25*q.y - at)/.34, 2.)), lit = max(run, INK.y*.7), side = dot(g, vec2(-.55,.84)), lip = max(side, 0.), wall = max(-side, 0.);      // a groove: the side towards the light is in shadow, the far lip catches it
   if (K < .5 || (K > 3.5 && K < 5.5)) { vec3 dye = K < .5 ? vec3(.24,.06,.12) : K < 4.5 ? vec3(.03,.13,.27) : vec3(.05,.08,.30); col = mix(col, col*dye, clamp(m.r*.92 + wall*.5, 0., 1.)*on); col += (vec3(1.,.98,.94)*lip*(.45 + .5*lit) + vec3(1.,.78,.42)*m.r*run*.40)*on; }
-  else { vec3 ink = K < 1.5 ? vec3(1.,.92,.70) : K < 2.5 ? vec3(.86,1.,.94) : K < 3.5 ? vec3(1.,.99,.95) : K < 6.5 ? vec3(.88,.90,1.) : vec3(1.,.82,.52); col *= 1. - clamp(.50*m.g + .8*wall, 0., .9)*on; col += ink*(m.r*(.30 + 1.05*lit) + m.g*.10*lit + lip*(.25 + .45*lit))*on; } }
+  else { vec3 ink = K < 1.5 ? vec3(1.,.92,.70) : K < 2.5 ? vec3(.86,1.,.94) : K < 3.5 ? vec3(1.,.99,.95) : K < 6.5 ? vec3(.88,.90,1.) : vec3(1.,.82,.52); col *= 1. - clamp((K > 5.5 && K < 6.5 ? 1.25 : .50)*m.g + .8*wall, 0., .92)*on; col += ink*(m.r*(.30 + 1.05*lit) + m.g*.10*lit + lip*(.25 + .45*lit))*on; } }
 // what burns behind the black sun: years again, rings of fire this time, one outside the other, longer in some directions than in others. s: the one point on its rim where the light breaks through
 vec4 crown(vec2 v, float r0, vec3 s){ float r = length(v), x = max(0., (r - r0)/(1. - r0)); vec3 a = vec3(v/max(r, .001), 0.);
   float th = dot(a.xy, normalize(vec2(.86,.50))), wing = pow(abs(th), 3.), f1 = n3(a*2.2 + vec3(4.,1.,.05*T)), f2 = n3(a*8. + vec3(0.,7.,r*1.2 - .07*T)), f3 = n3(a*30. + vec3(3.,1.,r*2.)), far = .17 + .50*wing + .40*f1*f1*f1;
@@ -155,7 +155,7 @@ void main(){
 }`;
 
 // Where on each piece the name is cut: round which point (null: the heart its own years go round), at what radius, how far along, how long and how high it may be, and where the date stands: under it (0) or across from it, as on a coin (1)
-const PLACE = [[null, 1.02, 0.56, 0.86, 0.17, 0], [[0, -1.3], 1.12, 0, 0.62, 0.15, 0], [null, 1.3, -0.04, 1.02, 0.17, 0], [null, 0.83, 0, 0.92, 0.155, 0], [null, 0.36, 0, 0.98, 0.17, 1], [null, 0.33, 0, 0.96, 0.17, 1], [[-0.1, -1.25], 1.16, 0.03, 0.8, 0.17, 0], [null, 0.315, 0, 0.9, 0.165, 1]];
+const PLACE = [[null, 1.02, 0.56, 0.86, 0.17, 0], [[0, -1.3], 1.12, 0, 0.62, 0.15, 0], [null, 1.3, -0.04, 1.02, 0.17, 0], [null, 0.83, 0, 0.92, 0.155, 0], [null, 0.36, 0, 0.98, 0.17, 1], [null, 0.33, 0, 0.96, 0.17, 1], [[-0.1, -1.25], 1.065, 0.03, 0.8, 0.17, 0], [null, 0.315, 0, 0.9, 0.165, 1]];
 const SEGS = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null, each = (t) => (SEGS ? [...SEGS.segment(t)].map((x) => x.segment) : Array.from(t));
 // What is cut into piece k, as white lines on an empty square of side S. Thin, with air between the letters, as inside a ring; a sign in colours (an emoji) becomes its shape. e: { name, sub, font }; mk(w, h) gives an empty canvas
 function lines(S, k, e, mk) {
@@ -176,7 +176,8 @@ export function engrave(S, k, e, mk) { const m = lines(S, k, e, mk), c = mk(S, S
 // and for a picture of it: the still piece `img` with the same lines cut in, on a square of side S
 export function carved(img, S, k, e, mk) {
   const c = mk(S, S), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, S, S); if (!e || !e.name) return c; const m = lines(S, k, e, mk), z = S / 1.2, o = (S - z) / 2, d = S / 640, pale = k === 0 || k === 4 || k === 5;
-  const lay = (col, dx, dy, al) => { x.globalAlpha = al; x.drawImage(inked(m, col, mk), o + dx * d, o + dy * d, z, z); }; lay('#05060F', -0.9, -1.1, 0.55); lay('#FFFFFF', 0.9, 1.1, pale ? 0.9 : 0.35); lay(['#8E4B5C', '#FFF1CF', '#E6FFF4', '#FFFFFF', '#27506F', '#4A57A0', '#F0F0FF', '#FFDFA8'][k], 0, 0, pale ? 0.86 : 0.94); x.globalAlpha = 1; return c;
+  const lay = (col, dx, dy, al) => { x.globalAlpha = al; x.drawImage(inked(m, col, mk), o + dx * d, o + dy * d, z, z); }; if (k === 6) for (let i = 0; i < 24; i++) lay('#1E0E42', (i % 2 ? 4 : 9) * Math.cos(i * 0.262), (i % 2 ? 4 : 9) * Math.sin(i * 0.262), 0.085);      // the cloud behind it is as bright as the letters: a breath of night round them
+  lay('#05060F', -0.9, -1.1, 0.55); lay('#FFFFFF', 0.9, 1.1, pale ? 0.9 : 0.35); lay(['#8E4B5C', '#FFF1CF', '#E6FFF4', '#FFFFFF', '#27506F', '#4A57A0', '#F0F0FF', '#FFDFA8'][k], 0, 0, pale ? 0.86 : 0.94); x.globalAlpha = 1; return c;
 }
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 // how it lies in the hand at first, and how it turns: y round the upright, x towards the eye
