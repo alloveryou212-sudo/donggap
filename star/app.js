@@ -76,7 +76,7 @@ let started = false, arrived = () => {};      // arrived: what is open and waits
 function begin() {
   if (started) return; started = true;
   readFolks();
-  addEventListener('hashchange', () => { hash0 = location.hash; over = !!(history.state && history.state.sheet); pv = null; hideSheet(); route(); });
+  addEventListener('hashchange', () => { hash0 = location.hash; over = !!(history.state && history.state.sheet); pv = null; readP = ''; hideSheet(); route(); });
   addEventListener('pageshow', (e) => { if (!e.persisted) return; readFolks(); S = { key: '' }; if (A) { lastPhase = ''; words(); paint(true); } });      // a page that was put away and taken out again
   // A sheet lays one entry of its own over the page, so Back closes it. Where it was closed by its button that entry is passed over: one Back is always one step
   addEventListener('popstate', () => { const same = location.hash === hash0; hash0 = location.hash; if (!sheet.hidden) { hideSheet(); over = false; } else if (over && same) { over = false; history.back(); } else over = !!(history.state && history.state.sheet); });
@@ -110,7 +110,7 @@ const famFor = () => famOf(E.folk ? E.folk.y : E.who ? E.who[2] : A.g[3]);
 let play = false, atDoor = false;
 const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
-  const L = t(), box = $('gates'), gs = [...doorGroups().map((g) => ({ T: treeOf(g), name: g[2] && g[2].length <= 3 ? g[2] : gnm(g), href: '#g=' + g[0], y: g[3] })), ...(D.doorS || []).map((i) => D.stars[i]).map((r) => ({ T: { kind: 's', id: r[11], r, ms: [] }, name: nm(r), href: '#s=' + r[11], y: r[2], solo: r }))].map((x) => ({ ...x, e: birthday(x.T, realNow()) })), fams = doorFams(gs.map((x) => famOf(x.e.who ? x.e.who[2] : x.y))); if (rest !== 'fail') $('state').textContent = ''; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
+  const L = t(), box = $('gates'), gs = [...doorGroups().map((g) => ({ T: treeOf(g), name: g[2] && g[2].length <= 3 ? g[2] : gnm(g), href: '#g=' + g[0], y: g[3] })), ...(D.doorS || []).map((i) => D.stars[i]).map((r) => ({ T: { kind: 's', id: r[11], r, ms: [] }, name: nm(r), href: '#s=' + r[11], y: r[2], solo: r }))].map((x) => ({ ...x, e: birthday(x.T, realNow()) })), fams = doorFams(gs.map((x) => famOf(x.e.who ? x.e.who[2] : x.y))); if (rest !== 'fail') $('state').textContent = ''; atDoor = true; A = null; pv = null; untold(); $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
   $('doorTag').textContent = L.doorTag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); box.textContent = '';
   gs.forEach(({ T, e, name, href, solo }, k) => {
@@ -158,7 +158,7 @@ const known = (k) => k === 'g' || (/^g\./.test(k) && D.groups.some((x) => 'g.' +
 function route(keep) {
   const old = /[#&]we=([^&]+)/.exec(location.hash);      // a link of the family tree that stood here before: its people stand on this one
   if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
-  const sid = param('s'), gid = param('g'), go = play; play = false;
+  let sid = param('s'), gid = param('g'); const go = play; play = false; if (!sid && !gid && param('day') == null && param('p') != null && (D.door || []).length) { const G = unpackGift(param('p')), k = G && G.f ? G.f.slice(0, -5) : ''; if (/^g\./.test(k)) gid = k.slice(2); else if (k) sid = k; else gid = D.groups[D.door[0]][0]; }      // a gift whose link lost the name of its tree
   if (!sid && !gid && param('day') == null && (D.door || []).length) { door(); return; } if (param('day') != null && D.partial) { if (rest === 'fail') { if ((D.door || []).length) door(); return; } play = go; $('state').textContent = t().loading; if (atDoor) setRow('doorDay', t().loading); return; }      // the people of a day are in the second file
   atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (param('day') == null && (sid || gid)) /* a day is not kept as the last tree: coming back leads to people */ store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
@@ -228,7 +228,7 @@ function words() {
   phaseWords(true); seat();
 }
 function phaseNow() {
-  const raw = clock() - E.at, dt = raw + hurry(); if (raw >= E.end - E.at) return { p: 'past', dt: raw };
+  const raw = clock() - E.at, dt = raw + hurry(); if (raw >= E.end - E.at && !playing()) return { p: 'past', dt: raw };      // (a piece that came in the last seconds of the day is shown to its end first)
   if (dt < -COUNT) return { p: 'wait', dt }; if (dt < 0) return { p: 'count', dt }; if (dt < WRAP) return { p: 'wrap', dt }; return { p: 'after', dt };
 }
 function tooRow() { const now = realNow(), list = pv ? [] : besides(nights(A, now), E, now), row = $('bToo'), L = t(); let e = list[0]; if (list.length > 1) { const l = [E, ...list].map((x) => [idOf(x), x]).sort((p, q) => (p[0] < q[0] ? -1 : 1)), i = l.findIndex((x) => x[0] === idOf(E)); e = l[(i + 1) % l.length][1]; }      // of three or more each is reached in turn
@@ -253,6 +253,7 @@ function phaseWords(force) {
     const cnt = $('count'), say = on ? (E.y != null ? L.gAfter(whose(), E.y) : L.after(n)) : E.y != null ? L.gBefore(whose(), n, E.y) : g ? L.dBefore(n) : L.before(n - 1, n);
     const turn = !force && lastPhase && ph.p === 'wrap' && !reduced;
     if (turn) { const h1 = $('name'); h1.classList.add('swap'); turnT.push(setTimeout(() => { if (!A || !E || !['wrap', 'after'].includes(phaseNow().p)) { h1.classList.remove('swap'); return; } heroWords(true); h1.classList.add('swap'); requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.remove('swap'))); }, 600), setTimeout(() => { cnt.classList.add('swap'); turnT.push(setTimeout(() => { cnt.textContent = say; cnt.classList.remove('swap'); }, 650)); }, WRAP - 900)); } else { if (!(lastPhase === 'wrap' && ph.p === 'after' && !force)) heroWords(on); cnt.textContent = say; }
+    $('bShare').hidden = on || !toGive(); setRow('bShare', L.giftRow);      // on the other days of the year a piece one has can still be given
     $('bCard').hidden = ph.p !== 'after' || (!preview && !sure);      // no picture of a day before the time is known
     const wrote = letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t); const first = on && !wrote && !$('bWord').hidden; $('bWord').classList.toggle('strong', first); $('bCard').classList.toggle('strong', !first); setRow('bCard', preview ? L.bCardPrev : L.bCard);
     setRow('bPrev', pv ? L.bBack : ph.p === 'after' ? L.bAgain : L.bPrev); $('bPrev').setAttribute('aria-label', pv ? L.bBackLong : ph.p === 'after' ? L.bAgainLong : L.bPrevLong);
@@ -301,14 +302,14 @@ const hurry = () => (A && E && S.rush && S.key === drawKey() + (pv ? '|' + pv.t0
 const auraFor = (k, Y) => { const key = shelf(k) + '|' + Y, real = drawnFor(key); return real != null ? markOf(real) : E && isPreview() && S.best != null && S.key.startsWith(key + '|') ? markOf(S.best, true) : null; };
 // ---------- a piece drawn on a star's day can be handed on, with the words, to somebody one loves (dg-gift). Until their own midnight has come it is the piece that lies with the words to them.
 const readAll = (key) => { try { const x = JSON.parse(store.get(key) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } }, keepIn = (name, key, v, most = 200) => { const all = readAll(name); delete all[key]; if (v != null) all[key] = v; const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - most))) delete all[x]; store.set(name, JSON.stringify(all)); };
-const giftFor = (k, Y) => { const x = folkOf(k) ? readAll('dg-gift')[k + '|' + Y] : null; return x && Number.isInteger(x.a) && x.a >= 0 && x.a < MARKS && fromOk(x.f) ? { a: drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4)) != null ? markOf(drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4))) : x.a, f: x.f } : null; };      // if a rarer one came on the star's day after that, it is the one that goes
+const giftFor = (k, Y) => { const x = folkOf(k) ? readAll('dg-gift')[k + '|' + Y] : null; return x && Number.isInteger(x.a) && x.a >= 0 && x.a < MARKS && !onlySeen(x.a) && fromOk(x.f) ? { a: drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4)) != null ? markOf(drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4))) : x.a, f: x.f } : null; };      // if a rarer one came on the star's day after that, it is the one that goes
 const mineFor = (k, Y) => { const a = auraFor(k, Y); return a == null ? giftFor(k, Y) : { a }; };
 const fromName = (f) => { const k = f.slice(0, -5), r = D.stars.find((x) => x[11] === k), g = r ? null : D.groups.find((x) => 'g.' + x[0] === k); return r ? nm(r) : g ? gnm(g) : ''; };
-const giftSay = (p) => { const w = p.f && fromName(p.f); return w ? t().gift(p.n, w, t().auras[kindOf(p.a)]) : ''; };
+const giftSay = (p) => { const w = p.f && !onlySeen(p.a) && fromName(p.f); return w ? t().gift(p.n, w, t().auras[kindOf(p.a)]) : ''; };
 const gemEl = (k, size = 76) => { const i = new Image(); i.src = pieceAt(k); i.alt = t().piece(t().auras[k]); i.className = 'gem'; i.width = i.height = size; return i; };
 const auraSay = (a) => `${t().auras[kindOf(a)]} ${AURAS[kindOf(a)].pct}%${onlySeen(a) ? ` (${t().kPrev})` : ''}`;
 function burst(kind) {
-  const s = scene(), pre = isPreview(); if (!pre) watchClock(); if (!pre && (!sure || phaseNow().p !== 'after')) { s.hold = 0; s.auto = false; phaseWords(true); return; }
+  const s = scene(), pre = isPreview(); if (!pre) watchClock(); if (!pre && (!sure || phaseNow().p !== 'after' || realNow() >= E.end)) { s.hold = 0; s.auto = false; phaseWords(true); return; }
   // what comes is settled here, as the finger lifts, and written down before anything is shown: closing or reloading the page while it bursts changes nothing
   const wish = Q.get('see'), first = s.best == null, k = !pre ? drawOne() : kind != null ? kind : first && /^[0-7]$/.test(wish || '') ? +wish : drawOne();      // ?see=0..7: which one the first draw of a preview brings (for trying the page out; on a real day it does nothing)
   if (!s.seen) s.seen = new Set(); s.known = s.seen.has(k) || hadAll().has(k); s.seen.add(k); s.quick = !first && kind == null && !GRAND.includes(k); s.kind = k;
@@ -316,7 +317,8 @@ function burst(kind) {
   $('shard').classList.add('snap'); $('shard').classList.remove('rest'); s.re = -1e6; s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate(s.quick ? 14 : [[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70], [24, 40, 16], [24, 60, 30, 60, 30], [30, 50, 30, 50, 60], [10, 2900, 40, 60, 40, 60, 90]][s.kind]); if (s.quick) { lastPhase = ''; phaseWords(true); } else words(); if (!raf) loop();
 }
 // how long a piece takes to set, when the next draw can be made, and when the rarest of the day takes its place again
-const setsOf = (s) => (s.quick ? [0.06, 0.34] : SETS[s.kind]), freeAt = (s) => (reduced ? 0.5 : s.quick ? 0.75 : setsOf(s)[0] + setsOf(s)[1] + 0.2), isFree = (s) => s.kind == null || nowS() - s.t0 >= freeAt(s), backAt = (s) => (reduced ? 1.6 : s.quick ? 1.7 : freeAt(s) + 2.6);
+const playing = () => S.kind != null && !S.quick && nowS() - S.t0 < (reduced ? 1.6 : freeAt(S) + 1.6);
+const setsOf = (s) => (s.quick ? [0.06, 0.34] : SETS[s.kind]), freeAt = (s) => (reduced ? 0.75 : s.quick ? 0.75 : setsOf(s)[0] + setsOf(s)[1] + 0.2), isFree = (s) => s.kind == null || nowS() - s.t0 >= freeAt(s), backAt = (s) => (reduced ? 1.6 : s.quick ? 1.7 : freeAt(s) + 2.6);
 // a scene that has been seen before can be passed over with a tap
 const passOver = () => { const s = S; if (!A || !E || s.kind == null || s.quick || reduced || !s.known || isFree(s) || phaseNow().p !== 'after' || nowS() - s.t0 < 0.5) return false; s.t0 = nowS() - freeAt(s); s.told = ''; phaseWords(false); return true; };
 function goBack(s) { if (s.kind === s.best || s.kind == null || nowS() - s.t0 < backAt(s)) return; s.kind = s.best; s.quick = false; s.t0 = nowS() - 20; s.re = nowS(); phaseWords(false); }
@@ -325,7 +327,7 @@ function step(dt, ph) {
   if (finger != null && !S.hold && canDraw()) press(); const s = scene(), on = s.hold || s.auto; if (ph.p === 'wrap') { if (on) s.rush += dt * 2400; return; } if (ph.p !== 'after') return; if (!s.shut) s.shut = nowS(); if (!on) goBack(s);      // what counts of a press is what comes after the ring has closed
   s.c = on ? (reduced ? 1 : Math.min(1, s.c + dt / (s.best == null ? GATHER : 0.45))) : Math.max(0, reduced ? 0 : s.c - dt / LETGO); const full = !!on && s.c >= ENOUGH; if (full !== s.full) { s.full = full; if (full && navigator.vibrate && !reduced) navigator.vibrate(12); } if (s.auto && s.c >= (s.best == null ? 1 : 0.5)) burst();
 }
-const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && (isPreview() || sure) && ['count', 'wrap', 'after'].includes(phaseNow().p) && isFree(scene());
+const canDraw = () => !!(A && E) && !atDoor && (isPreview() || realNow() < E.end) && sheet.hidden && (isPreview() || sure) && ['count', 'wrap', 'after'].includes(phaseNow().p) && isFree(scene());
 let finger = null;      // the pointer that rests on the tree: one that was there before the midnight takes the light as soon as there is any
 const press = () => { const s = scene(); s.hold = nowS(); if (!raf) loop(); phaseWords(false); };
 function letGo(e) {
@@ -334,12 +336,14 @@ function letGo(e) {
 }
 {
   const f = $('cv').parentElement, off = (e) => { if (S.hold) e.preventDefault(); };
-  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || e.target.closest('button')) return; if (passOver()) return; finger = e.pointerId; if (canDraw()) press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
+  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || e.target.closest('button')) return; if (passOver()) return; if (S.kind != null && !canDraw()) return; finger = e.pointerId; if (canDraw()) press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, letGo);
   const drop = () => { finger = null; if (S.hold) { S.hold = 0; if (A && E) phaseWords(false); } }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); else tick(); });
-  addEventListener('storage', (e) => { if (!A || !E) return; if ((e.key === 'dg-aura' || e.key === 'dg-tries' || e.key === null) && !isPreview() && !S.hold && !S.auto) S = { key: '' }; if (e.key === 'dg-folks') readFolks(); words(); paint(true); });      // the same birthday open in another tab: what was drawn there stands here, too
+  addEventListener('storage', (e) => { if (!A || !E) return; if ((e.key === 'dg-aura' || e.key === 'dg-tries' || e.key === null) && !isPreview() && !S.hold && !S.auto && S.key) { const b = drawnFor(S.key); if (S.kind != null && b != null) { S.best = b; [S.n, S.at] = triesFor(S.key); S.told = ''; } else { const { rush, born, shut } = S; S = { key: '' }; Object.assign(scene(), { rush, born, shut }); } } if (e.key === 'dg-folks') readFolks(); words(); paint(true); });      // the same birthday open in another tab: what was drawn there stands here, too
 }
 $('bDraw').onclick = () => { if (passOver() || !canDraw() || S.auto || S.hold) return; if (S.best != null) { burst(); return; } scene().auto = true; $('clock').tabIndex = -1; $('clock').focus({ preventScroll: true }); toTree(); if (!raf) loop(); };
+$('bDraw').addEventListener('keydown', (e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });      // a key that is held down is one draw
+$('shard').addEventListener('tapped', () => { if (passOver() || !canDraw() || S.best == null || S.hold || S.auto) return; burst(); });
 // the tree in view, with room above it for the light to rise into
 const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, Math.max(0, innerHeight - r.height - 20)); if (r.bottom > innerHeight || r.top < air - 2) scrollTo({ top: Math.max(0, scrollY + (r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 6, r.top - air) : r.top - air)), behavior: reduced ? 'auto' : 'smooth' }); };
 // Once the piece is here the button beside its name leads on: to one's words, and when they are written, to the picture. The way back goes down to the other rows
@@ -351,16 +355,22 @@ function nextStep(hush = false) {
 // Of the rarest only how often it comes is told, until it has come (or is looked at in a preview). And while it gets dark nothing says yet what is happening.
 // over the large "press": how many answers called the name, and that now it is one's own turn
 const callLine = () => { const L = t(), c = saidOf(); return !c || (c.folk && isMe(E.folk)) ? L.lead[0] : c.n ? L.callBy(c.n) : L.callMe; };
+const untold = () => { if ($('aloud').textContent) $('aloud').textContent = ''; if ($('drawHow').textContent) $('drawHow').textContent = ''; $('piece').setAttribute('aria-label', ''); $('flat').alt = ''; };      // what is no longer on the page is not left where only a screen reader finds it
 function drawWords(ph, force) {
-  const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; nextStep(); return; }
-  const hush = s.kind === HIDDEN && !reduced && nowS() - s.t0 < 3.6, busy = s.hold || s.auto, line = hush ? '…' : s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, fresh = s.kind != null && s.kind !== s.best, wroteIt = letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t), mark = [LANG, line, s.kind, s.best, s.n, fresh, wroteIt, isPreview(), ready, sure, lost, hush].join('|'); if (!force && mark === s.told) return; s.told = mark;
+  const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; giftShelf(); if (!on) { s.told = ''; untold(); nextStep(); return; }
+  const hush = s.kind === HIDDEN && !reduced && nowS() - s.t0 < 3.6, busy = s.hold || s.auto, line = hush ? '…' : s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, fresh = s.kind != null && s.kind !== s.best, wroteIt = letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t) || (!isPreview() && s.kind != null && sentOf(s.key)), mark = [LANG, line, s.kind, s.best, s.n, fresh, wroteIt, isPreview(), ready, sure, lost, hush].join('|'); if (!force && mark === s.told) return; s.told = mark;
   $('app').dataset.hush = hush ? '1' : ''; $('lead').textContent = hush ? '\u00a0' : !isPreview() && !sure ? L.timing : s.kind == null && !busy && !s.full ? callLine() : L.lead[s.full && !s.auto ? 2 : busy ? 1 : 3]; if (s.kind != null && !busy && !hush && (isPreview() || sure)) $('lead').textContent = fresh ? L.nowIs : !isPreview() && s.at > 1 ? L.tookN(s.at) : L.lead[3];
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
   const all = isPreview(); const gotIt = s.kind == null ? '' : hush ? '…' : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawHow').textContent = s.kind == null ? L.drawHow : hush ? '…' : all || s.n < 2 ? gotIt + ' ' + L.again : L.tally(s.n, L.auras[s.best], s.at) + ' ' + L.again; $('drawNote').textContent = (all ? L.drawAll : lost ? L.drawLost : L.drawDay) + (!all && wroteIt && s.n > 1 ? ' ' + L.sentStays : ''); $('shelfNote').textContent = lost && !all ? '' : L.shelfNote; $('bDraw').hidden = false; nextStep(hush); const aloud = s.kind == null || hush ? '' : `${L.piece(L.auras[s.kind])}. ${gotIt}${!all && s.n > 1 ? ' ' + L.tally(s.n, L.auras[s.best], s.at) : ''}`; if ($('aloud').textContent !== aloud) $('aloud').textContent = aloud; $('bDraw').firstElementChild.textContent = s.best == null ? L.drawTap : L.drawMore;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
-  const mine = hadAll(); ORDER.forEach((k) => { const a = AURAS[k], has = mine.has(k), li = el('li', (k === s.kind && !hush ? 'on' : '') + (has ? ' has' : '')), b = el(all ? 'button' : 'span', 'aura ' + a.id); li.dataset.kind = k; const secret = k === HIDDEN && !has; b.append(secret ? shape(k) : has || (k === s.kind && !hush) ? chip(k) : shape(k)); if (secret) { const q = el('b', '', '???'); q.setAttribute('aria-hidden', 'true'); b.append(q, el('span', 'sr', L.unseen + ' ')); } else b.append(el('b', '', L.auras[k])); b.append(el('em', '', a.pct + '%')); if (all && secret) { const p = el('span', 'aura ' + a.id); p.append(...b.childNodes); li.append(p); ul.append(li); return; } if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%${has ? `, ${L.owned}` : ''}`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
+  const mine = hadAll(); ORDER.forEach((k) => { const a = AURAS[k], has = mine.has(k) && !(hush && k === HIDDEN && !s.known), li = el('li', (k === s.kind && !hush ? 'on' : '') + (has ? ' has' : '')), b = el(all ? 'button' : 'span', 'aura ' + a.id); li.dataset.kind = k; const secret = k === HIDDEN && !has; b.append(secret ? shape(k) : has || (k === s.kind && !hush) ? chip(k) : shape(k)); if (secret) { const q = el('b', '', '???'); q.setAttribute('aria-hidden', 'true'); b.append(q, el('span', 'sr', L.unseen + ' ')); } else b.append(el('b', '', L.auras[k])); b.append(el('em', '', a.pct + '%')); if (all && secret) { const p = el('span', 'aura ' + a.id); p.append(...b.childNodes); li.append(p); ul.append(li); return; } if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%${has ? `, ${L.owned}` : ''}`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
   if (had >= 0) ul.querySelectorAll('button')[had].focus({ preventScroll: true });
-  $('bGift').hidden = all || !toGive(); $('bGift').firstElementChild.textContent = L.giftRow; const gl = gotAll(), gb = $('gifts'), gu = gb.querySelector('ul'); gb.hidden = !gl.length; gb.querySelector('h3').textContent = L.gotH; gu.textContent = ''; for (const p of gl.slice(-12).reverse()) { const li = el('li'), c = chip(kindOf(p.a)); li.append(c, el('b', '', L.auras[kindOf(p.a)]), el('span', '', p.n)); gu.append(li); }      // what friends have given stands apart from what was drawn here
+  $('bGift').hidden = all || hush || (!!E.folk && s.kind != null) || !toGive(); $('bGift').firstElementChild.textContent = L.giftRow;
+}
+// what friends have given stands apart from what was drawn here, on every day of the year: a tap opens one again, with its words
+function giftShelf() {
+  const L = t(), raw = LANG + (store.get('dg-got') || ''), gb = $('gifts'); if (gb._ === raw) return; gb._ = raw; const gl = gotAll(), gu = gb.querySelector('ul'); gb.hidden = !gl.length; gb.querySelector('h3').textContent = L.gotH; gu.textContent = '';
+  for (const p of gl.slice().reverse()) { const li = el('li'), b = el('button'), c = chip(kindOf(p.a)); b.type = 'button'; b.append(c, el('b', '', L.auras[kindOf(p.a)]), el('span', '', p.n)); b.onclick = () => openGift(p, true); li.append(b); gu.append(li); }
 }
 
 // ---------- the tree
@@ -371,7 +381,8 @@ let more = null;
 const letters = (typed = '') => { const txt = (typed + [...planted, ...folks].map((f) => f.n).join('') + (came ? came.list.map((p) => p.t).join('') : '') + (store.get('dg-words') || '')).replace(/[^가-힣]/g, ''); if (!txt || !window.FontFace) return Promise.resolve(false); return (more = more || fetch(new URL('fonts/have.txt', import.meta.url)).then((r) => (r.ok ? r.text() : '')).then((t) => ({ have: t, on: null })).catch(() => { more = null; return { have: '', on: null }; })).then((m) => { if (!m.have || ![...txt].some((c) => !m.have.includes(c))) return false; m.on = m.on || Promise.all([900, 700].map((w) => new FontFace('DG Gothic', `url(${new URL(`fonts/dg-gothic-${w}-more.woff2`, import.meta.url)})`, { weight: String(w), unicodeRange: 'U+AC00-D7A3' }).load().then((f) => document.fonts.add(f)))).then(() => { laid = ''; paint(true); return true; }, () => { m.on = null; return false; }); return m.on; }); };
 // who called this name: of the week's answers as many rays come in as named whoever's birthday it is, and one's own. Of somebody the fan planted AI was never asked, so there are no grains.
 // Where two people bear one name and the answers do not say which (flag 8), nothing is counted and nothing is drawn.
-const saidOf = () => { if (!D || !E || !A) return null; if (E.folk) return { n: 0, of: 0, folk: true }; const r = E.who || (A.kind === 'g' ? A.g : A.r); if (!r || !D.answers || (E.who || A.kind !== 'g' ? r[9] & 8 : 0)) return null; return { n: r[7] || 0, of: D.answers.n }; };
+const saidOf = () => { if (!D || !E || !A) return null; if (E.folk) return { n: 0, of: 0, folk: true }; const r = E.who || (A.kind === 'g' ? A.g : A.r); if (!r || !D.answers || (E.who || A.kind !== 'g' ? r[9] & 8 : 0)) return null; if (!r[7] && namesake(r)) return null; return { n: r[7] || 0, of: D.answers.n }; };
+const twinNames = new Map(), namesake = (r) => { if (!twinNames.has(r)) twinNames.set(r, D.stars.some((x) => x !== r && x[7] && x[0] === r[0])); return twinNames.get(r); };      // nobody called this one, but somebody of the same name was: then nothing is said, rather than that there was no answer
 const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0]; return by; };
 const spec = (fans, fanA) => specOf({ kind: A.md ? 'd' : A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
@@ -384,7 +395,7 @@ const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).hre
 const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of (navigator.connection && navigator.connection.saveData ? ['-s'] : ['-s', ''])) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
 function gem(ph) {
   const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'count' || ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = making().then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
-  if (!piece) return; const since = nowS() - q.t0, [a, b] = q.kind == null ? SETS[0] : setsOf(q), f = (!on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b))) * (q.re > 0 ? Math.min(1, (nowS() - q.re) / 0.3) : 1) * (q.kind !== q.best && !reduced ? Math.max(0, Math.min(1, (backAt(q) - since) / 0.22)) : 1) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
+  if (!piece) return; const since = nowS() - q.t0, [a, b] = q.kind == null ? SETS[0] : setsOf(q), f = (!on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b))) * (q.re > 0 ? Math.min(1, (nowS() - q.re) / 0.3) : 1) * (q.kind !== q.best && !reduced ? Math.max(0, Math.min(1, (backAt(q) - since) / 0.22)) : 1) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); $('piece').setAttribute('aria-label', ''); $('flat').alt = ''; } return; }
   const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.54) + 'px'; box.style.top = cv.offsetTop + w * 0.55 + 'px'; }      // a little under the middle, so the name on the lit ring stays to be read
   const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = q.kind === q.best && since > a + b + (q.quick ? 1.9 : 3.2), [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w * 0.55).toFixed(1)}px`; box.style.setProperty('--f', Math.min(1, f * 1.4).toFixed(2)); if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } if (since > 0.08 && box.classList.contains('snap')) box.classList.remove('snap'); box.classList.toggle('rest', rest); piece.show(q.kind, f);
 }
@@ -422,7 +433,7 @@ function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } wat
 // A real midnight of this tree never goes by unseen: ten seconds before it strikes a preview ends, or the page leaves somebody whose day is already on
 let eyes = Infinity;      // when it last looked: a midnight that struck while a sheet lay over the tree is shown as soon as the sheet is gone
 function follow() {
-  if (VIRTUAL || !sheet.hidden || S.hold || S.auto) return; const now = realNow(), from = eyes; eyes = now; const e = nextEvent(A, now); if (!(e.at > now && e.at - now <= COUNT) && !(e.at > from && e.at <= now && sure) || (!pv && idOf(e) === idOf(E) && e.at === E.at)) return;
+  if (VIRTUAL || !sheet.hidden || S.hold || S.auto || (!pv && playing())) return; const now = realNow(), from = eyes; eyes = now; const e = nextEvent(A, now); if (!(e.at > now && e.at - now <= COUNT) && !(e.at > from && e.at <= now && sure) || (!pv && idOf(e) === idOf(E) && e.at === E.at)) return;
   pv = null; pick = idOf(e); E = e; color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree();
 }
 // while the light moves every frame is drawn; once it has burst and only the sheen still turns, twenty a second are enough. A phone that cannot keep up gets a simpler light.
@@ -435,6 +446,7 @@ let wide = innerWidth; addEventListener('resize', () => { if (A && innerWidth !=
 // ---------- a preview of the midnight, for those who cannot wait for it
 let asked = false;      // after the first midnight a visitor sees, the page asks once who was standing there
 function startPreview(sec = 5, ev = null, own = false) {
+  if (!ev && !pv && !VIRTUAL && sure && E.at <= realNow() && realNow() < E.end) { const s = scene(); s.rush = E.at - realNow(); s.shut = 0; s.c = 0; lastPhase = ''; lastSec = -1; words(); paint(true); toTree(); return; }      // on the day the light goes round once more, and it is still the real one: what is drawn then counts
   if (ev && !VIRTUAL && ev.at <= realNow() && realNow() < ev.end) { pv = null; E = ev; pick = idOf(ev); color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree(); return; }      // it is the day itself: no preview of it, the real one
   E = ev || (pv ? E : nextEvent(A, realNow(), own)); if (own && !folks.length) asked = 'soon'; color(); pv = { at: E.at, t0: performance.now(), from: E.at - sec * 1000 }; lastPhase = ''; lastSec = -1; words(); tick();
   toTree();      // the whole tree in view for the moment
@@ -491,7 +503,7 @@ function letterSheet(box, k, Y) {
   const L = t(), all = letterOf(k, Y).list, mine = all.find(isMe), again = () => { box.textContent = ''; letterSheet(box, k, Y); lastPhase = ''; words(); paint(true); };
   const ev = eventOf(k, Y); box.append(el('p', '', [nth(k, Y), String(Y)].filter(Boolean).join(' · ')));
   const ul = el('ul', 'letter');
-  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { letGone(k, Y, [p]); keepWords(k, Y, sane(allWords()[shelf(k) + '|' + Y]).filter((q) => !sameOne(q, p))); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; const by = el('span', '', `${p.n} · ${p.y}${p.a == null || !p.t ? '' : ' · ' + auraSay(p.a)}`); li.append(el('p', 'w', p.t || auraSay(p.a)), by); if (p.a != null) { li.className = 'has'; const say = giftSay(p); if (say) by.append(el('small', '', say)); li.append(gemEl(kindOf(p.a))); } if (p.t || !isMe(p)) li.append(x); ul.append(li); }
+  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { if (isMe(p)) keepIn('dg-gift', k + '|' + Y, null); letGone(k, Y, [p]); keepWords(k, Y, sane(allWords()[shelf(k) + '|' + Y]).filter((q) => !sameOne(q, p))); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; const by = el('span', '', `${p.n} · ${p.y}${p.a == null || !p.t ? '' : ' · ' + auraSay(p.a)}`); li.append(el('p', 'w', p.t || auraSay(p.a)), by); if (p.a != null) { li.className = 'has'; const say = giftSay(p); if (say) by.append(el('small', '', say)); li.append(gemEl(kindOf(p.a))); } if (p.t || p.f || !isMe(p)) li.append(x); ul.append(li); }
   if (all.length) box.append(ul);
   box.append(rowBtn(mine && mine.t ? L.wordEdit : all.some((p) => p.t) ? L.wordToo : L.wordRow(toWhom(k)), () => { closeSheet(); join(k, Y); }, mine && mine.t ? '' : 'strong'));
   if (all.length) sendRow(box, k, Y, mine && mine.t ? 'strong' : '');
@@ -505,7 +517,7 @@ const firstTree = () => gnm(doorGroups()[0] || D.groups[D.top]);
 const baseUrl = () => { if (A.md) { const g = doorGroups()[0] || D.groups[D.top]; return (meta('root') && g[14] ? new URL(`g/${encodeURIComponent(g[14])}/`, ROOT).href + '#' : location.origin + location.pathname + '#g=' + g[0] + '&'); } const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug; return own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + '&'; };
 // 이 말, 또 누구에게 해 주고 싶어요? Once words to a star have been handed on, the same words can go to somebody one loves
 function alsoRow(box, k, Y) {
-  const L = t(), mine = letterOf(k, Y).list.find(isMe); if (folkOf(k) || !mine || !mine.t || box.querySelector('.also')) return; const b = el('div', 'also'), others = folks.filter((f) => !isMe(f)), to = (f) => { closeSheet(); const ev = f.d ? folkEvent(f, realNow()) : null; join(folkKey(f.n, f.y), ev ? ev.day.y : kst(realNow()).y, mine.t, mine.a != null ? { a: mine.a, f: mine.f || `${shelf(k)}.${Y}` } : null); };
+  const L = t(), mine = letterOf(k, Y).list.find(isMe); if (folkOf(k) || !mine || !mine.t || box.querySelector('.also')) return; const b = el('div', 'also'), others = folks.filter((f) => !isMe(f)), to = (f) => { closeSheet(); const ev = f.d ? folkEvent(f, realNow()) : null; join(folkKey(f.n, f.y), ev ? ev.day.y : kst(realNow()).y, mine.t, mine.a != null && !onlySeen(mine.a) ? { a: mine.a, f: mine.f || `${shelf(k)}.${Y}` } : null); };
   b.append(el('h3', '', L.also)); for (const f of others.slice(0, 4)) b.append(rowBtn(L.to(f.n), () => to(f), 'strong'));
   b.append(rowBtn(others.length ? L.alsoNew : L.alsoGo, () => { closeSheet(); openSheet(L.also, (q) => { q.append(el('p', 'quote', mine.t)); folkSheet(q, to); }); }, others.length ? '' : 'strong')); if (mine.a != null && !onlySeen(mine.a)) b.append(rowBtn(L.giftRow, () => giftSheet(mine.t))); box.append(b); b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
 }
@@ -517,7 +529,7 @@ function sendRow(box, k, Y, cls) {
 function copyRow(label, url, cls, sent = null) {
   const L = t(), lk = rowBtn(label, async () => {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: t().title, url: url() }); if (sent) sent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url()); lk.firstElementChild.textContent = L.copied; if (sent) sent(); } catch { const [l, i] = field(label, { type: 'text', readOnly: true, value: url() }); i.style.fontSize = '15px'; lk.replaceWith(l); i.focus(); i.select(); }
+    try { await navigator.clipboard.writeText(url()); lk.firstElementChild.textContent = L.copied; if (sent) sent(); } catch { const [l, i] = field(label, { type: 'text', readOnly: true, value: url() }); i.style.fontSize = '15px'; if (lk._) { lk._.value = i.value; } else { lk._ = i; const hold = el('div'); lk.replaceWith(hold); hold.append(lk, l); } lk._.focus(); lk._.select(); }
   }, cls); return lk;
 }
 
@@ -525,33 +537,37 @@ function copyRow(label, url, cls, sent = null) {
 // Only what was drawn on a real birthday can be given, never a preview. What one has been given is kept apart (dg-got) and counts for nothing one has drawn.
 const dotted = (key) => key.slice(0, key.lastIndexOf('|')) + '.' + key.slice(key.lastIndexOf('|') + 1);
 const toGive = () => { const all = drawnAll(), when = drawnAt(), ks = Object.keys(all).filter((k) => k.includes('|') && fromOk(dotted(k)) && AURAS[all[k]] && D.stars.length && fromName(dotted(k))), here = A && E ? drawKey() : '', key = ks.includes(here) ? here : ks.sort((p, q) => (when[q] || 0) - (when[p] || 0))[0]; return key ? { a: markOf(all[key]), f: dotted(key) } : null; };
-const gotAll = () => { try { const x = JSON.parse(store.get('dg-got') || '[]'); return (Array.isArray(x) ? x : []).map((p) => ({ n: cleanName(p && p.n), a: p && p.a, f: p && p.f })).filter((p) => p.n && Number.isInteger(p.a) && p.a >= 0 && p.a < MARKS && !onlySeen(p.a) && fromOk(p.f)); } catch { return []; } };
+// the links one has handed on oneself: opened again they are not a gift, and who sent one is told when something rarer has come
+const sentAll = () => { try { const x = JSON.parse(store.get('dg-sent') || '[]'); return Array.isArray(x) ? x.filter((p) => typeof p === 'string') : []; } catch { return []; } }, sentOf = (key) => sentAll().some((p) => { const G = unpackGift(p); return !!G && G.f === dotted(key); });
+const gotAll = () => { try { const x = JSON.parse(store.get('dg-got') || '[]'); return (Array.isArray(x) ? x : []).map((p) => ({ n: cleanName(p && p.n), a: p && p.a, f: p && p.f, t: cleanWord(p && p.t) })).filter((p) => p.n && Number.isInteger(p.a) && p.a >= 0 && p.a < MARKS && !onlySeen(p.a) && fromOk(p.f)); } catch { return []; } };
 const giftUrl = (G) => { const k = G.f ? G.f.slice(0, -5) : '', r = k && D.stars.find((x) => x[11] === k), g = k && !r && D.groups.find((x) => 'g.' + x[0] === k), slug = r ? r[12] : g ? g[14] : 0; return (!r && !g ? baseUrl() : meta('root') && slug ? new URL(`${r ? 's' : 'g'}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (r ? 's=' + r[11] : 'g=' + g[0]) + '&') + 'p=' + packGift(G); };
 function giftSheet(say = '') {
   const L = t(), got = toGive(), me = whoAmI(), lw = el('label', 'field word'), word = document.createElement('textarea'), msg = el('p', 'msg', ''); let link = '';
   openSheet(L.giftRow, (box) => {
     if (got) { const d = el('div', 'gift'); d.append(gemEl(kindOf(got.a), 92), el('p', '', L.gift(me ? me.n : L.giftMe, fromName(got.f), L.auras[kindOf(got.a)]))); box.append(d); } else box.append(el('p', '', L.giftNone));
     Object.assign(word, { rows: 2, placeholder: L.giftNeed, autocomplete: 'off', value: say }); lw.append(el('span', '', got ? L.word : L.word.replace(/\s*[(（].*$/, '')), word); const [ln, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }); msg.setAttribute('role', 'alert');
-    const row = copyRow(L.giftGo, () => link, 'strong'), go = row.onclick; row.onclick = (e) => { const n = cleanName(nick.value), w = cleanWord(word.value); msg.textContent = tooLong(word.value) ? L.wordLong(ROOM) : !n ? L.needNick : !got && !w ? L.giftNeed : ''; if (msg.textContent) { (tooLong(word.value) || (n && !w) ? word : nick).focus(); return; } link = giftUrl({ n, t: w, ...(got || {}) }); return go(e); };
+    const row = copyRow(L.giftGo, () => link, 'strong', () => { const p = link.slice(link.indexOf('p=') + 2); store.set('dg-sent', JSON.stringify([...sentAll().filter((x) => x !== p), p].slice(-40))); S.told = ''; }), go = row.onclick; row.onclick = (e) => { const n = cleanName(nick.value), w = cleanWord(word.value); msg.textContent = tooLong(word.value) ? L.wordLong(ROOM) : !n ? L.needNick : !got && !w ? L.giftNeed : ''; if (msg.textContent) { (tooLong(word.value) || (n && !w) ? word : nick).focus(); return; } link = giftUrl({ n, t: w, ...(got || {}) }); return go(e); };
     box.append(lw, ln, msg, row, el('p', '', L.giftNote));
   }, true);
 }
 // what somebody was sent: wrapped first, and only their own finger opens it
-function openGift(G) {
-  const L = t(), has = G.a != null && !onlySeen(G.a), k = has ? kindOf(G.a) : null;
-  openSheet(L.giftFrom(G.n), (box) => {
+function openGift(G, seen = false) {
+  const L = t(), own = !seen && sentAll().includes(packGift(G)), has = G.a != null && !onlySeen(G.a), k = has ? kindOf(G.a) : null;
+  if (stage) { stage(); stage = null; }
+  openSheet(own ? L.giftOwn : L.giftFrom(G.n), (box) => {
     const say = el('div', 'unwrapped'), show = () => {
-      if (has) { const from = fromName(G.f); say.append(el('p', 'name', `${L.auras[k]} ${AURAS[k].pct}%`), el('p', '', from ? L.gift(G.n, from, L.auras[k]) : '')); const l = gotAll(); if (!l.some((p) => p.n === G.n && p.a === G.a && p.f === G.f)) store.set('dg-got', JSON.stringify([...l, { n: G.n, a: G.a, f: G.f }].slice(-60))); if (A && E) { S.told = ''; drawWords(phaseNow(), true); } }
+      if (has) { const from = fromName(G.f); say.append(el('p', 'name', `${L.auras[k]} ${AURAS[k].pct}%`), el('p', '', from ? L.gift(G.n, from, L.auras[k]) : '')); const l = gotAll(); if (!own && !l.some((p) => p.n === G.n && p.a === G.a && p.f === G.f && p.t === G.t)) store.set('dg-got', JSON.stringify([...l, { n: G.n, a: G.a, f: G.f, t: G.t }].slice(-200))); if (A && E) { S.told = ''; drawWords(phaseNow(), true); } }
       if (G.t) { const q = el('p', 'w', G.t); say.append(q, el('p', 'by', G.n)); }
-      say.append(rowBtn(L.giftBack(G.n), () => { closeSheet(); giftSheet(); }, 'strong'), el('p', '', L.giftNote)); box.append(say);
+      if (!own) say.append(rowBtn(L.giftBack(G.n), () => { closeSheet(); giftSheet(); }, 'strong'), el('p', '', L.giftNote)); box.append(say);
     };
     if (!has) { show(); return; }
     const wrap = el('button', 'wrap'), pic = new Image(), cvs = el('canvas'), hold = el('span', 'hold'); wrap.type = 'button'; wrap.append(hold, el('b', '', L.unwrap)); pic.alt = ''; cvs.width = cvs.height = 2; box.append(wrap);
     wrap.onclick = () => { if (wrap.dataset.open) return; wrap.dataset.open = '1'; const d = el('div', 'opened'); d.dataset.show = ''; cvs.tabIndex = 0; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', `${L.piece(L.auras[k])}. ${L.pieceTurn}`); pic.alt = L.piece(L.auras[k]); d.append(cvs, pic); wrap.replaceWith(d); show(); shT.focus({ preventScroll: true }); if (navigator.vibrate && !reduced) navigator.vibrate([20, 60, 40]);
-      let on = true, t0 = nowS(); making().then((m) => { if (!on) return; const p = m.mountShard(d, cvs, pic, { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); stage = () => { on = false; p.hide(); const x = cvs.getContext('webgl'); const e = x && x.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }; const up = () => { if (!on) return; const f = reduced ? 1 : Math.min(1, (nowS() - t0) / 1.1); p.show(k, f); if (f < 1) requestAnimationFrame(up); }; t0 = nowS(); up(); }, () => { pic.src = pieceAt(k); d.dataset.show = 'still'; }); };
+      let on = true, t0 = nowS(); stage = () => { on = false; }; making().then((m) => { if (!on) return; const p = m.mountShard(d, cvs, pic, { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); stage = () => { on = false; p.hide(); const x = cvs.getContext('webgl'); const e = x && x.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }; const up = () => { if (!on) return; const f = reduced ? 1 : Math.min(1, (nowS() - t0) / 1.1); p.show(k, f); if (f < 1) requestAnimationFrame(up); }; t0 = nowS(); up(); }, () => { pic.src = pieceAt(k); d.dataset.show = 'still'; }); };
+    if (seen) wrap.onclick();
   }, true);
 }
-$('bGift').onclick = () => giftSheet();
+$('bGift').onclick = () => giftSheet(); $('bShare').onclick = () => giftSheet();
 // those who stand here with the star: a name, a birth year and, if it is given, a birthday. All of it stays on this device.
 const sameOne = (p, q) => p.n === q.n && p.y === q.y;
 const keep = () => { store.set('dg-folks', folks.length ? JSON.stringify(folks) : null); letters(); };
@@ -662,7 +678,7 @@ function join(k = wordKey(), Y = wordYear(), say = '', gift = null) {      // sa
     const save = () => {
       const n = cleanName(nick.value), y = +digits(year.value), w = cleanWord(word.value);
       if (tooLong(word.value)) { msg.textContent = L.wordLong(ROOM); word.focus(); return; } if (!n) { msg.textContent = L.needNick; nick.focus(); return; } if (!(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; }
-      setMe(n, y); if (got && got.f) keepIn('dg-gift', k + '|' + Y, { a: got.a, f: got.f }); if (had && had.t && had.t !== w) letGone(k, Y, [{ ...had, n, y }, had]); const rest = letterOf(k, Y).list.filter((p) => !(p.n === n && p.y === y)); if (w || had || rest.length) keepWords(k, Y, w ? [...rest, { n, y, t: w, ...(mineFor(k, Y) || {}), ...(had && had.t && had.t !== w ? { r: Math.min(99, (had.r || 0) + 1) } : had && had.r ? { r: had.r } : {}) }] : rest);
+      setMe(n, y); if (got && got.f) keepIn('dg-gift', k + '|' + Y, { a: got.a, f: got.f }); if (had && had.t && had.t !== w) letGone(k, Y, [{ ...had, n, y }, had]); const rest = letterOf(k, Y).list.filter((p) => !(p.n === n && p.y === y)); if (w || had || rest.length) keepWords(k, Y, w ? [...rest, { n, y, t: w, ...((g) => (g && !onlySeen(g.a) ? g : {}))(mineFor(k, Y)), ...(had && had.t && had.t !== w ? { r: Math.min(99, (had.r || 0) + 1) } : had && had.r ? { r: had.r } : {}) }] : rest);
       keep(); closeSheet(); lastPhase = ''; words(); paint(true); picture(k, Y);
     };
     word.addEventListener('input', count); word.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); nick.focus(); } });

@@ -71,7 +71,7 @@ node scripts/match-years.mjs          # 이름마다 태어난 해
 node scripts/star/refresh.mjs         # AI 답에서 이름이 나온 횟수, 나무에 서는 사람과 멤버
 ```
 
-지은 뒤에는 화면의 규칙 55가지를 `node test/page.test.mjs`로 1분 안에 돌려 볼 수 있습니다([docs/rules.md](docs/rules.md)). 실제 브라우저 점검은 GitHub Actions의 `check` 워크플로가 합니다(`what: idolshots`). 지은 사이트를 WebKit과 Chromium으로 열어 아래 표의 일을 처음부터 끝까지 눌러 보고, 화면을 `star-shots` 가지에 남깁니다.
+지은 뒤에는 화면의 규칙 65가지를 `node test/page.test.mjs`로 1분 안에 돌려 볼 수 있습니다([docs/rules.md](docs/rules.md)). 실제 브라우저 점검은 GitHub Actions의 `check` 워크플로가 합니다(`what: idolshots`). 지은 사이트를 WebKit과 Chromium으로 열어 아래 표의 일을 처음부터 끝까지 눌러 보고, 화면을 `star-shots` 가지에 남깁니다.
 
 기다리지 않고 장면을 보려면 주소 뒤에 시각을 붙입니다: `/?now=2027-02-17T23:59:50%2B09:00#g=Q13580495`. 시계를 손으로 돌린 화면은 모두 미리 보기로 표시됩니다. 주소에 `?see=0`부터 `?see=7`까지 붙이면 미리 보기의 첫 뽑기에서 나올 조각을 정할 수 있습니다. 진짜 생일에는 아무 일도 하지 않습니다. 화면에 "???"로만 적힌 0.1%의 조각은 `/?see=7#g=Q13580495`에서 `자정 미리 보기`를 누르고 뽑으면 볼 수 있습니다.
 

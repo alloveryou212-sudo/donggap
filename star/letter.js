@@ -1,5 +1,6 @@
 // 한마디: short words written to the one whose birthday it is, carried from hand to hand inside the link itself.
 // Nothing is sent to a server and nothing here ever becomes markup: the page sets these words with textContent and fillText only.
+import { onlySeen } from './aura.js';
 export const MOST = 8, ROOM = 40;      // how many people's words one link carries; how long one may be (a Korean letter or an emoji counts 1, a Latin letter a half)
 const MUCH = 6;      // and never more than this many marks for each letter of it: a family emoji alone is eleven
 const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
@@ -38,7 +39,7 @@ export function unpack(t) {
 }
 // A piece and a few words for anybody: who sends it, which piece (a) and at whose birthday it came (f). Nothing else is in it: no year of birth, no birthday, no count.
 export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t)].join('\n'));
-export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || r.length !== 4 || !n) return null; const G = { n, t: w, ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || G.a != null ? G : null; } catch { return null; } }
+export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || r.length !== 4 || !n) return null; const G = { n, t: w, ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || (G.a != null && !onlySeen(G.a)) ? G : null; } catch { return null; } }
 const yearOk = (y) => Number.isInteger(y) && y >= 1900 && y <= 2100;
 export const folkKey = (n, y) => `f.${y}.${n}`;
 export const folkOf = (k) => { const m = /^f\.(\d{4})\.(.+)$/.exec(k || ''); return m ? { y: +m[1], n: m[2] } : null; };
