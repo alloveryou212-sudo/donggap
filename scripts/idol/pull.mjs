@@ -100,6 +100,10 @@ const nameOf = new Map();
 // (a name that is written the same in every language with Latin letters may be kept once, under "mul": it stands in for the English name)
 for (const b of await askMany(everyone, (part) => `SELECT ?p ?ko ?en ?mul WHERE { VALUES ?p { ${vals(part)} } OPTIONAL { ?p rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en) = "en") } OPTIONAL { ?p rdfs:label ?mul FILTER(lang(?mul) = "mul") } }`, 'names', 150)) nameOf.set(q(b, 'p'), { ko: v(b, 'ko'), en: v(b, 'en') || v(b, 'mul') });
 
+// the name people know: the title of the Korean Wikipedia page, without what stands in brackets (RM, not the name on his papers)
+const strip = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '').trim(), titleOf = new Map();
+for (const b of await askMany([...everyone, ...groupIds], (part) => `SELECT ?p ?t WHERE { VALUES ?p { ${vals(part)} } ?a schema:about ?p ; schema:isPartOf <https://ko.wikipedia.org/> ; schema:name ?t . }`, 'titles of the Korean pages', 200)) titleOf.set(q(b, 'p'), strip(v(b, 't')));
+for (const [g, e] of gName) if (titleOf.get(g)) e.ko = titleOf.get(g);
 const onTree = new Map(S.names.filter((n) => n.qid).map((n) => [n.qid, n]));
 const stars = [], left = { notAPerson: 0, noDate: 0, notToTheDay: 0, datesDisagree: 0, noName: 0, notAnswered: 0 }, leftWeek = [];
 for (const id of everyone) {
@@ -109,7 +113,7 @@ for (const id of everyone) {
   const good = rows.filter((b) => v(b, 'dob') && !/DeprecatedRank/.test(v(b, 'rk') || '')), pref = good.filter((b) => /PreferredRank/.test(v(b, 'rk') || '')), use = pref.length ? pref : good;
   const day = new Set(use.filter((b) => +v(b, 'prec') >= 11).map((b) => v(b, 'dob').slice(0, 10)));
   if (!use.length) { drop('noDate'); continue; } if (day.size === 0) { drop('notToTheDay'); continue; } if (day.size > 1) { drop('datesDisagree'); continue; }
-  const name = nm.ko || nm.en; if (!name) { drop('noName'); continue; }
+  const name = titleOf.get(id) || nm.ko || nm.en; if (!name) { drop('noName'); continue; }
   const d = [...day][0], t = onTree.get(id), g = (memberOf.get(id) || []).map((x) => { const gn = gName.get(x.q) || {}, on = onTree.get(x.q); return [gn.ko || gn.en || x.q, x.f, gn.en && gn.en !== gn.ko ? gn.en : 0, on ? 1 : 0, x.q]; });
   stars.push({ q: id, n: name, ...(nm.en && nm.en !== name ? { en: nm.en } : {}), y: +d.slice(0, 4), d: d.slice(5), ...(occOf.has(id) ? { o: [...occOf.get(id)] } : {}), ...(g.length ? { g } : {}), ...(rows.some((b) => v(b, 'dod')) ? { x: 1 } : {}), ...(t ? { a: { r: t.r, cat: t.cat, catKey: t.catKey, i: t.i, slug: t.slug, n: t.n } } : {}) });
 }
