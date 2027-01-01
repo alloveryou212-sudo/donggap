@@ -322,7 +322,8 @@ const evWord = () => t().ringNth(E.n);
 const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 // The piece stands in the heart of its tree. What draws it is fetched while the light is still on its way round, and nothing waits for it: without it the light alone is there.
-let maker = null, piece = null, tried = 0; const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).href, SETS = [[0.95, 1.3], [1.15, 1.5], [1.5, 1.7], [1.9, 2.3]];      // seconds after the burst until it begins to set, and how long it takes
+let maker = null, piece = null, tried = 0, held1 = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) $('piece').addEventListener(k, (e) => { if (k !== 'pointermove' || e.buttons) held1 = nowS(); });
+const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).href, SETS = [[0.95, 1.3], [1.15, 1.5], [1.5, 1.7], [1.9, 2.3]];      // seconds after the burst until it begins to set, and how long it takes
 // Everything of it is asked for while the page is idle, long before a midnight, so that nothing is asked of a server at that moment
 const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of ['-s', '']) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
 function gem(ph) {
@@ -359,7 +360,8 @@ function aura(w, L, z = 1, rested = '') {      // rested: the light waits and no
   return (q) => q.drawImage(au, 0, 0, pw, phh, w / 2 - (cx - x0) / z, w / 2 - ext / z, W / z, H / z);
 }
 const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; if (q.kind == null && !reduced) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
-function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.kind != null && !S.hold && nowS() - S.t0 > (reduced ? 1.2 : Math.min(7, 4.3 * longOf(S.kind)))) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+// (the page asks for a word once the piece lies in its ring, and never while somebody is still turning it)
+function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.kind != null && !S.hold && nowS() - Math.max(S.t0 + (reduced ? 0 : SETS[S.kind][0] + SETS[S.kind][1] + 2.4), held1) > (reduced ? 1.2 : 2.6)) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 // A real midnight of this tree never goes by unseen: ten seconds before it strikes a preview ends, or the page leaves somebody whose day is already on
 function follow() {
   if (VIRTUAL || !sheet.hidden || S.hold || S.auto) return; const now = realNow(), e = nextEvent(A, now); if (!(e.at > now && e.at - now <= COUNT) || (!pv && idOf(e) === idOf(E) && e.at === E.at)) return;
