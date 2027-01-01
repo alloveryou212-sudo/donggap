@@ -1,16 +1,16 @@
 // Does the light of the midnight ever blink? The scene is drawn in steps of a thirtieth of a second on each of the five colours, the picture is cut
 // into small squares, and for every square the swings of its brightness are counted as WCAG 2.3.1 counts them: a flash is a pair of opposite
-// (the whole press is in it: the light waiting, gathering under a finger, and each of the seven bursts)
+// (the whole press is in it: the light waiting, gathering under a finger, and each of the eight bursts)
 // changes of a tenth of full brightness or more, with the darker side under 0.8, and no second may hold more than three of them.
-import { createCanvas } from '@napi-rs/canvas'; import { drawTree, drawAura, lightOf, GATHER, LETGO, AURA, REACH, scaleOf, specOf, famOf } from '../star/draw.js';
+import { createCanvas } from '@napi-rs/canvas'; import { drawTree, drawAura, lightOf, GATHER, LETGO, AURA, REACH, scaleOf, specOf, famOf, duskOf, DUSK } from '../star/draw.js';
 const W = 390, H = 560, w = 358, N = 26, M = 38, by = {}; for (let y = 1940; y <= 2027; y++) by[y] = (y * 7) % 11;
 const mem = [1992, 1993, 1994, 1994, 1995, 1995, 1997].map((y) => ({ y, label: '' })), lin = new Float64Array(256).map((_, v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
 let bad = 0;
-const only = process.argv[2], kinds = process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3, 4, 5, 6], ALL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy']; for (const kind of kinds) for (const [name, evY] of [['blue', 1994], ['yellow', 1969], ['red', 1996], ['white', 2001], ['black', 1992]].filter(([n]) => !only || n === only)) {
+const only = process.argv[2], kinds = process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3, 4, 5, 6, 7], ALL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy', 'eclipse']; for (const kind of kinds) for (const [name, evY] of [['blue', 1994], ['yellow', 1969], ['red', 1996], ['white', 2001], ['black', 1992]].filter(([n]) => !only || n === only)) {
   const fam = famOf(evY), sp = specOf({ kind: 'g', members: mem, fans: [{ y: evY, label: '' }], ny: 2027, evY, Y0: 1940, by, fanA: 1 }), sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }), ext = sc.R * AURA, a = createCanvas(300, 300), ax = a.getContext('2d'), c = createCanvas(W, H), x = c.getContext('2d'), runs = Array.from({ length: N * M }, () => []);
-  for (let f = -105; f < 165; f++) {
+  for (let f = -105; f < (kind === 7 ? 390 : 165); f++) {
     const t = f / 30, age = t + 2, L = lightOf({ wrap: age < 0 ? 1 + age / 7 : 1, t: t < 0 ? -1 : t, kind, age, now: t + 9, charge: t < 0 ? Math.max(0, Math.min(1, (t + GATHER + 0.2) / GATHER)) : Math.max(0, 1 - t / LETGO) }); ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, 300, 300); ax.setTransform(150 / ext, 0, 0, 150 / ext, 0, 0); drawAura(ax, { cx: ext, cy: ext, id: 'Q1', fam, sc, rings: sp.rings, L });
-    const lay = (q) => q.drawImage(a, W / 2 - ext, H / 2 - ext, 2 * ext, 2 * ext); x.fillStyle = fam.field; x.fillRect(0, 0, W, H); lay(x); drawTree(x, { cx: W / 2, cy: H / 2, id: 'Q1', fam, sc, rings: sp.rings, wrap: L.wrap, L, aura: lay, labels: false });
+    const lay = (q) => q.drawImage(a, W / 2 - ext, H / 2 - ext, 2 * ext, 2 * ext); x.fillStyle = fam.field; x.fillRect(0, 0, W, H); if (L.dark) { x.globalAlpha = duskOf(L); x.fillStyle = DUSK; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } lay(x); drawTree(x, { cx: W / 2, cy: H / 2, id: 'Q1', fam, sc, rings: sp.rings, wrap: L.wrap, L, aura: lay, labels: false });
     const d = x.getImageData(0, 0, W, H).data; for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { let s = 0, n = 0; for (let v = 0; v < 14; v += 3) for (let u = 0; u < 15; u += 3) { const p = ((j * 14 + v) * W + i * 15 + u) * 4; s += 0.2126 * lin[d[p]] + 0.7152 * lin[d[p + 1]] + 0.0722 * lin[d[p + 2]]; n++; } runs[j * N + i].push(s / n); }
   }
   let most = 0, lit = 0, twice = 0;

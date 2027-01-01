@@ -5,7 +5,7 @@ export const BW = 1080, BH = 1920, TOP = 270, FOOT = 350;
 // c: { fam, fonts, kind, img, piece (its name), rare (how often it comes, or what is beautiful about it), got (whose birthday, and when it was drawn), word, by, brand, note, stamp, tree: { id, scale, rings }, canvas }
 export function drawBoast(ctx, c) {
   const { fam, fonts: F } = c, W = BW, H = BH, cx = W / 2, cy = 720, room = W - 168; ctx.globalAlpha = 1; ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H);
-  const sc = scaleOf({ ...c.tree.scale, R: 500 / REACH }), ext = sc.R * AURA, G = 760, a = c.canvas(G, G), x = a.getContext('2d'), L = lightOf({ wrap: 1, t: [1.5, 1.5, 2.1, 1.7, 1.5, 2, 2.3][c.kind], kind: c.kind, now: 7 });
+  const sc = scaleOf({ ...c.tree.scale, R: 500 / REACH }), ext = sc.R * AURA, G = 760, a = c.canvas(G, G), x = a.getContext('2d'), L = lightOf({ wrap: 1, t: [1.5, 1.5, 2.1, 1.7, 1.5, 2, 2.3, 7][c.kind], kind: c.kind, now: 7 });
   x.setTransform(G / (2 * ext), 0, 0, G / (2 * ext), 0, 0); drawAura(x, { cx: ext, cy: ext, id: c.tree.id, fam, sc, rings: c.tree.rings, L });
   // the tree it came from, quiet, and the light it burst out of
   const t = c.canvas(W, 1100), y = t.getContext('2d'); drawTree(y, { cx, cy: 550, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, fonts: { gothic: F.gothic }, labels: false, L }); ctx.globalAlpha = 0.5; ctx.drawImage(t, 0, cy - 550);
