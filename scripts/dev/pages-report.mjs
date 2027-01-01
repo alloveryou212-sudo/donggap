@@ -9,7 +9,7 @@ const pages = []; const walk = (d, rel) => { for (const f of fs.readdirSync(d, {
 const isLink = (at) => /^(to|tie)\//.test(at), linkPages = pages.filter(isLink); for (let i = pages.length - 1; i >= 0; i--) if (isLink(pages[i])) pages.splice(i, 1);
 const un = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const rows = pages.map((at) => { const h = fs.readFileSync(path.join(DIST, at, 'index.html'), 'utf8').slice(0, 6000), g = (re) => un((re.exec(h) || [, ''])[1]); return { at, title: g(/<title>([^<]*)<\/title>/), desc: g(/<meta name="description" content="([^"]*)"/), og: g(/<meta property="og:image" content="([^"]*)"/), canonical: g(/<link rel="canonical" href="([^"]*)"/) }; });
-const ogFile = (r) => r.og.replace(/^https?:\/\/[^/]+\/(donggap\/)?/, '').replace(/^(\.\.\/)+|^\.\//, '');
+const ogFile = (r) => decodeURI(r.og.replace(/^https?:\/\/[^/]+\/(donggap\/)?/, '').replace(/^(\.\.\/)+|^\.\//, ''));
 const kindOf = (at) => (at === '' ? '첫 화면' : at.startsWith('g/') ? '그룹마다 (/g/그룹/)' : at.startsWith('s/') ? '스타마다 (/s/스타/)' : at.startsWith('y/') ? '해마다 (/y/해/)' : at.startsWith('k/') ? '갈래마다 (/k/갈래/)' : at.startsWith('n/') ? '이름마다 (/n/이름/)' : `그 밖 (/${at})`);
 const groups = new Map(); for (const r of rows) { const k = /^그 밖/.test(kindOf(r.at)) ? '그 밖 (생년월일까지 같은 스타, 모든 이름, 모든 이름의 나무, 발견, 이름 찾기, 만든 방법, 고갱이)' : kindOf(r.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
 const count = (xs, f) => new Set(xs.map(f)).size, N = (n) => n.toLocaleString('en-US');
