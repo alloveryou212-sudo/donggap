@@ -311,7 +311,7 @@ function burst(kind) {
   const s = scene(), pre = isPreview(); if (!pre) watchClock(); if (!pre && (!sure || phaseNow().p !== 'after')) { s.hold = 0; s.auto = false; phaseWords(true); return; }
   // what comes is settled here, as the finger lifts, and written down before anything is shown: closing or reloading the page while it bursts changes nothing
   const wish = Q.get('see'), first = s.best == null, k = !pre ? drawOne() : kind != null ? kind : first && /^[0-7]$/.test(wish || '') ? +wish : drawOne();      // ?see=0..7: which one the first draw of a preview brings (for trying the page out; on a real day it does nothing)
-  s.known = hadAll().has(k) || (s.seen || (s.seen = new Set())).has(k); s.seen.add(k); s.quick = !first && kind == null && !GRAND.includes(k); s.kind = k;
+  if (!s.seen) s.seen = new Set(); s.known = s.seen.has(k) || hadAll().has(k); s.seen.add(k); s.quick = !first && kind == null && !GRAND.includes(k); s.kind = k;
   if (pre) { s.n++; if (first || kind != null || rank(k) > rank(s.best)) { s.best = k; s.at = s.n; } } else { countDraw(s.key, k); s.best = drawnFor(s.key); [s.n, s.at] = triesFor(s.key); }
   $('shard').classList.add('snap'); $('shard').classList.remove('rest'); s.re = -1e6; s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate(s.quick ? 14 : [[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70], [24, 40, 16], [24, 60, 30, 60, 30], [30, 50, 30, 50, 60], [10, 2900, 40, 60, 40, 60, 90]][s.kind]); if (s.quick) { lastPhase = ''; phaseWords(true); } else words(); if (!raf) loop();
 }
