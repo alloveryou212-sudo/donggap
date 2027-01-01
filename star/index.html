@@ -7,7 +7,7 @@
 <meta name="description" content="가족, 연인, 친구, 좋아하는 스타까지 사랑하는 모든 사람이 한 나무에 섭니다. 누구든 생일 0시가 되면 그 사람의 나이테가 밝아집니다. 이름이 AI 답에 나온 횟수의 출처: GenRank.com">
 <meta name="theme-color" content="#2A4496">
 <link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js">
+<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js"><link rel="modulepreload" href="aura.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -47,6 +47,12 @@
 
   <section class="say">
     <p id="count" class="count"></p>
+    <div id="draw" class="draw" hidden>
+      <p id="drawHow"></p>
+      <ul id="odds" class="odds"></ul>
+      <p id="drawNote" class="small"></p>
+      <button id="bDraw" class="pill" type="button"><span></span></button>
+    </div>
     <p id="mine" class="mine" hidden></p>
     <p id="ai" class="ai"></p>
   </section>
