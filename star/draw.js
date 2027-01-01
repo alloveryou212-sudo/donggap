@@ -128,7 +128,7 @@ export function drawAura(ctx, o) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ctx.fillStyle = '#FFFFFF';
   const path = (r) => { ctx.beginPath(); if (shut) loop(ctx, g, r); else trace(ctx, g, r, -a, a); };
   // the halo along the lit ring: many faint strokes, each wider than the last
-  const n = o.few ? 6 : 13, far = R * (0.5 + 0.55 * L.bloom); for (let i = 1; i <= n; i++) { ctx.globalAlpha = L.halo * 1.25 * (1 - (i - 0.5) / n) ** 1.5 / n * 2.1; ctx.lineWidth = w * 0.9 + 2 * far * (i / n) ** 1.7; path(mid); ctx.stroke(); }
+  const n = o.few ? 7 : 24, far = R * (0.5 + 0.55 * L.bloom); for (let i = 1; i <= n; i++) { ctx.globalAlpha = L.halo * 1.25 * (1 - (i - 0.5) / n) ** 1.5 / n * 2.1; ctx.lineWidth = w * 0.9 + 2 * far * (i / n) ** 1.7; path(mid); ctx.stroke(); }
   // a soft band of light round the heart of the tree, at radius r, half as wide as W to each side
   const soft = (r, W, al) => { const [x, y] = centre(g, Math.min(r, R * 1.1)), r0 = Math.max(0, r - W), r1 = r + W, b = ctx.createRadialGradient(x, y, r0, x, y, r1); for (let i = 0; i <= 12; i++) { const q = i / 12, v = Math.exp(-(((q - 0.5) * 2) ** 2) * 4.2) * (1 - Math.abs(q - 0.5) * 2) ** 0.35; b.addColorStop(q, `rgba(255,255,255,${v.toFixed(4)})`); } ctx.globalAlpha = al; ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, r1, 0, TAU); if (r0 > 0) ctx.arc(x, y, r0, 0, TAU, true); ctx.fill(); };
   if (shut) {
