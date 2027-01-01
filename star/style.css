@@ -211,7 +211,8 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .door .row.slim { min-height: 44px; padding: 4px 0 8px; border-top: 0; font-size: 16px; } .row.slim span { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .row.slim small { display: block; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row.slim .run { order: 3; margin-left: auto; }
 #app .now #bSay { background: var(--fg); color: var(--field); }
 .list a { white-space: nowrap; } .panel .row + p { margin-top: 12px; }
-@media (max-width: 359px) and (max-height: 620px) { .gates { height: calc(100svh - 172px); min-height: 372px; } }
+.gates.low .gate { padding-top: 5px; padding-bottom: 6px; } .gates.low .gate span { min-height: 26px; margin-top: 2px; font-size: 15px; } .gates.low .gate i { width: 26px; height: 26px; }      /* a small telephone: the names keep what the lines under them give up */
+@media (max-width: 359px) and (max-height: 620px) { .gates { height: 338px; } }
 /* 나눠 주기: what a friend sends is wrapped, and opens under one's own finger */
 .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .pills .pill { margin-top: 0 !important; } .pills [hidden] { display: none; }
 .gifts { margin: 20px 0 0; } .gifts h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; letter-spacing: -0.03em; } .gifts ul { list-style: none; margin: 0 -10px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; } .gifts li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; } .gifts .chip { width: 100%; max-width: 62px; height: auto; aspect-ratio: 1; } .gifts b { font-size: 14px; font-weight: 900; letter-spacing: -0.04em; } .gifts span { max-width: 100%; font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

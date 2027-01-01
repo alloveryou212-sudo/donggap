@@ -138,10 +138,10 @@ const doorFams = (own) => own.map((f, k) => (own.findIndex((x) => x.key === f.ke
 function gateFit() {
   if (!atDoor) return;
   // the three fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
-  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 372, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
+  const gs = $('gates'); gs.classList.remove('low'); const room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 264, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px'; gs.classList.toggle('low', innerWidth < 900 && gs.clientHeight < 378);
   for (const a of gs.children) {
     const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
-    const size = Math.min(room / k, (h - (innerWidth >= 900 ? 110 : 56)) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
+    const size = Math.min(room / k, (h - (innerWidth >= 900 ? 110 : h < 126 ? 41 : 56)) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
     // the group's own tree behind the name, larger than the field, without words and in the field's own tones
     const { T, e, f, c } = a._, side = Math.round(Math.max(w, h) * 1.35), dpr = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px'; c.style.margin = `${-side / 2}px 0 0 ${-side / 2}px`;
     const s = specOf({ kind: T.kind, star: T.kind === 's' ? { y: T.r[2], label: '' } : null, members: T.ms.map((r) => ({ y: r[2], label: '' })), ny: kst(e.at).y, evY: e.y, Y0: D.Y0, by: byYear() }); for (const r of s.rings) r.st = 'plain'; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -416,7 +416,7 @@ function aura(w, L, z = 1, rested = '') {      // rested: the light waits and no
   actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); if (z !== 1) { actx.translate(cx - x0, ext); actx.scale(z, z); actx.translate(x0 - cx, -ext); } drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
   return (q) => q.drawImage(au, 0, 0, pw, phh, w / 2 - (cx - x0) / z, w / 2 - ext / z, W / z, H / z);
 }
-const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; if (q.kind == null && !reduced) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
+const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; if (q.kind == null ? !reduced : q.kind !== q.best) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
 // (the page asks for a word once the piece lies in its ring, and never while somebody is still turning it)
 function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.n > 1) asked = true; if (asked === 'soon' && S.kind != null && !S.hold && nowS() - Math.max(S.t0 + (reduced ? 0 : SETS[S.kind][0] + SETS[S.kind][1] + 2.4), held1) > (reduced ? 1.2 : 2.6)) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 // A real midnight of this tree never goes by unseen: ten seconds before it strikes a preview ends, or the page leaves somebody whose day is already on
