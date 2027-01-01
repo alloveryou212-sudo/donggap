@@ -237,6 +237,17 @@ if (want('clock')) {
   }
   await browser.close();
 }
+// how long one frame of the light takes to draw, on the two engines, without any graphics card (these machines have none)
+if (want('pace')) for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['android', chromium, { ...devices['Pixel 7'] }]]) {
+  const browser = await engine.launch(), context = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage();
+  try {
+    await page.goto(BASE + '?' + WAIT + BTS); await page.waitForFunction(() => document.querySelector('#name').textContent.length > 0); await sleep(1500);
+    await page.evaluate(() => { window.__f = []; let p = performance.now(); const go = (n) => { window.__f.push([n, n - p]); p = n; requestAnimationFrame(go); }; requestAnimationFrame(go); window.__t = performance.now(); document.querySelector('#bPrev').click(); });
+    await sleep(5000 + 7000 + 4200); const g = await page.evaluate(() => ({ t: window.__t, f: window.__f, w: document.querySelector('#aura').width })), part = (a, b) => { const q = g.f.filter(([n]) => n - g.t > a && n - g.t < b).map(([, d]) => d).sort((x, y) => x - y); return q.length ? `${q[q.length >> 1].toFixed(0)} / ${q[Math.floor(q.length * 0.95)].toFixed(0)} ms` : 'none'; };
+    notes.push(`pace ${label}: a frame (middle / 95 of 100) while counting ${part(500, 2000)}, as the light goes round ${part(5200, 11800)}, in the burst ${part(12000, 14500)}; soft light ${g.w} wide`); check(`pace ${label}: the burst is drawn in full`, g.f.filter(([n]) => n - g.t > 12000 && n - g.t < 14500).length > 12, notes[notes.length - 1]);
+  } catch (e) { check(`pace ${label}`, false, e.stack || e); }
+  await browser.close();
+}
 // 11. a slow phone on a slow line: how soon the first tree stands, and how even the light moves
 if (want('slow')) {
   const browser = await chromium.launch();
