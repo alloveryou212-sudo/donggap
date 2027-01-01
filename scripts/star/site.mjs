@@ -16,7 +16,9 @@ const put = (rel, body) => { const p = path.join(OUT, rel); fs.mkdirSync(path.di
 const wk = /^\d{4}-(\d\d)-(\d\d)/, wa = wk.exec((D.answers && D.answers.week) || D.week), week = L.md(+wa[1], +wa[2]), md = (x) => L.md(+x.slice(0, 2), +x.slice(3)), TAIL = '출처: GenRank.com';
 
 // ---------- the files the pages share
-for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'boast.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, fs.readFileSync('star/' + f));
+// the notes in the code stay in the repository: a phone is not made to fetch them. Only whole lines of notes, and those set off by six spaces, as they are written everywhere in star/
+const said = (s) => s.replace(/^[ \t]*\/\/.*\n/gm, '').replace(/ {6}\/\/ .*$/gm, '');
+for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'boast.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, f.endsWith('.js') ? said(fs.readFileSync('star/' + f, 'utf8')) : fs.readFileSync('star/' + f));
 for (const f of fs.readdirSync('star/shard')) put('app/shard/' + f, fs.readFileSync('star/shard/' + f));
 for (const f of fs.readdirSync('star/fonts')) put('app/fonts/' + f, fs.readFileSync('star/fonts/' + f));
 
