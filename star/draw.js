@@ -116,7 +116,7 @@ export const roundOf = (w) => { const t = clamp(w); return t * t * (1.7 - 0.7 * 
 // The eight lights a closing can take (star/aura.js says how often). pearl: every colour of a shell, round and round. sunset: the evening from violet
 // down to gold. aurora: curtains that stand up from the bark. rainbow: two bows over the tree, the outer one fainter and turned over, as in the sky.
 // dew: clear as water, one ripple after another. halo: the ring round the moon. galaxy: a river of stars across the whole tree.
-// eclipse: the other way round. It slowly gets dark, holds its breath, and then one ring of fire is lit.
+// the rarest: the other way round. It slowly gets dark, holds its breath, and then one ring of fire is lit.
 // slow: how much longer than the first each one stays. The ring itself keeps the colours of its light from then on.
 const KIND = [
   { slow: 1, waves: [[0, 1], [0.9, 0.34]], grand: 1 },
@@ -135,15 +135,16 @@ const TINT = {
 const BOW = ['#FF7272', '#FF8F5E', '#FFB054', '#FFD65C', '#DDEB6A', '#93EC86', '#5FE6BE', '#5CD3EE', '#6DB2FF', '#8C98FF', '#AE8BFF', '#CC90FF'];
 // what the light is doing. wrap: 0..1 on its way round; t: seconds since it burst (Infinity = long ago, under 0 = the ring has closed and waits to be
 // pressed); age: seconds since it closed; now: any clock in seconds; charge: 0..1 how much light a pressing finger has gathered; kind: which of the eight; still: nothing moves
-export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0, charge = 0, age = 99, now = age }) {
+export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0, charge = 0, age = 99, now = age, quick = false }) {
+  if (quick && t >= 0 && t !== Infinity) { const L = lightOf({ wrap, t: t + 9, still, kind, charge, age, now }), up = 0.4 * ease(t / 0.22) * Math.exp(-Math.max(0, t - 0.22) / 0.45); return { ...L, dark: 0, ember: 0, bloom: Math.max(L.bloom, up), halo: L.halo + (1 - L.halo) * up * 0.7 }; }      // the second and every further draw of a day: a short swell in a light that is already there
   const shut = wrap >= 1, c = ease(charge), K = KIND[kind], T = still && t >= 0 ? Infinity : t, far = T === Infinity, lit = shut && T >= 0;
-  const sun = lit && kind === 7, dark = sun && !far ? ease(T / 1.9) * (1 - ease((T - 6.2) / 4.6)) : 0;      // the eclipse: how dark it is
+  const sun = lit && kind === 7, dark = sun && !far ? ease(T / 1.9) * (1 - ease((T - 6.2) / 4.6)) : 0;      // the rarest: how dark it is
   const up = sun ? (far ? 0 : ease((T - 2.9) / 1.8) * Math.exp(-Math.max(0, T - 5.2) / 3.4)) : !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
   const rest = lit ? 0.58 + 0.42 * up : 0.6 + 0.4 * up;
   return { dark, ember: sun && !far ? ease(T / 1.9) * (1 - ease((T - 3.1) / 2.2)) : 0, wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) : 0, now, bloom: up, halo: sun && !far && T < 2.9 ? Math.max(0.02, (1 - ease(T / 1.5)) * 0.8) : shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : sun ? 1 - ease((T - 6.2) / 5) : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
     rot: (shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-(lit ? T : age) / 11)) : 1.2 - 0.9 * (1 - wrap)) + 0.9 * c };
 }
-export const DUSK = '#03040C', duskOf = (L) => (L ? 0.84 * L.dark : 0);      // the page itself goes dark with the eclipse: what is laid over it, and how much of it
+export const DUSK = '#03040C', duskOf = (L) => (L ? 0.84 * L.dark : 0);      // the page itself goes dark with the rarest: what is laid over it, and how much of it
 export const AURA = 2.3, LASTS = 40;      // how far the light reaches, in radii of the tree; how many seconds until the sheen has come to rest
 export const longOf = (kind) => KIND[kind].slow, GATHER = 1.3, LETGO = 0.4, ENOUGH = 0.6;      // seconds a press takes to gather all of the light, and the light to leave the finger; how much of it is enough to burst
 const RUN = 3.6, go = (t) => 1 - (1 - t) ** 2.2;

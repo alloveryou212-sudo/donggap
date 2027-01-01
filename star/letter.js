@@ -23,19 +23,22 @@ const unb64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/'
 // Three marks at the end tell whether the whole of it arrived: an app that cuts a long address must not leave half a sentence under somebody's name.
 // They are no lock. Whoever wants to can write a letter of their own, and the page says so where a letter is sent.
 const tail = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; return [0, 6, 12].map((k) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[(h >>> k) & 63]).join(''); };
-export function pack(L) {
-  const sum = (t) => t + tail(t), s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefghijklmnop'[p.a]) + (p.r > 0 ? Math.min(99, p.r) : ''), p.t + (p.a != null && p.f ? '\t\t' + p.f : '')])].join('\n'), u8 = new TextEncoder().encode(s);
-  if (u8.length <= s.length * 2) return sum('c' + b64(u8)); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return sum('d' + b64(u16));
+const sum = (t) => t + tail(t), code = (s) => { const u8 = new TextEncoder().encode(s); if (u8.length <= s.length * 2) return sum('c' + b64(u8)); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return sum('d' + b64(u16)); };
+function decode(t) {
+  if (!/^[cd][\w-]{4,8000}$/.test(t || '')) return null; const all = t.slice(0, -3); if (tail(all) !== t.slice(-3)) return null; const b = unb64(all.slice(1)); if (t[0] === 'c') return new TextDecoder('utf-8', { fatal: true }).decode(b); let s = ''; for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]); return s;
 }
+export const pack = (L) => code([L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefghijklmnop'[p.a]) + (p.r > 0 ? Math.min(99, p.r) : ''), p.t + (p.a != null && p.f ? '\t\t' + p.f : '')])].join('\n'));
 export function unpack(t) {
   try {
-    if (!/^[cd][\w-]{4,8000}$/.test(t || '')) return null; { const whole = t.slice(0, -3); if (tail(whole) !== t.slice(-3)) return null; t = (t[0] === 'c' ? 'a' : 'b') + whole.slice(1); } const b = unb64(t.slice(1)); let s = '';
-    if (t[0] === 'a') s = new TextDecoder('utf-8', { fatal: true }).decode(b); else for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]);
+    const s = decode(t); if (s == null) return null;
     const r = s.split('\n'), f = /^f\.(\d{4})\.(.+)$/.exec(r[0]), Y = +r[1], k = f ? folkKey(cleanName(f[2]), +f[1]) : r[0]; if (!(f ? yearOk(+f[1]) && cleanName(f[2]) : /^(g|Q\d{1,12})$/.test(k)) || !yearOk(Y)) return null;
     const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-p]?)(\d{0,2})$/.exec(r[i + 1]) || [], [w, , from] = r[i + 2].split('\t'), p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(w), ...(m[2] && fromOk(from) ? { f: from } : {}), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}), ...(+m[3] ? { r: +m[3] } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }
     return list.length ? { k, Y, list } : null;
   } catch { return null; }
 }
+// A piece and a few words for anybody: who sends it, which piece (a) and at whose birthday it came (f). Nothing else is in it: no year of birth, no birthday, no count.
+export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t)].join('\n'));
+export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || r.length !== 4 || !n) return null; const G = { n, t: w, ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || G.a != null ? G : null; } catch { return null; } }
 const yearOk = (y) => Number.isInteger(y) && y >= 1900 && y <= 2100;
 export const folkKey = (n, y) => `f.${y}.${n}`;
 export const folkOf = (k) => { const m = /^f\.(\d{4})\.(.+)$/.exec(k || ''); return m ? { y: +m[1], n: m[2] } : null; };

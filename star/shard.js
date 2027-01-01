@@ -173,7 +173,7 @@ export function shardGL(gl, fine = true) {
 // A piece in its place on the page: the canvas `cv` is drawn live where the device can. Where it cannot, where the graphics are only imitated by the processor, where drawing
 // falls behind, or where somebody has asked for less movement, the picture `img` beside it stands there in its stead (data-show on `box`: 'live' | 'still' | '').
 // show(k, form): which one and how far it has set, 0..1; hide(); push(v): a turn from outside. soft: take imitated graphics too (the tests and the film)
-export const STILL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy', 'eclipse'];
+export const STILL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy', 'secret'];
 export function mountShard(box, cv, img, { at, quiet = false, soft = false, on = () => {} }) {
   let gl = null, S = null, kind = null, form = 1, yaw = 0, pitch = 0, vy = 0, vx = 0, id = null, lx = 0, ly = 0, raf = 0, last = 0, k = 1, slow = 14, rest = 0; const t0 = performance.now();
   if (!quiet) { try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !soft }); S = gl && shardGL(gl, !soft); } catch { S = null; } }

@@ -101,8 +101,8 @@ const born = new Map(); for (const r of rows) if (r[9] & 7) (born.get(r[2] + r[3
 const row = (g, m) => [...g.slice(0, 11), m || g[11], g[12], g[14], g[15]];
 const out = { ...head, stars: rows, groups: groups.map((g) => row(g)), top };
 // the first screen does not wait for everyone: a small file with the first tree's own people comes first
-const door = ['방탄소년단', '리센느'].map((n) => groups.findIndex((g) => g[1] === n && g[6])).filter((i) => i >= 0), few = [...new Set(door.flatMap((i) => groups[i][11]))]; out.door = door;      // the two names the page opens with: the maker's choice, not a place in any list
-const first = door.length ? { ...head, partial: 1, count: rows.length, stars: few.map((i) => rows[i]), groups: door.map((i) => { const g = groups[i]; return row(g, g[11].map((x) => few.indexOf(x))); }), top: 0, door: door.map((_, i) => i) } : null;
+const door = ['방탄소년단', '리센느'].map((n) => groups.findIndex((g) => g[1] === n && g[6])).filter((i) => i >= 0), doorS = ['임영웅'].map((n) => rows.findIndex((r) => r[0] === n && r[6])).filter((i) => i >= 0), few = [...new Set([...door.flatMap((i) => groups[i][11]), ...doorS])]; out.door = door; out.doorS = doorS;      // the three names the page opens with, two groups and one who stands alone: the maker's choice, not a place in any list
+const first = door.length ? { ...head, partial: 1, count: rows.length, stars: few.map((i) => rows[i]), groups: door.map((i) => { const g = groups[i]; return row(g, g[11].map((x) => few.indexOf(x))); }), top: 0, door: door.map((_, i) => i), doorS: doorS.map((i) => few.indexOf(i)) } : null;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(out)); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rep, null, 1));
 if (first) fs.writeFileSync(path.join(OUT, 'first.json'), JSON.stringify(first));

@@ -5,9 +5,9 @@
 // Everything happens on this device: the people and the trees come in two files, a fan's nickname and birth year stay in localStorage
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
-import { MOST, ROOM, cleanWord, cleanName, fromOk, lengthOf, tooLong, pack, unpack, join as weave, folkKey, folkOf } from './letter.js';
+import { MOST, ROOM, cleanWord, cleanName, fromOk, lengthOf, tooLong, pack, unpack, packGift, unpackGift, join as weave, folkKey, folkOf } from './letter.js';
 import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt, duskOf } from './draw.js';
-import { AURAS, ORDER, HIDDEN, MARKS, markOf, kindOf, onlySeen, drawOne } from './aura.js';
+import { AURAS, ORDER, rank, GRAND, HIDDEN, MARKS, markOf, kindOf, onlySeen, drawOne } from './aura.js';
 import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
 import { LANGS } from './lang.js';
 
@@ -34,7 +34,7 @@ const VIRTUAL = shift !== 0;      // a clock that was set by hand shows only pre
 // D: the file. A = whose tree is on the screen { kind 's' | 'g', id, r (star row) | g (group row), ms (member rows) }.
 // E = the midnight it waits for { at, who (star row, or null for the day the group began), n (which birthday or ring), y (the ring that lights; null = the ring of that year) }
 let lastPhase = '', lastSec = -1;
-let D = null, A = null, E = null, fam = null, folks = [], planted = [], came = null, read = '', fontsReady = false, rest = 'wait';
+let D = null, A = null, E = null, fam = null, folks = [], planted = [], came = null, read = '', readP = '', fontsReady = false, rest = 'wait';
 const F = { gothic: "'DG Gothic', 'Apple SD Gothic Neo', 'Hiragino Sans', 'Yu Gothic', 'Malgun Gothic', 'Noto Sans JP', sans-serif", serif: "'DG Serif', serif", digits: "'DG Digits', 'DG Gothic', sans-serif" };
 const KO = () => LANG === 'ko';
 const nm = (r) => (KO() ? r[0] : r[1] || r[0]), other = (r) => (KO() ? r[1] || '' : r[1] ? r[0] : ''), grp = (r) => (KO() ? r[4] || '' : r[5] || r[4] || '');
@@ -106,17 +106,17 @@ const nextEvent = (T, now, own = false) => choose(nights(T, now, own), now, A &&
 // whose midnight it is, and its date where it is counted
 const whose = () => (E.folk ? E.folk.n : E.who ? nm(E.who) : ''), dayOf = () => E.day || kst(E.at);
 const famFor = () => famOf(E.folk ? E.folk.y : E.who ? E.who[2] : A.g[3]);
-// the door: nobody is named in the address, so the two names the page opens with stand as large as they can. A tap plays that group's next midnight.
+// the door: nobody is named in the address, so the three names the page opens with stand as large as they can. A tap plays the next midnight of that tree.
 let play = false, atDoor = false;
 const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
-  const L = t(), box = $('gates'), gs = doorGroups(), fams = []; if (rest !== 'fail') $('state').textContent = ''; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
+  const L = t(), box = $('gates'), gs = [...doorGroups().map((g) => ({ T: treeOf(g), name: g[2] && g[2].length <= 3 ? g[2] : gnm(g), href: '#g=' + g[0], y: g[3] })), ...(D.doorS || []).map((i) => D.stars[i]).map((r) => ({ T: { kind: 's', id: r[11], r, ms: [] }, name: nm(r), href: '#s=' + r[11], y: r[2], solo: r }))].map((x) => ({ ...x, e: birthday(x.T, realNow()) })), fams = doorFams(gs.map((x) => famOf(x.e.who ? x.e.who[2] : x.y))); if (rest !== 'fail') $('state').textContent = ''; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
   $('doorTag').textContent = L.doorTag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); box.textContent = '';
-  gs.forEach((g, k) => {
-    const T = treeOf(g), e = birthday(T, realNow()), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
-    a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
-    span.append(L.doorNext(e.who ? nm(e.who) : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', g[2] && g[2].length <= 3 ? g[2] : gnm(g)), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
+  gs.forEach(({ T, e, name, href, solo }, k) => {
+    const b = e.day || kst(e.at), f = fams[k], a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶');
+    a.href = href; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
+    span.append(L.doorNext(e.who ? nm(e.who) : solo ? name : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', name), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
   });
   doorRows(); paintField(fams[0]); gateFit();
 }
@@ -133,18 +133,18 @@ function doorClock() {
   const so = $('doorSoon'); if (!atDoor || so.hidden || !so._) return; const ms = so._.a - realNow(), run = so.querySelector('.run'); if (!run) return;
   if (ms <= 0) { if (run.textContent) doorRows(); return; } const s = Math.ceil(ms / 1000), p = (x) => String(x).padStart(2, '0'), h = Math.floor(s / 3600); run.textContent = `${p(h)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
 }
-// the second name stands on the first one's paper: bone, with the letters in the colour
-const turned = (f) => (f.key === 'bone' || f.key === 'yellow' ? famOf(1992) : { ...famOf(1990), fg: f.field });
+// each name on a field of its own: the colour of the year whose midnight it plays, and where two would have the same, the later one takes a colour that nobody has
+const doorFams = (own) => own.map((f, k) => (own.findIndex((x) => x.key === f.key) === k ? f : [1986, 1988, 1992, 1990, 1984].map(famOf).filter((x) => !own.some((o) => o.key === x.key))[own.slice(0, k).filter((x, i) => own.findIndex((y) => y.key === x.key) !== i).length] || f));
 function gateFit() {
   if (!atDoor) return;
-  // the two fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
-  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 290, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
+  // the three fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
+  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 372, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
   for (const a of gs.children) {
     const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
-    const size = Math.min(room / k, (h - 84) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
+    const size = Math.min(room / k, (h - (innerWidth >= 900 ? 110 : 56)) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
     // the group's own tree behind the name, larger than the field, without words and in the field's own tones
     const { T, e, f, c } = a._, side = Math.round(Math.max(w, h) * 1.35), dpr = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px'; c.style.margin = `${-side / 2}px 0 0 ${-side / 2}px`;
-    const s = specOf({ kind: 'g', members: T.ms.map((r) => ({ y: r[2], label: '' })), ny: kst(e.at).y, evY: e.y, Y0: D.Y0, by: byYear() }); for (const r of s.rings) r.st = 'plain'; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = specOf({ kind: T.kind, star: T.kind === 's' ? { y: T.r[2], label: '' } : null, members: T.ms.map((r) => ({ y: r[2], label: '' })), ny: kst(e.at).y, evY: e.y, Y0: D.Y0, by: byYear() }); for (const r of s.rings) r.st = 'plain'; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawTree(x, { cx: side / 2, cy: side / 2, id: T.id, fam: f, sc: scaleOf({ ...s.scale, R: side / 2 / REACH }), rings: s.rings, labels: false, fonts: F });
   }
 }
@@ -154,7 +154,7 @@ function paintField(f) {
   for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
   document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
 }
-const known = (k) => k === 'g' || !!folkOf(k) || D.stars.some((r) => r[11] === k);      // somebody a letter can be for
+const known = (k) => k === 'g' || (/^g\./.test(k) && D.groups.some((x) => 'g.' + x[0] === k)) || !!folkOf(k) || D.stars.some((r) => r[11] === k);      // somebody a letter can be for
 function route(keep) {
   const old = /[#&]we=([^&]+)/.exec(location.hash);      // a link of the family tree that stood here before: its people stand on this one
   if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
@@ -173,6 +173,7 @@ function route(keep) {
       E = e; pick = idOf(e); color(); if (scene().kind == null) { S.rush = E.at - realNow(); if (!folks.length) asked = 'soon'; } words(); toTree(); paint(true); return;
     } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
   words(); paint(true);
+  const P = param('p'), G = P != null ? unpackGift(P) : null; if (P != null && !go && readP !== P) { if (!G) { readP = P; openSheet(t().giftRow, (box) => box.append(el('p', '', t().torn)), true); } else if (!G.f || known(G.f.slice(0, -5)) || rest === 'done') { readP = P; scrollTo(0, 0); openGift(G); } }
   if (torn && !go) openSheet(t().word0, (box) => box.append(el('p', '', t().torn)), true);
   // whoever comes with a letter reads it first
   if (came && !go) { const mark = pack(came); if (read !== mark && known(came.k)) { read = mark; scrollTo(0, 0); openSheet(t().to(toWhom(came.k)), (box) => letterSheet(box, came.k, came.Y), true); } }
@@ -280,21 +281,27 @@ function phaseWords(force) {
 }
 
 // ---------- 별조각 뽑기: from the midnight on, a finger pressed on the tree gathers the light, and when it lets go it bursts, runs together again and sets into one of eight pieces (shard.js).
-// Which one is chance (aura.js). It is drawn once for each birthday and kept on this device; in a preview it is drawn as often as one likes, and marked so.
-// S: the draw of the midnight on the screen { kind: null = not drawn yet, born: when this page first stood before it, t0: when it burst, c: how much light is gathered, rush: how far a press has hurried the light round }
+// Which one is chance (aura.js). On the day itself one draws as often as one likes; the rarest of that day stands on the tree, in the picture and in the links by itself (of two alike the first),
+// and with it how many draws it took. In a preview nothing is counted or kept.
+// dg-aura: the rarest of each day, dg-aura-at: when it came, dg-tries: [how many draws, which of them it was], dg-had: every kind that ever came on this device.
+// S: the draw of the midnight on the screen { best: the rarest so far, null = not drawn yet, n, at: how many draws and which one brought it, kind: the piece that is on show, quick: a short draw, known: its scene has been seen before, born: when this page first stood before it, t0: when it burst, c: how much light is gathered, rush: how far a press has hurried the light round }
 let S = { key: '' };
 const isPreview = () => !!pv || VIRTUAL, drawKey = () => shelf(wordKey()) + '|' + wordYear(), nowS = () => performance.now() / 1000;
 const drawnAll = () => { try { const x = JSON.parse(store.get('dg-aura') || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
 const drawnFor = (key) => { const k = drawnAll()[key]; return Number.isInteger(k) && AURAS[k] ? k : null; };
+const triesFor = (key) => { const x = readAll('dg-tries')[key]; return Array.isArray(x) && x.length === 2 && x.every((v) => Number.isInteger(v) && v > 0) && x[1] <= x[0] ? x : drawnFor(key) != null ? [1, 1] : [0, 0]; };
+const hadAll = () => { let x; try { x = JSON.parse(store.get('dg-had') || '[]'); } catch { x = []; } return new Set([...(Array.isArray(x) ? x : []), ...Object.values(drawnAll())].filter((k) => Number.isInteger(k) && AURAS[k])); };
+// one draw of a real day, written down: it is counted, and it takes the place of the one that stands only if it is rarer
+function countDraw(key, kind) { const best = drawnFor(key), [n, at] = triesFor(key), better = best == null || rank(kind) > rank(best), had = hadAll(); had.add(kind); if (better) keepDrawn(key, kind); keepIn('dg-tries', key, [n + 1, better ? n + 1 : at]); store.set('dg-had', JSON.stringify([...had])); return better; }
 const keepDrawn = (key, kind) => { const all = drawnAll(); all[key] = kind; const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - 200))) delete all[x]; store.set('dg-aura', JSON.stringify(all)); const at = drawnAt(); at[key] = realNow(); for (const x of Object.keys(at)) if (!(x in all)) delete at[x]; store.set('dg-aura-at', JSON.stringify(at)); };
 const drawnAt = () => { try { const x = JSON.parse(store.get('dg-aura-at') || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
-const scene = () => { const key = drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : ''); if (S.key !== key) { const kind = isPreview() ? null : drawnFor(key); S = { key, kind, born: nowS(), t0: -1e6, fan: kind == null ? 0 : -1e6, c: 0, rush: 0, hold: 0, auto: false, full: false, told: '' }; } return S; };
+const scene = () => { const key = drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : ''); if (S.key !== key) { const best = isPreview() ? null : drawnFor(key), [n, no] = best == null ? [0, 0] : triesFor(key); S = { key, kind: best, best, n, at: no, quick: false, known: true, re: -1e6, born: nowS(), t0: -1e6, fan: best == null ? 0 : -1e6, c: 0, rush: 0, hold: 0, auto: false, full: false, told: '' }; } return S; };
 const hurry = () => (A && E && S.rush && S.key === drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : '') ? S.rush : 0);
 // the light one drew for a midnight, as a letter carries it (aura.js: markOf)
-const auraFor = (k, Y) => { const key = shelf(k) + '|' + Y, real = drawnFor(key); return real != null ? markOf(real) : E && isPreview() && S.kind != null && S.key.startsWith(key + '|') ? markOf(S.kind, true) : null; };
+const auraFor = (k, Y) => { const key = shelf(k) + '|' + Y, real = drawnFor(key); return real != null ? markOf(real) : E && isPreview() && S.best != null && S.key.startsWith(key + '|') ? markOf(S.best, true) : null; };
 // ---------- a piece drawn on a star's day can be handed on, with the words, to somebody one loves (dg-gift). Until their own midnight has come it is the piece that lies with the words to them.
 const readAll = (key) => { try { const x = JSON.parse(store.get(key) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } }, keepIn = (name, key, v, most = 200) => { const all = readAll(name); delete all[key]; if (v != null) all[key] = v; const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - most))) delete all[x]; store.set(name, JSON.stringify(all)); };
-const giftFor = (k, Y) => { const x = folkOf(k) ? readAll('dg-gift')[k + '|' + Y] : null; return x && Number.isInteger(x.a) && x.a >= 0 && x.a < MARKS && fromOk(x.f) ? { a: x.a, f: x.f } : null; };
+const giftFor = (k, Y) => { const x = folkOf(k) ? readAll('dg-gift')[k + '|' + Y] : null; return x && Number.isInteger(x.a) && x.a >= 0 && x.a < MARKS && fromOk(x.f) ? { a: drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4)) != null ? markOf(drawnFor(x.f.slice(0, -5) + '|' + x.f.slice(-4))) : x.a, f: x.f } : null; };      // if a rarer one came on the star's day after that, it is the one that goes
 const mineFor = (k, Y) => { const a = auraFor(k, Y); return a == null ? giftFor(k, Y) : { a }; };
 const fromName = (f) => { const k = f.slice(0, -5), r = D.stars.find((x) => x[11] === k), g = r ? null : D.groups.find((x) => 'g.' + x[0] === k); return r ? nm(r) : g ? gnm(g) : ''; };
 const giftSay = (p) => { const w = p.f && fromName(p.f); return w ? t().gift(p.n, w, t().auras[kindOf(p.a)]) : ''; };
@@ -303,29 +310,36 @@ const auraSay = (a) => `${t().auras[kindOf(a)]} ${AURAS[kindOf(a)].pct}%${onlySe
 function burst(kind) {
   const s = scene(), pre = isPreview(); if (!pre) watchClock(); if (!pre && (!sure || phaseNow().p !== 'after')) { s.hold = 0; s.auto = false; phaseWords(true); return; }
   // what comes is settled here, as the finger lifts, and written down before anything is shown: closing or reloading the page while it bursts changes nothing
-  const own = pre ? null : drawnFor(s.key); s.kind = pre ? (kind != null ? kind : drawOne()) : own != null ? own : drawOne(); if (!pre && own == null) keepDrawn(s.key, s.kind);
-  s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate([[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70], [24, 40, 16], [24, 60, 30, 60, 30], [30, 50, 30, 50, 60], [10, 2900, 40, 60, 40, 60, 90]][s.kind]); words(); if (!raf) loop();
+  const wish = Q.get('see'), first = s.best == null, k = !pre ? drawOne() : kind != null ? kind : first && /^[0-7]$/.test(wish || '') ? +wish : drawOne();      // ?see=0..7: which one the first draw of a preview brings (for trying the page out; on a real day it does nothing)
+  s.known = hadAll().has(k) || (s.seen || (s.seen = new Set())).has(k); s.seen.add(k); s.quick = !first && kind == null && !GRAND.includes(k); s.kind = k;
+  if (pre) { s.n++; if (first || kind != null || rank(k) > rank(s.best)) { s.best = k; s.at = s.n; } } else { countDraw(s.key, k); s.best = drawnFor(s.key); [s.n, s.at] = triesFor(s.key); }
+  $('shard').classList.add('snap'); $('shard').classList.remove('rest'); s.re = -1e6; s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate(s.quick ? 14 : [[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70], [24, 40, 16], [24, 60, 30, 60, 30], [30, 50, 30, 50, 60], [10, 2900, 40, 60, 40, 60, 90]][s.kind]); if (s.quick) { lastPhase = ''; phaseWords(true); } else words(); if (!raf) loop();
 }
+// how long a piece takes to set, when the next draw can be made, and when the rarest of the day takes its place again
+const setsOf = (s) => (s.quick ? [0.06, 0.34] : SETS[s.kind]), freeAt = (s) => (reduced ? 0.5 : s.quick ? 0.75 : setsOf(s)[0] + setsOf(s)[1] + 0.2), isFree = (s) => s.kind == null || nowS() - s.t0 >= freeAt(s), backAt = (s) => (reduced ? 1.6 : s.quick ? 1.7 : freeAt(s) + 2.6);
+// a scene that has been seen before can be passed over with a tap
+const passOver = () => { const s = S; if (!A || !E || s.kind == null || s.quick || reduced || !s.known || isFree(s) || phaseNow().p !== 'after' || nowS() - s.t0 < 0.5) return false; s.t0 = nowS() - freeAt(s); s.told = ''; phaseWords(false); return true; };
+function goBack(s) { if (s.kind === s.best || s.kind == null || nowS() - s.t0 < backAt(s)) return; s.kind = s.best; s.quick = false; s.t0 = nowS() - 20; s.re = nowS(); phaseWords(false); }
 // one step of the press. On its way round the light runs faster while a finger is on it; once the ring has closed it gathers
 function step(dt, ph) {
-  if (finger != null && !S.hold && canDraw()) press(); const s = scene(), on = s.hold || s.auto; if (ph.p === 'wrap') { if (on) s.rush += dt * 2400; return; } if (ph.p !== 'after') return; if (!s.shut) s.shut = nowS();      // what counts of a press is what comes after the ring has closed
-  s.c = on ? (reduced ? 1 : Math.min(1, s.c + dt / GATHER)) : Math.max(0, reduced ? 0 : s.c - dt / LETGO); const full = !!on && s.c >= ENOUGH; if (full !== s.full) { s.full = full; if (full && navigator.vibrate && !reduced) navigator.vibrate(12); } if (s.auto && s.c >= 1) burst();
+  if (finger != null && !S.hold && canDraw()) press(); const s = scene(), on = s.hold || s.auto; if (ph.p === 'wrap') { if (on) s.rush += dt * 2400; return; } if (ph.p !== 'after') return; if (!s.shut) s.shut = nowS(); if (!on) goBack(s);      // what counts of a press is what comes after the ring has closed
+  s.c = on ? (reduced ? 1 : Math.min(1, s.c + dt / (s.best == null ? GATHER : 0.45))) : Math.max(0, reduced ? 0 : s.c - dt / LETGO); const full = !!on && s.c >= ENOUGH; if (full !== s.full) { s.full = full; if (full && navigator.vibrate && !reduced) navigator.vibrate(12); } if (s.auto && s.c >= (s.best == null ? 1 : 0.5)) burst();
 }
-const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && (isPreview() || sure) && ['count', 'wrap', 'after'].includes(phaseNow().p);
+const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && (isPreview() || sure) && ['count', 'wrap', 'after'].includes(phaseNow().p) && isFree(scene());
 let finger = null;      // the pointer that rests on the tree: one that was there before the midnight takes the light as soon as there is any
 const press = () => { const s = scene(); s.hold = nowS(); if (!raf) loop(); phaseWords(false); };
 function letGo(e) {
   if (e && finger !== e.pointerId) return; finger = null; const s = S; if (!s.hold) return; if (e && e.type === 'pointercancel') { s.hold = 0; phaseWords(false); return; }      // a call, a gesture of the phone: the light sinks back and nothing is drawn
-  const long = nowS() - Math.max(s.hold, s.shut || 0); s.hold = 0; if (phaseNow().p === 'after' && (reduced ? long >= 0.3 : s.c >= ENOUGH || long >= ENOUGH * GATHER)) burst(); else phaseWords(false);
+  const long = nowS() - Math.max(s.hold, s.shut || 0); s.hold = 0; if (phaseNow().p === 'after' && (s.best != null || (reduced ? long >= 0.3 : s.c >= ENOUGH || long >= ENOUGH * GATHER))) burst(); else phaseWords(false);
 }
 {
   const f = $('cv').parentElement, off = (e) => { if (S.hold) e.preventDefault(); };
-  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || e.target.closest('button')) return; finger = e.pointerId; if (canDraw()) press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
+  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || e.target.closest('button')) return; if (passOver()) return; finger = e.pointerId; if (canDraw()) press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, letGo);
   const drop = () => { finger = null; if (S.hold) { S.hold = 0; if (A && E) phaseWords(false); } }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); else tick(); });
-  addEventListener('storage', (e) => { if (!A || !E) return; if ((e.key === 'dg-aura' || e.key === null) && !isPreview() && !S.hold && !S.auto) S = { key: '' }; if (e.key === 'dg-folks') readFolks(); words(); paint(true); });      // the same birthday open in another tab: what was drawn there stands here, too
+  addEventListener('storage', (e) => { if (!A || !E) return; if ((e.key === 'dg-aura' || e.key === 'dg-tries' || e.key === null) && !isPreview() && !S.hold && !S.auto) S = { key: '' }; if (e.key === 'dg-folks') readFolks(); words(); paint(true); });      // the same birthday open in another tab: what was drawn there stands here, too
 }
-$('bDraw').onclick = () => { if (!canDraw()) return; scene().auto = true; $('clock').tabIndex = -1; $('clock').focus({ preventScroll: true }); toTree(); if (!raf) loop(); };
+$('bDraw').onclick = () => { if (passOver() || !canDraw() || S.auto || S.hold) return; if (S.best != null) { burst(); return; } scene().auto = true; $('clock').tabIndex = -1; $('clock').focus({ preventScroll: true }); toTree(); if (!raf) loop(); };
 // the tree in view, with room above it for the light to rise into
 const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, Math.max(0, innerHeight - r.height - 20)); if (r.bottom > innerHeight || r.top < air - 2) scrollTo({ top: Math.max(0, scrollY + (r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 6, r.top - air) : r.top - air)), behavior: reduced ? 'auto' : 'smooth' }); };
 // Once the piece is here the button beside its name leads on: to one's words, and when they are written, to the picture. The way back goes down to the other rows
@@ -339,13 +353,14 @@ function nextStep(hush = false) {
 const callLine = () => { const L = t(), c = saidOf(); return !c || (c.folk && isMe(E.folk)) ? L.lead[0] : c.n ? L.callBy(c.n) : L.callMe; };
 function drawWords(ph, force) {
   const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; nextStep(); return; }
-  const hush = s.kind === HIDDEN && !reduced && nowS() - s.t0 < 3.6, busy = s.hold || s.auto, line = hush ? '…' : s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, mark = [LANG, line, s.kind, isPreview(), ready, sure, lost, hush].join('|'); if (!force && mark === s.told) return; s.told = mark;
-  $('app').dataset.hush = hush ? '1' : ''; $('lead').textContent = hush ? '\u00a0' : !isPreview() && !sure ? L.timing : s.kind == null && !busy && !s.full ? callLine() : L.lead[s.full && !s.auto ? 2 : busy ? 1 : s.kind == null ? 0 : 3];
+  const hush = s.kind === HIDDEN && !reduced && nowS() - s.t0 < 3.6, busy = s.hold || s.auto, line = hush ? '…' : s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, fresh = s.kind != null && s.kind !== s.best, wroteIt = letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t), mark = [LANG, line, s.kind, s.best, s.n, fresh, wroteIt, isPreview(), ready, sure, lost, hush].join('|'); if (!force && mark === s.told) return; s.told = mark;
+  $('app').dataset.hush = hush ? '1' : ''; $('lead').textContent = hush ? '\u00a0' : !isPreview() && !sure ? L.timing : s.kind == null && !busy && !s.full ? callLine() : L.lead[s.full && !s.auto ? 2 : busy ? 1 : 3]; if (s.kind != null && !busy && !hush && (isPreview() || sure)) $('lead').textContent = fresh ? L.nowIs : !isPreview() && s.at > 1 ? L.tookN(s.at) : L.lead[3];
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
-  const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : lost ? L.drawLost : L.drawOnce; $('shelfNote').textContent = lost && !all ? '' : L.shelfNote; $('bDraw').hidden = s.kind != null; nextStep(hush); const aloud = s.kind == null || hush ? '' : `${L.piece(L.auras[s.kind])}. ${$('drawHow').textContent}`; if ($('aloud').textContent !== aloud) $('aloud').textContent = aloud; $('bDraw').firstElementChild.textContent = L.drawTap;
+  const all = isPreview(); const gotIt = s.kind == null ? '' : hush ? '…' : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawHow').textContent = s.kind == null ? L.drawHow : hush ? '…' : all || s.n < 2 ? gotIt + ' ' + L.again : L.tally(s.n, L.auras[s.best], s.at) + ' ' + L.again; $('drawNote').textContent = (all ? L.drawAll : lost ? L.drawLost : L.drawDay) + (!all && wroteIt && s.n > 1 ? ' ' + L.sentStays : ''); $('shelfNote').textContent = lost && !all ? '' : L.shelfNote; $('bDraw').hidden = false; nextStep(hush); const aloud = s.kind == null || hush ? '' : `${L.piece(L.auras[s.kind])}. ${gotIt}${!all && s.n > 1 ? ' ' + L.tally(s.n, L.auras[s.best], s.at) : ''}`; if ($('aloud').textContent !== aloud) $('aloud').textContent = aloud; $('bDraw').firstElementChild.textContent = s.best == null ? L.drawTap : L.drawMore;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
-  const mine = new Set(Object.values(drawnAll())); ORDER.forEach((k) => { const a = AURAS[k], has = mine.has(k), li = el('li', (k === s.kind && !hush ? 'on' : '') + (has ? ' has' : '')), b = el(all ? 'button' : 'span', 'aura ' + a.id); li.dataset.kind = k; const secret = k === HIDDEN && !has && !all && (k !== s.kind || hush); b.append(has || (k === s.kind && !hush) ? chip(k) : shape(k), el('b', secret ? 'sr' : '', secret ? L.unseen : L.auras[k]), el('em', '', a.pct + '%')); if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%${has ? `, ${L.owned}` : ''}`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
+  const mine = hadAll(); ORDER.forEach((k) => { const a = AURAS[k], has = mine.has(k), li = el('li', (k === s.kind && !hush ? 'on' : '') + (has ? ' has' : '')), b = el(all ? 'button' : 'span', 'aura ' + a.id); li.dataset.kind = k; const secret = k === HIDDEN && !has; b.append(secret ? shape(k) : has || (k === s.kind && !hush) ? chip(k) : shape(k)); if (secret) { const q = el('b', '', '???'); q.setAttribute('aria-hidden', 'true'); b.append(q, el('span', 'sr', L.unseen + ' ')); } else b.append(el('b', '', L.auras[k])); b.append(el('em', '', a.pct + '%')); if (all && secret) { const p = el('span', 'aura ' + a.id); p.append(...b.childNodes); li.append(p); ul.append(li); return; } if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%${has ? `, ${L.owned}` : ''}`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
   if (had >= 0) ul.querySelectorAll('button')[had].focus({ preventScroll: true });
+  $('bGift').hidden = all || !toGive(); $('bGift').firstElementChild.textContent = L.giftRow; const gl = gotAll(), gb = $('gifts'), gu = gb.querySelector('ul'); gb.hidden = !gl.length; gb.querySelector('h3').textContent = L.gotH; gu.textContent = ''; for (const p of gl.slice(-12).reverse()) { const li = el('li'), c = chip(kindOf(p.a)); li.append(c, el('b', '', L.auras[kindOf(p.a)]), el('span', '', p.n)); gu.append(li); }      // what friends have given stands apart from what was drawn here
 }
 
 // ---------- the tree
@@ -369,9 +384,9 @@ const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).hre
 const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of (navigator.connection && navigator.connection.saveData ? ['-s'] : ['-s', ''])) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
 function gem(ph) {
   const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = making().then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
-  if (!piece) return; const since = nowS() - q.t0, [a, b] = SETS[q.kind || 0], f = !on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b)) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
+  if (!piece) return; const since = nowS() - q.t0, [a, b] = q.kind == null ? SETS[0] : setsOf(q), f = (!on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b))) * (q.re > 0 ? Math.min(1, (nowS() - q.re) / 0.3) : 1) * (q.kind !== q.best && !reduced ? Math.max(0, Math.min(1, (backAt(q) - since) / 0.22)) : 1) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
   const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.54) + 'px'; box.style.top = cv.offsetTop + w * 0.55 + 'px'; }      // a little under the middle, so the name on the lit ring stays to be read
-  const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = since > a + b + 3.2, [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w * 0.55).toFixed(1)}px`; box.style.setProperty('--f', Math.min(1, f * 1.4).toFixed(2)); if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } box.classList.toggle('rest', rest); piece.show(q.kind, f);
+  const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = q.kind === q.best && since > a + b + (q.quick ? 1.9 : 3.2), [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w * 0.55).toFixed(1)}px`; box.style.setProperty('--f', Math.min(1, f * 1.4).toFixed(2)); if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } if (since > 0.08 && box.classList.contains('snap')) box.classList.remove('snap'); box.classList.toggle('rest', rest); piece.show(q.kind, f);
 }
 function paint(force) {
   if (!D || !A) return;
@@ -386,7 +401,7 @@ function paint(force) {
   const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
-  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, set0 = L && q.kind != null && !reduced ? (L.set = (since - SETS[q.kind][0] + 0.9) / (SETS[q.kind][1] + 0.3)) : 0, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1; { const d = reduced ? 0 : duskOf(L), v = d > 0.004 ? d.toFixed(3) : ''; if ($('dusk').dataset.v !== v) { $('dusk').dataset.v = v; $('dusk').style.opacity = v || 0; $('app').dataset.dusk = v ? '1' : ''; } }
+  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000, quick: q.quick }) : null, set0 = L && q.kind != null && !reduced ? (L.set = (since - setsOf(q)[0] + 0.9) / (setsOf(q)[1] + 0.3)) : 0, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1; { const d = reduced ? 0 : duskOf(L), v = d > 0.004 ? d.toFixed(3) : ''; if ($('dusk').dataset.v !== v) { $('dusk').dataset.v = v; $('dusk').style.opacity = v || 0; $('app').dataset.dusk = v ? '1' : ''; } }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.setTransform(z, 0, 0, z, px * (1 - z) / 2, px * (1 - z) / 2); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr * z, 0, 0, dpr * z, px * (1 - z) / 2, px * (1 - z) / 2);      // z: the whole tree gives a little under the finger
   const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay, alone: true, few };
   if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L }); if (L && L.calls > 0) drawCall(ctx, now);
@@ -403,7 +418,7 @@ function aura(w, L, z = 1, rested = '') {      // rested: the light waits and no
 }
 const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; if (q.kind == null && !reduced) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
 // (the page asks for a word once the piece lies in its ring, and never while somebody is still turning it)
-function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.kind != null && !S.hold && nowS() - Math.max(S.t0 + (reduced ? 0 : SETS[S.kind][0] + SETS[S.kind][1] + 2.4), held1) > (reduced ? 1.2 : 2.6)) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.n > 1) asked = true; if (asked === 'soon' && S.kind != null && !S.hold && nowS() - Math.max(S.t0 + (reduced ? 0 : SETS[S.kind][0] + SETS[S.kind][1] + 2.4), held1) > (reduced ? 1.2 : 2.6)) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 // A real midnight of this tree never goes by unseen: ten seconds before it strikes a preview ends, or the page leaves somebody whose day is already on
 let eyes = Infinity;      // when it last looked: a midnight that struck while a sheet lay over the tree is shown as soon as the sheet is gone
 function follow() {
@@ -434,7 +449,8 @@ const sheet = $('sheet'), shT = $('shT'), shB = $('shB'); let opener = null;
 let over = false, hash0 = location.hash;      // over: the entry a sheet has laid is the one we stand on
 // the page behind a sheet can neither be reached by a finger nor by a key, and Back closes the sheet before it leaves the page
 function openSheet(title, build, quiet = false) { if (sheet.hidden) opener = document.activeElement; $('app').inert = true; if (!(history.state && history.state.sheet)) { try { history.pushState({ sheet: 1 }, ''); over = true; hash0 = location.hash; } catch { /* a frame that keeps no history */ } } shT.textContent = title; shB.textContent = ''; build(shB); setRow('shX', t().close); sheet.hidden = false; const f = shB.querySelector('input, button'); if (quiet) { shT.tabIndex = -1; shT.focus({ preventScroll: true }); } else if (f) f.focus(); }
-function hideSheet() { sheet.hidden = true; $('app').inert = false; }
+let stage = null;      // the piece that turns inside an opened gift: it goes when the sheet does
+function hideSheet() { if (stage) { stage(); stage = null; } sheet.hidden = true; $('app').inert = false; }
 function closeSheet() { const was = sheet.hidden; hideSheet(); if (!was && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true }); }
 sheet.addEventListener('input', (e) => letters(e.target.value || ''));      // a rare letter stands in the page's own type while it is being written, too
 $('shX').onclick = closeSheet; sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
@@ -491,7 +507,7 @@ const baseUrl = () => { if (A.md) { const g = doorGroups()[0] || D.groups[D.top]
 function alsoRow(box, k, Y) {
   const L = t(), mine = letterOf(k, Y).list.find(isMe); if (folkOf(k) || !mine || !mine.t || box.querySelector('.also')) return; const b = el('div', 'also'), others = folks.filter((f) => !isMe(f)), to = (f) => { closeSheet(); const ev = f.d ? folkEvent(f, realNow()) : null; join(folkKey(f.n, f.y), ev ? ev.day.y : kst(realNow()).y, mine.t, mine.a != null ? { a: mine.a, f: mine.f || `${shelf(k)}.${Y}` } : null); };
   b.append(el('h3', '', L.also)); for (const f of others.slice(0, 4)) b.append(rowBtn(L.to(f.n), () => to(f), 'strong'));
-  b.append(rowBtn(others.length ? L.alsoNew : L.alsoGo, () => { closeSheet(); openSheet(L.also, (q) => { q.append(el('p', 'quote', mine.t)); folkSheet(q, to); }); }, others.length ? '' : 'strong')); box.append(b); b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  b.append(rowBtn(others.length ? L.alsoNew : L.alsoGo, () => { closeSheet(); openSheet(L.also, (q) => { q.append(el('p', 'quote', mine.t)); folkSheet(q, to); }); }, others.length ? '' : 'strong')); if (mine.a != null && !onlySeen(mine.a)) b.append(rowBtn(L.giftRow, () => giftSheet(mine.t))); box.append(b); b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
 }
 function sendRow(box, k, Y, cls) {
   const L = t(), all = letterOf(k, Y).list, url = () => baseUrl() + 'w=' + pack({ k, Y, list: all }), out = all.slice(0, Math.max(0, all.length - MOST));
@@ -505,6 +521,37 @@ function copyRow(label, url, cls, sent = null) {
   }, cls); return lk;
 }
 
+// ---------- 나눠 주기: a piece one has drawn goes to a friend with a few words, in a message. It is a likeness of it that goes, not the only one there is: one's own stays, and the same link opens for everybody who has it.
+// Only what was drawn on a real birthday can be given, never a preview. What one has been given is kept apart (dg-got) and counts for nothing one has drawn.
+const dotted = (key) => key.slice(0, key.lastIndexOf('|')) + '.' + key.slice(key.lastIndexOf('|') + 1);
+const toGive = () => { const all = drawnAll(), when = drawnAt(), ks = Object.keys(all).filter((k) => k.includes('|') && fromOk(dotted(k)) && AURAS[all[k]] && D.stars.length && fromName(dotted(k))), here = A && E ? drawKey() : '', key = ks.includes(here) ? here : ks.sort((p, q) => (when[q] || 0) - (when[p] || 0))[0]; return key ? { a: markOf(all[key]), f: dotted(key) } : null; };
+const gotAll = () => { try { const x = JSON.parse(store.get('dg-got') || '[]'); return (Array.isArray(x) ? x : []).map((p) => ({ n: cleanName(p && p.n), a: p && p.a, f: p && p.f })).filter((p) => p.n && Number.isInteger(p.a) && p.a >= 0 && p.a < MARKS && !onlySeen(p.a) && fromOk(p.f)); } catch { return []; } };
+const giftUrl = (G) => { const k = G.f ? G.f.slice(0, -5) : '', r = k && D.stars.find((x) => x[11] === k), g = k && !r && D.groups.find((x) => 'g.' + x[0] === k), slug = r ? r[12] : g ? g[14] : 0; return (!r && !g ? baseUrl() : meta('root') && slug ? new URL(`${r ? 's' : 'g'}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (r ? 's=' + r[11] : 'g=' + g[0]) + '&') + 'p=' + packGift(G); };
+function giftSheet(say = '') {
+  const L = t(), got = toGive(), me = whoAmI(), lw = el('label', 'field word'), word = document.createElement('textarea'), msg = el('p', 'msg', ''); let link = '';
+  openSheet(L.giftRow, (box) => {
+    if (got) { const d = el('div', 'gift'); d.append(gemEl(kindOf(got.a), 92), el('p', '', L.gift(me ? me.n : L.giftMe, fromName(got.f), L.auras[kindOf(got.a)]))); box.append(d); } else box.append(el('p', '', L.giftNone));
+    Object.assign(word, { rows: 2, placeholder: L.wordPh, autocomplete: 'off', value: say }); lw.append(el('span', '', L.word), word); const [ln, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }); msg.setAttribute('role', 'alert');
+    const row = copyRow(L.giftGo, () => link, 'strong'), go = row.onclick; row.onclick = (e) => { const n = cleanName(nick.value), w = cleanWord(word.value); msg.textContent = tooLong(word.value) ? L.wordLong(ROOM) : !n ? L.needNick : !got && !w ? L.giftNeed : ''; if (msg.textContent) { (tooLong(word.value) || (n && !w) ? word : nick).focus(); return; } link = giftUrl({ n, t: w, ...(got || {}) }); return go(e); };
+    box.append(lw, ln, msg, row, el('p', '', L.giftNote));
+  }, true);
+}
+// what somebody was sent: wrapped first, and only their own finger opens it
+function openGift(G) {
+  const L = t(), has = G.a != null && !onlySeen(G.a), k = has ? kindOf(G.a) : null;
+  openSheet(L.giftFrom(G.n), (box) => {
+    const say = el('div', 'unwrapped'), show = () => {
+      if (has) { const from = fromName(G.f); say.append(el('p', 'name', `${L.auras[k]} ${AURAS[k].pct}%`), el('p', '', from ? L.gift(G.n, from, L.auras[k]) : '')); const l = gotAll(); if (!l.some((p) => p.n === G.n && p.a === G.a && p.f === G.f)) store.set('dg-got', JSON.stringify([...l, { n: G.n, a: G.a, f: G.f }].slice(-60))); if (A && E) { S.told = ''; drawWords(phaseNow(), true); } }
+      if (G.t) { const q = el('p', 'w', G.t); say.append(q, el('p', 'by', G.n)); }
+      say.append(rowBtn(L.giftBack(G.n), () => { closeSheet(); giftSheet(); }, 'strong'), el('p', '', L.giftNote)); box.append(say);
+    };
+    if (!has) { show(); return; }
+    const wrap = el('button', 'wrap'), pic = new Image(), cvs = el('canvas'), hold = el('span', 'hold'); wrap.type = 'button'; wrap.append(hold, el('b', '', L.unwrap)); pic.alt = ''; cvs.width = cvs.height = 2; box.append(wrap);
+    wrap.onclick = () => { if (wrap.dataset.open) return; wrap.dataset.open = '1'; const d = el('div', 'opened'); d.dataset.show = ''; cvs.tabIndex = 0; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', `${L.piece(L.auras[k])}. ${L.pieceTurn}`); pic.alt = L.piece(L.auras[k]); d.append(cvs, pic); wrap.replaceWith(d); show(); shT.focus({ preventScroll: true }); if (navigator.vibrate && !reduced) navigator.vibrate([20, 60, 40]);
+      let on = true, t0 = nowS(); making().then((m) => { if (!on) return; const p = m.mountShard(d, cvs, pic, { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); stage = () => { on = false; p.hide(); const x = cvs.getContext('webgl'); const e = x && x.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }; const up = () => { if (!on) return; const f = reduced ? 1 : Math.min(1, (nowS() - t0) / 1.1); p.show(k, f); if (f < 1) requestAnimationFrame(up); }; t0 = nowS(); up(); }, () => { pic.src = pieceAt(k); d.dataset.show = 'still'; }); };
+  }, true);
+}
+$('bGift').onclick = () => giftSheet();
 // those who stand here with the star: a name, a birth year and, if it is given, a birthday. All of it stays on this device.
 const sameOne = (p, q) => p.n === q.n && p.y === q.y;
 const keep = () => { store.set('dg-folks', folks.length ? JSON.stringify(folks) : null); letters(); };
@@ -629,10 +676,10 @@ const picture = (k, Y) => { const p = phaseNow().p; if ((p === 'after' || p === 
 // when the piece came: the minute, if it was in the hour that begins with the midnight; else the day. In a preview nothing came
 function gotLine(name, preview) {
   const L = t(), who = E.y == null && !E.who && !E.folk ? '' : name; if (preview) return L.gotSeen; const at = drawnAt()[drawKey()], d = at ? new Date(E.folk ? at : at + 9 * 3600e3) : null, h = d ? (E.folk ? d.getHours() : d.getUTCHours()) : 99, m = d ? (E.folk ? d.getMinutes() : d.getUTCMinutes()) : 0;
-  return L.got(who, h === 0 ? m : null);
+  const n = triesFor(drawKey())[1]; return L.got(who, h === 0 ? m : null) + (n > 1 ? ' · ' + L.took(n) : '');
 }
 $('bCard').onclick = () => {
-  const L = t(), b = dayOf(), g = A.kind === 'g', preview = isPreview(), kind = scene().kind, n = E.n, name = E.y != null ? whose() : treeName();
+  const L = t(), b = dayOf(), g = A.kind === 'g', preview = isPreview(), kind = scene().best, n = E.n, name = E.y != null ? whose() : treeName();
   const kick = E.y != null ? L.sayB(n) : L.said(n), head = `${name}, ${kick}`;
   openSheet(head, (box) => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);

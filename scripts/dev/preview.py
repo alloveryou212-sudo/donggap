@@ -14,10 +14,10 @@ def swap(name, pairs):
     p.write_text(s)
 swap('app.js', [
   ("if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: t().title, url: url() }); if (sent) sent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }\n",
-   "{ const say = lk.firstElementChild, h = url().split('#')[1] || ''; if (!/(^|&)w=/.test(h)) { say.textContent = '비공개 미리보기라 링크는 아직 열리지 않아요'; return; } if (!lk.dataset.told) { lk.dataset.told = '1'; say.textContent = '받은 사람 화면으로 보기'; if (sent) sent(); return; } store.set('dg-me', null); store.set('dg-words', null); store.set('dg-last', null); store.set('dg-gone', null); came = null; read = ''; closeSheet(); location.hash = ''; setTimeout(() => { location.hash = h; }, 60); return; }\n"),
+   "{ const say = lk.firstElementChild, h = url().split('#')[1] || ''; if (!/(^|&)[wp]=/.test(h)) { say.textContent = '비공개 미리보기라 링크는 아직 열리지 않아요'; return; } if (!lk.dataset.told) { lk.dataset.told = '1'; say.textContent = '받은 사람 화면으로 보기'; if (sent) sent(); return; } store.set('dg-me', null); store.set('dg-words', null); store.set('dg-last', null); store.set('dg-gone', null); came = null; read = ''; closeSheet(); location.hash = ''; setTimeout(() => { location.hash = h; }, 60); return; }\n"),
   ("box.append(rowBtn(L.cardSave, async () => { const f = await file(), a = document.createElement('a');",
    "box.append(rowBtn(L.cardSave, async () => { const f = await file(); try { const d = window.claude && await window.claude.use('downloads'); if (d) { await d.save({ filename: f.name, data: f }); return; } } catch { return; } const a = document.createElement('a');"),
 ])
 s = (out / 'index.html').read_text(); i = s.index('<meta name="description"')
-(out / 'index.html').write_text(s[:i] + '<meta name="claude:search" content="생일 0시에 나이테가 밝아지는 나무. 첫 화면의 이름 둘 가운데 하나를 누르면 생일 자정이 미리 보기로 벌어지고, 생일인 사람에게 한마디를 적으면 그 말이 가장 크게 선 그림을 받는다. 받은 사람은 이어 쓴다.">\n' + s[i:])
+(out / 'index.html').write_text(s[:i] + '<meta name="claude:search" content="생일 0시에 나이테가 밝아지는 나무. 첫 화면의 이름 셋 가운데 하나를 누르면 생일 자정이 미리 보기로 벌어지고, 생일인 사람에게 한마디를 적으면 그 말이 가장 크게 선 그림을 받는다. 받은 사람은 이어 쓴다.">\n' + s[i:])
 print('preview ready:', sum(1 for _ in out.rglob('*') if _.is_file()), 'files')

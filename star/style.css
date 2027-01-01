@@ -29,19 +29,18 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .lang option { color: #17140F; background: #fff; }
 
 .hero { margin-top: 6px; }
-/* the door: two names as large as the screen lets them, one on each field. A tap, and that group's midnight happens */
+/* the door: three names as large as the screen lets them, one on each field. A tap, and that group's midnight happens */
 #app[data-view="door"] { padding-bottom: 0; }
 #app[data-view="door"] > :not(.top):not(.door):not(.state) { display: none !important; }
 .door { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--pad, 22px)); padding-bottom: 20px; }
 .tag { margin: 0; padding: 0 var(--pad, 22px) 10px; font-weight: 700; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; }
 .gates { flex: none; display: flex; flex-direction: column; height: max(372px, calc(100vh - 158px)); height: max(372px, calc(100svh - 158px)); max-height: 640px; }
-.gate { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px var(--pad, 22px) 16px; overflow: hidden; text-decoration: none; isolation: isolate; }
+.gate { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px var(--pad, 22px) 9px; overflow: hidden; text-decoration: none; isolation: isolate; }
 .gate canvas { position: absolute; z-index: -1; left: 50%; top: 50%; }
 .gate b { display: block; font-weight: 900; line-height: .98; letter-spacing: -0.055em; white-space: nowrap; transform-origin: left bottom; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-.gate span { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 4px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-.gate i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-style: normal; font-size: 14px; padding-left: 3px; }
+.gate span { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; margin-top: 5px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+.gate i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 11px; padding-left: 2px; }
 .gate:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-/* the second field is the first one turned over: paper, with the name in the colour */
 .list h1 { margin: 18px 0 8px; font-weight: 900; font-size: 46px; line-height: 1.1; letter-spacing: -0.045em; } .list h2 { margin: 30px 0 6px; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; }
 .list p { margin: 0 0 8px; line-height: 2; } .list span { white-space: nowrap; margin-right: 10px; } .list a { font-weight: 700; } .list .small { font-size: 13px; line-height: 1.6; color: var(--dim); margin-top: 24px; }
 #app[data-view="list"] { max-width: 640px; }
@@ -84,7 +83,8 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 #piece { pointer-events: auto; touch-action: pan-y; cursor: grab; border-radius: 50%; } #piece:active { cursor: grabbing; }
 .shard.rest:has(#piece:active) { transform: translate(-50%, -50%) translate(var(--x, 0px), calc(var(--y, 0px) * .8)) scale(.8); transition-duration: .35s; }
 #aura { position: absolute; z-index: -1; display: block; pointer-events: none; }      /* the light that leaves the tree lies behind every word */
-/* the eclipse: the page itself goes dark, and only the tree and its light stand before it */
+.shard.snap { transition: none !important; }
+/* the rarest: the page itself goes dark, and only the tree and its light stand before it */
 .dusk { position: fixed; inset: 0; z-index: 1; background: #03040C; opacity: 0; pointer-events: none; } #app[data-dusk="1"] .tree { z-index: 2; } #app[data-hush="1"] .shard { opacity: 0; }
 /* the whole tree stays on the first screen of a phone: it is as wide as the page, or as tall as what the words above leave */
 #cv { display: block; width: min(100%, max(200px, calc(100vh - 318px))); transition: opacity .5s ease; aspect-ratio: 1 / 1; margin: 0 auto; }
@@ -106,7 +106,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .odds .chip.none { opacity: .42; }
 .odds .on .aura { background: var(--line); } .odds .on .chip { transform: scale(1.12); opacity: 1; }
 @media (min-width: 560px) { .odds { grid-template-columns: repeat(8, minmax(0, 1fr)); } } @media (min-width: 900px) { .odds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.odds .chip.none.seat { opacity: 1; } .odds b.sr { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .odds li { position: relative; }
+.odds .chip.none.seat { opacity: 1; } .odds .sr { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .odds li { position: relative; }
 .shelfNote:empty { display: none; }
 #bDraw { margin-top: 12px; } #bDraw[hidden] { display: none; }
 .big { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--digits); font-weight: 900; font-size: min(46vw, 210px); line-height: 1; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .5s ease; text-shadow: 0 0 40px var(--field); }
@@ -185,7 +185,7 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
   #app[data-view="door"] .top { padding: 0 40px; }
   #app[data-view="door"] .door { margin: 0; }
   .tag, .door .hint, .door .unoff { padding-left: 40px; padding-right: 40px; } .tag { font-size: 20px; } .door .row { margin: 0 40px; }
-  .gates { flex-direction: row; height: max(380px, calc(100vh - 205px)); max-height: 760px; } .gate { padding: 30px 40px 26px; } .gate span { font-size: 19px; }
+  .gates { flex-direction: row; height: max(380px, calc(100vh - 205px)); max-height: 760px; } .gate { padding: 30px 32px 26px; } .gate i { width: 44px; height: 44px; font-size: 14px; } .gate span { font-size: 19px; }
   #app { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 50vw, calc(100vh - 110px)); column-gap: 72px; align-content: start; padding-top: 28px; }
   .top { grid-column: 1 / -1; }
   .hero { grid-column: 1; grid-row: 2; align-self: end; }
@@ -212,3 +212,11 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 #app .now #bSay { background: var(--fg); color: var(--field); }
 .list a { white-space: nowrap; } .panel .row + p { margin-top: 12px; }
 @media (max-width: 359px) and (max-height: 620px) { .gates { height: calc(100svh - 172px); min-height: 372px; } }
+/* 나눠 주기: what a friend sends is wrapped, and opens under one's own finger */
+.pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .pills .pill { margin-top: 0 !important; } .pills [hidden] { display: none; }
+.gifts { margin: 20px 0 0; } .gifts h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; letter-spacing: -0.03em; } .gifts ul { list-style: none; margin: 0 -10px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; } .gifts li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; } .gifts .chip { width: 100%; max-width: 62px; height: auto; aspect-ratio: 1; } .gifts b { font-size: 14px; font-weight: 900; letter-spacing: -0.04em; } .gifts span { max-width: 100%; font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; padding: 22px 0 18px; background: none; border: 0; color: inherit; cursor: pointer; } .wrap b { min-height: 44px; display: grid; place-items: center; padding: 0 20px; border-radius: 999px; background: var(--fg); color: var(--field); font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
+.hold { display: block; width: 190px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #FFFDF4 0 6%, rgba(255,250,232,.55) 14%, rgba(255,250,232,0) 46%), repeating-radial-gradient(closest-side, var(--deep) 0 9px, var(--field) 9px 11px); border: 2px solid var(--fg); animation: breathe 3.2s ease-in-out infinite; } @keyframes breathe { 50% { transform: scale(1.035); } }
+.opened { position: relative; width: min(280px, 74vw); aspect-ratio: 1; margin: 4px auto 0; } .opened::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,13,46,.55) 20%, transparent); } .opened canvas, .opened img { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; } .opened img { font-size: 0; color: transparent; } .opened[data-show="live"] img, .opened:not([data-show="live"]) canvas, .opened[data-show=""] img { display: none; }
+.unwrapped .name { margin: 6px 0 2px; font-size: 26px; font-weight: 900; letter-spacing: -0.04em; text-align: center; } .unwrapped .name + p { text-align: center; } .unwrapped .w { margin: 20px 0 4px; color: var(--fg); font-weight: 900; font-size: 29px; line-height: 1.24; letter-spacing: -0.035em; word-break: keep-all; overflow-wrap: anywhere; } .unwrapped .by { margin: 0 0 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .hold { animation: none; } }
