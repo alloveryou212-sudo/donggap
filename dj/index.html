@@ -884,7 +884,7 @@ function proof() {
   sheet((s) => {
     s.append(el('h2', '', '엄마가 그렇게 묻고 말한 까닭'));
     const dl = el('dl');
-    dl.append(el('dt', 'joke', '엄마 말'), el('dd', '', '농담이에요. 이유는 그 아래 네 줄에 따로 적어요.'));
+    dl.append(el('dt', 'joke', '엄마 말'), el('dd', '', '농담이에요. 이유는 그 아래에 줄을 나눠 따로 적어요.'));
     const d1 = el('dd'); d1.append('사기 전에 대신할 것이 있는지, 필요한지, 살 까닭이 뭔지를 묻고 답하게 했더니 사고 싶은 마음이 7점에서 5.5에서 3.2로 줄었어요. 2분을 기다리게만 한 쪽은 5.5에서 5.1로, 뚜렷한 차이가 없었어요. 107명이 가상의 쇼핑으로 한 실험이에요. ', link('2021년 웹 콘퍼런스 논문 ↗', 'https://www.bckwon.com/pdf/purchase.pdf'));
     dl.append(el('dt', 'fact', '엄마의 물음'), d1);
     const d2 = el('dd'); d2.append('12월 27일 주에 AI 여섯 곳이 제품 물음 170개에 준 답 1,019편에서 120편을 뽑아 한 편씩 끝까지 읽었어요. 읽은 것도 AI예요. 가진 것을 물은 답은 4편, 얼마나 쓸지 따진 답은 10편, 사지 않는 길을 말한 답은 1편이었어요. 추천해 달라는 물음이라 그럴 만한 결과예요. 살지 말지를 묻는 물음은 GenRank의 제품 물음에 없었어요. ', link('출처: GenRank.com ↗', f && f.url.includes('genrank') ? f.url : 'https://www.genrank.com/ko-kr'));
