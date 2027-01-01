@@ -108,7 +108,7 @@ void main(){
   // edges catch a hair of light
   float ed = 1. - dot(n, flat_); col += vec3(1.)*smoothstep(.02,.2,ed)*.10;
   // while it sets, it is light first and gets its body afterwards
-  col = mix(vec3(1.5,1.45,1.35) + RING(p)*.9, col, Q); col = tone(col);
+  float q = 1. - Q; col = col*(1. + 2.2*q) + (RING(p)*.5 + vec3(.35)) * q * (.35 + 1.2*pow(1. - ca, 1.4)); col = tone(col);
   gl_FragColor = vec4(col, 1.) * cover * G;
 }`;
 
@@ -131,7 +131,9 @@ export function shardGL(gl, fine = true) {
   const kind = (k) => { if (!ready(true) || now === k) return; now = k; const p = PIECES[k], l = LOOK[k], pl = []; for (let i = 0; i < NP; i++) pl.push(...(p.planes[i] || [0, 1, 0, 50]));
     gl.uniform4fv(u['P[0]'], new Float32Array(pl)); gl.uniform3fv(u.E, p.e); gl.uniform3fv(u.U, norm(p.axis)); gl.uniform3fv(u.O, p.from); gl.uniform1f(u.Y, p.freq); gl.uniform1f(u.K, k); gl.uniform4fv(u.C, l.c); gl.uniform3fv(u.E0, l.e[0]); gl.uniform3fv(u.E1, l.e[1]); gl.uniform3fv(u.WT, l.w); gl.uniform1f(u.RL, l.r); };
   const draw = ({ w, h, rot, t = 0, body = 1, show = 1 }) => { gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.R, w, h); gl.uniformMatrix3fv(u.M, false, new Float32Array(rot)); gl.uniform1f(u.T, t); gl.uniform1f(u.G, show); gl.uniform1f(u.Q, body); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  return { ready, kind, draw, why: () => gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr) };
+  // A processor that imitates a graphics card draws this too, but far too slowly. Some browsers say so and some do not, so it is measured: a small piece, drawn and read back
+  const quick = () => { const info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return false; const px = new Uint8Array(4), c = gl.canvas, [w, h] = [c.width, c.height]; c.width = c.height = 256; kind(3); const t = []; for (let i = 0; i < 4; i++) { const a = performance.now(); draw({ w: 256, h: 256, rot: turn(i, 0.2), t: 1 }); gl.readPixels(128, 128, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - a); } gl.clear(gl.COLOR_BUFFER_BIT); c.width = w; c.height = h; return Math.min(...t) < 24; };
+  return { ready, kind, draw, quick, why: () => gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr) };
 }
 
 // A piece in its place on the page: the canvas `cv` is drawn live where the device can. Where it cannot, where the graphics are only imitated by the processor, where drawing
@@ -144,6 +146,7 @@ export function mountShard(box, cv, img, { at, quiet = false, soft = false, on =
   const set = (v) => { if (box.dataset.show !== v) { box.dataset.show = v; on(v); } }, fall = () => { S = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (kind != null) still(); }, still = () => { const src = at(kind); if (img.getAttribute('src') !== src) img.src = src; img.style.opacity = form; set('still'); };
   const paint = (now) => { const w = Math.max(40, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1) * k)); if (cv.width !== w) cv.width = cv.height = w; const t = (now - t0) / 1000, q = 1 - Math.pow(1 - form, 3), sway = id == null ? Math.sin(t * 0.55) * 0.34 : 0; if (id == null) rest += (sway - rest) * 0.03; const [ry, rx] = POSE[kind]; S.kind(kind);
     S.draw({ w, h: w, rot: turn(ry + yaw + rest + (1 - q) * 4.2, rx + pitch + Math.sin(t * 0.4) * 0.05), t, body: Math.min(1, Math.max(0, form * 1.7 - 0.7)), show: Math.min(1, form * 3) }); set('live'); };
+  if (S && !soft) { const wait = () => { if (!S) return; const ok = S.ready(); if (ok === null) { setTimeout(wait, 60); return; } if (!ok || !S.quick()) fall(); }; setTimeout(wait, 30); }      // found out while the ring still closes
   const step = (now) => { raf = 0; if (kind == null || !S) return; const ok = S.ready(); if (ok === false) { fall(); return; }
     if (ok) { const gap = last ? now - last : 0; if (gap > 0 && gap < 400 && !soft) { slow += (gap - slow) * 0.06; if (slow > 30 && k > 0.45) { k *= 0.78; slow = 18; } else if (slow > 55) { fall(); return; } }
       const dt = Math.min(0.1, gap / 1000); last = now; if (id == null) { yaw += vy * dt; pitch += vx * dt; const f = Math.exp(-dt * 1.9); vy *= f; vx *= f; pitch *= Math.exp(-dt * 0.5); } paint(now); }

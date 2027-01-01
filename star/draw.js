@@ -180,6 +180,8 @@ export function drawAura(ctx, o) {
   // fine dust: while a finger presses it runs in to the ring; the closing throws it off again, slowing as it goes
   if (C > 0 && !o.few) for (const m of MOTES) { const q = (L.now * (0.62 + 0.3 * m.turn) + m.d * 1.67 + m.far) % 1, r = ro + R * (0.12 + 0.95 * m.far) * (1 - q) ** 1.6, [x, y] = spot(g, Math.min(r, reach * 0.95), m.a + m.turn * (1 - q)); blob(x, y, R * 0.036 * (0.6 + m.s), C * Math.min(1, q * 4) * (1 - q ** 6) * 0.75, P.glow[m.c % P.glow.length]); }
   if (L.lit && !o.few && L.t < 5.3 * K.slow) for (const m of MOTES) { const t = (L.u - m.d) / m.life; if (t <= 0 || t >= 1) continue; const r = ro + R * m.far * K.grand * out3(t) + R * 0.03, [x, y] = spot(g, Math.min(r, reach * 0.95), m.a + m.turn * t), al = Math.min(1, t * 9) * (1 - t) ** 1.1, q = R * 0.0085 * (0.6 + m.s) * (1 + (K.grand - 1) * 1.6); blob(x, y - (L.kind === 1 ? R * 0.35 * t * t : 0), q * 4.2, al * 0.8, L.kind === 3 ? BOW[m.c] : own[m.c % own.length]); }
+  // and what has burst runs together again in the heart of the tree, where the piece sets
+  if (L.lit && L.set > 0 && L.set < 1.2 && !o.few) for (const m of MOTES) { const t = clamp((L.set - m.d * 0.5) / 0.72); if (t <= 0 || t >= 1) continue; const q = t * t * (3 - 2 * t), r = R * (0.3 + 0.8 * m.far) * (1 - q) ** 1.25, a = m.a + m.turn + 2.4 * q; blob(o.cx + r * Math.sin(a), o.cy - r * Math.cos(a), R * 0.05 * (0.5 + 0.7 * m.s), Math.min(1, t * 6) * (1 - q ** 7) * 0.9, L.kind === 3 ? BOW[m.c] : own[m.c % own.length]); }
   ctx.restore();
 }
 // the northern light: a hanging cloth of rays that stands on the bark, tallest above the tree, and folds slowly
@@ -312,6 +314,8 @@ export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
   if (t > 0.34) { ctx.lineWidth = f * 0.2; ctx.globalAlpha = L.calls * 0.24 * clamp((t - 0.34) / 0.2) * (1 - up); ctx.beginPath(); ctx.arc(x, y, f * 1.62, 0, tau); ctx.stroke(); ctx.globalAlpha = L.calls * (1 - up) ** 1.4; ctx.beginPath(); ctx.arc(x, y, f * (1.62 + 2.1 * out3(up)), -Math.PI / 2, -Math.PI / 2 + tau * held); ctx.stroke(); }
   ctx.restore();
 }
+// where a finger has pressed, at the foot of the lit ring: there the piece is set in the end, like a stone in a ring. On a ring that runs near the bark it keeps inside the picture
+export function footAt({ id, cx, cy, sc, rings }) { const k = rings.find((r) => r.ev); if (!k) return [cx, cy]; const [x, y] = spot({ ...shapeOf(id), cx, cy, R: sc.R }, (sc.inner(k.y) + sc.outer(k.y)) / 2, Math.PI); return [x, Math.min(y, cy + sc.R * 0.8)]; }
 // how the tree gives under the finger and springs back when the light goes: c 0..1 gathered, t seconds since the burst
 export const giveOf = (c, t) => (t >= 0 && t < 1.2 ? 1 - 0.05 * Math.exp(-6 * t) * Math.cos(12 * t) : 1 - 0.05 * (1 - (1 - clamp(c)) ** 2.4));
 // the seal: the name of the light that was drawn and how often it comes, on a slip of that same light

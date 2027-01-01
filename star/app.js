@@ -6,7 +6,7 @@
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
 import { MOST, ROOM, cleanWord, cleanName, lengthOf, tooLong, pack, unpack, join as weave, folkKey, folkOf } from './letter.js';
-import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf } from './draw.js';
+import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt } from './draw.js';
 import { AURAS, drawOne } from './aura.js';
 import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
 import { LANGS } from './lang.js';
@@ -82,7 +82,7 @@ async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
   say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
   const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; say(''); begin(); if (atDoor) { doorRows(); gateFit(); } else route(true); tick(); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; say(''); begin(); (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(ahead, { timeout: 3000 }); if (atDoor) { doorRows(); gateFit(); } else route(true); tick(); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -323,10 +323,12 @@ const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getCont
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 // The piece stands in the heart of its tree. What draws it is fetched while the light is still on its way round, and nothing waits for it: without it the light alone is there.
 let maker = null, piece = null, tried = 0; const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).href, SETS = [[0.95, 1.3], [1.15, 1.5], [1.5, 1.7], [1.9, 2.3]];      // seconds after the burst until it begins to set, and how long it takes
+// Everything of it is asked for while the page is idle, long before a midnight, so that nothing is asked of a server at that moment
+const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of ['-s', '']) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
 function gem(ph) {
-  const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = import('./shard.js').then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
+  const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = making().then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
   if (!piece) return; const since = nowS() - q.t0, [a, b] = SETS[q.kind || 0], f = !on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b)) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
-  const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.6) + 'px'; box.style.top = cv.offsetTop + w / 2 + 'px'; } const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } box.classList.toggle('rest', since > a + b + 4.5); piece.show(q.kind, f);
+  const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.6) + 'px'; box.style.top = cv.offsetTop + w / 2 + 'px'; } const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = since > a + b + 3.2, [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w / 2).toFixed(1)}px`; if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } box.classList.toggle('rest', rest); piece.show(q.kind, f);
 }
 function paint(force) {
   if (!D || !A) return;
@@ -341,7 +343,7 @@ function paint(force) {
   const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
-  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1;
+  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, set0 = L && q.kind != null && !reduced ? (L.set = (since - SETS[q.kind][0] + 0.9) / (SETS[q.kind][1] + 0.3)) : 0, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.setTransform(z, 0, 0, z, px * (1 - z) / 2, px * (1 - z) / 2); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr * z, 0, 0, dpr * z, px * (1 - z) / 2, px * (1 - z) / 2);      // z: the whole tree gives a little under the finger
   const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay, alone: true, few };
   if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L }); if (L && L.calls > 0) drawCall(ctx, now);
@@ -480,7 +482,7 @@ function linkRows(box) {
 $('doorDay').onclick = () => D && openSheet(t().dayRow, daySheet);
 $('bDay').onclick = () => A && (A.md ? openSheet(t().dayAll(A.all.length), dayList) : openSheet(t().dayRow, daySheet));
 function daySheet(box) {
-  const L = t(), thisYear = kst(realNow()).y, me = whoAmI(), was = myDay(), [l1, day] = field(L.dayAsk, { type: 'text', inputMode: 'numeric', maxLength: 5, placeholder: '0218', className: 'n big', autocomplete: 'off', enterKeyHint: 'next', value: was ? was.d.replace('-', '') : '' });
+  const L = t(), thisYear = kst(realNow()).y, me = whoAmI(), was = myDay(), [l1, day] = field(L.dayAsk, { type: 'text', inputMode: 'numeric', maxLength: 5, placeholder: '0218', className: 'n huge', autocomplete: 'off', enterKeyHint: 'next', value: was ? was.d.replace('-', '') : '' });
   const [l2, year] = field(L.dayYear, { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: '1998', className: 'n', autocomplete: 'off', enterKeyHint: 'next', value: me ? String(me.y) : '' }), [l3, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }), msg = el('p', 'msg', ''), two = el('div', 'two'); msg.setAttribute('role', 'alert'); two.append(l2, l3);
   const go = () => {
     const d = readMd(day.value), yv = String(year.value).replace(/\D/g, ''), y = +yv, n = cleanName(nick.value) || L.meName; if (!d) { msg.textContent = L.badDay; day.focus(); return; } if (yv && !(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; }
@@ -555,7 +557,7 @@ $('bCard').onclick = () => {
     const file = () => new Promise((ok) => c.toBlob((bl) => ok(new File([bl], `donggap-${E.folk ? 'family' : A.id}-${b.y}${String(b.m).padStart(2, '0')}${String(b.d).padStart(2, '0')}${preview ? '-preview' : ''}.png`, { type: 'image/png' })), 'image/png'));
     box.append(rowBtn(L.cardSave, async () => { const f = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'strong'));
     if (navigator.canShare) box.append(rowBtn(L.cardShare, async () => { try { const f = await file(); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: document.title }); } catch { /* closed */ } }));
-    if (all.length) sendRow(box, K, YR, ''); else linkRows(box);
+    if (all.length && !(E.folk && isMe(E.folk))) sendRow(box, K, YR, ''); else linkRows(box);      // on my own day there is no letter to hand on, but a tree to show
   });
 };
 
