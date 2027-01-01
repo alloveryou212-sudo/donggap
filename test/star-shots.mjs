@@ -43,9 +43,22 @@ for (const [label, engine, opts] of DEV) {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   const { txt, phase, open, shot, top } = tools(page, label);
   try {
-    // 1. the first tree: BTS, seven people on five rings, and the next birthday midnight of theirs
-    await open(WAIT);
-    check(`${label}: the first tree is BTS's, seven on five rings`, (await txt('#name')) === '방탄소년단' && /7명, 나이테 5줄/.test(await txt('#sub')), (await txt('#name')) + ' | ' + (await txt('#sub')));
+    // 0. the door: two names fill the screen, and a tap plays the midnight, asks who was there, and gives the picture
+    const doorReady = async (q) => { await page.goto(BASE + '?' + q); await page.waitForSelector('.gate b', { timeout: 20000 }); await page.evaluate(() => document.fonts.ready); await sleep(700); };
+    await doorReady(WAIT); const gate = await page.evaluate(() => ({ vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, names: [...document.querySelectorAll('.gate')].map((g) => { const b = g.querySelector('b'), r = document.createRange(); r.selectNodeContents(b); const q = r.getBoundingClientRect(); return [b.textContent, Math.round(parseFloat(getComputedStyle(b).fontSize)), Math.round(q.left), Math.round(q.right), Math.round(g.getBoundingClientRect().bottom), g.querySelector('span').textContent]; }), note: Math.round(document.querySelector('#doorNote').getBoundingClientRect().bottom), text: document.querySelector('#doorNote').textContent, tag: document.querySelector('#doorTag').textContent }));
+    check(`${label}: two names open the page, each as large as its field`, gate.names.length === 2 && gate.names[0][0] === 'BTS' && gate.names[1][0] === '리센느' && gate.names.every((n) => n[1] >= 90 && n[2] >= 0), JSON.stringify(gate));
+    check(`${label}: both names and the line that says it is unofficial are on the first screen`, gate.note <= gate.vh + 1 && /비공식/.test(gate.text) && gate.sw <= gate.cw + 1, JSON.stringify(gate)); await shot('00-door');
+    await page.locator('.gate').nth(1).click(); await sleep(reduce(opts) ? 500 : 1500);
+    check(`${label}: a tap plays that group's midnight at once, as a preview that says when the real one is`, /^미리 보기 · 진짜 자정까지 \d+일$/.test(await txt('#kicker')) && ['count', 'wrap', 'after'].includes(await phase()), (await txt('#kicker')) + ' | ' + (await phase()) + ' | ' + (await txt('#when'))); await sleep(reduce(opts) ? 2500 : 3.4e3 + 7000 - 1500 + 1600 + 1900);
+    check(`${label}: after the scene the page asks who was there`, await page.locator('#sheet').isVisible() && /이 순간에 함께 서기/.test(await txt('#shT')), await txt('#shT')); await shot('00b-join');
+    await page.locator('.field input').nth(0).fill('포동'); await page.locator('.field input').nth(1).fill('1998'); await page.locator('.panel .row.strong').click(); await sleep(700);
+    check(`${label}: and gives the picture`, await page.locator('canvas.card').isVisible(), await txt('#shT')); await shot('00c-picture'); if (label === 'iphone') await keepCard(page, 'iphone-card-rescene.png');
+    await page.locator('#shX').click(); await page.evaluate(() => localStorage.clear()); await page.goBack(); await sleep(500); check(`${label}: going back returns to the two names`, await page.locator('.gate').first().isVisible());
+    for (const l of ['en', 'es', 'ja', 'id', 'pt']) { await page.goto('about:blank'); await doorReady(WAIT.replace('lang=ko', 'lang=' + l)); const g2 = await page.evaluate(() => ({ vh: innerHeight, n: Math.round(document.querySelector('#doorNote').getBoundingClientRect().bottom), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, names: [...document.querySelectorAll('.gate b')].map((b) => b.textContent + ' ' + getComputedStyle(b).fontSize) })); check(`${label}: ${l}: the two names fit`, g2.sw <= g2.cw + 1 && g2.n <= g2.vh + 1, JSON.stringify(g2)); if (label === 'iphone' && l === 'en') await shot('00d-door-en'); }
+    await page.goto('about:blank');
+    // 1. a group's tree: BTS, seven people on five rings, and the next birthday midnight of theirs
+    await open(WAIT, BTS);
+    check(`${label}: the tree is BTS's, seven on five rings`, (await txt('#name')) === '방탄소년단' && /7명, 나이테 5줄/.test(await txt('#sub')), (await txt('#name')) + ' | ' + (await txt('#sub')));
     check(`${label}: it says whose birthday comes next, when, in Korean time, and how long is left`, /^제이홉 · 2월 18일 0시 \(한국 시각\)/.test(await txt('#when')) && /^46일1[34]:\d\d:\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
     if (label === 'desktop') check(`${label}: a viewer elsewhere also reads it in their own time`, /내 시각으로는/.test(await txt('#when')), await txt('#when'));
     check(`${label}: what AI said of the name stands beside a link to GenRank`, /AI 답 635편 가운데 57편/.test(await txt('#ai')) && (await page.locator('#ai a').getAttribute('href')).startsWith('https://www.genrank.com/ko-kr/e/'), await txt('#ai'));
@@ -119,9 +132,9 @@ for (const [label, engine, opts] of DEV) {
     await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open(WAIT, BTS + '&f=%EB%AF%BC%EC%88%98.1994,Ana.1997.0301');
     check(`${label}: those who came with the link stand on the tree`, /민수, Ana/.test(await txt('#mine')) && (await txt('#name')) === '방탄소년단', await txt('#mine')); if (label === 'iphone') await shot('14-link');
     // 9. the line breaks: the first tree stands while the others are asked for again; with nothing at all the page says so
-    hold = /data\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT); await sleep(1800);
+    hold = /data\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT + BTS); await sleep(1800);
     check(`${label}: when only the first tree has come, it stands and the page says the others have not`, (await txt('#name')) === '방탄소년단' && /다른 이름들은 아직/.test(await txt('#state')), (await txt('#name')) + ' | ' + (await txt('#state')));
-    hold = /\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT); await sleep(1800);
+    hold = /\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT + BTS); await sleep(1800);
     check(`${label}: when nothing comes the page says so and offers to try again`, /불러오지 못했어요/.test(await txt('#state')) && (await page.locator('#state button').count()) === 1, await txt('#state'));
     hold = null; await page.locator('#state button').click(); await sleep(1500);
     check(`${label}: trying again brings the tree`, (await txt('#name')) === '방탄소년단' && (await txt('#state')) === '', (await txt('#name')) + ' | ' + (await txt('#state')));
@@ -150,7 +163,7 @@ if (want('slow')) {
     const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage(), cdp = await context.newCDPSession(page);
     try {
       await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, downloadThroughput: down, uploadThroughput: down / 2, latency }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
-      const t0 = Date.now(); asked = []; await page.goto(BASE + '?' + WAIT, { waitUntil: 'commit' });
+      const t0 = Date.now(); asked = []; await page.goto(BASE + '?' + WAIT + BTS, { waitUntil: 'commit' });
       await page.waitForFunction(() => { const c = document.querySelector('#cv'); return c && c.width > 300 && document.querySelector('#name').textContent && c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] === 255; }, null, { timeout: 60000, polling: 50 }); const tree = Date.now() - t0;
       await page.screenshot({ path: path.join(OUT, `slow-${cpu}x-first.png`) }); await page.waitForFunction(() => !document.querySelector('#bSoon').hidden, null, { timeout: 90000, polling: 100 }); const all = Date.now() - t0;
       const before = asked.length; await page.evaluate(() => { window.__f = []; let p = performance.now(); const go = (n) => { window.__f.push(n - p); p = n; if (window.__f.length < 4000) requestAnimationFrame(go); }; requestAnimationFrame(go); document.querySelector('#bPrev').click(); });

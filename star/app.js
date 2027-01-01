@@ -59,15 +59,15 @@ function begin() {
   if (started) return; started = true;
   try { folks = (JSON.parse(store.get('dg-folks') || '[]') || []).filter((f) => f && f.n && f.y >= 1900).slice(0, 8); } catch { folks = []; }
   addEventListener('hashchange', () => { pv = null; route(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsReady = true; if (A) seat(); paint(true); }); else fontsReady = true;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsReady = true; if (A) seat(); if (atDoor) gateFit(); paint(true); }); else fontsReady = true;
   setInterval(tick, 250);
 }
 // the first tree comes in a small file of its own, so the first screen stands at once; everyone else follows
 async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
-  say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!A) say(t().loading); }, 500), s2 = setTimeout(() => { if (!A) say(t().slow); }, 4000);
-  const first = !D && !param('s') && (!param('g')) ? get('./first.json').then((d) => { if (!D) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get('./data.json'); if (first) await first; D = all; rest = 'done'; begin(); route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
+  const first = !D && !param('s') ? get('./first.json').then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
+  try { const all = await get('./data.json'); if (first) await first; D = all; rest = 'done'; begin(); if (!atDoor) route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -80,8 +80,8 @@ function nearest(now) {
 // the next midnight of a tree
 // (a star's midnight is Korean; for those a person plants, it is the midnight of the place the person is in)
 function folkEvent(f, now) { const at = (Y) => new Date(Y, +f.d.slice(0, 2) - 1, +f.d.slice(3)).getTime(), Y = new Date(now).getFullYear(), a = now >= at(Y) + DAY ? at(Y + 1) : at(Y), b = new Date(a); return { at: a, who: null, folk: f, n: b.getFullYear() - f.y, y: f.y, day: { y: b.getFullYear(), m: b.getMonth() + 1, d: b.getDate() } }; }
-function nextEvent(T, now) {
-  const list = fansNow().filter((f) => f.d).map((f) => folkEvent(f, now)).filter((e) => e.n > 0);
+function nextEvent(T, now, own = false) {      // own: only the tree's own midnights, not those of the people planted on it
+  const list = own ? [] : fansNow().filter((f) => f.d).map((f) => folkEvent(f, now)).filter((e) => e.n > 0);
   if (T.kind === 's') { const a = nextOf(T.r[3], now); list.push({ at: a, who: T.r, n: kst(a).y - T.r[2], y: null }); }
   else list.push(...T.ms.map((r) => { const a = nextOf(r[3], now); return { at: a, who: r, n: kst(a).y - r[2], y: r[2] }; }));
   if (T.kind === 'g' && T.g[4] && T.g[3]) { const a = nextOf(T.g[4], now); list.push({ at: a, who: null, n: kst(a).y - T.g[3], y: null }); }
@@ -90,18 +90,49 @@ function nextEvent(T, now) {
 // whose midnight it is, and its date where it is counted
 const whose = () => (E.folk ? E.folk.n : E.who ? nm(E.who) : ''), dayOf = () => E.day || kst(E.at);
 const famFor = () => famOf(E.folk ? E.folk.y : E.who ? E.who[2] : A.g[3]);
+// the door: nobody is named in the address, so the two names the page opens with stand as large as they can. A tap plays that group's next midnight.
+let play = false, atDoor = false;
+const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
+function door() {
+  const L = t(), box = $('gates'), gs = doorGroups(), fams = []; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
+  document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
+  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); box.textContent = '';
+  for (const g of gs) {
+    const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), f = famOf(e.who ? e.who[2] : g[3]), a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
+    a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
+    span.append(L.doorNext(e.who ? nm(e.who) : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', g[2] && g[2].length <= 3 ? g[2] : gnm(g)), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
+  }
+  paintField(fams[0]); gateFit();
+}
+function gateFit() {
+  if (!atDoor) return;
+  for (const a of $('gates').children) {
+    const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.display = 'inline-block'; const k = b.getBoundingClientRect().width / 100; b.style.display = '';
+    const size = Math.min(room / k, (h - 84) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
+    // the group's own tree behind the name, larger than the field, without words and in the field's own tones
+    const { T, e, f, c } = a._, side = Math.round(Math.max(w, h) * 1.35), dpr = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px'; c.style.margin = `${-side / 2}px 0 0 ${-side / 2}px`;
+    const s = specOf({ kind: 'g', members: T.ms.map((r) => ({ y: r[2], label: '' })), ny: kst(e.at).y, evY: e.y, Y0: D.Y0, by: byYear() }); for (const r of s.rings) r.st = 'plain'; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTree(x, { cx: side / 2, cy: side / 2, id: T.id, fam: f, sc: scaleOf({ ...s.scale, R: side / 2 / REACH }), rings: s.rings, labels: false, fonts: F });
+  }
+}
+function paintField(f) {
+  const root = document.documentElement.style;
+  for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
+}
 function route(keep) {
-  const sid = param('s'), gid = param('g');
+  const sid = param('s'), gid = param('g'), go = play; play = false;
+  if (!sid && !gid && (D.door || []).length) { door(); return; }
+  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree';
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
   const next = r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
   const same = A && A.id === next.id; A = next; planted = parseFans(param('f'));
-  if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
+  if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) { scrollTo(0, 0); startPreview(reduced ? 1 : 3.4, null, true); return; } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
   words(); paint(true);
 }
 function color() {
-  fam = famFor(); const root = document.documentElement.style;
-  for (const [k, v] of [['--field', fam.field], ['--fg', fam.fg], ['--dim', fam.dim], ['--hi', fam.hi], ['--hiText', fam.hiText], ['--line', fam.line], ['--deep', fam.tones[0]]]) root.setProperty(k, v);
-  document.querySelector('meta[name=theme-color]').setAttribute('content', fam.field);
+  fam = famFor();
+  paintField(fam);
 }
 
 // ---------- the words on the page
@@ -153,7 +184,7 @@ function phaseWords(force) {
   const preview = !!pv || VIRTUAL, on = ph.p === 'wrap' || ph.p === 'after', n = E.n;
   if (force || ph.p !== lastPhase) {
     app.dataset.phase = ph.p; app.dataset.preview = preview ? '1' : ''; app.dataset.pv = pv ? '1' : '';
-    $('kicker').textContent = preview ? L.kPrev : ph.p === 'after' ? (E.who || E.folk ? L.kToday : L.kTodayG) : ph.p === 'wait' ? L.tag : L.kNow;
+    $('kicker').textContent = preview ? L.kPrev + (pv && Math.ceil((pv.at - realNow()) / DAY) > 0 ? ' · ' + L.realIn(Math.ceil((pv.at - realNow()) / DAY)) : '') : ph.p === 'after' ? (E.who || E.folk ? L.kToday : L.kTodayG) : ph.p === 'wait' ? L.tag : L.kNow;
     const cnt = $('count'), say = on ? (E.y != null ? L.gAfter(whose(), E.y) : L.after(n)) : E.y != null ? L.gBefore(whose(), n, E.y) : g ? L.dBefore(n) : L.before(n - 1, n);
     const turn = !force && lastPhase && ph.p === 'wrap' && !reduced;
     if (turn) { const h1 = $('name'); h1.classList.add('swap'); setTimeout(() => { heroWords(true); h1.classList.add('swap'); requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.remove('swap'))); }, 600); setTimeout(() => { cnt.classList.add('swap'); setTimeout(() => { cnt.textContent = say; cnt.classList.remove('swap'); }, 650); }, WRAP - 900); } else { if (!(lastPhase === 'wrap' && ph.p === 'after' && !force)) heroWords(on); cnt.textContent = say; }
@@ -202,25 +233,26 @@ function paint(force) {
   drawTree(ctx, { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), layer: 'ev' });
 }
 const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + FANLIGHT + 400); };
-function tick() { if (!A) return; watchClock(); phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+function tick() { if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 function loop() { raf = requestAnimationFrame(() => { raf = 0; phaseWords(false); paint(false); if (moving()) loop(); }); }
 // the whole tree on the first screen: as wide as the page, or as tall as what the words above leave. Measured once for a tree, so nothing moves at midnight.
 function seat() { const r = cv.parentElement.getBoundingClientRect(), room = document.documentElement.clientHeight - (r.top + scrollY) - 10; cv.style.width = innerWidth >= 900 ? '' : Math.round(Math.max(200, Math.min(r.width, room))) + 'px'; }
-let wide = innerWidth; addEventListener('resize', () => { if (A && innerWidth !== wide) { wide = innerWidth; seat(); } paint(true); });
+let wide = innerWidth; addEventListener('resize', () => { if (A && innerWidth !== wide) { wide = innerWidth; seat(); } if (atDoor) gateFit(); paint(true); });
 
 // ---------- a preview of the midnight, for those who cannot wait for it
-function startPreview(sec = 5, ev = null) {
-  E = ev || (pv ? E : nextEvent(A, realNow())); color(); pv = { at: E.at, t0: performance.now(), from: E.at - sec * 1000 }; lastPhase = ''; lastSec = -1; words(); tick();
+let asked = false;      // after the first midnight a visitor sees, the page asks once who was standing there
+function startPreview(sec = 5, ev = null, own = false) {
+  E = ev || (pv ? E : nextEvent(A, realNow(), own)); if (own && !folks.length) asked = 'soon'; color(); pv = { at: E.at, t0: performance.now(), from: E.at - sec * 1000 }; lastPhase = ''; lastSec = -1; words(); tick();
   const r = cv.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) cv.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });      // the whole tree in view for the moment
 }
 function stopPreview() { pv = null; E = nextEvent(A, realNow()); color(); lastPhase = ''; lastSec = -1; words(); paint(true); }
 $('bPrev').onclick = () => { if (pv) stopPreview(); else startPreview(reduced ? 1 : 5); };
 for (const [k, L] of Object.entries(LANGS)) { const o = el('option', '', L.name); o.value = k; $('lang').append(o); } $('lang').value = LANG;
-$('lang').onchange = (e) => { LANG = e.target.value; store.set('dg-lang', LANG); if (!A) return; lastPhase = ''; words(); paint(true); };
+$('lang').onchange = (e) => { LANG = e.target.value; store.set('dg-lang', LANG); if (atDoor) { door(); return; } if (!A) return; lastPhase = ''; words(); paint(true); };
 
 // ---------- sheets
 const sheet = $('sheet'), shT = $('shT'), shB = $('shB'); let opener = null;
-function openSheet(title, build) { opener = document.activeElement; shT.textContent = title; shB.textContent = ''; build(shB); setRow('shX', t().close); sheet.hidden = false; const f = shB.querySelector('input, button'); if (f) f.focus(); }
+function openSheet(title, build, quiet = false) { opener = document.activeElement; shT.textContent = title; shB.textContent = ''; build(shB); setRow('shX', t().close); sheet.hidden = false; const f = shB.querySelector('input, button'); if (quiet) { shT.tabIndex = -1; shT.focus({ preventScroll: true }); } else if (f) f.focus(); }
 function closeSheet() { sheet.hidden = true; if (opener && opener.focus) opener.focus(); }
 $('shX').onclick = closeSheet; sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
 const rowBtn = (text, on, cls = '') => { const b = el('button', 'row ' + cls); b.type = 'button'; b.append(el('span', '', text), el('i', '', '→')); b.onclick = on; return b; };
@@ -269,7 +301,7 @@ function linkRows(box) {
 
 // find another name: groups first, then people; the names AI called come first, and nobody is given a place
 const fold = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\s.·\-']/g, '').normalize('NFC');
-$('bFind').onclick = () => A && openSheet(t().bFind, (box) => {
+$('doorFind').onclick = $('bFind').onclick = () => D && openSheet(t().bFind, (box) => {
   const L = t(); const [l, inp] = field(L.bFind, { type: 'search', placeholder: L.findPh, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterKeyHint: 'search' }); l.firstElementChild.hidden = true;
   const hint = el('p', '', rest === 'fail' ? L.failRest : L.findHint(num(D.count || D.stars.length))), list = el('ul', 'hits'); box.append(l, hint, list);
   const now = realNow(), go = (h) => { closeSheet(); pv = null; location.hash = h + (planted.length ? '&f=' + planted.map((p) => encodeURIComponent(p.n) + '.' + p.y + (p.d ? '.' + p.d.replace('-', '') : '')).join(',') : ''); };
@@ -286,6 +318,15 @@ $('bFind').onclick = () => A && openSheet(t().bFind, (box) => {
 });
 
 // the picture: real on the day (Korean time), a preview at any other time
+// after the midnight a visitor has just watched: a nickname and a year, then the picture of having stood there
+function join() {
+  openSheet(t().joinT, (box) => {
+    const L = t(), thisYear = kst(realNow()).y, [l1, nick] = field(L.nick, { type: 'text', maxLength: 12, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'next' }), [l2, year] = field(L.year, { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: '1998', className: 'n', autocomplete: 'off', enterKeyHint: 'done' }), msg = el('p', 'msg', ''), two = el('div', 'two'); msg.setAttribute('role', 'alert'); two.append(l1, l2);
+    const save = () => { const n = cleanNick(nick.value), y = +String(year.value).replace(/\D/g, ''); if (!n) { msg.textContent = L.needNick; nick.focus(); return; } if (!(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; } folks.push({ n, y }); keep(); closeSheet(); lastPhase = ''; words(); paint(true); $('bCard').onclick(); };
+    nick.addEventListener('keydown', (e) => { if (e.key === 'Enter') year.focus(); }); year.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+    box.append(el('p', '', L.joinP), two, msg, rowBtn(L.joinGo, save, 'strong'));
+  }, true);
+}
 $('bCard').onclick = () => {
   const L = t(), b = dayOf(), g = A.kind === 'g', preview = !!pv || VIRTUAL, n = E.n, name = E.y != null ? whose() : treeName();
   const kick = E.y != null ? L.sayB(n) : L.said(n), head = `${name}, ${kick}`;

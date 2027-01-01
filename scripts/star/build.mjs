@@ -53,7 +53,8 @@ rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.c
 const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.models.length } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
 const out = { ...head, stars: rows, groups: groups.map((g) => [...g.slice(0, 13), g[14]]), top };
 // the first screen does not wait for everyone: a small file with the first tree's own people comes first
-const first = top >= 0 ? { ...head, partial: 1, count: rows.length, stars: groups[top][11].map((i) => rows[i]), groups: [[...groups[top].slice(0, 11), groups[top][11].map((_, i) => i), groups[top][12]]], top: 0 } : null;
+const door = ['방탄소년단', '리센느'].map((n) => groups.findIndex((g) => g[1] === n && g[6])).filter((i) => i >= 0), few = [...new Set(door.flatMap((i) => groups[i][11]))]; out.door = door;      // the two names the page opens with: the maker's choice, not a place in any list
+const first = door.length ? { ...head, partial: 1, count: rows.length, stars: few.map((i) => rows[i]), groups: door.map((i) => { const g = groups[i]; return [...g.slice(0, 11), g[11].map((x) => few.indexOf(x)), g[12], g[14]]; }), top: 0, door: door.map((_, i) => i) } : null;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(out)); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rep, null, 1));
 if (first) fs.writeFileSync(path.join(OUT, 'first.json'), JSON.stringify(first));

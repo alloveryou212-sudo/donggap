@@ -1,5 +1,5 @@
 {
- "made": "2027-01-01T02:09:53.046Z",
+ "made": "2027-01-01T02:42:02.050Z",
  "week": {
   "y": 2026,
   "w": 53,
@@ -28,13 +28,13 @@
    5
   ],
   [
-   "Q131578",
-   "J-pop",
+   "Q45981",
+   "rhythm and blues",
    5
   ],
   [
-   "Q45981",
-   "rhythm and blues",
+   "Q131578",
+   "J-pop",
    5
   ],
   [
@@ -43,18 +43,326 @@
    3
   ],
   [
-   "Q850412",
-   "contemporary R&B",
+   "Q851213",
+   "electronic dance music",
    3
   ]
  ],
- "memberships": 2280,
- "weekMembers": 597,
+ "memberships": 2283,
+ "weekMembers": 600,
+ "groupBoxes": {
+  "groups": 590,
+  "withAPage": 554,
+  "withAList": 271,
+  "changed": 533,
+  "examples": [
+   [
+    "롤링 스톤스",
+    "Q2447310",
+    "not in the list of members now"
+   ],
+   [
+    "롤링 스톤스",
+    "Q463695",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q1851284",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q2554895",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q295948",
+    "in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q318694",
+    "in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q345400",
+    "in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q598026",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q503701",
+    "not in the list of members now"
+   ],
+   [
+    "AC/DC",
+    "Q1756558",
+    "not in the list of members now"
+   ],
+   [
+    "레드 제플린",
+    "Q165467",
+    "in the list of members now"
+   ],
+   [
+    "레드 제플린",
+    "Q378072",
+    "not in the list of members now"
+   ],
+   [
+    "레드 제플린",
+    "Q428223",
+    "in the list of members now"
+   ],
+   [
+    "퀸",
+    "Q6847086",
+    "not in the list of members now"
+   ],
+   [
+    "JYJ",
+    "Q482519",
+    "not in the list of members now"
+   ],
+   [
+    "JYJ",
+    "Q482783",
+    "not in the list of members now"
+   ],
+   [
+    "JYJ",
+    "Q6681158",
+    "added from the list"
+   ],
+   [
+    "오아시스",
+    "Q193459",
+    "in the list of members now"
+   ],
+   [
+    "오아시스",
+    "Q216708",
+    "in the list of members now"
+   ],
+   [
+    "오아시스",
+    "Q345348",
+    "in the list of members now"
+   ],
+   [
+    "오아시스",
+    "Q353388",
+    "in the list of members now"
+   ],
+   [
+    "오아시스",
+    "Q7436842",
+    "not in the list of members now"
+   ],
+   [
+    "오아시스",
+    "Q932502",
+    "not in the list of members now"
+   ],
+   [
+    "시크릿",
+    "Q491568",
+    "in the list of members now"
+   ],
+   [
+    "시크릿",
+    "Q497761",
+    "in the list of members now"
+   ],
+   [
+    "시크릿",
+    "Q140397204",
+    "added from the list"
+   ],
+   [
+    "S",
+    "Q484812",
+    "added from the list"
+   ],
+   [
+    "산울림",
+    "Q855091",
+    "added from the list"
+   ],
+   [
+    "산울림",
+    "Q2529757",
+    "added from the list"
+   ],
+   [
+    "산울림",
+    "Q46185",
+    "added from the list"
+   ],
+   [
+    "산울림",
+    "Q128309",
+    "added from the list"
+   ],
+   [
+    "R.E.M.",
+    "Q215182",
+    "in the list of members now"
+   ],
+   [
+    "R.E.M.",
+    "Q346801",
+    "in the list of members now"
+   ],
+   [
+    "R.E.M.",
+    "Q364864",
+    "in the list of members now"
+   ],
+   [
+    "데스티니스 차일드",
+    "Q231228",
+    "not in the list of members now"
+   ],
+   [
+    "데스티니스 차일드",
+    "Q184249",
+    "in the list of members now"
+   ],
+   [
+    "데스티니스 차일드",
+    "Q229153",
+    "in the list of members now"
+   ],
+   [
+    "데스티니스 차일드",
+    "Q36153",
+    "in the list of members now"
+   ],
+   [
+    "악틱 몽키즈",
+    "Q2015147",
+    "not in the list of members now"
+   ],
+   [
+    "악틱 몽키즈",
+    "Q2148580",
+    "not in the list of members now"
+   ],
+   [
+    "악틱 몽키즈",
+    "Q458381",
+    "not in the list of members now"
+   ],
+   [
+    "마룬 5",
+    "Q459375",
+    "in the list of members now"
+   ],
+   [
+    "마룬 5",
+    "Q1756608",
+    "added from the list"
+   ],
+   [
+    "소닉 유스",
+    "Q2233826",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q540095",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q2517950",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q2851054",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q1377218",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q3129816",
+    "not in the list of members now"
+   ],
+   [
+    "소닉 유스",
+    "Q547373",
+    "not in the list of members now"
+   ],
+   [
+    "동방신기",
+    "Q12587510",
+    "not in the list of members now"
+   ],
+   [
+    "토킹 헤즈",
+    "Q2695530",
+    "not in the list of members now"
+   ],
+   [
+    "토킹 헤즈",
+    "Q438635",
+    "not in the list of members now"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q306277",
+    "not in the list of members now"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q307042",
+    "not in the list of members now"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q177220",
+    "added from the list"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q78987",
+    "added from the list"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q11248554",
+    "added from the list"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q46185",
+    "added from the list"
+   ],
+   [
+    "라르크 앙 시엘",
+    "Q386854",
+    "added from the list"
+   ]
+  ]
+ },
  "citizenships": [
   [
    "Q884",
    "South Korea",
-   193
+   194
   ],
   [
    "Q17",
@@ -158,13 +466,13 @@
    2
   ],
   [
-   "Q1954956",
-   "musical theatre actor",
+   "Q1979154",
+   "model",
    1
   ],
   [
-   "Q1979154",
-   "model",
+   "Q1954956",
+   "musical theatre actor",
    1
   ],
   [
@@ -240,13 +548,13 @@
    4
   ],
   [
-   "Q2490358",
-   "choreographer",
+   "Q3501317",
+   "fashion designer",
    4
   ],
   [
-   "Q3501317",
-   "fashion designer",
+   "Q2490358",
+   "choreographer",
    4
   ],
   [
@@ -270,13 +578,13 @@
    2
   ],
   [
-   "Q43845",
-   "businessperson",
+   "Q482980",
+   "author",
    2
   ],
   [
-   "Q482980",
-   "author",
+   "Q43845",
+   "businessperson",
    2
   ],
   [
@@ -285,28 +593,13 @@
    2
   ],
   [
-   "Q267936",
-   "executive director",
-   1
-  ],
-  [
    "Q1028181",
    "painter",
    1
   ],
   [
-   "Q6625963",
-   "novelist",
-   1
-  ],
-  [
-   "Q3922505",
-   "DJ producer",
-   1
-  ],
-  [
-   "Q5097093",
-   "chief strategy officer",
+   "Q267936",
+   "executive director",
    1
   ],
   [
@@ -315,8 +608,18 @@
    1
   ],
   [
-   "Q47541952",
-   "producer",
+   "Q5097093",
+   "chief strategy officer",
+   1
+  ],
+  [
+   "Q3922505",
+   "DJ producer",
+   1
+  ],
+  [
+   "Q6625963",
+   "novelist",
    1
   ],
   [
@@ -325,28 +628,13 @@
    1
   ],
   [
+   "Q47541952",
+   "producer",
+   1
+  ],
+  [
    "Q105186",
    "pharmacist",
-   1
-  ],
-  [
-   "Q483501",
-   "artist",
-   1
-  ],
-  [
-   "Q970153",
-   "child actor",
-   1
-  ],
-  [
-   "Q584301",
-   "bassist",
-   1
-  ],
-  [
-   "Q713200",
-   "performing artist",
    1
   ],
   [
@@ -355,23 +643,23 @@
    1
   ],
   [
-   "Q1930187",
-   "journalist",
+   "Q584301",
+   "bassist",
    1
   ],
   [
-   "Q2350126",
-   "opera vocal coach",
+   "Q483501",
+   "artist",
    1
   ],
   [
-   "Q27658988",
-   "reality television participant",
+   "Q713200",
+   "performing artist",
    1
   ],
   [
-   "Q135301631",
-   "broadcaster",
+   "Q970153",
+   "child actor",
    1
   ],
   [
@@ -380,28 +668,48 @@
    1
   ],
   [
-   "Q3578589",
-   "environmentalist",
+   "Q2350126",
+   "opera vocal coach",
+   1
+  ],
+  [
+   "Q1930187",
+   "journalist",
    1
   ],
   [
    "Q2906862",
    "influencer",
    1
+  ],
+  [
+   "Q3578589",
+   "environmentalist",
+   1
+  ],
+  [
+   "Q11484347",
+   "Familia",
+   1
+  ],
+  [
+   "Q27658988",
+   "reality television participant",
+   1
   ]
  ],
  "counted": {
   "singer": {
-   "onWikidata": 5440,
-   "withKoreanPage": 4955
+   "onWikidata": 5441,
+   "withKoreanPage": 4956
   },
   "actor": {
    "onWikidata": 6050,
    "withKoreanPage": 5582
   },
   "dancer": {
-   "onWikidata": 284,
-   "withKoreanPage": 210
+   "onWikidata": 285,
+   "withKoreanPage": 211
   },
   "model": {
    "onWikidata": 1,
@@ -468,21 +776,22 @@
    "withKoreanPage": 32
   }
  },
- "candidates": 14410,
+ "candidates": 14540,
  "weekGroups": 142,
  "weekPeople": 592,
- "calls": 330,
+ "calls": 432,
  "trouble": [],
- "stars": 12450,
- "alive": 11902,
- "onGenRank": 573,
- "inAGroupOnGenRank": 511,
+ "stars": 12457,
+ "alive": 11909,
+ "onGenRank": 566,
+ "inAGroupOnGenRank": 378,
  "left": {
-  "notAPerson": 15,
-  "noDate": 841,
+  "notAPerson": 106,
+  "noDate": 856,
   "notToTheDay": 1035,
   "datesDisagree": 66,
   "noName": 3,
+  "convicted": 17,
   "notAnswered": 0
  },
  "leftWeek": [
@@ -493,34 +802,6 @@
   [
    "상원",
    "noDate"
-  ],
-  [
-   "Masaki Matsuura",
-   "noDate"
-  ],
-  [
-   "Clayton Knight",
-   "noDate"
-  ],
-  [
-   "Q134493657",
-   "noName"
-  ],
-  [
-   "Kiyokazu Takano",
-   "noDate"
-  ],
-  [
-   "Harrison Mills",
-   "noDate"
-  ],
-  [
-   "추다혜",
-   "noDate"
-  ],
-  [
-   "Q142079557",
-   "noName"
   ],
   [
    "Colin Golding",
@@ -549,6 +830,34 @@
   [
    "TB3",
    "notAPerson"
+  ],
+  [
+   "Masaki Matsuura",
+   "noDate"
+  ],
+  [
+   "Clayton Knight",
+   "noDate"
+  ],
+  [
+   "Q134493657",
+   "noName"
+  ],
+  [
+   "Kiyokazu Takano",
+   "noDate"
+  ],
+  [
+   "Harrison Mills",
+   "noDate"
+  ],
+  [
+   "추다혜",
+   "noDate"
+  ],
+  [
+   "Q142079557",
+   "noName"
   ],
   [
    "Xinlong",
@@ -743,6 +1052,10 @@
    "noDate"
   ],
   [
+   "Ayaka Yamanaka",
+   "noDate"
+  ],
+  [
    "스털링 모리슨",
    "datesDisagree"
   ],
@@ -764,6 +1077,7 @@
   ]
  ],
  "byDecade": {
+  "1100": 1,
   "1490": 1,
   "1670": 1,
   "1680": 2,
@@ -781,14 +1095,14 @@
   "1900": 15,
   "1910": 51,
   "1920": 77,
-  "1930": 123,
-  "1940": 357,
-  "1950": 553,
-  "1960": 1062,
-  "1970": 2108,
-  "1980": 3719,
-  "1990": 3189,
-  "2000": 1072,
+  "1930": 122,
+  "1940": 359,
+  "1950": 551,
+  "1960": 1065,
+  "1970": 2110,
+  "1980": 3716,
+  "1990": 3191,
+  "2000": 1075,
   "2010": 97,
   "2020": 1
  },
@@ -872,571 +1186,713 @@
  "perGroup": [
   [
    "방탄소년단",
-   7
+   7,
+   "진 슈가 제이홉 RM 지민 뷔 정국"
   ],
   [
    "The Beatles",
-   5
+   null,
+   ""
   ],
   [
    "Daft Punk",
-   2
+   null,
+   "토마 방갈테르"
   ],
   [
    "블랙핑크",
-   4
+   4,
+   "지수 제니 로제 리사"
   ],
   [
    "Nirvana",
-   8
+   null,
+   "Dan Peters 제이슨 에버먼"
   ],
   [
    "Official Hige Dandism",
-   0
+   null,
+   ""
   ],
   [
    "스트레이 키즈",
-   10
+   8,
+   "방찬 리노 창빈 현진 한 필릭스 승민 아이엔"
   ],
   [
    "퀸",
-   5
+   2,
+   "브라이언 메이 로저 테일러"
   ],
   [
    "YOASOBI",
-   2
+   null,
+   "Ayase 이쿠타 리라"
   ],
   [
    "세븐틴",
-   13
+   13,
+   "에스쿱스 정한 조슈아 준 호시 원우 우지 도겸 민규 디에잇 승관 버논 디노"
   ],
   [
    "다이나믹 듀오",
-   2
+   2,
+   "최자 개코"
   ],
   [
    "레드 제플린",
-   5
+   4,
+   "지미 페이지 존 폴 존스 존 보냄 로버트 플랜트"
   ],
   [
    "노브레인",
-   1
+   3,
+   "이성우 달리"
   ],
   [
    "추다혜차지스",
-   0
+   null,
+   ""
   ],
   [
    "aespa",
-   4
+   4,
+   "카리나 지젤 윈터 닝닝"
   ],
   [
    "에픽하이",
-   3
+   3,
+   "타블로 DJ 투컷 미쓰라 진"
   ],
   [
    "Radiohead",
-   4
+   5,
+   "필 셀웨이 에드 오브라이언 톰 요크 콜린 그린우드"
   ],
   [
    "킹누",
-   4
+   7,
+   ""
   ],
   [
    "아이브",
-   6
+   6,
+   "가을 안유진 레이 장원영 리즈 이서"
   ],
   [
    "Silica Gel",
-   0
+   null,
+   ""
   ],
   [
    "The Chemical Brothers",
-   2
+   null,
+   "에드 사이먼즈 Tom Rowlands"
   ],
   [
    "언니네이발관",
-   3
+   3,
+   "이석원 이능룡 전대정"
   ],
   [
    "산울림",
-   3
+   7,
+   "김창완 김창훈 김창익"
   ],
   [
    "리센느",
-   5
+   5,
+   "원이 리브 미나미 메이 제나"
   ],
   [
    "Mrs. GREEN APPLE",
-   3
+   null,
+   "후지사와 료카 오모리 모토키 Hiroto Wakai"
   ],
   [
    "H.O.T.",
-   0
+   null,
+   ""
   ],
   [
    "Boohwal",
-   9
+   4,
+   "김태원 채제민 박완규"
   ],
   [
    "코르티스",
-   5
+   null,
+   "제임스 김주훈 마틴 엄성현 안건호"
   ],
   [
    "The Rolling Stones",
-   13
+   3,
+   "믹 재거 키스 리처즈 로니 우드"
   ],
   [
    "잠비나이",
-   0
+   null,
+   ""
   ],
   [
    "터치드",
-   1
+   4,
+   "윤민"
   ],
   [
    "힐송 유나이티드",
-   0
+   null,
+   ""
   ],
   [
    "자우림",
-   4
+   3,
+   "이선규 김진만 김윤아"
   ],
   [
    "플라이 투 더 스카이",
-   2
+   2,
+   "브라이언 환희"
   ],
   [
    "ENHYPEN",
-   7
+   6,
+   "성훈 니키"
   ],
   [
    "NMIXX",
-   7
+   6,
+   "릴리"
   ],
   [
    "Brown Eyed Soul",
-   3
+   3,
+   "정엽 나얼 영준"
   ],
   [
    "엘리베이션 워십",
-   0
+   null,
+   ""
   ],
   [
    "오아시스",
-   10
+   5,
+   "폴 아서스 겜 아처 노엘 갤러거 앤디 벨 리암 갤러거"
   ],
   [
    "ODESZA",
-   0
+   null,
+   ""
   ],
   [
    "베델 뮤직",
-   2
+   null,
+   "Brian Johnson Jenn Johnson"
   ],
   [
    "ALPHA DRIVE ONE",
-   3
+   8,
+   "김준서"
   ],
   [
    "BANGTANTV",
-   0
+   null,
+   ""
   ],
   [
    "R.E.M.",
-   5
+   3,
+   "피터 벅 마이크 밀스 마이클 스타이프"
   ],
   [
    "소녀시대",
-   9
+   8,
+   "태연 써니 티파니 영 효연 유리 수영 윤아 서현"
   ],
   [
    "체리필터",
-   1
+   4,
+   "조유진"
   ],
   [
    "Pixies",
-   6
+   null,
+   "킴 딜 데이비드 러버링 블랙 프랜시스 Joey Santiago Paz Lenchantin Emma Richardson"
   ],
   [
    "TWICE",
-   9
+   9,
+   "나연 정연 모모 사나 지효 미나 다현 채영 쯔위"
   ],
   [
    "Men I Trust",
-   0
+   null,
+   ""
   ],
   [
    "wave to earth",
-   0
+   null,
+   ""
   ],
   [
    "ILLIT",
-   5
+   5,
+   "윤아 민주 모카 원희 이로하"
   ],
   [
    "옐로우키친",
-   0
+   null,
+   ""
   ],
   [
    "Creepy Nuts",
-   2
+   null,
+   "DJ 마츠나가 R-시테이"
   ],
   [
    "Disclosure",
-   0
+   null,
+   ""
   ],
   [
    "베이비몬스터",
-   7
+   null,
+   "루카 파리타 아사 아현 라미 로라 치키타"
   ],
   [
    "Jesse & Joy",
-   2
+   null,
+   "Joy Huerta"
   ],
   [
    "TLC",
-   3
+   null,
+   "Tionne Watkins 로존다 토머스"
   ],
   [
    "Tinariwen",
-   0
+   null,
+   ""
   ],
   [
    "Superfly",
-   2
+   1,
+   ""
   ],
   [
    "데이식스",
-   6
+   4,
+   "성진 Young K 원필 도운"
   ],
   [
    "ATEEZ",
-   8
+   8,
+   "성화 홍중 윤호 여상 산 민기 우영 종호"
   ],
   [
    "동방신기",
-   6
+   2,
+   "유노윤호 최강창민"
   ],
   [
    "Fuerza Regida",
-   0
+   null,
+   ""
   ],
   [
    "Jodeci",
-   1
+   null,
+   "더반테이 스윙"
   ],
   [
    "LNGSHOT",
-   0
+   4,
+   ""
   ],
   [
    "Jannabi",
-   1
+   2,
+   "최정훈"
   ],
   [
    "엑소",
-   12
+   6,
+   "수호 레이 찬열 도경수 카이 세훈"
   ],
   [
    "LANY",
-   1
+   null,
+   "Paul Klein"
   ],
   [
    "다비치",
-   2
+   2,
+   "이해리 강민경"
   ],
   [
    "RADWIMPS",
-   2
+   5,
+   ""
   ],
   [
    "Coldplay",
-   4
+   4,
+   "크리스 마틴 조니 버클랜드 가이 베리먼 윌 챔피언"
   ],
   [
    "En Vogue",
-   5
+   null,
+   "Cindy Herron Terry Ellis Rhona Bennett"
   ],
   [
    "뉴진스",
-   5
+   4,
+   "민지 하니 해린 혜인"
   ],
   [
    "가리온",
-   2
+   2,
+   "MC 메타"
   ],
   [
    "Nell",
-   0
+   null,
+   ""
   ],
   [
    "Destiny's Child",
-   7
+   3,
+   "미셸 윌리엄스 켈리 롤런드 비욘세"
   ],
   [
    "Foo Fighters",
-   10
+   6,
+   "팻 스미어 네이트 멘델 데이브 그롤 라미 자피 크리스 시프렛 조시 프리스"
   ],
   [
    "젝스키스",
-   4
+   5,
+   "은지원 이재진 김재덕 강성훈 장수원"
   ],
   [
    "Justice",
-   2
+   null,
+   "Gaspard Augé Xavier de Rosnay"
   ],
   [
    "A2O LITE",
-   9
+   null,
+   "영 히메키 보라 시리 라다 메르시 아윤 오아 아이찡"
   ],
   [
    "Maná",
-   6
+   null,
+   "Fernando Olvera Juan Calleros Alex González Sergio Vallín"
   ],
   [
    "10cm",
-   1
+   1,
+   "권정열"
   ],
   [
    "두번째달",
-   2
+   null,
+   "김준수 고영열"
   ],
   [
    "Sonic Youth",
-   7
+   5,
+   "킴 고든 리 레날도 서스턴 무어"
   ],
   [
    "S.E.S.",
-   3
+   3,
+   "바다 유진 유수영"
   ],
   [
    "Café Tacvba",
-   4
+   null,
+   "Joselo Rangel Lino Nava Emmanuel del Real Enrique Rangel Arroyo"
   ],
   [
    "혁오",
-   4
+   5,
+   "오혁"
   ],
   [
    "The Chainsmokers",
-   2
+   null,
+   "Alex Pall Andrew Taggart"
   ],
   [
    "Hearts2Hearts",
-   8
+   null,
+   "카르멘 지우 유하 스텔라 주은 에이나 이안 예온"
   ],
   [
    "송골매",
-   0
+   null,
+   ""
   ],
   [
    "르세라핌",
-   6
+   5,
+   "사쿠라 김채원 허윤진 카즈하 홍은채"
   ],
   [
    "N.EX.T",
-   6
+   null,
+   "김영석 신해철 김동혁 김단 제이드 신지"
   ],
   [
    "요루시카",
-   0
+   null,
+   ""
   ],
   [
    "The Smiths",
-   4
+   null,
+   "모리세이 Mike Joyce Andy Rourke"
   ],
   [
    "보이넥스트도어",
-   6
+   6,
+   "리우 태산"
   ],
   [
    "SWV",
-   3
+   null,
+   "Coko 터마라 존슨조지 Leanne \"Lelee\" Lyons"
   ],
   [
    "M!LK",
-   3
+   null,
+   "사노 하야토 요시다 진토 시오자키 다이치"
   ],
   [
    "국카스텐",
-   4
+   4,
+   "전규호 하현우 이정길 김기범"
   ],
   [
    "TUIDE",
-   0
+   7,
+   ""
   ],
   [
    "Casting Crowns",
-   1
+   null,
+   "Mark Hall"
   ],
   [
    "새소년",
-   1
+   1,
+   "황소윤"
   ],
   [
    "Peter Cat Recording Co.",
-   0
+   null,
+   ""
   ],
   [
    "핑클",
-   4
+   4,
+   "이효리 옥주현 이진 성유리"
   ],
   [
    "칸 아카데미",
-   1
+   null,
+   "Lech Mankiewicz"
   ],
   [
    "벨벳 언더그라운드",
-   5
+   null,
+   "Angus MacLise 니코 모린 터커"
   ],
   [
    "매버릭 시티 뮤직",
-   0
+   null,
+   ""
   ],
   [
    "SMTOWN",
-   1
+   13,
+   "강타 조미 승한"
   ],
   [
    "매시브 어택",
-   4
+   null,
+   "Daddy G Robert Del Naja Damon Reece 트리키"
   ],
   [
    "슈퍼주니어",
-   10
+   9,
+   "이특 김희철 예성 신동 은혁 시원 동해 려욱 규현"
   ],
   [
    "Honne",
-   0
+   null,
+   ""
   ],
   [
    "Lady A",
-   3
+   3,
+   "찰스 켈리 데이브 헤이우드 힐러리 스콧"
   ],
   [
    "Maroon 5",
-   8
+   7,
+   "맷 플린 샘 패러 제임스 밸런타인 애덤 리바인 제시 카마이클 PJ 모턴"
   ],
   [
    "QWER",
-   4
+   null,
+   "마젠타 쵸단 시연 냥뇽녕냥"
   ],
   [
    "투모로우바이투게더",
-   5
+   5,
+   "연준 수빈 범규 태현 휴닝카이"
   ],
   [
    "글렌체크",
-   0
+   null,
+   ""
   ],
   [
    "투어스",
-   6
+   null,
+   "신유 도훈 영재 한진 지훈 경민"
   ],
   [
    "cinema staff",
-   0
+   null,
+   ""
   ],
   [
    "옥상달빛",
-   2
+   9,
+   "박세진 김윤주"
   ],
   [
    "The Carter Family",
-   3
+   null,
+   "A. P. Carter Sara Carter Maybelle Carter"
   ],
   [
    "Arctic Monkeys",
-   5
+   4,
+   "알렉스 터너"
   ],
   [
    "멜로망스",
-   2
+   2,
+   "김민석 정동환"
   ],
   [
    "토킹 헤즈",
-   4
+   4,
+   "데이비드 번"
   ],
   [
    "Mamamoo",
-   4
+   4,
+   "솔라 문별 휘인 화사"
   ],
   [
    "Los Van Van",
-   1
+   null,
+   "Juan Carlos Formell"
   ],
   [
    "Rend Collective",
-   0
+   null,
+   ""
   ],
   [
    "BUMP OF CHICKEN",
-   4
+   4,
+   "후지와라 모토오"
   ],
   [
    "드래곤포니",
-   0
+   null,
+   ""
   ],
   [
    "BTOB",
-   6
+   6,
+   "서은광 이민혁 이창섭 임현식 프니엘 육성재"
   ],
   [
    "신촌블루스",
-   3
+   2,
+   "엄인호 강성희"
   ],
   [
    "디미트리 베가스 & 라이크 마이크",
-   2
+   null,
+   "디미트리 베가스 라이크 마이크"
   ],
   [
    "신화",
-   6
+   6,
+   "에릭 이민우 김동완 신혜성 전진 앤디"
   ],
   [
    "god",
-   5
+   5,
+   "박준형 윤계상 데니 안 손호영 김태우"
   ],
   [
    "Cigarettes After Sex",
-   2
+   null,
+   "Jacob Tomsky Greg Gonzalez"
   ],
   [
    "데이브레이크",
-   0
+   null,
+   ""
   ],
   [
    "Red Velvet",
-   5
+   5,
+   "아이린 슬기 웬디 조이 예리"
   ],
   [
    "코요태",
-   4
+   3,
+   "김종민 빽가 신지"
   ],
   [
    "다브다",
-   0
+   null,
+   ""
   ],
   [
    "원더걸스",
-   7
+   null,
+   ""
   ],
   [
    "AC/DC",
-   11
+   5,
+   "브라이언 존슨 클리프 윌리엄스 필 러드 앵거스 영 스티비 영"
   ],
   [
    "Underworld",
-   3
+   null,
+   "Karl Hyde Rick Smith"
   ],
   [
    "빅마마",
-   2
+   4,
+   "이영현 박민혜"
   ],
   [
    "L'Arc-en-Ciel",
-   5
+   7,
+   "Ken Hyde"
   ]
  ],
  "byCategory": {
@@ -1467,8 +1923,8 @@
   },
   "힙합 및 랩 아티스트": {
    "people": 38,
-   "kept": 38,
-   "passedAway": 2
+   "kept": 37,
+   "passedAway": 1
   },
   "클래식 작곡가 및 연주자": {
    "people": 39,
@@ -1482,7 +1938,7 @@
   },
   "발라드 및 R&B": {
    "people": 28,
-   "kept": 27,
+   "kept": 26,
    "passedAway": 1
   },
   "재즈 및 블루스 아티스트": {
@@ -1497,17 +1953,17 @@
   },
   "운동선수 및 스포츠 인물": {
    "people": 45,
-   "kept": 44,
+   "kept": 42,
    "passedAway": 4
   },
   "R&B와 소울": {
    "people": 26,
-   "kept": 26,
-   "passedAway": 7
+   "kept": 24,
+   "passedAway": 5
   },
   "OST": {
    "people": 27,
-   "kept": 27,
+   "kept": 26,
    "passedAway": 2
   },
   "인디 음악": {
@@ -1554,7 +2010,7 @@
  "weekPeopleNoItem": 25,
  "days": {
   "withABirthday": 366,
-  "withACalledBirthday": 331,
+  "withACalledBirthday": 317,
   "of": 366
  }
 }
