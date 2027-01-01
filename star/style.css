@@ -61,7 +61,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .sub { margin: 6px 0 0; font-weight: 700; font-size: 16px; color: var(--dim); }
 .when { margin: 12px 0 0; font-weight: 700; font-size: 16px; }
 .when b { font-weight: 900; }
-.lead, #app[data-draw="wait"] #when, #app[data-draw="got"] #when { display: none; } #app[data-draw="wait"] .lead, #app[data-draw="got"] .lead { display: block; }      /* from the midnight on, what to do stands where the date stood */
+#lead, #app[data-draw="wait"] #when, #app[data-draw="got"] #when { display: none; } #app[data-draw="wait"] #lead, #app[data-draw="got"] #lead { display: block; }      /* from the midnight on, what to do stands where the date stood */
 .when small { display: block; font-size: 14px; font-weight: 500; color: var(--dim); }
 .now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 2px; min-height: 56px; }
 .clock { margin: 0; font-family: var(--digits); font-weight: 900; font-size: clamp(38px, 12.4vw, 56px); line-height: 1.05; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -87,6 +87,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 #app[data-draw="wait"] .tree, #app[data-draw="got"] .tree { cursor: pointer; }
 #app[data-draw="wait"] .hero > *, #app[data-draw="got"] .hero > * { text-shadow: 0 0 3px var(--field), 0 0 16px var(--field); } .hero .pill { text-shadow: none; }      /* the light passes behind the words, and they stay readable */
 #app[data-draw="wait"] .now, #app[data-draw="got"] .now { flex-wrap: nowrap; } #app[data-draw="wait"][data-preview=""] #bPrev { visibility: hidden; }      /* on the day there is one thing to do first */
+@media (max-width: 350px) { .clock.said { font-size: 27px; } }
 .clock.small { font-size: clamp(21px, 6.4vw, 30px); }
 .clock .pct { font-family: var(--digits); font-weight: 900; font-size: .78em; color: var(--fg); letter-spacing: 0; margin-left: .32em; }
 .draw { margin: 14px 0 4px; } .draw p { margin: 0; font-weight: 700; font-size: 16px; } .draw .small { font-weight: 500; font-size: 14px; color: var(--dim); }

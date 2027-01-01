@@ -18,13 +18,16 @@ export const cleanName = (s) => letters(plain(String(s == null ? '' : s).replace
 // list: [{ n, y, t, a }] }, where a is the light that person drew (0..3, star/aura.js; 4 more when it was only a preview) and t may then be empty. Written as lines, in whichever of UTF-8 and UTF-16 comes out shorter, in the base64 that an address can hold.
 const b64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+// Three marks at the end tell whether the whole of it arrived: an app that cuts a long address must not leave half a sentence under somebody's name.
+// They are no lock. Whoever wants to can write a letter of their own, and the page says so where a letter is sent.
+const tail = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; return [0, 6, 12].map((k) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[(h >>> k) & 63]).join(''); };
 export function pack(L) {
-  const s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefgh'[p.a]), p.t])].join('\n'), u8 = new TextEncoder().encode(s);
-  if (u8.length <= s.length * 2) return 'a' + b64(u8); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return 'b' + b64(u16);
+  const sum = (t) => t + tail(t), s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefgh'[p.a]), p.t])].join('\n'), u8 = new TextEncoder().encode(s);
+  if (u8.length <= s.length * 2) return sum('c' + b64(u8)); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return sum('d' + b64(u16));
 }
 export function unpack(t) {
   try {
-    if (!/^[ab][\w-]{4,6000}$/.test(t || '')) return null; const b = unb64(t.slice(1)); let s = '';
+    if (!/^[a-d][\w-]{4,6000}$/.test(t || '')) return null; if (t[0] > 'b') { const whole = t.slice(0, -3); if (tail(whole) !== t.slice(-3)) return null; t = (t[0] === 'c' ? 'a' : 'b') + whole.slice(1); } const b = unb64(t.slice(1)); let s = '';
     if (t[0] === 'a') s = new TextDecoder('utf-8', { fatal: true }).decode(b); else for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]);
     const r = s.split('\n'), f = /^f\.(\d{4})\.(.+)$/.exec(r[0]), Y = +r[1], k = f ? folkKey(cleanName(f[2]), +f[1]) : r[0]; if (!(f ? yearOk(+f[1]) && cleanName(f[2]) : /^(g|Q\d{1,12})$/.test(k)) || !yearOk(Y)) return null;
     const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-h]?)$/.exec(r[i + 1]) || [], p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(r[i + 2]), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }

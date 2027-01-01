@@ -7,7 +7,7 @@
 <meta name="description" content="가족, 연인, 친구, 좋아하는 스타까지 사랑하는 모든 사람이 한 나무에 섭니다. 누구든 생일 0시가 되면 그 사람의 나이테가 밝아집니다. 이름이 AI 답에 나온 횟수의 출처: GenRank.com">
 <meta name="theme-color" content="#2A4496">
 <link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js"><link rel="modulepreload" href="aura.js">
+<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js"><link rel="modulepreload" href="aura.js"><link rel="modulepreload" href="night.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,7 +33,7 @@
     <h2 id="name"></h2>
     <p id="sub" class="sub"></p>
     <p id="when" class="when"></p>
-    <p id="lead" class="when lead"></p>
+    <p id="lead" class="when"></p>
     <div class="now">
       <p id="clock" class="clock" role="timer" aria-live="off"></p>
       <button id="bPrev" class="pill" type="button"><span></span><i aria-hidden="true">▶</i></button>
@@ -61,6 +61,7 @@
   <nav class="rows" aria-label="할 수 있는 일">
     <button id="bCard" class="row strong" type="button" hidden><span></span><i aria-hidden="true">→</i></button>
     <button id="bWord" class="row" type="button"><span></span><i aria-hidden="true">→</i></button>
+    <button id="bToo" class="row" type="button" hidden><span></span><i aria-hidden="true">→</i></button>
     <button id="bMe" class="row" type="button"><span></span><i aria-hidden="true">→</i></button>
     <button id="bFind" class="row" type="button"><span></span><i aria-hidden="true">→</i></button>
     <a id="bSoon" class="row" href="#" hidden><span></span><i aria-hidden="true">→</i></a>

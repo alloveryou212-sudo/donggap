@@ -8,24 +8,24 @@
 import { MOST, ROOM, cleanWord, cleanName, lengthOf, tooLong, pack, unpack, join as weave, folkKey, folkOf } from './letter.js';
 import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf } from './draw.js';
 import { AURAS, drawOne } from './aura.js';
+import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
 import { LANGS } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } } };
+// what is kept on this device. Where the browser keeps nothing (storage blocked or full) this page remembers it until it is closed, and says so (`lost`)
+const held = new Map(); let lost = false;
+const store = { get: (k) => { if (held.has(k)) return held.get(k); try { return localStorage.getItem(k); } catch { lost = true; return null; } }, set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); held.delete(k); } catch { lost = true; held.set(k, v); } } };
 const reduced = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DAY = 86400e3, KST = 9 * 3600e3, WRAP = reduced ? 500 : 7000, COUNT = 10e3, FANLIGHT = reduced ? 300 : 1600;
+const WRAP = reduced ? 500 : 7000, FANLIGHT = reduced ? 300 : 1600;
 let LANG = [Q.get('lang'), store.get('dg-lang'), ...(navigator.languages || [navigator.language || 'ko']).map((l) => l.toLowerCase().split('-')[0].replace(/^in$/, 'id'))].find((l) => l && LANGS[l]) || 'en';
 const t = () => LANGS[LANG];
 
 // ---------- time: Korean midnight, told by the server's clock when it can be read
-let skew = 0, shift = 0, pv = null;      // pv: a preview of a midnight { at, t0, from }
+let skew = 0, shift = 0, sure = false, pv = null;      // sure: the server has told the time since the clock last jumped
+let pick = null;      // of several days that are on at once, the one the visitor is looking at      // pv: a preview of a midnight { at, t0, from }
 const realNow = () => Date.now() + skew + shift;
 const clock = () => (pv ? pv.from + (performance.now() - pv.t0) : realNow());
-const kst = (ms) => { const d = new Date(ms + KST); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
-const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-const instOf = (md, Y) => { let m = +md.slice(0, 2), d = +md.slice(3); if (m === 2 && d === 29 && !leap(Y)) { m = 3; d = 1; } return Date.UTC(Y, m - 1, d) - KST; };      // born on Feb 29: Mar 1 in a common year
-const nextOf = (md, now) => { const Y = kst(now).y; const a = instOf(md, Y); return now >= a + DAY ? instOf(md, Y + 1) : a; };
 if (Q.get('now')) { const v = Date.parse(Q.get('now')); if (!Number.isNaN(v)) shift = v - Date.now(); }
 const VIRTUAL = shift !== 0;      // a clock that was set by hand shows only previews
 
@@ -50,19 +50,24 @@ const treeOf = (g) => ({ kind: 'g', id: g[0], g, ms: g[11].map((i) => D.stars[i]
 
 async function get(url) {
   const t0 = Date.now(), res = await fetch(url, { cache: 'no-cache' }); if (!res.ok) throw new Error(String(res.status));
-  // a device clock more than a minute and a half off is set right by the server's. A cache on the way may have kept the answer for `age` seconds,
+  // a device clock that is off by more than a few seconds is set right by the server's. A cache on the way may have kept the answer for `age` seconds,
   // so the true time lies between the date it carries and that date plus its age.
-  const lo = Date.parse(res.headers.get('date') || ''), hi = lo + 1000 * (+res.headers.get('age') || 0), dev = (t0 + Date.now()) / 2;
-  if (!Number.isNaN(lo)) { const off = dev < lo - 90e3 ? lo + 500 - dev : dev > hi + 90e3 ? hi + 500 - dev : 0; if (Boolean(off) !== Boolean(skew) || Math.abs(off - skew) > 5000) { skew = off; if (A && !pv) { E = nextEvent(A, realNow()); lastPhase = ''; } } }
+  const lo = Date.parse(res.headers.get('date') || ''), hi = lo + 1000 * (+res.headers.get('age') || 0), t1 = Date.now(), dev = (t0 + t1) / 2, room = 4000 + Math.max(0, t1 - t0) / 2;
+  sure = true; if (!Number.isNaN(lo)) { const off = dev < lo - room ? lo + 500 - dev : dev > hi + room ? hi + 500 - dev : 0; if (Boolean(off) !== Boolean(skew) || Math.abs(off - skew) > 5000) { skew = off; if (A && !pv) { E = nextEvent(A, realNow()); color(); lastPhase = ''; words(); } } }
   return res.json();
 }
 // a clock that is moved while the page is open (or a phone that slept) is asked about once more
-let d0 = Date.now(), p0 = performance.now(), asking = false;
-function watchClock() { if (asking || Math.abs((Date.now() - d0) - (performance.now() - p0)) < 90e3) return; asking = true; get(FIRST).catch(() => {}).then(() => { d0 = Date.now(); p0 = performance.now(); asking = false; }); }
+// Until the answer is there nothing real can be drawn: the time it shows may be made up. With no answer it is asked again every few seconds.
+let d0 = Date.now(), p0 = performance.now(), asking = false, askAt = 0;
+function watchClock() {
+  if (Math.abs((Date.now() - d0) - (performance.now() - p0)) >= 20e3) sure = false; if (sure || asking || !A && !atDoor || performance.now() < askAt) return;
+  asking = true; const d1 = Date.now(), p1 = performance.now(); get(FIRST).then(() => { d0 = d1; p0 = p1; }, () => { askAt = performance.now() + 4000; }).then(() => { asking = false; if (A) { lastPhase = ''; phaseWords(true); } });
+}
+const readFolks = () => { try { folks = (JSON.parse(store.get('dg-folks') || '[]') || []).filter((f) => f && f.n && f.y >= 1900).slice(0, 8); } catch { folks = []; } };
 let started = false;
 function begin() {
   if (started) return; started = true;
-  try { folks = (JSON.parse(store.get('dg-folks') || '[]') || []).filter((f) => f && f.n && f.y >= 1900).slice(0, 8); } catch { folks = []; }
+  readFolks();
   addEventListener('hashchange', () => { pv = null; route(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsReady = true; if (A) seat(); if (atDoor) gateFit(); paint(true); }); else fontsReady = true;
   setInterval(tick, 250);
@@ -72,7 +77,7 @@ async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
   say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
   const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; begin(); if (atDoor) { doorRows(); gateFit(); } else route(true); tick(); say(''); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; say(''); begin(); if (atDoor) { doorRows(); gateFit(); } else route(true); tick(); } catch { rest = 'fail'; if (first) await first; if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -82,16 +87,9 @@ function nearest(now) {
   for (const r of D.stars) { if (!called(r)) continue; const a = nextOf(r[3], now); if (!best || a < best.a || (a === best.a && (weight(r) > weight(best.r) || (weight(r) === weight(best.r) && r[8] > best.r[8])))) best = { r, a }; }
   return best;
 }
-// the next midnight of a tree
-// (a star's midnight is Korean; for those a person plants, it is the midnight of the place the person is in)
-function folkEvent(f, now) { const at = (Y) => new Date(Y, +f.d.slice(0, 2) - 1, +f.d.slice(3)).getTime(), Y = new Date(now).getFullYear(), a = now >= at(Y) + DAY ? at(Y + 1) : at(Y), b = new Date(a); return { at: a, who: null, folk: f, n: b.getFullYear() - f.y, y: f.y, day: { y: b.getFullYear(), m: b.getMonth() + 1, d: b.getDate() } }; }
-function nextEvent(T, now, own = false) {      // own: only the tree's own midnights, not those of the people planted on it
-  const list = own ? [] : fansNow().filter((f) => f.d).map((f) => folkEvent(f, now)).filter((e) => e.n > 0);
-  if (T.kind === 's') { const a = nextOf(T.r[3], now); list.push({ at: a, who: T.r, n: kst(a).y - T.r[2], y: null }); }
-  else list.push(...T.ms.map((r) => { const a = nextOf(r[3], now); return { at: a, who: r, n: kst(a).y - r[2], y: r[2] }; }));
-  if (T.kind === 'g' && T.g[4] && T.g[3]) { const a = nextOf(T.g[4], now); list.push({ at: a, who: null, n: kst(a).y - T.g[3], y: null }); }
-  return list.sort((p, q) => p.at - q.at || (p.folk ? 0 : p.who ? 1 : 2) - (q.folk ? 0 : q.who ? 1 : 2))[0];
-}
+// the midnight a tree waits for, or whose day is on (star/night.js). own: only the tree's own midnights, not those of the people planted on it
+const nights = (T, now, own = false) => eventsOf(T, own ? [] : fansNow(), now);
+const nextEvent = (T, now, own = false) => choose(nights(T, now, own), now, A && T.id === A.id ? pick : null);
 // whose midnight it is, and its date where it is counted
 const whose = () => (E.folk ? E.folk.n : E.who ? nm(E.who) : ''), dayOf = () => E.day || kst(E.at);
 const famFor = () => famOf(E.folk ? E.folk.y : E.who ? E.who[2] : A.g[3]);
@@ -149,12 +147,16 @@ function route(keep) {
   atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (sid || gid) store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
   const next = r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
-  const same = A && A.id === next.id; A = next; came = unpack(param('w')); planted = parseFans(param('f')); letters();
+  const same = A && A.id === next.id; if (!same) pick = null; A = next; came = unpack(param('w')); const torn = !came && param('w') != null, gone = rest === 'done' && ((sid && !r) || (gid && !g) || (came && came.k !== 'g' && !folkOf(came.k) && !D.stars.some((x) => x[11] === came.k))); if (rest !== 'fail') $('state').textContent = torn ? t().torn : gone ? t().none : ''; planted = parseFans(param('f')); letters();
   if (came) { const f = folkOf(came.k), all = letterOf(came.k, came.Y).list; for (const p of f ? [f, ...all] : all) if (!planted.some((x) => x.n === p.n && x.y === p.y)) planted.push({ n: p.n, y: p.y, w: 1 }); }
-  if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) { scrollTo(0, 0); startPreview(reduced ? 1 : 3.4, null, true); return; } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
+  if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) {
+      scrollTo(0, 0); const e = nextEvent(A, realNow(), true); if (!(e.at <= realNow() && !VIRTUAL)) { startPreview(reduced ? 1 : 3.4, null, true); return; }
+      // it is the day: no preview, the real one. Who comes later than 0:00 sees the light go round once before they press
+      E = e; pick = idOf(e); color(); if (scene().kind == null) { S.rush = E.at - realNow(); if (!folks.length) asked = 'soon'; } words(); toTree(); paint(true); return;
+    } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
   words(); paint(true);
   // whoever comes with a letter reads it first
-  if (came && !go) { const mark = pack(came); if (read !== mark && (came.k === 'g' || folkOf(came.k) || D.stars.some((r) => r[11] === came.k))) { read = mark; { const own = sane(allWords()[shelf(came.k) + '|' + came.Y]); if (own.length) keepWords(came.k, came.Y, weave(came.list, own)); } scrollTo(0, 0); openSheet(t().to(toWhom(came.k)), (box) => letterSheet(box, came.k, came.Y), true); } }
+  if (came && !go) { const mark = pack(came); if (read !== mark && (came.k === 'g' || folkOf(came.k) || D.stars.some((r) => r[11] === came.k))) { read = mark; { const own = sane(allWords()[shelf(came.k) + '|' + came.Y]); if (own.length) keepWords(came.k, came.Y, weave(came.list, own.filter((p) => isMe(p) || !came.list.some((q) => q.n === p.n && q.y === p.y)))); } scrollTo(0, 0); openSheet(t().to(toWhom(came.k)), (box) => letterSheet(box, came.k, came.Y), true); } }
 }
 function color() {
   fam = famFor();
@@ -180,6 +182,8 @@ function words() {
   if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
   if (A.kind === 'g' && ai.firstChild) ai.prepend(el('span', 'of', treeName() + ': '));      // whose count it is, once the large name is somebody else's
   setRow('bMe', L.bMe); setRow('bFind', L.bFind); { const wl = letterOf(wordKey(), wordYear()).list.filter((p) => p.t), last = wl[wl.length - 1], who = toWhom(wordKey()); setRow('bWord', wl.length ? L.wordsRow(who, wl.length) : L.wordRow(who)); if (last) $('bWord').firstElementChild.append(el('small', '', `${last.t} · ${last.n}`)); }
+  // another birthday of the same day on this tree: a tap goes over to it
+  { const now = realNow(), list = pv ? [] : besides(nights(A, now), E, now), row = $('bToo'), e = list[0]; row.hidden = !e; if (e) { setRow('bToo', L.too(e.folk ? e.folk.n : e.who ? nm(e.who) : '')); row.onclick = () => { pick = idOf(e); E = e; color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree(); }; } }
   // the nearest midnight of all, when it is not this tree's
   const so = $('bSoon'), nb = D.partial ? null : nearest(realNow()); so.hidden = !nb || nb.r === A.r || A.ms.includes(nb.r);
   if (!so.hidden) { const bb = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(bb.m, bb.d))); }
@@ -197,8 +201,8 @@ function words() {
   phaseWords(true); seat();
 }
 function phaseNow() {
-  const dt = clock() - E.at + hurry();
-  if (dt < -COUNT) return { p: 'wait', dt }; if (dt < 0) return { p: 'count', dt }; if (dt < WRAP) return { p: 'wrap', dt }; if (dt < DAY) return { p: 'after', dt }; return { p: 'past', dt };
+  const raw = clock() - E.at, dt = raw + hurry(); if (raw >= E.end - E.at) return { p: 'past', dt: raw };
+  if (dt < -COUNT) return { p: 'wait', dt }; if (dt < 0) return { p: 'count', dt }; if (dt < WRAP) return { p: 'wrap', dt }; return { p: 'after', dt };
 }
 // the large name: the tree's own, and from the midnight on the name of whose birthday it is
 function heroWords(on) {
@@ -209,7 +213,7 @@ function heroWords(on) {
 }
 function phaseWords(force) {
   const L = t(), ph = phaseNow(), app = $('app'), g = A.kind === 'g';
-  if (ph.p === 'past') { pv = null; E = nextEvent(A, realNow()); color(); lastPhase = ''; words(); paint(true); return; }      // the day is over: on to the next midnight
+  if (ph.p === 'past') { pv = null; pick = null; E = nextEvent(A, realNow()); color(); lastPhase = ''; words(); paint(true); return; }      // the day is over: on to the next midnight
   const preview = isPreview(), on = ph.p === 'wrap' || ph.p === 'after', n = E.n;
   if (force || ph.p !== lastPhase) {
     { const ai = $('ai'), of = ai.querySelector('.of'); ai.hidden = on && !!E.folk; if (of) of.hidden = !(on && E.who); }      // on the night of somebody the fan planted nothing may read as if AI had named them
@@ -245,33 +249,41 @@ function phaseWords(force) {
 
 // ---------- 아우라 뽑기: from the midnight on, a finger pressed on the tree gathers the light, and when it lets go one of four auras bursts.
 // Which one is chance (aura.js). It is drawn once for each birthday and kept on this device; in a preview it is drawn as often as one likes, and marked so.
-// S: the draw of the midnight on the screen { kind: null = not drawn yet, t0: when it burst, c: how much light is gathered, rush: how far a press has hurried the light round }
+// S: the draw of the midnight on the screen { kind: null = not drawn yet, born: when this page first stood before it, t0: when it burst, c: how much light is gathered, rush: how far a press has hurried the light round }
 let S = { key: '' };
 const isPreview = () => !!pv || VIRTUAL, drawKey = () => shelf(wordKey()) + '|' + wordYear(), nowS = () => performance.now() / 1000;
 const drawnAll = () => { try { const x = JSON.parse(store.get('dg-aura') || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
 const drawnFor = (key) => { const k = drawnAll()[key]; return Number.isInteger(k) && AURAS[k] ? k : null; };
 const keepDrawn = (key, kind) => { const all = drawnAll(); all[key] = kind; const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - 200))) delete all[x]; store.set('dg-aura', JSON.stringify(all)); };
-const scene = () => { const key = drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : ''); if (S.key !== key) { const kind = isPreview() ? null : drawnFor(key); S = { key, kind, t0: -1e6, fan: kind == null ? 0 : -1e6, c: 0, rush: 0, hold: 0, auto: false, full: false, told: '' }; } return S; };
+const scene = () => { const key = drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : ''); if (S.key !== key) { const kind = isPreview() ? null : drawnFor(key); S = { key, kind, born: nowS(), t0: -1e6, fan: kind == null ? 0 : -1e6, c: 0, rush: 0, hold: 0, auto: false, full: false, told: '' }; } return S; };
 const hurry = () => (A && E && S.rush && S.key === drawKey() + (pv ? '|' + pv.t0 : VIRTUAL ? '|v' : '') ? S.rush : 0);
 // the light one drew for a midnight, as a letter carries it: 0..3, and 4 more when it was only a preview
 const auraFor = (k, Y) => { const key = shelf(k) + '|' + Y, real = drawnFor(key); return real != null ? real : E && isPreview() && S.kind != null && S.key.startsWith(key + '|') ? S.kind + 4 : null; };
 const auraSay = (a) => `${t().auras[a % 4]} ${AURAS[a % 4].pct}%${a > 3 ? ` (${t().kPrev})` : ''}`;
 function burst(kind) {
-  const s = scene(), own = drawnFor(drawKey()); s.kind = kind != null ? kind : own != null ? own : drawOne(); if (!isPreview() && own == null) keepDrawn(s.key, s.kind);
+  const s = scene(), pre = isPreview(); if (!pre) watchClock(); if (!pre && (!sure || phaseNow().p !== 'after')) { s.hold = 0; s.auto = false; phaseWords(true); return; }
+  // what comes is settled here, as the finger lifts, and written down before anything is shown: closing or reloading the page while it bursts changes nothing
+  const own = pre ? null : drawnFor(s.key); s.kind = pre ? (kind != null ? kind : drawOne()) : own != null ? own : drawOne(); if (!pre && own == null) keepDrawn(s.key, s.kind);
   s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate([[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70]][s.kind]); words(); if (!raf) loop();
 }
 // one step of the press. On its way round the light runs faster while a finger is on it; once the ring has closed it gathers
 function step(dt, ph) {
-  const s = scene(), on = s.hold || s.auto; if (ph.p === 'wrap') { if (on) s.rush += dt * 2400; return; } if (ph.p !== 'after') return;
+  if (finger != null && !S.hold && canDraw()) press(); const s = scene(), on = s.hold || s.auto; if (ph.p === 'wrap') { if (on) s.rush += dt * 2400; return; } if (ph.p !== 'after') return;
   s.c = on ? (reduced ? 1 : Math.min(1, s.c + dt / GATHER)) : Math.max(0, reduced ? 0 : s.c - dt / LETGO); const full = !!on && s.c >= ENOUGH; if (full !== s.full) { s.full = full; if (full && navigator.vibrate && !reduced) navigator.vibrate(12); } if (s.auto && s.c >= 1) burst();
 }
-const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && ['count', 'wrap', 'after'].includes(phaseNow().p);
+const canDraw = () => !!(A && E) && !atDoor && sheet.hidden && (isPreview() || sure) && ['count', 'wrap', 'after'].includes(phaseNow().p);
+let finger = null;      // the pointer that rests on the tree: one that was there before the midnight takes the light as soon as there is any
 const press = () => { const s = scene(); s.hold = nowS(); if (!raf) loop(); phaseWords(false); };
-function letGo() { const s = S; if (!s.hold) return; const long = nowS() - s.hold; s.hold = 0; if (phaseNow().p === 'after' && (s.c >= ENOUGH || long >= ENOUGH * GATHER || (reduced && long > 0.05))) burst(); else phaseWords(false); }
+function letGo(e) {
+  if (e && finger !== e.pointerId) return; finger = null; const s = S; if (!s.hold) return; if (e && e.type === 'pointercancel') { s.hold = 0; phaseWords(false); return; }      // a call, a gesture of the phone: the light sinks back and nothing is drawn
+  const long = nowS() - s.hold; s.hold = 0; if (phaseNow().p === 'after' && (s.c >= ENOUGH || long >= ENOUGH * GATHER || (reduced && long > 0.05))) burst(); else phaseWords(false);
+}
 {
   const f = $('cv').parentElement, off = (e) => { if (S.hold) e.preventDefault(); };
-  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || !canDraw() || e.target.closest('button')) return; press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
-  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, letGo); addEventListener('blur', () => { S.hold = 0; });
+  for (const spot of [f, $('clock')]) { spot.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || e.target.closest('button')) return; finger = e.pointerId; if (canDraw()) press(); }); for (const k of ['contextmenu', 'selectstart', 'dragstart']) spot.addEventListener(k, off); spot.addEventListener('touchmove', (e) => { if (S.hold && nowS() - S.hold > 0.18 && e.cancelable) e.preventDefault(); }, { passive: false }); }      // a resting finger that trembles neither scrolls the page nor selects its words
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, letGo);
+  const drop = () => { finger = null; if (S.hold) { S.hold = 0; if (A && E) phaseWords(false); } }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); else tick(); });
+  addEventListener('storage', (e) => { if (!A || !E) return; if ((e.key === 'dg-aura' || e.key === null) && !isPreview() && !S.hold && !S.auto) S = { key: '' }; if (e.key === 'dg-folks') readFolks(); words(); paint(true); });      // the same birthday open in another tab: what was drawn there stands here, too
 }
 $('bDraw').onclick = () => { if (!canDraw()) return; scene().auto = true; toTree(); if (!raf) loop(); };
 // the tree in view, with room above it for the light to rise into
@@ -279,10 +291,10 @@ const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, 
 // what the page says of it: above the tree what to do, or what came out; below it the four and their odds
 function drawWords(ph, force) {
   const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; return; }
-  const busy = s.hold || s.auto, line = s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, mark = [LANG, line, s.kind, isPreview(), ready].join('|'); if (!force && mark === s.told) return; s.told = mark;
-  $('lead').textContent = L.lead[s.full && !s.auto ? 2 : busy ? 1 : s.kind == null ? 0 : 3];
+  const busy = s.hold || s.auto, line = s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, mark = [LANG, line, s.kind, isPreview(), ready, sure, lost].join('|'); if (!force && mark === s.told) return; s.told = mark;
+  $('lead').textContent = !isPreview() && !sure ? L.timing : L.lead[s.full && !s.auto ? 2 : busy ? 1 : s.kind == null ? 0 : 3];
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
-  const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : L.drawOnce; $('bDraw').hidden = s.kind != null; $('bDraw').firstElementChild.textContent = L.drawTap;
+  const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : lost ? L.drawLost : L.drawOnce; $('bDraw').hidden = s.kind != null; $('bDraw').firstElementChild.textContent = L.drawTap;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
   AURAS.forEach((a, k) => { const li = el('li', k === s.kind ? 'on' : ''), b = el(all ? 'button' : 'span', 'aura ' + a.id); b.append(el('i'), el('b', '', L.auras[k]), el('em', '', a.pct + '%')); b.querySelector('i').setAttribute('aria-hidden', 'true'); if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
   if (had >= 0) ul.querySelectorAll('button')[had].focus({ preventScroll: true });
@@ -302,8 +314,8 @@ function paint(force) {
   if (!D || !A) return;
   const ph = phaseNow(), w = Math.max(200, Math.round(cv.getBoundingClientRect().width)), dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(w * dpr);
   if (cv.width !== px) { cv.width = cv.height = px; force = true; }
-  const q = scene(), at = nowS(), wrap = ph.p === 'wrap' ? Math.min(0.9999, ph.dt / WRAP) : ph.p === 'after' ? 1 : 0, age = wrap >= 1 ? (ph.dt - WRAP) / 1000 : -1, since = wrap >= 1 && q.kind != null ? at - q.t0 : -1;
-  const live = !reduced && (since >= 0 ? since < LASTS : age >= 0 && age < LASTS) || q.c > 0, fanA = wrap >= 1 && q.fan ? Math.max(0, Math.min(1, (at - q.fan) * 1000 / FANLIGHT)) : 0;      // once the light has burst, the rings fans stand on take it too
+  const q = scene(), at = nowS(), wrap = ph.p === 'wrap' ? Math.min(0.9999, ph.dt / WRAP) : ph.p === 'after' ? 1 : 0, age = wrap >= 1 ? Math.min((ph.dt - WRAP) / 1000, Math.max(0, at - q.born)) : -1, since = wrap >= 1 && q.kind != null ? at - q.t0 : -1;
+  const live = !reduced && (since >= 0 ? since < LASTS : age >= 0) || q.c > 0, fanA = wrap >= 1 && q.fan ? Math.max(0, Math.min(1, (at - q.fan) * 1000 / FANLIGHT)) : 0;      // once the light has burst, the rings fans stand on take it too
   const before = ph.p === 'count' ? Math.max(0, Math.min(1, (ph.dt + 3000) / 900)) : 0, lit = ph.p === 'wrap' || ph.p === 'after' || before > 0;
   const key = [w, dpr, A.id, E.at, LANG, ph.p, wrap.toFixed(4), fanA.toFixed(2), before.toFixed(2), q.kind, q.c.toFixed(3), live ? at.toFixed(2) : '', fontsReady].join('|'); if (!force && key === painted) return; painted = key;
   const o = { cx: w / 2, cy: w / 2, id: A.id, fam, fonts: F, fanA };
@@ -311,24 +323,31 @@ function paint(force) {
   const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
-  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z) : null; if (!lay && au.width > 1) au.width = au.height = 1;
+  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.setTransform(z, 0, 0, z, px * (1 - z) / 2, px * (1 - z) / 2); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr * z, 0, 0, dpr * z, px * (1 - z) / 2, px * (1 - z) / 2);      // z: the whole tree gives a little under the finger
   const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay, alone: true, few };
   if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L }); if (L && L.calls > 0) drawCall(ctx, now);
 }
 // the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be (data-whole: all of it, for the film of the page), and the tree takes the same picture over its rings
-function aura(w, L, z = 1) {
+const ukey0 = (a) => a.join('|');
+function aura(w, L, z = 1, rested = '') {      // rested: the light waits and no longer changes, so what was drawn of it stays
   const ext = sc.R * AURA, c = cv.getBoundingClientRect(), f = au.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = c.left + w / 2, all = au.dataset.whole, x0 = all ? cx - ext : Math.max(0, cx - ext), x1 = all ? cx + ext : Math.min(vw, cx + ext), W = x1 - x0, H = 2 * ext, k = Math.min(1, (few ? 300 : vw >= 900 ? 860 : 620) / H), pw = Math.round(W * k), phh = Math.round(H * k);
   if (au.width !== pw || au.height !== phh) { au.width = pw; au.height = phh; }
   const css = `left:${(x0 - f.left).toFixed(1)}px;top:${(c.top + w / 2 - ext - f.top).toFixed(1)}px;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px`; if (au.dataset.at !== css) { au.dataset.at = css; au.style.cssText = css; }
+  if (rested && au.dataset.rested === rested + pw + css) return (q) => q.drawImage(au, 0, 0, pw, phh, w / 2 - (cx - x0) / z, w / 2 - ext / z, W / z, H / z); au.dataset.rested = rested ? rested + pw + css : '';
   actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); if (z !== 1) { actx.translate(cx - x0, ext); actx.scale(z, z); actx.translate(x0 - cx, -ext); } drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
   return (q) => q.drawImage(au, 0, 0, pw, phh, w / 2 - (cx - x0) / z, w / 2 - ext / z, W / z, H / z);
 }
-const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
-function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && S.kind != null && !S.hold && nowS() - S.t0 > (reduced ? 1.2 : Math.min(7, 4.3 * longOf(S.kind)))) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; if (q.kind == null && !reduced) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
+function tick() { if (atDoor) doorClock(); if (!A) { watchClock(); return; } watchClock(); follow(); if (asked === 'soon' && S.kind != null && !S.hold && nowS() - S.t0 > (reduced ? 1.2 : Math.min(7, 4.3 * longOf(S.kind)))) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+// A real midnight of this tree never goes by unseen: ten seconds before it strikes a preview ends, or the page leaves somebody whose day is already on
+function follow() {
+  if (VIRTUAL || !sheet.hidden || S.hold || S.auto) return; const now = realNow(), e = nextEvent(A, now); if (!(e.at > now && e.at - now <= COUNT) || (!pv && idOf(e) === idOf(E) && e.at === E.at)) return;
+  pv = null; pick = idOf(e); E = e; color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree();
+}
 // while the light moves every frame is drawn; once it has burst and only the sheen still turns, twenty a second are enough. A phone that cannot keep up gets a simpler light.
 let last = 0, pace = 16;
-function loop() { raf = requestAnimationFrame((at) => { if (!A || !E) { raf = 0; return; } const ph = phaseNow(), q = scene(), calm = ph.p === 'after' && !q.hold && !q.auto && !(q.c > 0) && (q.kind == null ? ph.dt > WRAP + 1500 : nowS() - q.t0 > 6 * longOf(q.kind)); if (calm && at - last < 48) { raf = 0; loop(); return; } if (!calm && last && at - last < 400) { pace += (at - last - pace) * 0.08; if (pace > 34) few = true; } step(last ? Math.min(0.1, (at - last) / 1000) : 0.016, ph); last = at; raf = 0; if (!A || !E) return; phaseWords(false); paint(false); if (moving()) loop(); }); }
+function loop() { raf = requestAnimationFrame((at) => { if (!A || !E) { raf = 0; return; } const ph = phaseNow(), q = scene(), calm = ph.p === 'after' && !q.hold && !q.auto && !(q.c > 0) && (q.kind == null ? nowS() - q.born > 1.5 && ph.dt > WRAP + 1500 : nowS() - q.t0 > 6 * longOf(q.kind)); if (calm && at - last < 48) { raf = 0; loop(); return; } if (!calm && last && at - last < 400) { pace += (at - last - pace) * 0.08; if (pace > 34) few = true; } step(last ? Math.min(0.1, (at - last) / 1000) : 0.016, ph); last = at; raf = 0; if (!A || !E) return; phaseWords(false); paint(false); if (moving()) loop(); }); }
 // the whole tree on the first screen: as wide as the page, or as tall as what the words above leave. Measured once for a tree, so nothing moves at midnight.
 function seat() { const r = cv.parentElement.getBoundingClientRect(), room = document.documentElement.clientHeight - (r.top + scrollY) - 10; cv.style.width = innerWidth >= 900 ? '' : Math.round(Math.max(200, Math.min(r.width, room))) + 'px'; }
 let wide = innerWidth; addEventListener('resize', () => { if (A && innerWidth !== wide) { wide = innerWidth; seat(); } if (atDoor) gateFit(); paint(true); });
@@ -377,7 +396,7 @@ function letterSheet(box, k, Y) {
   if (ev) box.append(rowBtn(L.seeNight, () => { closeSheet(); scrollTo(0, 0); startPreview(reduced ? 1 : 3.4, ev); }));
 }
 // the midnight a letter is about, when it is still to come or is today
-const eventOf = (k, Y) => { const now = realNow(), f = folkOf(k), e = f ? (folks.find((x) => x.n === f.n && x.y === f.y && x.d) ? folkEvent(folks.find((x) => x.n === f.n && x.y === f.y && x.d), now) : null) : k === 'g' ? (A.kind === 'g' && A.g[4] && A.g[3] ? (() => { const a = nextOf(A.g[4], now); return { at: a, who: null, n: kst(a).y - A.g[3], y: null }; })() : null) : (() => { const r = A.kind === 's' ? (A.r[11] === k ? A.r : null) : A.ms.find((x) => x[11] === k); if (!r) return null; const a = nextOf(r[3], now); return { at: a, who: r, n: kst(a).y - r[2], y: A.kind === 's' ? null : r[2] }; })(); return e && (e.day || kst(e.at)).y === Y ? e : null; };
+const eventOf = (k, Y) => { const now = realNow(), e = nights(A, now).find((x) => idOf(x) === k); return e && (e.day || kst(e.at)).y === Y ? e : null; };
 const baseUrl = () => { const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug; return own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + '&'; };
 function sendRow(box, k, Y, cls) {
   const L = t(), all = letterOf(k, Y).list, url = () => baseUrl() + 'w=' + pack({ k, Y, list: all }), out = all.slice(0, Math.max(0, all.length - MOST));
@@ -416,7 +435,7 @@ function folkSheet(box) {
     const save = () => {
       const n = cleanNick(nick.value), y = +String(year.value).replace(/\D/g, ''), d = readMd(day.value);
       if (!n) { msg.textContent = L.needNick; nick.focus(); return; } if (!(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; } if (d === null) { msg.textContent = L.badDay; day.focus(); return; }
-      folks.push(d ? { n, y, d } : { n, y }); keep(); again();
+      const was = folks.find((f) => f.n === n && f.y === y); if (was) { if (d) was.d = d; } else folks.push(d ? { n, y, d } : { n, y }); keep(); again();      // the same name and year again is the same person: a birthday is added to them
     };
     nick.addEventListener('keydown', (e) => { if (e.key === 'Enter') year.focus(); }); year.addEventListener('keydown', (e) => { if (e.key === 'Enter') day.focus(); }); day.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
     box.append(l1, two, el('p', '', L.bdayP), msg, rowBtn(L.save, save, 'strong'));
