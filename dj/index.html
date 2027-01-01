@@ -484,9 +484,10 @@ function layout() {
 const PALSTEPS = ['idle', 'look', 'name', 'kind', 'whose', 'ask', 'recv', 'momhand'];
 function paintPal() {
   const a = A.actor(); if (!a.body || !CW) return;
-  const k = 0.31 * CW / 200, ox = 278 * k + 4, oy = 694 * k + 4, pw = Math.ceil(390 * k + 8), ph = Math.ceil(714 * k + 8), d = Math.min(3, DPR);
+  const k = Math.min(0.31 * CW / 200, 0.36), ox = 278 * k + 4, oy = 694 * k + 4, pw = Math.ceil(390 * k + 8), ph = Math.ceil(714 * k + 8), d = Math.min(3, DPR);
+  const room = document.documentElement.clientWidth - slot.getBoundingClientRect().right, dx = Math.max(0.02 * CW, Math.min(0.22 * CW, room - 112 * k - 8));      // on a wide card she stands closer in, so she never leaves the screen
   pal.width = pw * d; pal.height = ph * d; pal.style.width = pw + 'px'; pal.style.height = ph + 'px';
-  pal.style.left = (CW * 1.22 - ox).toFixed(1) + 'px'; pal.style.top = (CH * 1.022 - oy).toFixed(1) + 'px'; pal.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+  pal.style.left = (CW + dx - ox).toFixed(1) + 'px'; pal.style.top = (CH * 1.022 - oy).toFixed(1) + 'px'; pal.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
   const x = pal.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, pw, ph); x.translate(ox, oy); x.scale(k, k); x.translate(-128, -454); a.draw(x, 'ready', { lag: 0 });
 }
 const palOn = () => slot.classList.toggle('pal', !!A.actor().body && !S.after && PALSTEPS.includes(S.step));
@@ -889,7 +890,8 @@ function proof() {
     dl.append(el('dt', 'fact', 'AI 답에서 센 것'), d2);
     const d3 = el('dd'); if (f) d3.append(f.t + ' ', link(f.src + ' ↗', f.url)); else d3.append('이 물건은 댈 수 있는 자료가 아직 없어요. 그래서 엄마도 아는 척하지 않아요.'); if (f) d3.append(' 추천을 묻는 물음 하나에 AI 여섯 곳이 한 답을 읽고 센 것이라, 지금 사려는 그 제품의 값은 아니에요.');
     dl.append(el('dt', 'pub', '사면 따라오는 것'), d3);
-    dl.append(el('dt', 'pub', '캡처를 읽는 법'), el('dd', '', '캡처의 글자는 이 페이지에 든 글자 읽는 엔진으로 기기 안에서 읽고, 어디로도 보내지 않아요. 만들면서 본 실제 쇼핑 화면 45장에서는 상품 화면 윗부분 20장 중 17장을 맞게 말했고 3장은 물어봤어요. 한 번도 안 본 화면 30장을 처음 대 보았을 때는 18장을 맞게 말하고 10장은 물어봤고 2장은 틀리게 말했어요. 내린 화면이나 목록, 상표 이름만 적힌 상품은 물어보는 일이 많아요. 틀리면 한 번 눌러 고쳐요.')); s.append(dl);
+    dl.append(el('dt', 'pub', '캡처를 읽는 법'), el('dd', '', '캡처의 글자는 이 페이지에 든 글자 읽는 엔진으로 기기 안에서 읽고, 어디로도 보내지 않아요. 만들면서 본 실제 쇼핑 화면 45장에서는 상품 화면 윗부분 20장 중 17장을 맞게 말했고 3장은 물어봤어요. 한 번도 안 본 화면 30장을 처음 대 보았을 때는 18장을 맞게 말하고 10장은 물어봤고 2장은 틀리게 말했어요. 내린 화면이나 목록, 상표 이름만 적힌 상품은 물어보는 일이 많아요. 틀리면 한 번 눌러 고쳐요.'));
+    dl.append(el('dt', 'pub', '엄마가 기억하는 것'), el('dd', '', '참기로 한 물건과 사겠다고 한 물건의 이름과 날짜를 이 기기에만 적어 둬요. 사흘 뒤에 열면 엄마가 그 물건을 먼저 묻고, 이레 안에 같은 걸 또 사려 하면 한 번 더 따져요. 어디로도 보내지 않고, 브라우저의 사이트 자료를 지우면 함께 지워져요.')); s.append(dl);
     const acts = el('div', 'acts'); acts.append(sheetRow('닫기', closeSheet)); s.append(acts);
   });
 }

@@ -218,7 +218,7 @@
     ctx.shadowColor = 'rgba(20,19,18,.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
     ctx.drawImage(o.card, -cw / 2 - b, -ch / 2 - b, cw + 2 * b, ch + 2 * b); ctx.restore();
     // who did it: the little mom by the card's lower right corner, as her hand was (drawn after the card, before the word)
-    if (o.pose && ACT.body) { const k = 0.56; ctx.save(); ctx.translate(W - m - 64, 886); ctx.scale(k, k); ctx.translate(-128, -454); ACT.draw(ctx, o.pose, { lag: 0 }); ctx.restore(); }
+    if (o.pose && ACT.body) { const k = 0.74; ctx.save(); ctx.translate(W - m - 36, 888); ctx.scale(k, k); ctx.translate(-128, -454); ACT.draw(ctx, o.pose, { lag: 0 }); ctx.restore(); }
     // the word of the hand, big, across the corner
     if (o.word) { ctx.save(); ctx.translate(W - m + 6, 250); ctx.rotate(-0.1); ctx.textAlign = 'right'; ctx.fillStyle = o.wordColor || RED; ctx.font = `900 150px ${F.sans}`; ctx.fillText(o.word, 0, 0); ctx.restore(); }
     // what mom said
