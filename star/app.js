@@ -112,7 +112,7 @@ function doorRows() {
   const L = t();
   // what a second visit opens with: the tree one's own people stand on, and the nearest real midnight with its clock running
   const last = /^([gs])=(.+)$/.exec(store.get('dg-last') || ''), lg = last && last[1] === 'g' && D.groups.find((x) => x[0] === last[2]), ls = last && last[1] === 's' && D.stars.find((x) => x[11] === last[2]), back = $('doorBack'); back.hidden = !folks.length || !(lg || ls);
-  if (!back.hidden) { const T = lg ? treeOf(lg) : { kind: 's', id: ls[11], r: ls, ms: [] }, e = nextEvent(T, realNow()), b = e.day || kst(e.at); back.href = '#' + last[0]; back.firstElementChild.textContent = ''; back.firstElementChild.append(folks.map((f) => f.n).join(', '), el('small', '', [lg ? gnm(lg) : nm(ls), e.folk ? e.folk.n : e.who ? (lg ? nm(e.who) : '') : L.began, L.md(b.m, b.d)].filter(Boolean).join(' · '))); }
+  if (!back.hidden) { const T = lg ? treeOf(lg) : { kind: 's', id: ls[11], r: ls, ms: [] }, e = nextEvent(T, realNow()), b = e.day || kst(e.at); back.href = '#' + last[0]; back.firstElementChild.textContent = ''; back.firstElementChild.append(folks.map((f) => f.n).join(', '), el('small', '', [e.folk ? L.atTree(lg ? gnm(lg) : nm(ls)) : lg ? gnm(lg) : nm(ls), e.folk ? e.folk.n : e.who ? (lg ? nm(e.who) : '') : L.began, L.md(b.m, b.d)].filter(Boolean).join(' · '))); }
   const nb = D.partial ? null : nearest(realNow()), so = $('doorSoon'); so.hidden = !nb; so._ = nb;
   if (nb) { const b = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(b.m, b.d)), el('b', 'run', '')); so.querySelector('small').append(so.querySelector('.run')); doorClock(); }
 }
@@ -176,6 +176,7 @@ function words() {
   const ai = $('ai'); ai.textContent = ''; const see = (slug) => { const a = link(slug ? D.src + 'e/' + encodeURIComponent(slug) : D.src, L.see + ' ↗'); a.target = '_blank'; a.rel = 'noopener'; return a; };
   const row = A.kind === 'g' ? A.g : A.r, slug = A.kind === 'g' ? A.g[5] : A.r[6], cnt = row[7], ais = row[8], flag = A.kind === 'g' ? (cnt ? 4 : 0) | (A.g[6] ? 1 : 0) : A.r[9];
   if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
+  if (A.kind === 'g' && ai.firstChild) ai.prepend(el('span', 'of', treeName() + ': '));      // whose count it is, once the large name is somebody else's
   setRow('bMe', L.bMe); setRow('bFind', L.bFind); { const wl = letterOf(wordKey(), wordYear()).list, last = wl[wl.length - 1], who = toWhom(wordKey()); setRow('bWord', wl.length ? L.wordsRow(who, wl.length) : L.wordRow(who)); if (last) $('bWord').firstElementChild.append(el('small', '', `${last.t} · ${last.n}`)); }
   // the nearest midnight of all, when it is not this tree's
   const so = $('bSoon'), nb = D.partial ? null : nearest(realNow()); so.hidden = !nb || nb.r === A.r || A.ms.includes(nb.r);
@@ -202,13 +203,14 @@ function heroWords(on) {
   const g = A.kind === 'g', star = on && E.y != null, main = star ? whose() : treeName(), L = t();
   const h1 = $('name'), big = Math.max(sizeOf(treeName()), E.y != null ? sizeOf(whose()) : 0), rings = g ? new Set(A.ms.map((r) => r[2])).size : 0;
   h1.className = big > 9 ? 'longest' : big > 6.5 ? 'longer' : big > 4.2 ? 'long' : ''; h1.textContent = main;
-  $('sub').textContent = (star ? [E.folk ? '' : other(E.who), treeName()] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
+  $('sub').textContent = (star ? (E.folk ? [L.atTree(treeName())] : [other(E.who), treeName()]) : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
 }
 function phaseWords(force) {
   const L = t(), ph = phaseNow(), app = $('app'), g = A.kind === 'g';
   if (ph.p === 'past') { pv = null; E = nextEvent(A, realNow()); color(); lastPhase = ''; words(); paint(true); return; }      // the day is over: on to the next midnight
   const preview = !!pv || VIRTUAL, on = ph.p === 'wrap' || ph.p === 'after', n = E.n;
   if (force || ph.p !== lastPhase) {
+    { const ai = $('ai'), of = ai.querySelector('.of'); ai.hidden = on && !!E.folk; if (of) of.hidden = !(on && E.who); }      // on the night of somebody the fan planted nothing may read as if AI had named them
     app.dataset.phase = ph.p; app.dataset.preview = preview ? '1' : ''; app.dataset.pv = pv ? '1' : '';
     $('kicker').textContent = preview ? L.kPrev + (pv && Math.ceil((pv.at - realNow()) / DAY) > 0 ? ' · ' + L.realIn(Math.ceil((pv.at - realNow()) / DAY)) : '') : ph.p === 'after' ? (E.who || E.folk ? L.kToday : L.kTodayG) : ph.p === 'wait' ? L.tag : L.kNow;
     const cnt = $('count'), say = on ? (E.y != null ? L.gAfter(whose(), E.y) : L.after(n)) : E.y != null ? L.gBefore(whose(), n, E.y) : g ? L.dBefore(n) : L.before(n - 1, n);
@@ -413,9 +415,9 @@ $('bCard').onclick = () => {
   openSheet(head, (box) => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);
     const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), K = wordKey(), YR = wordYear(), all = letterOf(K, YR).list, own = all.find(isMe), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
-    const en = (E.folk ? [treeName()] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
+    const en = (E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
     const draw = () => drawCard(c.getContext('2d'), { word: own ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
-      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers ? (g || E.folk ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: L.cNote, stamp: preview ? L.stamp : '' } });
+      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } });
     draw(); letters().then((more) => { if (more) draw(); });
     box.append(c, el('p', '', preview ? (E.folk ? L.prevL : L.cardPrev) : E.folk ? L.realL : L.cardReal));
     const file = () => new Promise((ok) => c.toBlob((bl) => ok(new File([bl], `donggap-${E.folk ? 'family' : A.id}-${b.y}${String(b.m).padStart(2, '0')}${String(b.d).padStart(2, '0')}${preview ? '-preview' : ''}.png`, { type: 'image/png' })), 'image/png'));
