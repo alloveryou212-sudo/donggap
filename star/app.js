@@ -238,7 +238,7 @@ function heroWords(on) {
   const g = A.kind === 'g', star = on && E.y != null, main = star ? whose() : treeName(), L = t();
   const h1 = $('name'), big = Math.max(sizeOf(treeName()), E.y != null ? sizeOf(whose()) : 0), rings = g ? new Set(A.ms.map((r) => r[2])).size : 0;
   h1.className = big > 9 ? 'longest' : big > 6.5 ? 'longer' : big > 4.2 ? 'long' : ''; h1.textContent = main;
-  $('sub').textContent = (star ? [L.sayB(E.n), E.folk ? L.atTree(treeName()) : treeName()] : A.md ? [L.daySub(A.all.length)] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [on ? L.said(E.n) : other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
+  $('sub').textContent = (star ? [L.sayB(E.n), E.folk ? L.atTree(treeName()) : treeName()] : A.md ? [L.daySub(A.all.length)] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [on ? L.sayB(E.n) : other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
 }
 const turnT = [];
 function phaseWords(force) {
