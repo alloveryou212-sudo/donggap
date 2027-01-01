@@ -1,0 +1,21 @@
+// The private preview, walked as it will stand: inside a frame, on a phone. usage: node test/preview.mjs <preview-dir> <out-dir>
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { webkit, chromium, devices } from 'playwright';
+const ROOT = path.resolve(process.argv[2]), OUT = process.argv[3]; fs.mkdirSync(OUT, { recursive: true });
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const server = http.createServer((q, r) => { const u = new URL(q.url, 'http://x').pathname; if (u === '/frame') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<meta name="viewport" content="width=device-width"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe src="/index.html" sandbox="allow-scripts allow-same-origin"></iframe>'); return; } const f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const checks = [], check = (name, ok, detail = '') => { checks.push({ name: 'preview ' + name, ok: !!ok, detail: String(detail).slice(0, 500) }); };
+for (const [label, engine, opts] of [['iphone', webkit, devices['iPhone 14']], ['desktop', chromium, { viewport: { width: 1280, height: 800 } }]]) {
+  const b = await engine.launch(); let page;
+  try {
+    const c = await b.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), errors = []; page = await c.newPage(); page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/frame`); const f = page.frameLocator('iframe'), shot = (n) => page.screenshot({ path: path.join(OUT, `preview-${label}-${n}.png`) });
+    await f.locator('.gate').first().click(); await f.locator('#app[data-view="tree"]').waitFor({ timeout: 20000 }); await page.waitForTimeout(13000);
+    await f.locator('#bWord').click(); await f.locator('.panel textarea').fill('태어나 줘서 고마워 💜'); await f.locator('.field input').nth(0).fill('포동'); await f.locator('.field input').nth(1).fill('1995'); await f.locator('.panel .row.strong').click(); await f.locator('canvas.card').waitFor({ timeout: 15000 }); await shot('1');
+    await f.locator('.panel .row', { hasText: '이어 쓰는 링크 보내기' }).click(); const say = f.locator('.panel .row', { hasText: '받은 사람 화면으로 보기' }); check(`${label}: the row for the link offers the reader's screen`, await say.isVisible()); await say.click();
+    await f.locator('.letter .w').first().waitFor({ timeout: 15000 }); const txt = await f.locator('.panel').innerText(); check(`${label}: the reader reads the words and is asked for their own`, /태어나 줘서 고마워/.test(txt) && /나도 한마디/.test(txt), txt); await shot('2');
+    await f.locator('.panel .row', { hasText: '나도 한마디' }).click(); await f.locator('.panel textarea').fill('오래오래 건강하게 노래해 줘요'); await f.locator('.field input').nth(0).fill('하루'); await f.locator('.field input').nth(1).fill('2001'); await f.locator('.panel .row.strong').click(); await f.locator('canvas.card').waitFor({ timeout: 15000 }); await page.waitForTimeout(600); await shot('3');
+    await f.locator('#shX').click(); await f.locator('#bWord').click(); const two = await f.locator('.letter .w').allInnerTexts(); check(`${label}: both stand in the letter`, two.length === 2, two.join(' / ')); await shot('4'); check(`${label}: no script error`, !errors.length, errors.join(' | '));
+  } catch (e) { check(`${label}: walked to the end`, false, e.message); if (page) await page.screenshot({ path: path.join(OUT, `preview-${label}-broken.png`) }); }
+  await b.close();
+}
+server.close(); const ok = checks.filter((c) => c.ok).length; fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ summary: `${ok} of ${checks.length} checks passed`, checks, notes: [] }, null, 1)); console.log(ok, 'of', checks.length); for (const c of checks) if (!c.ok) console.log('FAIL', c.name, '|', c.detail);
