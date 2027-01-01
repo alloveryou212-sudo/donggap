@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","plain,clock","slow","pace","words-iphone","words-android","words-se","words-desktop","preview","light-iphone","light-android","light-desktop","light-still"]' || format('["{0}"]', inputs.only)) }}
+        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","plain,clock","slow","pace","words-iphone","words-android","words-se","words-desktop","preview","cost","light-iphone","light-android","light-desktop","light-still"]' || format('["{0}"]', inputs.only)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
