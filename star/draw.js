@@ -174,8 +174,6 @@ export function drawAura(ctx, o) {
   if (!shut) for (const at of [-a, a]) blob(...spot(g, mid, at), rad, 0.85 * clamp(L.wrap * 8), P.glow[at < 0 ? 3 : 1]);
   else if (!L.lit) {
     blob(...foot, rad * (0.62 + 0.5 * C), 0.5 + 0.45 * C, P.glow[2]);
-    // here a finger may go: soft rings open from the meeting point, one after the other, as if it had been touched
-    if (L.calls > 0) for (const d of [0, 0.5]) { const t = (L.now / 2.6 + d) % 1; ctx.globalAlpha = L.calls * 0.75 * clamp(t * 6) * (1 - t) ** 1.6; ctx.lineWidth = R * 0.028 * (1 - 0.5 * t); ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(...foot, R * (0.08 + 0.3 * out3(t)), 0, TAU); ctx.stroke(); }
   }
   else if (L.u < 1.6) blob(...foot, rad * (1.1 + 1.5 * out3(L.u / 1.6)) * K.grand, (1 - L.u / 1.6) ** 2, own[2]);
   // fine dust: while a finger presses it runs in to the ring; the closing throws it off again, slowing as it goes
@@ -303,6 +301,18 @@ function layCard(ctx, c, at) {
   if (c.lines.ai) { ctx.fillStyle = fam.fg; const as = fit(ctx, c.lines.ai, F.gothic, 700, W - 2 * m, 28, 18); ctx.font = `700 ${as}px ${F.gothic}`; ctx.fillText(c.lines.ai, m, by); }
   footOf(ctx, c, { W, H, m, fam, F });
 }
+// Where a finger may go, and that it must stay there: a fingertip comes down on the meeting point, a line fills round it while it rests, and a ring opens when it lifts
+export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
+  const k = rings.find((r) => r.ev); if (!k || !(L.calls > 0)) return;
+  const g = { ...shapeOf(id), cx, cy, R: sc.R }, mid = (sc.inner(k.y) + sc.outer(k.y)) / 2, [x, y0] = spot(g, mid, Math.PI), t = (L.now / 3.1 % 1) * 3.1, f = Math.max(13, sc.R * 0.095), dark = DARK(fam), y = y0 + (mid < sc.R * 0.3 ? f * 1.9 : 0), down = ease(t / 0.32), held = clamp((t - 0.34) / 1.3), up = clamp((t - 1.72) / 0.95), tau = Math.PI * 2;
+  ctx.save(); ctx.lineCap = 'round'; const s = ctx.createRadialGradient(x, y, f * 0.6, x, y, f * 2.9), c = dark ? '9,13,52' : '255,250,236'; s.addColorStop(0, `rgba(${c},.78)`); s.addColorStop(0.5, `rgba(${c},.5)`); s.addColorStop(1, `rgba(${c},0)`);      // a quiet place behind it, or a white fingertip is lost on a ring of pearl
+  ctx.globalAlpha = L.calls * down * (1 - ease(up * 1.3)); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, f * 2.9, 0, tau); ctx.fill(); ctx.strokeStyle = ctx.fillStyle = dark ? '#FFFFFF' : fam.fg;
+  ctx.globalAlpha = L.calls * (dark ? 0.94 : 0.66) * down * (1 - ease(up * 1.6)); ctx.beginPath(); ctx.arc(x, y, f * (1.45 - 0.45 * down + 0.3 * up), 0, tau); ctx.fill();
+  if (t > 0.34) { ctx.lineWidth = f * 0.2; ctx.globalAlpha = L.calls * 0.24 * clamp((t - 0.34) / 0.2) * (1 - up); ctx.beginPath(); ctx.arc(x, y, f * 1.62, 0, tau); ctx.stroke(); ctx.globalAlpha = L.calls * (1 - up) ** 1.4; ctx.beginPath(); ctx.arc(x, y, f * (1.62 + 2.1 * out3(up)), -Math.PI / 2, -Math.PI / 2 + tau * held); ctx.stroke(); }
+  ctx.restore();
+}
+// how the tree gives under the finger and springs back when the light goes: c 0..1 gathered, t seconds since the burst
+export const giveOf = (c, t) => (t >= 0 && t < 1.2 ? 1 - 0.05 * Math.exp(-6 * t) * Math.cos(12 * t) : 1 - 0.05 * (1 - (1 - clamp(c)) ** 2.4));
 // the seal: the name of the light that was drawn and how often it comes, on a slip of that same light
 export const SLIP = [['#FFF6E4', '#FFD9E6', '#DCCDFF', '#BFE3FF', '#C6FBE6'], ['#C9B6FF', '#FFA9CF', '#FFB08C', '#FFD98A'], ['#9BFFD6', '#7FE9EE', '#A9B4FF', '#E0A6F7'], ['#FF9C93', '#FFC97A', '#FFF09A', '#A6F2A8', '#8FDBF7', '#A9AEFF', '#DDA6FA']];
 function seal(ctx, right, base, a, F, size, al = 1) {

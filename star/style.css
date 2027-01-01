@@ -61,11 +61,12 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .sub { margin: 6px 0 0; font-weight: 700; font-size: 16px; color: var(--dim); }
 .when { margin: 12px 0 0; font-weight: 700; font-size: 16px; }
 .when b { font-weight: 900; }
+.lead, #app[data-draw="wait"] #when, #app[data-draw="got"] #when { display: none; } #app[data-draw="wait"] .lead, #app[data-draw="got"] .lead { display: block; }      /* from the midnight on, what to do stands where the date stood */
 .when small { display: block; font-size: 14px; font-weight: 500; color: var(--dim); }
 .now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 2px; min-height: 56px; }
 .clock { margin: 0; font-family: var(--digits); font-weight: 900; font-size: clamp(38px, 12.4vw, 56px); line-height: 1.05; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock.days { font-size: clamp(30px, 9.6vw, 44px); }
-.clock.said { font-family: var(--gothic); font-size: clamp(27px, 8.4vw, 38px); letter-spacing: -0.04em; line-height: 1.15; white-space: normal; }
+.clock.said { font-family: var(--gothic); font-size: clamp(31px, 10.2vw, 46px); letter-spacing: -0.045em; line-height: 1.12; white-space: normal; }
 .clock small { font-family: var(--gothic); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--dim); margin-left: 8px; }
 .clock .u { font-family: var(--gothic); font-weight: 900; font-size: .42em; letter-spacing: -0.02em; margin: 0 .3em 0 .06em; }
 
@@ -89,6 +90,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .clock.small { font-size: clamp(21px, 6.4vw, 30px); }
 .clock .pct { font-family: var(--digits); font-weight: 900; font-size: .78em; color: var(--fg); letter-spacing: 0; margin-left: .32em; }
 .draw { margin: 14px 0 4px; } .draw p { margin: 0; font-weight: 700; font-size: 16px; } .draw .small { font-weight: 500; font-size: 14px; color: var(--dim); }
+#app[data-draw="got"] #drawHow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }      /* the large letters say it already; kept for those who listen */
 .odds { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px -4px 8px; padding: 0; }
 .odds .aura { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; min-height: 96px; padding: 8px 2px 7px; background: none; border: 0; border-radius: 14px; text-align: center; } .odds button { cursor: pointer; }
 .odds .aura i { width: 42px; height: 42px; border-radius: 50%; margin-bottom: 7px; transition: transform .3s cubic-bezier(.2,.7,.2,1); } .odds b { font-weight: 900; font-size: 15px; line-height: 1.2; letter-spacing: -0.03em; } .odds em { font: 900 17px/1.25 var(--digits); font-style: normal; }

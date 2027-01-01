@@ -6,7 +6,7 @@
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
 import { MOST, ROOM, cleanWord, cleanName, lengthOf, tooLong, pack, unpack, join as weave, folkKey, folkOf } from './letter.js';
-import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH } from './draw.js';
+import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf } from './draw.js';
 import { AURAS, drawOne } from './aura.js';
 import { LANGS } from './lang.js';
 
@@ -258,7 +258,7 @@ const auraFor = (k, Y) => { const key = shelf(k) + '|' + Y, real = drawnFor(key)
 const auraSay = (a) => `${t().auras[a % 4]} ${AURAS[a % 4].pct}%${a > 3 ? ` (${t().kPrev})` : ''}`;
 function burst(kind) {
   const s = scene(), own = drawnFor(drawKey()); s.kind = kind != null ? kind : own != null ? own : drawOne(); if (!isPreview() && own == null) keepDrawn(s.key, s.kind);
-  s.t0 = nowS(); if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate([[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70]][s.kind]); words(); if (!raf) loop();
+  s.t0 = nowS(); s.given = s.c > 0; if (!s.fan) s.fan = s.t0; s.hold = 0; s.auto = false; s.full = false; if (navigator.vibrate && !reduced) navigator.vibrate([[24], [24, 60, 30], [24, 60, 30, 60, 40], [30, 50, 30, 50, 30, 50, 70]][s.kind]); words(); if (!raf) loop();
 }
 // one step of the press. On its way round the light runs faster while a finger is on it; once the ring has closed it gathers
 function step(dt, ph) {
@@ -280,6 +280,7 @@ const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, 
 function drawWords(ph, force) {
   const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; return; }
   const busy = s.hold || s.auto, line = s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, mark = [LANG, line, s.kind, isPreview(), ready].join('|'); if (!force && mark === s.told) return; s.told = mark;
+  $('lead').textContent = L.lead[s.full && !s.auto ? 2 : busy ? 1 : s.kind == null ? 0 : 3];
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
   const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : L.drawOnce; $('bDraw').hidden = s.kind != null; $('bDraw').firstElementChild.textContent = L.drawTap;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
@@ -310,18 +311,18 @@ function paint(force) {
   const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
-  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, lay = L && L.halo > 0 ? aura(w, L) : null; if (!lay && au.width > 1) au.width = au.height = 1;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000 }) : null, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z) : null; if (!lay && au.width > 1) au.width = au.height = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.setTransform(z, 0, 0, z, px * (1 - z) / 2, px * (1 - z) / 2); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr * z, 0, 0, dpr * z, px * (1 - z) / 2, px * (1 - z) / 2);      // z: the whole tree gives a little under the finger
   const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay, alone: true, few };
-  if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L });
+  if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L }); if (L && L.calls > 0) drawCall(ctx, now);
 }
 // the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be (data-whole: all of it, for the film of the page), and the tree takes the same picture over its rings
-function aura(w, L) {
+function aura(w, L, z = 1) {
   const ext = sc.R * AURA, c = cv.getBoundingClientRect(), f = au.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = c.left + w / 2, all = au.dataset.whole, x0 = all ? cx - ext : Math.max(0, cx - ext), x1 = all ? cx + ext : Math.min(vw, cx + ext), W = x1 - x0, H = 2 * ext, k = Math.min(1, (few ? 300 : vw >= 900 ? 860 : 620) / H), pw = Math.round(W * k), phh = Math.round(H * k);
   if (au.width !== pw || au.height !== phh) { au.width = pw; au.height = phh; }
   const css = `left:${(x0 - f.left).toFixed(1)}px;top:${(c.top + w / 2 - ext - f.top).toFixed(1)}px;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px`; if (au.dataset.at !== css) { au.dataset.at = css; au.style.cssText = css; }
-  actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
-  return (q) => q.drawImage(au, w / 2 - (cx - x0), w / 2 - ext, W, H);
+  actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); if (z !== 1) { actx.translate(cx - x0, ext); actx.scale(z, z); actx.translate(x0 - cx, -ext); } drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
+  return (q) => q.drawImage(au, 0, 0, pw, phh, w / 2 - (cx - x0) / z, w / 2 - ext / z, W / z, H / z);
 }
 const moving = () => { const ph = phaseNow(); if (ph.p === 'wrap' || ph.p === 'count') return true; if (ph.p !== 'after') return false; const q = scene(); if (q.hold || q.auto || q.c > 0) return true; const s = q.kind == null ? (ph.dt - WRAP) / 1000 : nowS() - q.t0; return s < (reduced ? 1 : LASTS + 0.3); };
 function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && S.kind != null && !S.hold && nowS() - S.t0 > (reduced ? 1.2 : Math.min(7, 4.3 * longOf(S.kind)))) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
@@ -369,7 +370,7 @@ function letterSheet(box, k, Y) {
   const L = t(), all = letterOf(k, Y).list, mine = all.find(isMe), again = () => { box.textContent = ''; letterSheet(box, k, Y); lastPhase = ''; words(); paint(true); };
   const ev = eventOf(k, Y); box.append(el('p', '', [nth(k, Y), String(Y)].filter(Boolean).join(' · ')));
   const ul = el('ul', 'letter');
-  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { keepWords(k, Y, all.filter((q) => q !== p)); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; li.append(el('p', 'w', p.t || L.auras[p.a % 4]), el('span', '', `${p.n} · ${p.y}${p.a == null ? '' : ' · ' + auraSay(p.a)}`)); if (p.a != null) li.append(el('i', 'slip ' + AURAS[p.a % 4].id)); if (p.t || !isMe(p)) li.append(x); ul.append(li); }
+  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { keepWords(k, Y, all.filter((q) => q !== p)); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; li.append(el('p', 'w', p.t || auraSay(p.a)), el('span', '', `${p.n} · ${p.y}${p.a == null || !p.t ? '' : ' · ' + auraSay(p.a)}`)); if (p.a != null) li.append(el('i', 'slip ' + AURAS[p.a % 4].id)); if (p.t || !isMe(p)) li.append(x); ul.append(li); }
   if (all.length) box.append(ul);
   box.append(rowBtn(mine && mine.t ? L.wordEdit : all.some((p) => p.t) ? L.wordToo : L.wordRow(toWhom(k)), () => { closeSheet(); join(k, Y); }, mine && mine.t ? '' : 'strong'));
   if (all.length) sendRow(box, k, Y, mine && mine.t ? 'strong' : '');
