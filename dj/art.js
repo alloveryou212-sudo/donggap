@@ -217,6 +217,8 @@
     ctx.save(); ctx.translate(W / 2 + 10, 170 + ch / 2); ctx.rotate(o.tilt || -0.045);
     ctx.shadowColor = 'rgba(20,19,18,.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
     ctx.drawImage(o.card, -cw / 2 - b, -ch / 2 - b, cw + 2 * b, ch + 2 * b); ctx.restore();
+    // who did it: the little mom by the card's lower right corner, as her hand was (drawn after the card, before the word)
+    if (o.pose && ACT.body) { const k = 0.56; ctx.save(); ctx.translate(W - m - 64, 886); ctx.scale(k, k); ctx.translate(-128, -454); ACT.draw(ctx, o.pose, { lag: 0 }); ctx.restore(); }
     // the word of the hand, big, across the corner
     if (o.word) { ctx.save(); ctx.translate(W - m + 6, 250); ctx.rotate(-0.1); ctx.textAlign = 'right'; ctx.fillStyle = o.wordColor || RED; ctx.font = `900 150px ${F.sans}`; ctx.fillText(o.word, 0, 0); ctx.restore(); }
     // what mom said
@@ -265,6 +267,7 @@
     const col = (c) => m || c, SKIN = '#f6d9c3', BLUSH = '#f0a093';
     ctx.fillStyle = col(INK); ctx.beginPath(); ctx.arc(hx, hy, 55, 0, TAU); ctx.fill();
     for (let i = 0; i < 13; i++) { const a = Math.PI * (0.86 + i * 1.28 / 12), rr = 21 + (i % 2) * 3; ctx.beginPath(); ctx.arc(hx + Math.cos(a) * 52, hy + Math.sin(a) * 52, rr, 0, TAU); ctx.fill(); }
+    if (!m) { ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.02 + i * 0.96 / 8), r0 = 50 + (i % 2) * 7; ctx.beginPath(); ctx.arc(hx + Math.cos(a) * r0, hy + Math.sin(a) * r0, 9, a - 2.5, a - 0.5); ctx.stroke(); } }
     ctx.fillStyle = col(SKIN); ctx.beginPath(); ctx.ellipse(hx, hy + 9, 46, 42, 0, 0, TAU); ctx.fill();
     if (!m) {
       ctx.fillStyle = BLUSH; ctx.globalAlpha = 0.75; for (const dx of [-29, 29]) { ctx.beginPath(); ctx.ellipse(hx + dx, hy + 22, 9, 5.5, 0, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;

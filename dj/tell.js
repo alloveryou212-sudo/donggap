@@ -74,7 +74,7 @@
       const after = m[3] + ' ' + nx + ' ' + (L.toks[i + 2] ? L.toks[i + 2].t : '');
       if (!won && /^(회|개|명|건|점|매|장|일|년|번|위|kg|g|ml|L|cm|mm)/.test((m[3] || '') + nx)) return;      // "2,000회": a count, not money
       const side = /적립|추가|이상|할인쿠폰/.test(after) || /최대|산간|제주|배송비|추가|적립|머니|이상구매/.test(pv) || /이상|배송비/.test(L.text);
-      out.push({ v, won, comma, h: tk.w.h, y: tk.w.y0, x: (tk.w.x0 + tk.w.x1) / 2, side });
+      out.push({ v, won, comma, h: tk.w.h, y: tk.w.y0, x: (tk.w.x0 + tk.w.x1) / 2, side, seat: /석(\s|$)/.test(L.text) });
     });
     return out;
   }
@@ -87,7 +87,8 @@
     const near = top.filter((a) => Math.abs(a.y - lead.y) < 0.06); return near.reduce((b, a) => (a.v < b.v ? a : b), near[0]);
   }
   function isList(am) {      // several things with prices of their own: two rows of prices side by side, or four prices in a column a row apart
-    const rows = []; for (const a of am) { if (!a.comma && !a.won) continue; let r = rows.find((q) => Math.abs(q.y - a.y) < 0.014); if (!r) rows.push(r = { y: a.y, xs: [] }); r.xs.push(a.x); }
+    const rows = []; for (const a of am) { if (!a.comma && !a.won) continue; let r = rows.find((q) => Math.abs(q.y - a.y) < 0.014); if (!r) rows.push(r = { y: a.y, xs: [], hs: [], seat: false }); r.xs.push(a.x); r.hs.push(a.h); if (a.seat) r.seat = true; }
+    if (rows.some((r) => !r.seat && r.xs.length === 2 && Math.min(...r.xs) < 0.45 && Math.max(...r.xs) > 0.5 && Math.min(...r.hs) / Math.max(...r.hs) > 0.8 && am.filter((a) => a.comma || a.won).length >= 3)) return true;
     const grid = rows.filter((r) => r.xs.some((x) => x < 0.47) && r.xs.some((x) => x > 0.53)).length;
     if (grid >= 2 || rows.some((r) => r.xs.length >= 3 && Math.max(...r.xs) - Math.min(...r.xs) > 0.5)) return true;
     const main = am.filter((a) => !a.side); if (main.length < 4) return false; const h = main.map((a) => a.h).sort((a, b) => a - b)[main.length >> 1];
@@ -141,6 +142,9 @@
       });
     }
     { const all = lines.map((L) => L.text).join(' '), sub = NAMEI.get('구독'); if (sub != null && !score.size && /(^|\s)월\s?\d[\d,]*\s?원|매월\s?결제|매달\s?결제|\/\s?월/.test(all)) { score.set(sub, 1); qmax.set(sub, 0.7); seen.set(sub, { s: 1, k: '', q: 0.7, box: null }); } }      // "월 13,500원": paid by the month, asked about, never said for sure
+    if (!score.size) {      // no word names the thing, but a row of sizes is on the page: shoes run 230 240 250, clothes S M L. Asked about, never said for sure
+      const ts = lines.flatMap((L) => L.toks.map((x) => x.t)), shoe = new Set(ts.filter((t) => /^(2[2-9][05]|30[05])$/.test(t))), wear = new Set(ts.filter((t) => /^(XXS|XS|S|M|L|XL|XXL|2XL|3XL)$/.test(t)));
+      const cue = shoe.size >= 3 ? NAMEI.get('신발') : wear.size >= 3 ? NAMEI.get('옷') : null; if (cue != null) { score.set(cue, 1); qmax.set(cue, 0.7); seen.set(cue, { s: 1, k: '', q: 0.7, box: null }); } }
     { const all = lines.map((L) => L.text).join(' '), med = NAMEI.get('약'); if (med != null && !score.size && /\d\s?(mg|㎎|밀리그램)/i.test(all) && /\d\s?(정|캡슐|포|환|알)(?![가-힣])/.test(all)) { score.set(med, 1); qmax.set(med, 0.7); seen.set(med, { s: 1, k: '', q: 0.7, box: null }); } }
     const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]), price = paid ? paid.v : null;
     if (!ranked.length) return { name: null, entry: null, sure: false, list, price: list ? null : price, others: [], why: 'no word of a thing' };

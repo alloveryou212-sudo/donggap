@@ -48,6 +48,15 @@ a{color:inherit}
 #scan::after{content:"";position:absolute;left:0;right:0;top:0;height:36%;background:linear-gradient(180deg,rgba(226,56,61,0),rgba(226,56,61,.14) 72%,rgba(226,56,61,.6) 98.5%,rgba(226,56,61,0));animation:scan 1.35s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes scan{from{transform:translateY(-34%)}to{transform:translateY(212%)}}
 @media (prefers-reduced-motion:reduce){#scan::after{animation:none;transform:translateY(90%)}}
+/* the little mom stands by the capture with her glove up, from the first screen on; she leans in while she reads */
+#pal{position:absolute;display:none;pointer-events:none;z-index:2;transition:opacity .14s}
+#slot.pal #pal{display:block;animation:palin .38s cubic-bezier(.2,1.3,.3,1),palbob 2.8s ease-in-out .38s infinite}
+#slot.pal.reading #pal{animation:palpeer .8s ease-in-out infinite alternate}
+#app.hush #pal{opacity:0}
+@keyframes palin{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@keyframes palbob{50%{transform:translateY(-2px) rotate(-1.4deg)}}
+@keyframes palpeer{from{transform:rotate(-7deg) translateX(-2px)}to{transform:rotate(-12deg) translateX(-5px)}}
+@media (prefers-reduced-motion:reduce){#slot.pal #pal,#slot.pal.reading #pal{animation:none}}
 .chip.hot{border-color:var(--ink);font-weight:700}
 #word{position:absolute;right:16px;top:0;font-weight:900;font-size:min(34vw,150px);line-height:.9;letter-spacing:-.07em;color:var(--ink);transform:rotate(-7deg);transform-origin:100% 100%;opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
 #word.small{font-size:min(19vw,84px)}
@@ -123,7 +132,7 @@ a{color:inherit}
 <div id="app">
   <header class="top"><span class="mark">등짝</span><button id="snd" type="button" aria-pressed="true">소리 켬</button></header>
   <section id="say" aria-live="polite"><p id="who"><span class="mom"><canvas class="face" aria-hidden="true"></canvas><span>엄마</span></span><button id="why" type="button" hidden>왜요?</button></p><h1 id="momq">뭐 사려고?</h1><p id="hint"></p></section>
-  <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 쇼핑 화면 캡처"></canvas><i id="scan" aria-hidden="true"></i></div></section>
+  <section id="stage"><div id="slot"><canvas id="card" role="img" aria-label="사려는 물건이 담긴 쇼핑 화면 캡처"></canvas><i id="scan" aria-hidden="true"></i><canvas id="pal" aria-hidden="true"></canvas></div></section>
   <section id="verdict" aria-live="polite" hidden><p class="who"><span class="mom"><canvas class="face" aria-hidden="true"></canvas><span>엄마</span></span><button id="why2" class="why" type="button">왜요?</button></p><canvas id="thumb" aria-hidden="true"></canvas><h1 id="joke"></h1><dl id="because"></dl></section>
   <nav id="replies" aria-label="내 대답"></nav>
   <footer class="foot"><span id="fnote">캡처는 기기 안에서만 써요</span><span><button id="draft" type="button">초안</button> · <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></span></footer>
@@ -437,7 +446,7 @@ const MOMLINES = { slap: ['안 돼. 내려놔.', '집에 있는 애가 들으면
 
 const S = { step: 'idle', kind: 'airfryer', thing: null, mark: null, price: 0, others: [], read: null, readH: 1, usedSample: false, own: null, pan: { x: 0.5, y: 0.5 }, path: [], told: [], key: null, reason: null, named: null, si: 0, turn: 0, actor: store.get('dj.actor', 'kkoma'), verdict: null, line: '', li: 0, mode: 'me', variant: store.get('dj.way', 0), force: null, slaps: 0,
   sound: store.get('dj.snd', true), busy: false, after: null, img: null, seen: {}, pets: {}, wantMode: 'me' };
-const app = $('#app'), slot = $('#slot'), card = $('#card'), fx = $('#fx'), glass = $('#glass'), word = $('#word');
+const app = $('#app'), slot = $('#slot'), card = $('#card'), pal = $('#pal'), fx = $('#fx'), glass = $('#glass'), word = $('#word');
 const BLEED = 40; let DPR = 1, W = 0, H = 0, CW = 270, CH = 360, PRINT = null;
 
 // ───── the card ─────
@@ -468,13 +477,24 @@ function layout() {
   card.width = (CW + 2 * BLEED) * DPR; card.height = (CH + 2 * BLEED) * DPR; card.style.width = CW + 2 * BLEED + 'px'; card.style.height = CH + 2 * BLEED + 'px'; card.style.left = card.style.top = -BLEED + 'px';
   for (const c of [fx, glass]) { const d = Math.min(2, DPR); c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
   if (S.after) { S.after = null; slot.style.transform = ''; app.classList.remove('broken'); }      // a struck card is not kept across a resize: it is drawn whole again
-  buildImg(); paintCard();
+  buildImg(); paintCard(); paintPal();
 }
+// the little mom beside the capture: the actor's waiting pose, small, her feet just off the card's lower right corner.
+// When the real pictures come (A.useSprites) the same pose is drawn from them; nothing here knows which it is.
+const PALSTEPS = ['idle', 'look', 'name', 'kind', 'whose', 'ask', 'recv', 'momhand'];
+function paintPal() {
+  const a = A.actor(); if (!a.body || !CW) return;
+  const k = 0.31 * CW / 200, ox = 278 * k + 4, oy = 694 * k + 4, pw = Math.ceil(390 * k + 8), ph = Math.ceil(714 * k + 8), d = Math.min(3, DPR);
+  pal.width = pw * d; pal.height = ph * d; pal.style.width = pw + 'px'; pal.style.height = ph + 'px';
+  pal.style.left = (CW * 1.22 - ox).toFixed(1) + 'px'; pal.style.top = (CH * 1.022 - oy).toFixed(1) + 'px'; pal.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+  const x = pal.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, pw, ph); x.translate(ox, oy); x.scale(k, k); x.translate(-128, -454); a.draw(x, 'ready', { lag: 0 });
+}
+const palOn = () => slot.classList.toggle('pal', !!A.actor().body && !S.after && PALSTEPS.includes(S.step));
 const cardRect = () => { const a = app.getBoundingClientRect(), r = slot.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: CW, h: CH }; };
 
 // ───── mom's words and my answers ─────
 function say(text, mode, hint, why) {
-  const q = $('#momq'); q.textContent = text; q.className = (mode === 'shout' ? 'shout ' : '') + 'in'; setHint(hint || ''); $('#why').hidden = !why; paintFace(S.mood || 'ask');
+  const q = $('#momq'); q.textContent = text; q.className = (mode === 'shout' ? 'shout ' : '') + 'in'; setHint(hint || ''); $('#why').hidden = !why; paintFace(S.mood || 'ask'); palOn();
   // her words always fit their place: three lines at most, smaller if they must be
   let size = mode === 'shout' ? 38 : 33; q.style.fontSize = size + 'px';
   const room = $('#say').clientHeight - 6 - 24 - 4 - ($('#hint').offsetHeight ? $('#hint').offsetHeight + 6 : 0);
@@ -487,7 +507,7 @@ function paintFace(mood) {
   if (!A.actor().body) return;
   for (const c of document.querySelectorAll('.face')) { const d = Math.min(3, window.devicePixelRatio || 1), w = 39, h = 33; c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); A.face(x, mood, w); }
 }
-function setActor(v) { A.setActor(v); app.classList.toggle('kk', !!A.actor().body); paintFace(S.mood || 'ask'); }
+function setActor(v) { A.setActor(v); app.classList.toggle('kk', !!A.actor().body); paintFace(S.mood || 'ask'); paintPal(); palOn(); }
 $('#why').addEventListener('click', () => proof()); $('#why2').addEventListener('click', () => proof());
 function rows(list) {
   const nav = $('#replies'); nav.textContent = '';
@@ -518,7 +538,15 @@ function idle() {
       { t: '네, 아직도요', on: () => { settle(due, false); say('사흘을 참고도 갖고 싶으면 사. 엄마도 더는 안 말린다.'); rows([{ t: '처음으로', on: idle }]); } }]);
     return;
   }
-  say('뭐 사려고?');
+  const got = dueGot();
+  if (got) {      // she let me buy it three days ago: now she asks how it is doing
+    if (!useCode(got.c, got.n)) { S.kind = 'etc'; S.named = got.n || null; S.thing = null; } buildImg(); paintCard();
+    const then = (line, debt) => () => { store.set('dj.got', gots().map((x) => (x.t === got.t ? { ...x, asked: true } : x))); if (debt) store.set('dj.debt', { n: got.n, t: Date.now() }); say(line); rows([{ t: '처음으로', on: idle }]); };
+    say(`그 ${got.n}, 사서 잘 ${got.go} 있어?`, '', '사흘 전에 엄마가 사라고 한 물건이에요.');
+    rows([{ t: `네, 잘 ${got.go} 있어요`, on: then('그럼 됐다. 잘 샀네.') }, { t: '아직 그대로예요', on: then('그럴 줄 알았다. 다음엔 엄마가 한 번 더 따진다.', true) }, { t: '결국 안 샀어요', on: then('안 사고도 잘 지냈네. 그게 제일 싸.') }]);
+    return;
+  }
+  say('뭐 사려고?', '', '사기 전에 캡처를 보여 주면 엄마가 두 가지를 물어요.');
   rows([{ t: '이거요', on: () => { S.usedSample = true; look(); } }, { t: '내 캡처 넣을게요', on: () => pickFile('me') }, { t: '친구 캡처에 내가 엄마 하기', quiet: true, on: () => pickFile('mom') }]);
 }
 function pickFile(mode) { S.wantMode = mode; const f = $('#file'); f.value = ''; f.click(); }
@@ -675,9 +703,10 @@ function jokeOf(k, key, n) { const K = KINDS[k], R = ruleOf(k, key), pool = R.jo
 function verdictOf(key) {
   const K = KINDS[S.kind], R = ruleOf(S.kind, key); S.key = key; let v = R.v;
   const sk = kindCode() + '.' + key, n = S.seen[sk] || 0; S.seen[sk] = n + 1; S.li = n; let line = jokeOf(S.kind, key, n);
+  const again = v === 'pet' ? remembered(K) : null; if (again) { v = 'tok'; line = again.line; }      // she let me buy this, or something I have not touched, the other day
   if (v === 'pet' && K.mine && (S.pets[S.kind] || 0) >= 1) { v = 'mine'; line = MINE; }      // now and then: "one for mom too"
   if (v === 'pet') S.pets[S.kind] = (S.pets[S.kind] || 0) + 1;
-  S.reason = reasonOf(S.kind, key, S.told);
+  S.reason = reasonOf(S.kind, key, S.told); if (again) { S.reason.so = again.so; S.reason.last = ['이러면 사', again.ok]; S.key = null; }
   if (S.force && S.force !== v) { v = S.force; line = FALLBACK[v]; S.reason = null; }
   strike(v, line);
 }
@@ -715,11 +744,30 @@ function because() {
   if (S.mode === 'mom') return rows([{ t: '친구에게 돌려보내기', on: share }, { t: '엄마 말 바꾸기', on: () => { const ls = linesOf(S.kind, v); S.li = (S.li + 1) % ls.length; S.line = ls[S.li]; j.textContent = S.line; } }, { t: '처음으로', quiet: true, on: idle }]);
   if (S.mode === 'recv') return rows([{ t: '나도 한 대 보내기', on: share }, { t: '내 캡처 넣을게요', on: () => pickFile('me') }, { t: '처음으로', quiet: true, on: idle }]);
   if (v === 'slap' || v === 'tok') rows([{ t: '그래도 살래요', on: buyAnyway }, { t: '참을게요', on: hold }, { t: '친구도 한 대', on: share }]);
-  else rows([{ t: '살게요', on: () => { leaveVerdict(); say('그래. 영수증은 챙겨 둬.'); rows([{ t: '처음으로', on: idle }]); } }, { t: '친구에게 자랑하기', on: share }, { t: '다른 것도 보여 드릴게요', quiet: true, on: idle }]);
+  else { const eat = KINDS[S.kind].tree === 'E';
+    rows([{ t: eat ? '시킬게요' : '살게요', on: () => { const follow = gotIt(); leaveVerdict(); say(eat ? '그래. 맛있게 먹어.' : '그래. 영수증은 챙겨 둬.', '', follow ? '사흘 뒤에 열면 엄마가 잘 쓰는지 물어봐요.' : ''); rows([{ t: '처음으로', on: idle }]); } }, { t: '친구에게 자랑하기', on: share }, { t: '다른 것도 보여 드릴게요', quiet: true, on: idle }]); }
 }
 function leaveVerdict() { app.classList.remove('after'); $('#verdict').hidden = true; setTimeout(fit, 0); }
 function mend() { app.classList.remove('broken'); glass.getContext('2d').clearRect(0, 0, W, H); }
 function buyAnyway() { leaveVerdict(); mend(); const ls = ['그래, 네 돈이지. 영수증은 버리지 마.', '산다는 애를 엄마가 어떻게 이기니. 영수증은 챙겨 둬.']; say(ls[(S.seen.buy = (S.seen.buy || 0) + 1) % 2]); rows([{ t: '처음으로', on: idle }]); }
+
+// ───── "살게요": she remembers what she let me buy ─────
+// A pat rests on what I said, and she cannot check it. But she can remember: three days on she asks how the thing is doing,
+// and the same thing twice in a week, or a thing still untouched, turns her next pat into a tap. All of it stays on this device.
+const gots = () => store.get('dj.got', []);
+const codeName = () => kindCode() + (S.kind === 'etc' ? ':' + (S.named || '') : '');
+function gotIt() {
+  const K = KINDS[S.kind], n = nameOf(), tree = K.safe ? 'S' : K.tree || 'R', follow = 'WURAB'.includes(tree);
+  store.set('dj.got', [...gots().slice(-19), { k: codeName(), c: kindCode(), n, t: Date.now(), tree, asked: !follow, go: (K.V && K.V.go) || '쓰고' }]); return follow;
+}
+function dueGot() { const now = Date.now(); return gots().find((w) => !w.asked && now - w.t >= 3 * 864e5) || null; }
+function remembered(K) {
+  if (K.safe || K.tree === 'G' || K.tree === 'D' || S.mode !== 'me') return null;
+  const now = Date.now(), debt = store.get('dj.debt', null), week = gots().filter((w) => now - w.t < 7 * 864e5);
+  if (debt && now - debt.t < 30 * 864e5) { store.set('dj.debt', null); return { line: `지난번에 산 ${debt.n}, 아직 그대로라며.`, so: `사흘 뒤에 물었을 때, 지난번에 산 ${J(debt.n, '은', '는')} 아직 그대로라고 했어.`, ok: '지난번 것부터 손이 가는지 보고, 그래도 필요하면 사.' }; }
+  if (K.tree === 'E') return week.filter((w) => w.tree === 'E').length >= 2 ? { line: '이번 주에 벌써 두 번 시켜 줬다.', so: '이번 주에 엄마가 시키라고 한 게 벌써 두 번이야.', ok: '오늘은 집에 있는 걸로 먹고, 내일도 먹고 싶으면 시켜.' } : null;
+  return week.some((w) => w.k === codeName()) ? { line: '그거 엊그제도 샀잖아.', so: '이레 안에 같은 걸 또 사는 거야. 지난번 것을 잘 쓰는지부터 보자.', ok: '지난번에 산 걸 쓰고 있으면 사.' } : null;
+}
 
 // ───── "참을게요": held for three days, and the money that stayed ─────
 const waits = () => store.get('dj.wait', []);
@@ -852,7 +900,7 @@ const framed = (() => { try { return window.top !== window.self; } catch (e) { r
 function sharePic() {
   const P = S.after, b = 30, k = 3, cv = mk((CW + 2 * b) * k, (CH + 2 * b) * k), x = cv.getContext('2d'); x.scale(k, k); if (P) A.cardAfter(x, P, b);
   const out = mk(1080, 1350), o = out.getContext('2d'), v = S.verdict;
-  A.drawShare(o, 1080, 1350, { card: cv, cardW: CW, cardH: CH, bleed: b, word: WORD[v][0], wordColor: v === 'slap' || v === 'pet' ? A.RED : A.INK, line: S.line, said: S.reason && S.mode !== 'mom' ? S.reason.told : [], F, tag: nameOf(), tilt: v === 'slap' ? -0.045 : 0, foot: '엄마 말은 농담이에요 · 출처: GenRank.com', addr: '등짝 · 초안' });
+  A.drawShare(o, 1080, 1350, { card: cv, cardW: CW, cardH: CH, bleed: b, word: WORD[v][0], wordColor: v === 'slap' || v === 'pet' ? A.RED : A.INK, line: S.line, said: S.reason && S.mode !== 'mom' ? S.reason.told : [], F, tag: nameOf(), pose: A.actor().body ? MOOD[v] : null, tilt: v === 'slap' ? -0.045 : 0, foot: '엄마 말은 농담이에요 · 출처: GenRank.com', addr: '등짝 · 초안' });
   return out;
 }
 const sentCode = () => (S.mode === 'mom' || !S.key ? 'm' + S.verdict : String(KEYS.indexOf(S.key)));
@@ -898,7 +946,7 @@ $('#draft').addEventListener('click', () => sheet((s) => {
   seg('엄마 모습', [['kkoma', '꼬마 엄마 (임시 그림)'], ['glove', '고무장갑 손']], () => S.actor, (v) => { S.actor = v; store.set('dj.actor', v); setActor(v); });
   seg('엄마 손', [[null, '엄마 마음대로'], ['slap', '찰싹'], ['tok', '톡'], ['pet', '쓰담'], ['mine', '엄마 것도']], () => S.force, (v) => { S.force = v; });
   const acts = el('div', 'acts');
-  acts.append(sheetRow('사흘 뒤로 넘겨 보기', () => { const all = waits(); if (!all.some((w) => !w.done)) all.push({ k: kindCode(), t: Date.now(), p: 129000 }); store.set('dj.wait', all.map((w) => (w.done ? w : { ...w, t: w.t - 3 * 864e5 }))); closeSheet(); idle(); }));
+  acts.append(sheetRow('사흘 뒤로 넘겨 보기', () => { const all = waits(); if (!all.some((w) => !w.done) && !gots().some((w) => !w.asked)) all.push({ k: kindCode(), t: Date.now(), p: 129000 }); store.set('dj.wait', all.map((w) => (w.done ? w : { ...w, t: w.t - 3 * 864e5 }))); store.set('dj.got', gots().map((w) => ({ ...w, t: w.t - 3 * 864e5 }))); closeSheet(); idle(); }));
   acts.append(sheetRow('친구가 받은 화면 보기', () => { closeSheet(); receive('treadmill', KEYS.indexOf('notyet.unset'), 0); }));
   acts.append(sheetRow('적어 둔 것 모두 지우기', () => { store.set('dj.wait', []); store.set('dj.saved', { n: 0, won: 0 }); closeSheet(); idle(); }, true));
   acts.append(sheetRow('닫기', closeSheet, true)); s.append(acts);

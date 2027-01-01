@@ -56,7 +56,9 @@ async function run(label, engine, device, extra = {}, full = true) {
     check(`${label}: the smallest type on the first screen is 11.5px or more`, q.minFont >= 11.4, `${q.minFont}px at ${q.minEl}`);
     check(`${label}: every answer on the first screen is 44px tall or more`, q.small.length === 0, q.small.join(', '));
     check(`${label}: nothing scrolls sideways and the foot is on the screen`, q.overflow <= 0 && q.footIn, `overflow ${q.overflow}, card ${Math.round(q.card)}px`);
-    check(`${label}: the first words are mom's`, (await page.locator('#momq').textContent()) === '뭐 사려고?');
+    check(`${label}: the first words are mom's, and one line under them says what this is`, (await page.locator('#momq').textContent()) === '뭐 사려고?' && /엄마가 두 가지를 물어요/.test(await page.locator('#hint').textContent()));
+    const palNow = () => page.evaluate(() => { const c = document.querySelector('#pal'), on = document.querySelector('#slot').classList.contains('pal'), r = c.getBoundingClientRect(); let ink = 0; if (on && c.width) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) ink++; } return { on, ink, right: Math.round(window.innerWidth - r.right), w: Math.round(r.width), h: Math.round(r.height) }; });
+    { const pl = await palNow(); check(`${label}: the little mom stands by the capture on the first screen, glove up, inside the screen`, pl.on && pl.ink > 20 && pl.right >= 0, JSON.stringify(pl)); }
     const fonts = await page.evaluate(() => [document.fonts.check('700 20px "DJ Serif"', '등짝'), document.fonts.check('900 20px "DJ Sans"', '찰싹'), document.fonts.check('500 20px "DJ Sans"', '이거요')]);
     check(`${label}: the page's own fonts are in use`, fonts.every(Boolean), fonts.join(','));
     const tap = await page.evaluate(() => { const out = []; for (const b of document.querySelectorAll('#replies button')) { const r = b.getBoundingClientRect(); for (const f of [0.15, 0.5, 0.85]) { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f); if (!e || !(e === b || b.contains(e))) out.push(`${b.textContent.trim().slice(0, 8)}@${f}: ${e ? e.id || e.tagName : 'none'}`); } } return out; });
@@ -71,7 +73,9 @@ async function run(label, engine, device, extra = {}, full = true) {
     const q1 = await quality(page); check(`${label}: the three answers under her guess are 44px tall or more and on the screen`, q1.small.length === 0 && q1.footIn && q1.overflow <= 0, q1.small.join(', '));
     await row('제가 신을 거예요').click(); await sleep(300); await shot('02b-ask-shoes');
     check(`${label}: for shoes mom asks how many like it there are`, (await momq()) === '비슷한 거, 지금 몇 개 있어?');
+    { const pl = await palNow(); check(`${label}: she is still there while she asks`, pl.on, JSON.stringify(pl)); }
     await two('셋은 넘어요', '몇 번 못 신고 나갔어요'); await settled(); await shot('02c-because-shoes');
+    { const pl = await palNow(); check(`${label}: once she has struck, the little figure by the capture is gone (her face stays by her name)`, !pl.on, JSON.stringify(pl)); }
     { const s0 = await st(); check(`${label}: more than three and the last pair hardly worn is a slap, with three lines of reason and no made-up fact`, s0.v === 'slap' && s0.key === 'w3.wrare' && s0.rows === 3 && s0.href === '' && s0.over <= 1, `${s0.v} / ${s0.key} / ${s0.rows} / over ${s0.over}`); }
     if (full) {
       await row('친구도 한 대').click(); await sleep(600); await page.locator('#sheet .acts button', { hasText: '친구가 받을 화면 보기' }).click(); await sleep(500); const hq = await page.locator('#hint').textContent();
@@ -201,6 +205,21 @@ async function run(label, engine, device, extra = {}, full = true) {
       await row('아직이에요').click(); await sleep(250); check(`${label}: "not yet" keeps the thing waiting three more days`, (await page.locator('#momq').textContent()) === '그럼 아직이야. 사흘 뒤에 또 물어볼게.' && (await page.evaluate(() => JSON.parse(localStorage.getItem('dj.wait') || '[]').filter((w) => !w.done).length)) === 1, await page.locator('#momq').textContent());
       await page.locator('#draft').click(); await sleep(300); await page.locator('#sheet .acts button', { hasText: '사흘 뒤로 넘겨 보기' }).click(); await sleep(400);
       await row('이제 안 사도 돼요').click(); await sleep(300); await shot('32-kept'); check(`${label}: the money that stayed is counted`, (await page.locator('#fnote').textContent()).includes('89,000원'), await page.locator('#fnote').textContent());
+      // she remembers what she let me buy: the same thing twice in a week is only tapped, three days on she asks how it is doing, and a thing still untouched costs the next pat
+      await home(0); await sleep(200); await into('제가 신을'); await two('없어요', '날 잡힌 자리가 있어요'); await settled(); s = await st();
+      check(`${label}: a trainer for a set day is patted the first time`, s.v === 'pet', `${s.v} / ${s.line}`);
+      await row('살게요').click(); await sleep(300); check(`${label}: "I'll buy it" is remembered, and she says she will ask in three days`, (await momq()) === '그래. 영수증은 챙겨 둬.' && /사흘 뒤에 열면 엄마가 잘 쓰는지 물어봐요/.test(await page.locator('#hint').textContent()), `${await momq()} / ${await page.locator('#hint').textContent()}`);
+      await home(0); await sleep(200); await into('제가 신을'); await two('없어요', '날 잡힌 자리가 있어요'); await settled(); await shot('40-again'); s = await st();
+      check(`${label}: the same thing again within a week, with the same good answers, is only tapped`, s.v === 'tok' && s.line === '그거 엊그제도 샀잖아.' && s.rows === 3, `${s.v} / ${s.line} / ${s.rows}`);
+      await row('참을게요').click(); await sleep(250); await page.locator('#replies button', { hasText: '처음으로' }).click(); await sleep(250);
+      await page.evaluate(() => localStorage.setItem('dj.wait', JSON.stringify(JSON.parse(localStorage.getItem('dj.wait') || '[]').map((w) => ({ ...w, done: true })))));
+      await page.locator('#draft').click(); await sleep(300); await page.locator('#sheet .acts button', { hasText: '사흘 뒤로 넘겨 보기' }).click(); await sleep(400); await shot('41-how-is-it');
+      check(`${label}: three days after a pat she asks how the thing is doing, by its name and its verb`, /^그 (스니커즈|운동화), 사서 잘 신고 있어\?$/.test(await momq()), await momq());
+      await row('아직 그대로예요').click(); await sleep(250); check(`${label}: "still untouched" is remembered`, (await momq()) === '그럴 줄 알았다. 다음엔 엄마가 한 번 더 따진다.', await momq());
+      await home(2); await sleep(200); await into('제가 입을'); await two('없어요', '날 잡힌 자리가 있어요'); await settled(); await shot('42-debt'); s = await st();
+      check(`${label}: the next pat, for another thing, becomes a tap that names the untouched one`, s.v === 'tok' && /^지난번에 산 (스니커즈|운동화), 아직 그대로라며\.$/.test(s.line), `${s.v} / ${s.line}`);
+      await home(2); await sleep(200); await into('제가 입을'); await two('없어요', '날 잡힌 자리가 있어요'); await settled(); s = await st();
+      check(`${label}: that is said once: the same answers are patted again`, s.v === 'pet', `${s.v} / ${s.line}`);
       // being the mom for a friend's capture
       await home(1); await sleep(200); await page.evaluate(() => { DJ.S.wantMode = 'mom'; }); await page.setInputFiles('#file', { name: 'friend.png', mimeType: 'image/png', buffer: await page.screenshot() });
       await page.waitForFunction(() => window.DJ.S.step === 'momhand', null, { timeout: 90000 }); await sleep(300); await shot('33-mom-hand'); await row('찰싹 때리기').click(); await settled(); await shot('34-mom-because'); s = await st();
