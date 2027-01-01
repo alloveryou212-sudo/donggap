@@ -99,6 +99,8 @@ function nearest(now) {
 }
 // the midnight a tree waits for, or whose day is on (star/night.js). own: only the tree's own midnights, not those of the people planted on it
 const nights = (T, now, own = false) => eventsOf(T, own ? [] : T.md ? fansNow().filter((f) => f.d === T.md) : fansNow(), now);
+// what the door shows of a group, and plays: the next birthday of somebody in it. The day it began is shown there only while it is on
+const birthday = (T, now) => { const l = nights(T, now, true), on = l.filter((e) => e.who || (e.at <= now && now < e.end)); return choose(on.length ? on : l, now); };
 const nextEvent = (T, now, own = false) => choose(nights(T, now, own), now, A && T.id === A.id ? pick : null);
 // whose midnight it is, and its date where it is counted
 const whose = () => (E.folk ? E.folk.n : E.who ? nm(E.who) : ''), dayOf = () => E.day || kst(E.at);
@@ -109,9 +111,9 @@ const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
   const L = t(), box = $('gates'), gs = doorGroups(), fams = []; if (rest !== 'fail') $('state').textContent = ''; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
-  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); box.textContent = '';
+  $('doorTag').textContent = L.doorTag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); box.textContent = '';
   gs.forEach((g, k) => {
-    const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
+    const T = treeOf(g), e = birthday(T, realNow()), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
     span.append(L.doorNext(e.who ? nm(e.who) : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', g[2] && g[2].length <= 3 ? g[2] : gnm(g)), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
   });
@@ -122,8 +124,9 @@ function doorRows() {
   // what a second visit opens with: the tree one's own people stand on, and the nearest real midnight with its clock running
   const last = /^([gs])=(.+)$/.exec(store.get('dg-last') || ''), lg = last && last[1] === 'g' && D.groups.find((x) => x[0] === last[2]), ls = last && last[1] === 's' && D.stars.find((x) => x[11] === last[2]), back = $('doorBack'); back.hidden = !folks.length || !(lg || ls);
   if (!back.hidden) { const T = lg ? treeOf(lg) : { kind: 's', id: ls[11], r: ls, ms: [] }, e = nextEvent(T, realNow()), b = e.day || kst(e.at); back.href = '#' + last[0]; back.firstElementChild.textContent = ''; back.firstElementChild.append(folks.map((f) => f.n).join(', '), el('small', '', [e.folk ? L.atTree(lg ? gnm(lg) : nm(ls)) : lg ? gnm(lg) : nm(ls), e.folk ? e.folk.n : e.who ? (lg ? nm(e.who) : '') : L.began, L.md(b.m, b.d)].filter(Boolean).join(' · '))); }
-  const nb = D.partial ? null : nearest(realNow()), so = $('doorSoon'); so.hidden = !nb; so._ = nb;
-  if (nb) { const b = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(b.m, b.d)), el('b', 'run', '')); so.querySelector('small').append(so.querySelector('.run')); doorClock(); }
+  const nb = D.partial ? null : nearest(realNow()), so = $('doorSoon'); so.hidden = !nb && !D.partial; so.style.visibility = nb ? '' : 'hidden'; so._ = nb;      // its place is kept while the second file is on its way, so nothing moves under a finger
+ 
+  if (nb) { const b = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(b.m, b.d)), el('b', 'run', '')); doorClock(); }
 }
 function doorClock() {
   const so = $('doorSoon'); if (!atDoor || so.hidden || !so._) return; const ms = so._.a - realNow(), run = so.querySelector('.run'); if (!run) return;
@@ -134,7 +137,7 @@ const turned = (f) => (f.key === 'bone' || f.key === 'yellow' ? famOf(1992) : { 
 function gateFit() {
   if (!atDoor) return;
   // the two fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
-  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 320, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
+  const gs = $('gates'), room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 290, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px';
   for (const a of gs.children) {
     const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
     const size = Math.min(room / k, (h - 84) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
@@ -162,8 +165,8 @@ function route(keep) {
   const same = A && A.id === next.id; if (!same) { pick = null; asked = false; eyes = Infinity; } A = next; if (A.md && mine && mine.d === A.md) pick = `f.${mine.y}.${mine.n}`; came = unpack(param('w')); if (came && read !== pack(came) && known(came.k)) takeIn(came); const torn = !came && param('w') != null, gone = rest === 'done' && ((sid && !r) || (gid && !g) || (came && came.k !== 'g' && !folkOf(came.k) && !D.stars.some((x) => x[11] === came.k))); if (rest !== 'fail') $('state').textContent = torn ? t().torn : gone ? t().none : ''; planted = parseFans(param('f')); letters();
   if (came) { const f = folkOf(came.k), all = letterOf(came.k, came.Y).list; for (const p of f ? [f, ...all] : all) if (!planted.some((x) => x.n === p.n && x.y === p.y)) planted.push({ n: p.n, y: p.y, w: 1 }); }
   if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) {
-      scrollTo(0, 0); const e = nights(A, realNow()).find((x) => x.folk && x.at <= realNow() && realNow() < x.end && !VIRTUAL) || nextEvent(A, realNow(), !A.md);      // on the day of somebody of one's own nobody else's midnight is played
-      if (!(e.at <= realNow() && !VIRTUAL)) { startPreview(reduced ? 1 : 3.4, A.md ? e : null, true); return; }
+      scrollTo(0, 0); const e = nights(A, realNow()).find((x) => x.folk && x.at <= realNow() && realNow() < x.end && !VIRTUAL) || (A.kind === 'g' && !A.md ? birthday(A, realNow()) : nextEvent(A, realNow(), !A.md));      // on the day of somebody of one's own nobody else's midnight is played
+      if (!(e.at <= realNow() && !VIRTUAL)) { startPreview(reduced ? 1 : 3.4, e, true); return; }
       // it is the day: no preview, the real one. Who comes later than 0:00 sees the light go round once before they press
       E = e; pick = idOf(e); color(); if (scene().kind == null) { S.rush = E.at - realNow(); if (!folks.length) asked = 'soon'; } words(); toTree(); paint(true); return;
     } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
@@ -182,6 +185,7 @@ function color() {
 const chip = (k) => { const i = new Image(); i.className = 'chip'; i.alt = ''; i.width = i.height = 160; i.src = new URL(`shard/${AURAS[k].id}-s.webp`, import.meta.url).href; return i; };      // the piece, small
 const GLOW = ['#F3DFFF', '#FF8FB4', '#6FF0D2', '#FFE27A', '#BFEAFF', '#DCE4FF', '#B59BFF'], shape = (k) => { const i = chip(k); i.className = 'chip none'; i.style.setProperty('--tint', GLOW[k]); return i; };      // and one that has not come yet: its shape alone, with a breath of its own colour round it
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const weekSaid = () => { const w = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''); return w ? t().md(+w[1], +w[2]) : undefined; };
 const setRow = (id, text) => { $(id).firstElementChild.textContent = text; };
 const link = (href, text) => { const a = el('a', '', text); a.href = href; return a; };
 const treeName = () => (A.kind === 'g' ? gnm(A.g) : nm(A.r));
@@ -195,9 +199,9 @@ function words() {
   const md = E.folk ? E.folk.d : E.who ? E.who[3] : ''; if (md === '02-29' && b.m === 3) when.append(el('small', '', L.leap(b.y)));      // born on a leap day, in a year without one
   // what AI said of the name this week, with the link right beside it
   const ai = $('ai'); ai.textContent = ''; const see = (slug) => { const a = link(slug ? D.src + 'e/' + encodeURIComponent(slug) : D.src, L.see + ' ↗'); a.target = '_blank'; a.rel = 'noopener'; return a; };
-  if (A.md) ai.append(L.dayRule(Math.min(ON, A.all.length), !!(myDay() && myDay().d === A.md)));
+  if (A.md) ai.append(L.dayRule(Math.min(ON, A.all.length), !!(myDay() && myDay().d === A.md)) + ' ', see(0));
   const row = A.kind === 'g' ? A.g : A.r, slug = A.kind === 'g' ? A.g[5] : A.r[6], cnt = row[7], ais = row[8], flag = A.kind === 'g' ? (cnt ? 4 : 0) | (A.g[6] ? 1 : 0) : A.r[9];
-  if (A.md) { /* said above */ } else if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
+  if (A.md) { /* said above */ } else if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais, weekSaid()) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
   if (A.kind === 'g' && !A.md && ai.firstChild) ai.prepend(el('span', 'of', treeName() + ': '));      // whose count it is, once the large name is somebody else's
   setRow('bMe', L.bMe); setRow('bFind', L.bFind); { const wl = letterOf(wordKey(), wordYear()).list.filter((p) => p.t), last = wl[wl.length - 1], who = toWhom(wordKey()); setRow('bWord', wl.length ? L.wordsRow(who, wl.length) : L.wordRow(who)); if (last) $('bWord').firstElementChild.append(el('small', '', `${last.t} · ${last.n}`)); }
   // another birthday of the same day on this tree: a tap goes over to it
@@ -315,13 +319,18 @@ function letGo(e) {
 $('bDraw').onclick = () => { if (!canDraw()) return; scene().auto = true; $('clock').tabIndex = -1; $('clock').focus({ preventScroll: true }); toTree(); if (!raf) loop(); };
 // the tree in view, with room above it for the light to rise into
 const toTree = () => { const r = cv.getBoundingClientRect(), air = Math.min(96, Math.max(0, innerHeight - r.height - 20)); if (r.bottom > innerHeight || r.top < air - 2) scrollTo({ top: Math.max(0, scrollY + (r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 6, r.top - air) : r.top - air)), behavior: reduced ? 'auto' : 'smooth' }); };
+// Once the piece is here the button beside its name leads on: to one's words, and when they are written, to the picture. The way back goes down to the other rows
+function nextStep() {
+  const L = t(), on = A && E && phaseNow().p === 'after' && scene().kind != null, me = on && E.folk && isMe(E.folk), wrote = on && (me || letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t)), b = $('bSay');
+  b.hidden = !on; $('bPrev').hidden = on; $('bBack').hidden = !on; if (!on) return; b.firstElementChild.textContent = wrote ? L.joinGo : L.say0; b.setAttribute('aria-label', wrote ? L.joinGo : L.wordRow(toWhom(wordKey()))); b.onclick = () => (wrote ? $('bCard') : $('bWord')).onclick(); setRow('bBack', pv ? L.bBackLong : L.bAgainLong); $('bBack').onclick = () => { $('bPrev').onclick(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); };
+}
 // what the page says of it: above the tree what to do, or what came out; below it the seven in one row: those ever drawn on this device are bright, the others a shape
 function drawWords(ph, force) {
-  const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; return; }
+  const s = scene(), box = $('draw'), c = $('clock'), L = t(), on = ph.p === 'wrap' || ph.p === 'after', ready = ph.p === 'after'; $('app').dataset.draw = !on ? '' : s.kind == null ? 'wait' : 'got'; box.hidden = !on; if (!on) { s.told = ''; nextStep(); return; }
   const busy = s.hold || s.auto, line = s.full && !s.auto ? L.letGo : busy ? L.gather : s.kind == null ? L.press : null, mark = [LANG, line, s.kind, isPreview(), ready, sure, lost].join('|'); if (!force && mark === s.told) return; s.told = mark;
   $('lead').textContent = !isPreview() && !sure ? L.timing : L.lead[s.full && !s.auto ? 2 : busy ? 1 : s.kind == null ? 0 : 3];
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
-  const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : lost ? L.drawLost : L.drawOnce; $('shelfNote').textContent = lost && !all ? '' : L.shelfNote; $('bDraw').hidden = s.kind != null; const aloud = s.kind == null ? '' : `${L.piece(L.auras[s.kind])}. ${$('drawHow').textContent}`; if ($('aloud').textContent !== aloud) $('aloud').textContent = aloud; $('bDraw').firstElementChild.textContent = L.drawTap;
+  const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : lost ? L.drawLost : L.drawOnce; $('shelfNote').textContent = lost && !all ? '' : L.shelfNote; $('bDraw').hidden = s.kind != null; nextStep(); const aloud = s.kind == null ? '' : `${L.piece(L.auras[s.kind])}. ${$('drawHow').textContent}`; if ($('aloud').textContent !== aloud) $('aloud').textContent = aloud; $('bDraw').firstElementChild.textContent = L.drawTap;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
   const mine = new Set(Object.values(drawnAll())); ORDER.forEach((k) => { const a = AURAS[k], has = mine.has(k), li = el('li', (k === s.kind ? 'on' : '') + (has ? ' has' : '')), b = el(all ? 'button' : 'span', 'aura ' + a.id); li.dataset.kind = k; b.append(has || k === s.kind ? chip(k) : shape(k), el('b', '', L.auras[k]), el('em', '', a.pct + '%')); if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%${has ? `, ${L.owned}` : ''}`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
   if (had >= 0) ul.querySelectorAll('button')[had].focus({ preventScroll: true });
@@ -346,7 +355,8 @@ const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (ke
 function gem(ph) {
   const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = making().then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
   if (!piece) return; const since = nowS() - q.t0, [a, b] = SETS[q.kind || 0], f = !on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b)) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
-  const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.6) + 'px'; box.style.top = cv.offsetTop + w / 2 + 'px'; } const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = since > a + b + 3.2, [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w / 2).toFixed(1)}px`; if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } box.classList.toggle('rest', rest); piece.show(q.kind, f);
+  const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.54) + 'px'; box.style.top = cv.offsetTop + w * 0.55 + 'px'; }      // a little under the middle, so the name on the lit ring stays to be read
+  const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } const rest = since > a + b + 3.2, [fx, fy] = sp ? footAt({ id: A.id, cx: w / 2, cy: w / 2, sc, rings: sp.rings }) : [w / 2, w / 2], go = `${(fx - w / 2).toFixed(1)}px ${(fy - w * 0.55).toFixed(1)}px`; box.style.setProperty('--f', Math.min(1, f * 1.4).toFixed(2)); if (box.dataset.go !== go) { box.dataset.go = go; box.style.setProperty('--x', go.split(' ')[0]); box.style.setProperty('--y', go.split(' ')[1]); } box.classList.toggle('rest', rest); piece.show(q.kind, f);
 }
 function paint(force) {
   if (!D || !A) return;
@@ -614,7 +624,7 @@ $('bCard').onclick = () => {
     const E0 = E, A0 = A, flat = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; }; let boast = null, show = 'word';
     const draw = () => { if (A !== A0 || E !== E0) return; if (show === 'piece' && boast) { c.width = boast.BW; c.height = boast.BH; boast.drawBoast(c.getContext('2d'), { fam, fonts: F, kind, img: stone, piece: L.piece(L.auras[kind]), rare: L.rare[kind], got: gotLine(name, preview), word: own && own.t ? own.t : '', by: own ? own.n : '', brand: '동갑내기', note: E.folk && !A.md ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '', tree: { id: A.id, scale: s1.scale, rings: s1.rings }, canvas: flat }); return; } c.width = 1080; c.height = 1350; drawCard(c.getContext('2d'), { aura: kind == null ? null : { kind, text: `${L.piece(L.auras[kind])} ${AURAS[kind].pct}%`, img: stone }, word: !(own && own.t) && A.md && E.folk ? { text: L.daySay(nm(star1), star1[2] === E.folk.y), by: E.folk.n, head, more: '' } : own && own.t ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
       canvas: flat,
-      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk && !A.md ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } }); };
+      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt, weekSaid()) : '', source: L.cSrc(week), note: E.folk && !A.md ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } }); };
     draw(); letters().then((more) => { if (more) draw(); }); if (kind != null) { const i = new Image(); i.onload = () => { stone = i; draw(); c.dataset.stone = '1'; }; i.src = pieceAt(kind); }
     // the words come first; who wants to show the piece around takes the other one, as tall as a phone
     if (kind != null) { const two = el('div', 'pick'), b = [['word', L.picWord], ['piece', L.picPiece]].map(([k, text]) => { const x = el('button', k === 'word' ? 'on' : '', text); x.type = 'button'; x.setAttribute('aria-pressed', String(k === 'word')); x.onclick = () => { show = k; for (const q of b) { q.classList.toggle('on', q === x); q.setAttribute('aria-pressed', String(q === x)); } if (k === 'piece' && !boast) import('./boast.js').then((m) => { boast = m; draw(); }, () => {}); else draw(); c.dataset.show = k; }; return x; }); two.append(...b); box.append(two); }

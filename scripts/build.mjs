@@ -282,7 +282,7 @@ const OTHERS = model.names.filter((x) => x.b !== '출생'), MED_P = lowerMedian(
 // the findings, each in one line of plain words (a page's title, its description, the headings and the link picture say the same line)
 const WHO_OF = { 트로트: '트로트 가수', 'K-Pop': 'K-Pop 가수' }, teenWho = WHO_OF[FOUND.teenCat] || `${FOUND.teenCat} 분야`;
 const teenOn = FOUND.teens.length >= 3 && FOUND.teenTop * 2 > FOUND.teens.length;      // said only while it is so: some teens, and more than half of them of one kind
-const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}명 가운데 십 대는 ${numCount(FOUND.teens.length)} 명, 그중 ${numCount(FOUND.teenTop)} 명이 ${teenWho}` : null,
+const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}명 가운데 십 대는 ${numCount(FOUND.teens.length)} 명, ${FOUND.teenTop === FOUND.teens.length ? '모두' : `그중 ${numCount(FOUND.teenTop)} 명이`} ${teenWho}` : null,
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
   FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
 const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)

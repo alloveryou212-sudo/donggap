@@ -78,8 +78,8 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .tree { position: relative; margin: 10px -6px 0; }
 #aura, #cv { will-change: transform; }
 /* 별조각: large in the heart of the tree while it is new, then set into the lit ring where the finger had pressed, like a stone in a ring */
-.shard { position: absolute; left: 50%; transform: translate(-50%, -50%); transition: transform 1.4s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .shard.rest { transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px)) scale(.5); }
-.shard::before { content: ''; position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(closest-side, var(--under, rgba(10,13,46,.62)) 20%, transparent); }
+.shard { position: absolute; left: 50%; transform: translate(-50%, -50%); transition: transform 1.4s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .shard.rest { transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px)) scale(.555); }
+.shard::before { content: ''; position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(closest-side, var(--under, rgba(10,13,46,.62)) 20%, transparent); opacity: var(--f, 1); }
 .shard canvas, .shard img { position: absolute; inset: 0; width: 100%; height: 100%; } .shard img { font-size: 0; color: transparent; }      /* its name is for those who listen, not to be seen while the picture is on its way */ .shard[data-show="live"] img, .shard:not([data-show="live"]) canvas, .shard[data-show=""] img { display: none; }
 #piece { pointer-events: auto; touch-action: pan-y; cursor: grab; border-radius: 50%; } #piece:active { cursor: grabbing; }
 .shard.rest:has(#piece:active) { transform: translate(-50%, -50%) translate(var(--x, 0px), calc(var(--y, 0px) * .8)) scale(.8); transition-duration: .35s; }
@@ -205,3 +205,6 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .clock:focus { outline: none; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 12px; border: 2px solid var(--fg); border-radius: 999px; overflow: hidden; } .pick button { min-height: 46px; padding: 8px 10px; background: none; border: 0; color: var(--fg); font: 900 16px/1.2 inherit; font-family: inherit; cursor: pointer; } .pick .on { background: var(--fg); color: var(--field); }
 .pick button:focus-visible { outline: 3px solid var(--hi); outline-offset: -5px; }
+.door .row.slim { min-height: 44px; padding: 4px 0 8px; border-top: 0; font-size: 16px; } .row.slim span { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .row.slim small { display: block; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row.slim .run { order: 3; margin-left: auto; }
+#app .now #bSay { background: var(--fg); color: var(--field); }
+.list a { white-space: nowrap; } .panel .row + p { margin-top: 12px; }

@@ -168,7 +168,7 @@ export function mountShard(box, cv, img, { at, quiet = false, soft = false, on =
     S.draw({ w, h: w, rot: turn(ry + yaw + rest + (1 - q) * 4.2, rx + pitch + Math.sin(t * 0.4) * 0.05), t, body: Math.min(1, Math.max(0, form * 1.7 - 0.7)), show: Math.min(1, form * 3) }); set('live'); };
   if (S && !soft) { const wait = () => { if (!S) return; const ok = S.ready(); if (ok === null) { setTimeout(wait, 60); return; } if (!ok || !S.quick()) fall(); }; setTimeout(wait, 30); }      // found out while the ring still closes
   const step = (now) => { raf = 0; if (kind == null || !S) return; const ok = S.ready(); if (ok === false) { fall(); return; }
-    if (ok) { const gap = last ? now - last : 0; if (gap > 0 && gap < 400 && !soft) { slow += (gap - slow) * 0.06; if (slow > 30 && k > 0.45) { k *= 0.78; slow = 18; } else if (slow > 55) { fall(); return; } }
+    if (ok) { const gap = last ? now - last : 0; if (gap > 0 && gap < 400 && !soft) { slow += (gap - slow) * 0.06; if (slow > 30 && k * Math.min(2, devicePixelRatio || 1) > 1.15) { k *= 0.82; slow = 18; } else if (slow > 42) { fall(); return; } }
       const dt = Math.min(0.1, gap / 1000); last = now; if (id == null) { yaw += vy * dt; pitch += vx * dt; const f = Math.exp(-dt * 1.9); vy *= f; vx *= f; pitch *= Math.exp(-dt * 0.5); } paint(now); }
     raf = requestAnimationFrame(step); };
   let seen = true; const go = () => { if (kind != null && S && !raf && seen) { last = 0; raf = requestAnimationFrame(step); } }; new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) go(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
