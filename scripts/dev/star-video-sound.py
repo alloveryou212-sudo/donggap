@@ -32,14 +32,14 @@ def burst(at,size=1.0):
 # while a finger gathers the light: one note that climbs and trembles a little faster
 def gather(at,d):
     x=np.arange(int(max(.3,d)*sr))/sr; p=x/x[-1]; f=392*(1.5)**p; ph=2*np.pi*np.cumsum(f)/sr; add(at,np.sin(ph+.5*np.sin(2*np.pi*np.cumsum(4+9*p)/sr))*p**1.4*np.minimum(1,(1-p)*25)*.035,.5)
-for a,b in (('light','lit'),('light2','lit2')):
+for a,b in (('light','lit'),('light2','lit2'),('light3','lit3')):
     if a not in M: continue
     z=M[a]; e=M[b]
     for s in (3,2,1): tick(z-s)
     swell(z,e-z); gather(M[b+'press'],e-M[b+'press']); bell(e,.19); burst(e)
-# the other three, each a little richer than the last
-for k,chord in ((1,[(523.25,1),(659.25,.6),(783.99,.45)]),(2,[(587.33,1),(880,.6),(1318.5,.4)]),(3,[(523.25,1),(783.99,.7),(1046.5,.6),(1318.5,.5),(2093,.3)])):
+# the others that are shown, each a little richer than the last
+for k,chord in ((1,[(523.25,1),(659.25,.6),(783.99,.45)]),(2,[(587.33,1),(880,.6),(1318.5,.4)]),(3,[(523.25,1),(783.99,.7),(1046.5,.6),(1318.5,.5),(2093,.3)]),(4,[(1046.5,1),(1568,.5)]),(5,[(440,1),(659.25,.7),(987.77,.5)]),(6,[(392,1),(587.33,.8),(880,.6),(1174.7,.5),(1760,.3)])):
     if 'aura%d'%k not in M: continue
-    at=M['aura%d'%k]; burst(at,.55+.18*k); x=np.arange(int(5*sr))/sr
-    for i,(f,a) in enumerate(chord): add(at+i*.07,np.sin(2*np.pi*f*x)*np.exp(-x*(.8+.2*i))*np.minimum(1,x/.006)*a*.06*(1+.25*k),.35+.1*i)
+    at=M['aura%d'%k]; rich={1:1,2:2,3:3,4:.6,5:1.4,6:2.6}[k]; burst(at,.55+.18*rich); x=np.arange(int(5*sr))/sr
+    for i,(f,a) in enumerate(chord): add(at+i*.07,np.sin(2*np.pi*f*x)*np.exp(-x*(.8+.2*i))*np.minimum(1,x/.006)*a*.06*(1+.25*rich),.35+.1*i)
 out=np.stack([L,R],1); f=int(1.8*sr); out[-f:]*=np.linspace(1,0,f)[:,None]; out/=max(1,np.abs(out).max()/.8); w=wave.open(sys.argv[2],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out*32767).astype('<i2').tobytes())
