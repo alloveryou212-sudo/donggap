@@ -166,7 +166,7 @@ export function drawAura(ctx, o) {
     const t = u / 1.7; if (t < 1 && ri > sc.r0 * 1.5) soft(Math.max(1, ri * (1 - out3(t))), R * 0.09, 0.4 * (1 - t));      // and once inwards, to the heart
     if (L.kind === 2) curtains(ctx, o, g, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 3) + 0.74 * ease((L.t - 0.3) / 1) * Math.exp(-Math.max(0, L.t - 3) / 4)));
     // the ring round the moon: it opens out of the lit ring, stands still, and stays as a breath
-    if (L.kind === 5) { const q = L.t === Infinity ? 1 : 1 - Math.exp(-L.t / 0.7), up = L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 2) + 0.74 * ease((L.t - 0.2) / 0.9) * Math.exp(-Math.max(0, L.t - 3.4) / 4), r = mid + (R * 1.3 - mid) * q; soft(r, R * 0.2, up * 0.95 * (1 - 0.7 * C)); soft(r, R * 0.52, up * 0.34 * (1 - 0.7 * C)); }
+    if (L.kind === 5) { const q = L.t === Infinity ? 1 : 1 - Math.exp(-L.t / 0.7), up = L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 2) + 0.74 * ease((L.t - 0.2) / 0.9) * Math.exp(-Math.max(0, L.t - 3.4) / 4), r = mid + (R * 1.3 - mid) * q; soft(r, R * 0.2, up * (DARK(fam) ? 0.95 : 0.66) * (1 - 0.7 * C)); soft(r, R * 0.52, up * (DARK(fam) ? 0.34 : 0.22) * (1 - 0.7 * C)); }
     if (L.kind === 6) river(ctx, o, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.4 : 0.4 * ease(L.t / 3) + 0.6 * ease((L.t - 0.3) / 1.1) * Math.exp(-Math.max(0, L.t - 3.6) / 4.5)));
   }
   ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1;
