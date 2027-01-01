@@ -199,12 +199,14 @@ export function drawTree(ctx, o) {
   };
   const each = (fn) => { for (const k of o.rings) if (k.y >= sc.from && k.y <= sc.Y1) fn(k, geo(k.y)); };
   if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); });
-  // the rest of the tree is turned down, and the light lies over it; where a wave passes, the fine lines between the years catch it
+  // the rest of the tree is turned down, and the light lies over it
   if (evt && L && (L.halo > 0 || L.shade > 0)) {
-    ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); ctx.globalAlpha = 1; if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
+    ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); ctx.globalAlpha = 1;
+    // where a wave passes, the fine lines between the years catch it; they lie under the colours and take them on
     const k = o.rings.find((x) => x.ev);
     if (k && !o.few && L.t >= 0 && L.t < RUN) { const mid = sc.mid(k.y); ctx.save(); ctx.strokeStyle = '#FFFFFF'; const lots = Array.from({ length: 7 }, () => []); for (const [d, s] of WAVES) { const t = (L.t - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.8; if (al >= 0.06) lots[Math.min(6, Math.floor(al * 7))].push(r); } }
       ctx.lineWidth = Math.max(1, sc.R * 0.0075); lots.forEach((rs, i) => { if (!rs.length) return; ctx.globalAlpha = (i + 0.5) / 7; ctx.beginPath(); for (const r of rs) loop(ctx, g, r); ctx.stroke(); }); ctx.restore(); }
+    if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
   }
   if (named) each((k, q) => { if (!k.ev) rest(k, q, false, true); });
   if (evt) for (const k of o.rings) {
