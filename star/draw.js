@@ -79,15 +79,16 @@ const fit = (ctx, text, family, weight, max, size, min = 9) => { let s = size; f
 // that ring takes the light, and on the day the group began the tree grows a ring. Fans stand on the ring of their own year in both.
 // in: kind 's' | 'g', star { y, label }, members [{ y, label }], fans [{ y, label }], ny (year of the midnight), evY (the ring the light
 // goes round; null = the ring of that year), fanA (0..1 how far the fans' rings have taken the light). out: rings and the scale to draw them on.
+// kind 'd': the people of one day. Each of their rings takes the light together with the one the midnight is for
 export function specOf({ kind, star, members = [], fans = [], ny, evY = null, Y0, by, fanA = 0 }) {
-  const rings = new Map();
+  const rings = new Map(), day = kind === 'd'; if (day) kind = 'g';
   if (kind === 's') rings.set(star.y, { y: star.y, label: star.label, subs: [], st: 'lit' });
-  else for (const m of members) { const r = rings.get(m.y); if (r) r.label += ' · ' + m.label; else rings.set(m.y, { y: m.y, label: m.label, subs: [], st: 'stand' }); }
+  else for (const m of members) { const r = rings.get(m.y); if (r) r.label += ' · ' + m.label; else rings.set(m.y, { y: m.y, label: m.label, subs: [], st: day ? 'fan' : 'stand', ...(day ? { a: fanA, day: 1 } : {}) }); }
   let fanRings = 0;
-  for (const f of fans) { if (f.y >= ny) continue; const r = rings.get(f.y); if (r) { if (r.st === 'fan') r.label += ' · ' + f.label; else r.subs.push(f.label); } else { rings.set(f.y, { y: f.y, label: f.label, subs: [], st: 'fan', a: fanA }); fanRings++; } }
+  for (const f of fans) { if (f.y >= ny) continue; const r = rings.get(f.y); if (r) { if (r.st === 'fan' && !r.day) r.label += ' · ' + f.label; else r.subs.push(f.label); } else { rings.set(f.y, { y: f.y, label: f.label, subs: [], st: 'fan', a: fanA }); fanRings++; } }
   const E = evY == null ? ny : evY; let ev = rings.get(E); if (!ev) { ev = { y: E, label: null, subs: [], st: 'year' }; rings.set(E, ev); } ev.ev = true;
   const open = {}, fanShare = Math.min(0.125, 0.3 / Math.max(1, fanRings));
-  for (const r of rings.values()) open[r.y] = r.st === 'lit' ? 0.135 : r.st === 'stand' ? 0.13 : r.st === 'fan' ? (r.ev ? Math.max(fanShare, 0.14) : fanShare) : kind === 's' ? 0.11 : 0.09;
+  for (const r of rings.values()) open[r.y] = r.st === 'lit' ? 0.135 : r.st === 'stand' ? 0.13 : r.day ? 0.13 : r.st === 'fan' ? (r.ev ? Math.max(fanShare, 0.14) : fanShare) : kind === 's' ? 0.11 : 0.09;
   // a long row of names on the innermost ring needs room to bend: the heart of the tree grows with it
   const units = (s) => Array.from(s || '').reduce((a, c) => a + (/[\u1100-\uD7A3]/.test(c) ? 1 : 0.58), 0), inner = [...rings.values()].sort((a, b) => a.y - b.y)[0], heart = Math.min(0.24, Math.max(0.12, units(inner.label) * 0.03 - 0.05));
   return { rings: [...rings.values()], scale: { Y0, Y1: ny, from: Math.min(...rings.keys()), by, open, ...(kind === 'g' ? { pith: 0.05, heart: heart - 0.05 } : {}) } };
@@ -132,7 +133,7 @@ export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0,
   const shut = wrap >= 1, c = ease(charge), K = KIND[kind], T = still && t >= 0 ? Infinity : t, far = T === Infinity, lit = shut && T >= 0;
   const up = !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
   const rest = lit ? 0.58 + 0.42 * up : 0.6 + 0.4 * up;
-  return { wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) * clamp((LASTS - age) / 6) : 0, now, bloom: up, halo: shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
+  return { wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) : 0, now, bloom: up, halo: shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
     rot: (shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-(lit ? T : age) / 11)) : 1.2 - 0.9 * (1 - wrap)) + 0.9 * c };
 }
 export const AURA = 2.3, LASTS = 40;      // how far the light reaches, in radii of the tree; how many seconds until the sheen has come to rest

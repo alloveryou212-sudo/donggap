@@ -46,6 +46,11 @@ const parseFans = (s) => String(s || '').split(',').map((x) => { const m = /^(.+
 const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || '', ROOT = new URL(meta('root') || './', location.href.split(/[?#]/)[0]), FIRST = new URL('first.json', import.meta.url), ALL = new URL('data.json', import.meta.url);
 const param = (k) => { const own = meta('tree'), h = new URLSearchParams(location.hash.replace(/^#/, '')), any = h.get('s') || h.get('g') || Q.get('s') || Q.get('g'); return !any && own.startsWith(k + '=') ? own.slice(2) : asked1(k); };
 const asked1 = (k) => new URLSearchParams(location.hash.replace(/^#/, '')).get(k) || Q.get(k);
+// 나랑 생일 같은 스타: everyone here who was born on one day of the year. Seven of them stand on the tree, and the page says by what rule: who was born on
+// the very same day of the same year, then the names AI answers and GenRank's rankings hold this week, then those nearest in age. The rest are in a list.
+const ON = 7, dayRows = (md, y) => D.stars.filter((r) => r[3] === md).sort((p, q) => (y ? (q[2] === y) - (p[2] === y) : 0) || weight(q) - weight(p) || (called(p) ? q[7] - p[7] : 0) || (y ? Math.abs(p[2] - y) - Math.abs(q[2] - y) : q[2] - p[2]) || p[0].localeCompare(q[0], 'ko'));
+const dayTree = (md, y) => { const all = dayRows(md, y), ms = all.slice(0, ON).sort((p, q) => p[2] - q[2]), L = t(), name = L.md(+md.slice(0, 2), +md.slice(3)); return { kind: 'g', id: 'd' + md.replace('-', ''), md, all, ms, g: ['d' + md.replace('-', ''), name, name, 0, 0, 0, 0, 0, 0, 0, 0, ms.map((r) => D.stars.indexOf(r)), all.length, 0, 0] }; };
+const myDay = () => { const m = whoAmI(), f = m && folks.find((x) => x.n === m.n && x.y === m.y && x.d); return f || null; };      // me, if I have said when I was born
 const treeOf = (g) => ({ kind: 'g', id: g[0], g, ms: g[11].map((i) => D.stars[i]) });
 
 async function get(url) {
@@ -88,7 +93,7 @@ function nearest(now) {
   return best;
 }
 // the midnight a tree waits for, or whose day is on (star/night.js). own: only the tree's own midnights, not those of the people planted on it
-const nights = (T, now, own = false) => eventsOf(T, own ? [] : fansNow(), now);
+const nights = (T, now, own = false) => eventsOf(T, own ? [] : T.md ? fansNow().filter((f) => f.d === T.md) : fansNow(), now);
 const nextEvent = (T, now, own = false) => choose(nights(T, now, own), now, A && T.id === A.id ? pick : null);
 // whose midnight it is, and its date where it is counted
 const whose = () => (E.folk ? E.folk.n : E.who ? nm(E.who) : ''), dayOf = () => E.day || kst(E.at);
@@ -99,7 +104,7 @@ const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
   const L = t(), box = $('gates'), gs = doorGroups(), fams = []; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
-  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); $('doorTwins').hidden = !(D.twins && meta('root')); setRow('doorTwins', L.twins(D.twins || 0)); $('doorTwins').href = new URL('twins/', ROOT).href; box.textContent = '';
+  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.day); box.textContent = '';
   gs.forEach((g, k) => {
     const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
@@ -143,14 +148,14 @@ function route(keep) {
   const old = /[#&]we=([^&]+)/.exec(location.hash);      // a link of the family tree that stood here before: its people stand on this one
   if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
   const sid = param('s'), gid = param('g'), go = play; play = false;
-  if (!sid && !gid && (D.door || []).length) { door(); return; }
-  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (sid || gid) store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
+  if (!sid && !gid && param('day') == null && (D.door || []).length) { door(); return; } if (param('day') != null && D.partial) { atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; play = go; return; }      // the people of a day are in the second file
+  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (dm) { /* a day is not kept as the last tree: coming back leads to people */ } else if (sid || gid) store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
-  const next = r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
-  const same = A && A.id === next.id; if (!same) pick = null; A = next; came = unpack(param('w')); const torn = !came && param('w') != null, gone = rest === 'done' && ((sid && !r) || (gid && !g) || (came && came.k !== 'g' && !folkOf(came.k) && !D.stars.some((x) => x[11] === came.k))); if (rest !== 'fail') $('state').textContent = torn ? t().torn : gone ? t().none : ''; planted = parseFans(param('f')); letters();
+  const dq = param('day'), dm = dq != null ? readMd(dq) || (dq === '' || dq === 'me' ? store.get('dg-day') : null) : null, mine = dm && myDay(), next = dm && D.stars.some((x) => x[3] === dm) ? dayTree(dm, mine && mine.d === dm ? mine.y : 0) : r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
+  const same = A && A.id === next.id; if (!same) pick = null; A = next; if (A.md && mine && mine.d === A.md) pick = `f.${mine.y}.${mine.n}`; came = unpack(param('w')); const torn = !came && param('w') != null, gone = rest === 'done' && ((sid && !r) || (gid && !g) || (came && came.k !== 'g' && !folkOf(came.k) && !D.stars.some((x) => x[11] === came.k))); if (rest !== 'fail') $('state').textContent = torn ? t().torn : gone ? t().none : ''; planted = parseFans(param('f')); letters();
   if (came) { const f = folkOf(came.k), all = letterOf(came.k, came.Y).list; for (const p of f ? [f, ...all] : all) if (!planted.some((x) => x.n === p.n && x.y === p.y)) planted.push({ n: p.n, y: p.y, w: 1 }); }
   if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) {
-      scrollTo(0, 0); const e = nextEvent(A, realNow(), true); if (!(e.at <= realNow() && !VIRTUAL)) { startPreview(reduced ? 1 : 3.4, null, true); return; }
+      scrollTo(0, 0); const e = nextEvent(A, realNow(), !A.md); if (!(e.at <= realNow() && !VIRTUAL)) { startPreview(reduced ? 1 : 3.4, A.md ? e : null, true); return; }
       // it is the day: no preview, the real one. Who comes later than 0:00 sees the light go round once before they press
       E = e; pick = idOf(e); color(); if (scene().kind == null) { S.rush = E.at - realNow(); if (!folks.length) asked = 'soon'; } words(); toTree(); paint(true); return;
     } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
@@ -178,12 +183,15 @@ function words() {
   const md = E.folk ? E.folk.d : E.who ? E.who[3] : ''; if (md === '02-29' && b.m === 3) when.append(el('small', '', L.leap(b.y)));      // born on a leap day, in a year without one
   // what AI said of the name this week, with the link right beside it
   const ai = $('ai'); ai.textContent = ''; const see = (slug) => { const a = link(slug ? D.src + 'e/' + encodeURIComponent(slug) : D.src, L.see + ' ↗'); a.target = '_blank'; a.rel = 'noopener'; return a; };
+  if (A.md) ai.append(L.dayRule(Math.min(ON, A.all.length), !!(myDay() && myDay().d === A.md)));
   const row = A.kind === 'g' ? A.g : A.r, slug = A.kind === 'g' ? A.g[5] : A.r[6], cnt = row[7], ais = row[8], flag = A.kind === 'g' ? (cnt ? 4 : 0) | (A.g[6] ? 1 : 0) : A.r[9];
-  if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
-  if (A.kind === 'g' && ai.firstChild) ai.prepend(el('span', 'of', treeName() + ': '));      // whose count it is, once the large name is somebody else's
+  if (A.md) { /* said above */ } else if (flag & 4 && D.answers) ai.append(L.ai(D.answers.n, cnt, ais, D.answers.ais) + ' ', see(slug)); else if (flag & 1) ai.append(L.aiRank + ' ', see(slug)); else if (flag & 2) ai.append(L.aiGroup(grp(A.r)) + ' ', see(0)); else ai.append(L.aiNone);
+  if (A.kind === 'g' && !A.md && ai.firstChild) ai.prepend(el('span', 'of', treeName() + ': '));      // whose count it is, once the large name is somebody else's
   setRow('bMe', L.bMe); setRow('bFind', L.bFind); { const wl = letterOf(wordKey(), wordYear()).list.filter((p) => p.t), last = wl[wl.length - 1], who = toWhom(wordKey()); setRow('bWord', wl.length ? L.wordsRow(who, wl.length) : L.wordRow(who)); if (last) $('bWord').firstElementChild.append(el('small', '', `${last.t} · ${last.n}`)); }
   // another birthday of the same day on this tree: a tap goes over to it
-  { const now = realNow(), list = pv ? [] : besides(nights(A, now), E, now), row = $('bToo'), e = list[0]; row.hidden = !e; if (e) { setRow('bToo', L.too(e.folk ? e.folk.n : e.who ? nm(e.who) : '')); row.onclick = () => { pick = idOf(e); E = e; color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree(); }; } }
+  tooRow();
+  $('bWord').hidden = !!(E.folk && isMe(E.folk));      // nobody is asked to write to themselves
+  setRow('bDay', A.md ? L.dayAll(A.all.length) : L.day);
   // the nearest midnight of all, when it is not this tree's
   const so = $('bSoon'), nb = D.partial ? null : nearest(realNow()); so.hidden = !nb || nb.r === A.r || A.ms.includes(nb.r);
   if (!so.hidden) { const bb = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(bb.m, bb.d))); }
@@ -204,12 +212,13 @@ function phaseNow() {
   const raw = clock() - E.at, dt = raw + hurry(); if (raw >= E.end - E.at) return { p: 'past', dt: raw };
   if (dt < -COUNT) return { p: 'wait', dt }; if (dt < 0) return { p: 'count', dt }; if (dt < WRAP) return { p: 'wrap', dt }; return { p: 'after', dt };
 }
+function tooRow() { const now = realNow(), list = pv ? [] : besides(nights(A, now), E, now), row = $('bToo'), e = list[0], L = t(); row.hidden = !e; if (e) { setRow('bToo', L.too(e.folk ? e.folk.n : e.who ? nm(e.who) : '')); row.onclick = () => { pick = idOf(e); E = e; color(); lastPhase = ''; lastSec = -1; words(); paint(true); toTree(); }; } }
 // the large name: the tree's own, and from the midnight on the name of whose birthday it is
 function heroWords(on) {
   const g = A.kind === 'g', star = on && E.y != null, main = star ? whose() : treeName(), L = t();
   const h1 = $('name'), big = Math.max(sizeOf(treeName()), E.y != null ? sizeOf(whose()) : 0), rings = g ? new Set(A.ms.map((r) => r[2])).size : 0;
   h1.className = big > 9 ? 'longest' : big > 6.5 ? 'longer' : big > 4.2 ? 'long' : ''; h1.textContent = main;
-  $('sub').textContent = (star ? [L.sayB(E.n), E.folk ? L.atTree(treeName()) : treeName()] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [on ? L.said(E.n) : other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
+  $('sub').textContent = (star ? [L.sayB(E.n), E.folk ? L.atTree(treeName()) : treeName()] : A.md ? [L.daySub(A.all.length)] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [on ? L.said(E.n) : other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
 }
 function phaseWords(force) {
   const L = t(), ph = phaseNow(), app = $('app'), g = A.kind === 'g';
@@ -217,19 +226,20 @@ function phaseWords(force) {
   const preview = isPreview(), on = ph.p === 'wrap' || ph.p === 'after', n = E.n;
   if (force || ph.p !== lastPhase) {
     { const ai = $('ai'), of = ai.querySelector('.of'); ai.hidden = on && !!E.folk; if (of) of.hidden = !(on && E.who); }      // on the night of somebody the fan planted nothing may read as if AI had named them
-    app.dataset.phase = ph.p; app.dataset.preview = preview ? '1' : ''; app.dataset.pv = pv ? '1' : '';
+    tooRow(); app.dataset.phase = ph.p; app.dataset.preview = preview ? '1' : ''; app.dataset.pv = pv ? '1' : '';
     $('kicker').textContent = preview ? L.kPrev + (pv && Math.ceil((pv.at - realNow()) / DAY) > 0 ? ' · ' + L.realIn(Math.ceil((pv.at - realNow()) / DAY)) : '') : ph.p === 'after' ? (E.who || E.folk ? L.kToday : L.kTodayG) : ph.p === 'wait' ? L.tag : L.kNow;
     const cnt = $('count'), say = on ? (E.y != null ? L.gAfter(whose(), E.y) : L.after(n)) : E.y != null ? L.gBefore(whose(), n, E.y) : g ? L.dBefore(n) : L.before(n - 1, n);
     const turn = !force && lastPhase && ph.p === 'wrap' && !reduced;
     if (turn) { const h1 = $('name'); h1.classList.add('swap'); setTimeout(() => { heroWords(true); h1.classList.add('swap'); requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.remove('swap'))); }, 600); setTimeout(() => { cnt.classList.add('swap'); setTimeout(() => { cnt.textContent = say; cnt.classList.remove('swap'); }, 650); }, WRAP - 900); } else { if (!(lastPhase === 'wrap' && ph.p === 'after' && !force)) heroWords(on); cnt.textContent = say; }
-    $('bCard').hidden = ph.p !== 'after'; setRow('bCard', preview ? L.bCardPrev : L.bCard);
+    $('bCard').hidden = ph.p !== 'after'; const wrote = letterOf(wordKey(), wordYear()).list.some((p) => isMe(p) && p.t); const first = on && !wrote && !$('bWord').hidden; $('bWord').classList.toggle('strong', first); $('bCard').classList.toggle('strong', !first); setRow('bCard', preview ? L.bCardPrev : L.bCard);
     setRow('bPrev', pv ? L.bBack : ph.p === 'after' ? L.bAgain : L.bPrev); $('bPrev').setAttribute('aria-label', pv ? L.bBackLong : ph.p === 'after' ? L.bAgainLong : L.bPrevLong);
     // one person: which ring, and who was born the same year. More than one: that they stand here together, and the first who shares a year
     const mine = $('mine'), fs = fansNow(); mine.hidden = !fs.length;
     if (fs.length) {
       const pool = g ? A.ms : [A.r], twin = fs.map((f) => [f, pool.filter((r) => r[2] === f.y)]).find(([, r]) => r.length), f = twin ? twin[0] : fs[0];
       const one = twin && g ? L.mineG(f.n, f.y, twin[1].map(nm).join(', ')) : (() => { const near = [...pool].sort((p, q) => Math.abs(p[2] - f.y) - Math.abs(q[2] - f.y))[0]; return L.mine(f.n, f.y, near[2] - f.y, nm(near)); })();
-      mine.textContent = fs.length === 1 ? one : L.many(fs.map((x) => x.n).join(', ')) + (twin ? ' ' + one : '');
+      const born = A.md ? A.all.filter((q) => fs.some((f) => f.d === A.md && f.y === q[2])) : []; mine.classList.toggle('same', born.length > 0);      // born on the very same day of the same year
+      mine.textContent = born.length ? L.dayExact(born.map(nm).join(', ')) : fs.length === 1 ? one : L.many(fs.map((x) => x.n).join(', ')) + (twin ? ' ' + one : '');
     }
     $('cv').setAttribute('aria-label', g ? L.treeG(gnm(A.g), A.ms.map((r) => `${nm(r)} ${r[2]}`).join(', ')) : L.tree(nm(A.r), A.r[2], on ? n : n - 1));
     lastPhase = ph.p;
@@ -306,7 +316,7 @@ const fansNow = () => { const seen = new Set(); const family = E && E.folk && !(
 let more = null;
 const letters = (typed = '') => { const txt = (typed + [...planted, ...folks].map((f) => f.n).join('') + (came ? came.list.map((p) => p.t).join('') : '') + (store.get('dg-words') || '')).replace(/[^가-힣]/g, ''); if (!txt || !window.FontFace) return Promise.resolve(false); return (more = more || fetch(new URL('fonts/have.txt', import.meta.url)).then((r) => (r.ok ? r.text() : '')).then((t) => ({ have: t, on: null })).catch(() => { more = null; return { have: '', on: null }; })).then((m) => { if (!m.have || ![...txt].some((c) => !m.have.includes(c))) return false; m.on = m.on || Promise.all([900, 700].map((w) => new FontFace('DG Gothic', `url(${new URL(`fonts/dg-gothic-${w}-more.woff2`, import.meta.url)})`, { weight: String(w), unicodeRange: 'U+AC00-D7A3' }).load().then((f) => document.fonts.add(f)))).then(() => { laid = ''; paint(true); return true; }, () => { m.on = null; return false; }); return m.on; }); };
 const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0]; return by; };
-const spec = (fans, fanA) => specOf({ kind: A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
+const spec = (fans, fanA) => specOf({ kind: A.md ? 'd' : A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
 const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
@@ -397,16 +407,23 @@ function letterSheet(box, k, Y) {
 }
 // the midnight a letter is about, when it is still to come or is today
 const eventOf = (k, Y) => { const now = realNow(), e = nights(A, now).find((x) => idOf(x) === k); return e && (e.day || kst(e.at)).y === Y ? e : null; };
-const baseUrl = () => { const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug; return own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + '&'; };
+// a day gives away somebody's birthday, so a link from that tree leads to the first tree of the door, unless they choose to send the day
+const baseUrl = () => { if (A.md) { const g = doorGroups()[0] || D.groups[D.top]; return (meta('root') && g[14] ? new URL(`g/${encodeURIComponent(g[14])}/`, ROOT).href + '#' : location.origin + location.pathname + '#g=' + g[0] + '&'); } const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug; return own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href + '#' : location.origin + location.pathname + '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + '&'; };
+// 이 말, 또 누구에게 해 주고 싶어요? Once words to a star have been handed on, the same words can go to somebody one loves
+function alsoRow(box, k, Y) {
+  const L = t(), mine = letterOf(k, Y).list.find(isMe); if (folkOf(k) || !mine || !mine.t || box.querySelector('.also')) return; const b = el('div', 'also'), others = folks.filter((f) => !isMe(f)), to = (f) => { closeSheet(); const ev = f.d ? folkEvent(f, realNow()) : null; join(folkKey(f.n, f.y), ev ? ev.day.y : kst(realNow()).y, mine.t); };
+  b.append(el('h3', '', L.also)); for (const f of others.slice(0, 4)) b.append(rowBtn(L.to(f.n), () => to(f), 'strong'));
+  b.append(rowBtn(others.length ? L.alsoNew : L.alsoGo, () => { closeSheet(); openSheet(L.also, (q) => { q.append(el('p', 'quote', mine.t)); folkSheet(q, to); }); }, others.length ? '' : 'strong')); box.append(b); b.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+}
 function sendRow(box, k, Y, cls) {
   const L = t(), all = letterOf(k, Y).list, url = () => baseUrl() + 'w=' + pack({ k, Y, list: all }), out = all.slice(0, Math.max(0, all.length - MOST));
-  box.append(copyRow(L.wordSend, url, cls), el('p', '', (out.length ? L.wordFull(out.map((p) => p.n).join(', ')) + ' ' : '') + L.wordNote(toWhom(k))));
+  box.append(copyRow(L.wordSend, url, cls, () => alsoRow(box, k, Y)), el('p', '', (out.length ? L.wordFull(out.map((p) => p.n).join(', ')) + ' ' : '') + L.wordNote(toWhom(k))));
 }
 // a row that hands a link on: the phone's own share window where there is one, and the clipboard everywhere else
-function copyRow(label, url, cls) {
+function copyRow(label, url, cls, sent = null) {
   const L = t(), lk = rowBtn(label, async () => {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: document.title, url: url() }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url()); lk.firstElementChild.textContent = L.copied; } catch { const [l, i] = field(label, { type: 'text', readOnly: true, value: url() }); i.style.fontSize = '15px'; lk.replaceWith(l); i.focus(); i.select(); }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: document.title, url: url() }); if (sent) sent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url()); lk.firstElementChild.textContent = L.copied; if (sent) sent(); } catch { const [l, i] = field(label, { type: 'text', readOnly: true, value: url() }); i.style.fontSize = '15px'; lk.replaceWith(l); i.focus(); i.select(); }
   }, cls); return lk;
 }
 
@@ -414,10 +431,10 @@ function copyRow(label, url, cls) {
 const keep = () => { store.set('dg-folks', folks.length ? JSON.stringify(folks) : null); letters(); };
 const readMd = (v) => { const x = String(v).replace(/\D/g, ''); if (!x) return 0; const m = +x.slice(0, 2), d = +x.slice(2); return x.length === 4 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(2024, m, 0).getDate() ? x.slice(0, 2) + '-' + x.slice(2) : null; };
 $('bMe').onclick = () => A && openSheet(t().bMe, folkSheet);
-function folkSheet(box) {
+function folkSheet(box, then = null) {      // then: what follows once somebody new stands here
   const L = t(), thisYear = kst(realNow()).y, again = () => { pv = null; lastPhase = ''; route(); box.textContent = ''; folkSheet(box); };
   box.append(el('p', '', L.meP));
-  if (folks.length) {
+  if (folks.length && !then) {
     const ul = el('ul', 'hits folks');
     for (const f of folks) {
       const li = el('li'), on = el('button', 'who'), x = el('button', 'x', '×'), m = f.d ? [+f.d.slice(0, 2), +f.d.slice(3)] : null; on.type = x.type = 'button'; on.disabled = !f.d;
@@ -435,20 +452,41 @@ function folkSheet(box) {
     const save = () => {
       const n = cleanNick(nick.value), y = +String(year.value).replace(/\D/g, ''), d = readMd(day.value);
       if (!n) { msg.textContent = L.needNick; nick.focus(); return; } if (!(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; } if (d === null) { msg.textContent = L.badDay; day.focus(); return; }
-      const was = folks.find((f) => f.n === n && f.y === y); if (was) { if (d) was.d = d; } else folks.push(d ? { n, y, d } : { n, y }); keep(); again();      // the same name and year again is the same person: a birthday is added to them
+      const was = folks.find((f) => f.n === n && f.y === y); if (was) { if (d) was.d = d; } else folks.push(d ? { n, y, d } : { n, y }); keep(); if (then) { lastPhase = ''; words(); paint(true); then(folks.find((f) => f.n === n && f.y === y)); return; } again();      // the same name and year again is the same person: a birthday is added to them
     };
     nick.addEventListener('keydown', (e) => { if (e.key === 'Enter') year.focus(); }); year.addEventListener('keydown', (e) => { if (e.key === 'Enter') day.focus(); }); day.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
     box.append(l1, two, el('p', '', L.bdayP), msg, rowBtn(L.save, save, 'strong'));
   } else box.append(el('p', '', L.full));
-  if (folks.length) linkRows(box);
+  if (folks.length && !then) linkRows(box);
 }
 // the link a person chooses to send: what goes in it is said beside it, and birthdays go only when they say so
 function linkRows(box) {
   const L = t(), note = el('p', '', L.linkNote), dated = fansNow().some((f) => f.d); let days = false;
-  const url = () => { const fs = fansNow().slice(-8); const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug, at = own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href : location.origin + location.pathname; return at + (own ? (fs.length ? '#' : '') : '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + (fs.length ? '&' : '')) + (fs.length ? 'f=' + fs.map((p) => encodeURIComponent(p.n) + '.' + p.y + (days && p.d ? '.' + p.d.replace('-', '') : '')).join(',') : ''); };
+  const url = () => { const fs = fansNow().slice(-8); if (A.md) return (days ? (meta('root') ? ROOT.href : location.origin + location.pathname) + '#day=' + A.md.replace('-', '') + '&' : baseUrl()) + 'f=' + fs.map((p) => encodeURIComponent(p.n) + '.' + p.y + (days && p.d ? '.' + p.d.replace('-', '') : '')).join(','); const slug = A.kind === 'g' ? A.g[14] : A.r[12], own = meta('root') && slug, at = own ? new URL(`${A.kind}/${encodeURIComponent(slug)}/`, ROOT).href : location.origin + location.pathname; return at + (own ? (fs.length ? '#' : '') : '#' + (A.kind === 'g' ? 'g=' : 's=') + A.id + (fs.length ? '&' : '')) + (fs.length ? 'f=' + fs.map((p) => encodeURIComponent(p.n) + '.' + p.y + (days && p.d ? '.' + p.d.replace('-', '') : '')).join(',') : ''); };
   if (dated) { const l = el('label', 'tick'), c = document.createElement('input'); c.type = 'checkbox'; c.onchange = () => { days = c.checked; note.textContent = days ? L.linkNoteD : L.linkNote; }; l.append(c, el('span', '', L.withDays)); box.append(l); }
   const lk = copyRow(L.cardLink, url);
   box.append(lk, note);
+}
+
+// my birthday: a day is enough to see who shares it; with the year and a name I stand among them
+$('doorDay').onclick = () => D && openSheet(t().day, daySheet);
+$('bDay').onclick = () => A && (A.md ? openSheet(t().dayAll(A.all.length), dayList) : openSheet(t().day, daySheet));
+function daySheet(box) {
+  const L = t(), thisYear = kst(realNow()).y, me = whoAmI(), was = myDay(), [l1, day] = field(L.dayAsk, { type: 'text', inputMode: 'numeric', maxLength: 5, placeholder: '0218', className: 'n big', autocomplete: 'off', enterKeyHint: 'next', value: was ? was.d.replace('-', '') : '' });
+  const [l2, year] = field(L.dayYear, { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: '1998', className: 'n', autocomplete: 'off', enterKeyHint: 'next', value: me ? String(me.y) : '' }), [l3, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }), msg = el('p', 'msg', ''), two = el('div', 'two'); msg.setAttribute('role', 'alert'); two.append(l2, l3);
+  const go = () => {
+    const d = readMd(day.value), yv = String(year.value).replace(/\D/g, ''), y = +yv, n = cleanName(nick.value) || L.meName; if (!d) { msg.textContent = L.badDay; day.focus(); return; } if (yv && !(y >= 1900 && y <= thisYear)) { msg.textContent = L.bad(thisYear); year.focus(); return; }
+    if (yv) { const old = whoAmI(); if (old && (old.n !== n || old.y !== y)) folks = folks.filter((f) => f.n !== old.n || f.y !== old.y); store.set('dg-me', JSON.stringify({ n, y })); const f = folks.find((x) => x.n === n && x.y === y); if (f) f.d = d; else { if (folks.length >= 8) { msg.textContent = L.full; return; } folks.push({ n, y, d }); } keep(); }
+    store.set('dg-day', d); closeSheet(); play = true; pv = null; A = null; if (location.hash === '#day') route(); else location.hash = 'day';
+  };
+  for (const [a, b] of [[day, year], [year, nick]]) a.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) b.focus(); }); nick.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); });
+  box.append(l1, two, msg, rowBtn(L.dayGo, go, 'strong'), el('p', '', L.dayP));
+}
+function dayList(box) {
+  const L = t(), m = myDay(), y = m && m.d === A.md ? m.y : 0, ul = el('ul', 'hits'); box.append(el('p', '', L.dayRule(Math.min(ON, A.all.length), !!y)));
+  for (const r of A.all) { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', called(r) ? 'called' : '', nm(r)), el('span', 'd', r[2] === y ? L.daySame : String(r[2])), el('em', '', [other(r), grp(r), KO() && D.occ[r[10]] ? D.occ[r[10]] : ''].filter(Boolean).join(' · '))); b.onclick = () => { closeSheet(); pv = null; location.hash = 's=' + r[11]; }; li.append(b); ul.append(li); }
+  box.append(ul, rowBtn(L.dayOther, () => { closeSheet(); openSheet(L.day, daySheet); }));
+  if (D.twins && meta('root')) { const a = el('a', 'row'); a.href = new URL('twins/', ROOT).href; a.append(el('span', '', L.twins(D.twins)), el('i', '', '→')); box.append(a); }
 }
 
 // find another name: groups first, then people; the names AI called come first, and nobody is given a place
@@ -471,11 +509,11 @@ $('doorFind').onclick = $('bFind').onclick = () => D && openSheet(t().bFind, (bo
 
 // the picture: real on the day (Korean time), a preview at any other time
 // after the midnight a visitor has just watched: a nickname and a year, then the picture of having stood there
-function join(k = wordKey(), Y = wordYear()) {
+function join(k = wordKey(), Y = wordYear(), say = '') {      // say: words to begin with, carried over from another letter
   const me = whoAmI(), had = letterOf(k, Y).list.find(isMe);
   openSheet(t().to(toWhom(k)), (box) => {
     const L = t(), thisYear = kst(realNow()).y, lw = el('label', 'field word'), word = document.createElement('textarea'), left = el('i', 'left', '');
-    Object.assign(word, { rows: 2, placeholder: L.wordPh, autocomplete: 'off', enterKeyHint: 'next', value: had ? had.t : '' }); lw.append(el('span', '', L.word), word, left);
+    Object.assign(word, { rows: 2, placeholder: L.wordPh, autocomplete: 'off', enterKeyHint: 'next', value: had && had.t ? had.t : say }); lw.append(el('span', '', L.word), word, left);
     const [l1, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'next', value: me ? me.n : '' }), [l2, year] = field(L.year, { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: '1998', className: 'n', autocomplete: 'off', enterKeyHint: 'done', value: me ? String(me.y) : '' }), msg = el('p', 'msg', ''), two = el('div', 'two'); msg.setAttribute('role', 'alert'); two.append(l1, l2);
     const count = () => { const n = Math.ceil(lengthOf(word.value.trim())); left.textContent = n ? `${n} / ${ROOM}` : ''; left.classList.toggle('over', n > ROOM); word.style.height = 'auto'; word.style.height = word.scrollHeight + 4 + 'px'; };
     const save = () => {
@@ -500,10 +538,10 @@ $('bCard').onclick = () => {
   openSheet(head, (box) => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);
     const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), K = wordKey(), YR = wordYear(), all = letterOf(K, YR).list, own = all.find(isMe), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
-    const en = (E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
-    const draw = () => drawCard(c.getContext('2d'), { aura: kind == null ? null : { kind, text: `${L.auras[kind]} ${AURAS[kind].pct}%` }, word: own && own.t ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
+    const star1 = A.md ? A.all[0] : null, en = (A.md && E.folk ? [L.dayAlso(A.all.length)] : E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
+    const draw = () => drawCard(c.getContext('2d'), { aura: kind == null ? null : { kind, text: `${L.auras[kind]} ${AURAS[kind].pct}%` }, word: !(own && own.t) && A.md && E.folk ? { text: L.daySay(nm(star1), star1[2] === E.folk.y), by: E.folk.n, head, more: '' } : own && own.t ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
       canvas: (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; },
-      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } });
+      lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk && !A.md ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } });
     draw(); letters().then((more) => { if (more) draw(); });
     box.append(c, el('p', '', preview ? (E.folk ? L.prevL : L.cardPrev) : E.folk ? L.realL : L.cardReal));
     const file = () => new Promise((ok) => c.toBlob((bl) => ok(new File([bl], `donggap-${E.folk ? 'family' : A.id}-${b.y}${String(b.m).padStart(2, '0')}${String(b.d).padStart(2, '0')}${preview ? '-preview' : ''}.png`, { type: 'image/png' })), 'image/png'));

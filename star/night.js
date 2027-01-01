@@ -18,7 +18,7 @@ export const beganEvent = (g, now) => { const a = nextOf(g[4], now); return { at
 // every midnight of a tree, each once: the day that is on, or the next one
 export function eventsOf(T, folks, now) {
   const list = folks.filter((f) => f.d).map((f) => folkEvent(f, now)).filter((e) => e.n > 0);
-  if (T.kind === 's') list.push(starEvent(T.r, now, true)); else { list.push(...T.ms.map((r) => starEvent(r, now))); if (T.g[4] && T.g[3]) list.push(beganEvent(T.g, now)); }
+  if (T.kind === 's') list.push(starEvent(T.r, now, true)); else { list.push(...T.ms.map((r) => starEvent(r, now))); if (T.g && T.g[4] && T.g[3]) list.push(beganEvent(T.g, now)); }
   return list.filter((e) => e.n > 0);
 }
 export const idOf = (e) => (e.folk ? `f.${e.folk.y}.${e.folk.n}` : e.who ? e.who[11] : 'g');

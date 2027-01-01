@@ -28,7 +28,7 @@ const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : 
 const settled = (s) => {
   const v = V[s.q], say = [s.q, s.n, `${s.y}-${s.d}`]; if (H.leave[s.q]) { second.byHand.push([...say, H.leave[s.q]]); return null; } if (H.date[s.q]) { const d = H.date[s.q].d || H.date[s.q]; if (d !== say[2]) second.corrected.push([...say, d]); return { ...s, y: +d.slice(0, 4), d: d.slice(5) }; }
   if (!v) return s; second.looked++;
-  const gone = Rest.dead[s.q]; if (v.died && !(gone && ['ko', 'en'].every((l) => !gone[l] || (gone[l].live && !gone[l].cat)))) { second.died.push(say); return null; }
+  const gone = Rest.dead[s.q]; if (v.died && !(gone && ['ko', 'en'].every((l) => !gone[l] || (gone[l].live && !gone[l].cat && !/\d{4}/.test(gone[l].field))))) { second.died.push(say); return null; }
   if (v.lunar && !(v.ok && /일\]*\s*\(\[*음력|일\]*\s*\(\s*\[*음력/.test(v.lunar))) { second.lunar.push(say); return null; }
   const other = (v.other || []).filter((d) => Math.abs(+d.slice(0, 4) - s.y) < 10);      // a date ten years or more away in the first lines is a debut, not a birthday
   if (v.fix) { second.corrected.push([...say, v.fix]); return { ...s, y: +v.fix.slice(0, 4), d: v.fix.slice(5) }; }
