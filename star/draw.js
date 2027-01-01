@@ -148,6 +148,8 @@ export function drawTree(ctx, o) {
       ctx.restore();
     } else if (o.ghost) { if (k.label) { dots(q.ri); dots(q.ro); } else dots((q.ri + q.ro) / 2); }
   }
+  // once the ring has closed, one thin line runs out through the younger rings and is gone
+  if (evt && o.ripple > 0 && o.ripple < 1) { const k = o.rings.find((r) => r.ev); if (k) { const r0 = sc.outer(k.y), q = ease(o.ripple); ctx.save(); ctx.globalAlpha = 0.55 * (1 - o.ripple); ctx.lineWidth = 2 + 5 * (1 - q); ctx.strokeStyle = fam.hi; line(ctx, g, r0 + (sc.R * 1.16 - r0) * q); ctx.restore(); } }
   ctx.restore();
 }
 

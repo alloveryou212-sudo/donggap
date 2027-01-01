@@ -32,10 +32,10 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 /* the door: two names as large as the screen lets them, one on each field. A tap, and that group's midnight happens */
 #app[data-view="door"] { padding-bottom: 0; }
 #app[data-view="door"] > :not(.top):not(.door):not(.state) { display: none !important; }
-.door { flex: 1; display: flex; flex-direction: column; margin: 0 -22px; }
+.door { display: flex; flex-direction: column; margin: 0 calc(-1 * var(--pad, 22px)); padding-bottom: 20px; }
 .tag { margin: 0; padding: 0 22px 10px; font-weight: 700; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; }
-.gates { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.gate { position: relative; flex: 1 1 0; min-height: 205px; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 22px 16px; overflow: hidden; text-decoration: none; isolation: isolate; }
+.gates { flex: none; display: flex; flex-direction: column; height: max(372px, calc(100vh - 158px)); height: max(372px, calc(100svh - 158px)); max-height: 640px; }
+.gate { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 22px 16px; overflow: hidden; text-decoration: none; isolation: isolate; }
 .gate canvas { position: absolute; z-index: -1; left: 50%; top: 50%; }
 .gate b { display: block; font-weight: 900; line-height: .98; letter-spacing: -0.055em; white-space: nowrap; transform-origin: left bottom; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .gate span { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 4px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
@@ -116,6 +116,7 @@ a.row { text-decoration: none; }
 .field input { width: 100%; min-height: 52px; padding: 8px 0; background: none; border: 0; border-bottom: 2px solid var(--fg); border-radius: 0; font-weight: 900; font-size: 26px; letter-spacing: -0.02em; }
 .field input::placeholder { color: var(--dim); opacity: .7; font-weight: 700; }
 .field input.n { font-family: var(--digits); font-size: 34px; letter-spacing: .04em; }
+.two .field input { height: 56px; line-height: 40px; }
 .hits { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .hits li { border-bottom: 1px solid var(--line); }
 .hits button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; min-height: 56px; padding: 9px 2px; background: none; border: 0; text-align: left; cursor: pointer; }
@@ -140,8 +141,8 @@ a.row { text-decoration: none; }
   #app[data-view="door"] .top { padding: 0 40px; }
   #app[data-view="door"] .door { margin: 0; }
   .tag, .door .hint, .door .unoff { padding-left: 40px; padding-right: 40px; } .tag { font-size: 20px; } .door .row { margin: 0 40px; }
-  .gates { flex-direction: row; } .gate { padding: 30px 40px 26px; min-height: 380px; } .gate span { font-size: 19px; }
-  #app { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); column-gap: 64px; align-content: start; padding-top: 28px; }
+  .gates { flex-direction: row; height: max(380px, calc(100vh - 205px)); max-height: 760px; } .gate { padding: 30px 40px 26px; } .gate span { font-size: 19px; }
+  #app { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 50vw, calc(100vh - 110px)); column-gap: 72px; align-content: start; padding-top: 28px; }
   .top { grid-column: 1 / -1; }
   .hero { grid-column: 1; grid-row: 2; align-self: end; }
   .tree { grid-column: 2; grid-row: 2 / span 4; margin: 0; align-self: center; }
@@ -151,7 +152,7 @@ a.row { text-decoration: none; }
   .foot { grid-column: 1; grid-row: 5; margin-top: 28px; }
   .state { grid-column: 1 / -1; }
   #name { font-size: clamp(72px, 9vw, 128px); } #name.long { font-size: clamp(54px, 6.4vw, 92px); } #name.longer { font-size: clamp(40px, 4.6vw, 64px); } #name.longest { font-size: clamp(34px, 3.6vw, 52px); }
-  .sheet { align-items: center; } .panel { border-radius: 22px; }
+  .sheet { align-items: center; justify-content: flex-start; padding-left: max(28px, calc((100vw - 1240px) / 2)); } .panel { border-radius: 22px; }
 }
-@media (max-width: 340px) { #app { padding-left: 16px; padding-right: 16px; } .row { font-size: 17px; } .count { font-size: 20px; } }
+@media (max-width: 340px) { #app { --pad: 16px; padding-left: 16px; padding-right: 16px; } .row { font-size: 17px; } .count { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { body, .gate b, .count, .big { transition: none; } .panel { animation: none; } }

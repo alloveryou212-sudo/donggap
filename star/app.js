@@ -238,7 +238,7 @@ function paint(force) {
   const ukey = [w, dpr, A.id, E.at, LANG, fanA, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawTree(ctx, { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), layer: 'ev' });
+  drawTree(ctx, { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), layer: 'ev', ripple: !reduced && ph.p === 'after' ? (ph.dt - WRAP) / FANLIGHT : 0 });
 }
 const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + FANLIGHT + 400); };
 function tick() { if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }

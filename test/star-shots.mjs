@@ -79,7 +79,7 @@ for (const [label, engine, opts] of DEV) {
     // 3. the midnight, as a preview
     await page.locator('#bPrev').click(); await sleep(reduce(opts) ? 300 : 2500);
     check(`${label}: before the midnight the picture is not offered yet`, !(await page.locator('#bCard').isVisible()));
-    if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3000); await shot('05-wrap'); check(`${label}: as the light goes round, the large name is the one whose birthday it is`, (await txt('#name')) === '제이홉', await txt('#name')); await sleep(4000 + 2300); } else await sleep(1200);
+    if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3000); await shot('05-wrap'); check(`${label}: as the light goes round, the large name is the one whose birthday it is`, (await txt('#name')) === '제이홉', await txt('#name')); await sleep(4000 + 2300); } else await sleep(2200);
     check(`${label}: after the midnight the member's ring is lit`, (await txt('#count')) === '제이홉의 1994년 나이테가 밝아졌어요.' && (await txt('#clock')) === '서른세 번째 생일' && (await phase()) === 'after' && await page.locator('#bCard').isVisible(), (await txt('#count')) + ' | ' + (await txt('#clock')) + ' | ' + (await phase()));
     check(`${label}: a preview says it is a preview`, /^미리 보기/.test(await txt('#kicker')), await txt('#kicker'));
     await shot('06-after');

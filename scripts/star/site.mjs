@@ -44,9 +44,11 @@ function page(rel, { title, desc, og, body, tree = '', field = FAM[0], ld, view 
   let h = tpl.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`).replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(desc)}">`).replace(/<meta name="theme-color" content="[^"]*">/, `<meta name="theme-color" content="${field.field}">
 <meta name="root" content="${root}">${tree ? `\n<meta name="tree" content="${tree}">` : ''}
 <meta property="og:type" content="website">\n<meta property="og:site_name" content="동갑내기">\n<meta property="og:locale" content="ko_KR">\n<meta property="og:title" content="${esc(title)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:image" content="${esc(abs(og))}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">${SITE ? `\n<link rel="canonical" href="${esc(abs(rel))}">\n<meta property="og:url" content="${esc(abs(rel))}">` : ''}
+<noscript><style>#cv,#bPrev,.rows,.lang,#doorFind{display:none!important}.now{min-height:0}</style></noscript>
 <link rel="icon" href="${root}icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">\n<link rel="manifest" href="${root}manifest.webmanifest">
 <style>:root{--field:${field.field};--fg:${field.fg};--dim:${field.dim};--hi:${field.hi};--hiText:${field.hiText};--line:${field.line}}</style>${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}`);
   h = h.replace(/href="(fonts\/|style\.css|draw\.js|lang\.js)/g, `href="${root}app/$1`).replace('src="app.js"', `src="${root}app/app.js"`).replace('href="./" aria-label', `href="${root}" aria-label`).replace('<main id="app" data-phase="load">', `<main id="app" data-phase="load" data-view="${view}">`);
+  if (view === 'tree') h = h.replace('</figure>', `<noscript><img src="${root + encodeURI(og)}" alt="${esc(title)}" width="1200" height="630" style="width:100%;height:auto"></noscript></figure>`);
   put(rel + 'index.html', body(h, root));
 }
 const fill = (h, id, html) => h.replace(new RegExp(`(<(\\w+) id="${id}"[^>]*>)(</\\2>)`), (m, a, t, z) => a.replace(' hidden', '') + html + z);
