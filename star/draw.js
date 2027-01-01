@@ -243,16 +243,22 @@ function bows(ctx, o, g, L, mid, al) {
 const dice = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const rayAt = (n, j) => { const few = n < 8 ? 0.9 : 0.34, left = j % 2, all = left ? n >> 1 : (n + 1) >> 1, q = ((j >> 1) + 0.5 + (n < 8 ? 0 : (dice(j, 1) - 0.5) * 0.62)) / all, a = few + (Math.PI - few - 0.4) * q; return left ? -a : a; };
 const grains = (ctx, g, fam, of) => { const d = Math.max(0.5, g.R * 0.0046), step = g.R * 0.021; ctx.save(); ctx.globalAlpha *= DARK(fam) ? 0.4 : 0.34; ctx.fillStyle = fam.fg; ctx.beginPath(); for (let j = 0; j < of; j++) { const [x, y] = spot(g, g.R * 0.975 - (j % 3) * step, TAU * j / of); ctx.moveTo(x + d, y); ctx.arc(x, y, d, 0, TAU); } ctx.fill(); ctx.restore(); };
+let laid = null;      // the many rays of the last tree, laid down once
 // a ray is wide at the bark and thins out on its way in; of many, no two are as wide or go as deep as each other
 function rays(ctx, g, fam, ro, said, front, al) {
   const u = g.R / 170, many = said.n >= 8, warm = (x) => `rgba(255,250,232,${x})`;
-  const ray = (a, from, p, w, deep, mine) => {
+  const ray = (a, from, p, w, deep, mine, al) => {
     if (p <= 0) return; const A = spot(g, from, a), E = spot(g, ro - 1, a), d = Math.min(p, deep), B = [A[0] + (E[0] - A[0]) * d, A[1] + (E[1] - A[1]) * d], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, ny = (B[0] - A[0]) / l;
     const wedge = (w0, w1, c0, c1, c2) => { const f = ctx.createLinearGradient(A[0], A[1], B[0], B[1]); f.addColorStop(0, warm(c0)); f.addColorStop(0.55, warm(c1)); f.addColorStop(1, warm(c2)); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(A[0] + nx * w0, A[1] + ny * w0); ctx.lineTo(B[0] + nx * w1, B[1] + ny * w1); ctx.lineTo(B[0] - nx * w1, B[1] - ny * w1); ctx.lineTo(A[0] - nx * w0, A[1] - ny * w0); ctx.closePath(); ctx.fill(); };
     const end = mine || !many ? 1 : 0.1; ctx.globalAlpha = al; wedge(w * 2.6, w * 1.5, 0.24, 0.13, 0.05 + 0.16 * (end === 1)); wedge(w * 0.72, w * (mine ? 0.55 : 0.26), 0.95, mine ? 0.95 : 0.6, mine ? 1 : end * 0.85);
     const R = (mine ? 17 : 5.5 + w * 1.6) * u, q = ctx.createRadialGradient(A[0], A[1], 0, A[0], A[1], R); q.addColorStop(0, warm(1)); q.addColorStop(mine ? 0.16 : 0.26, warm(0.55)); q.addColorStop(1, warm(0)); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(A[0], A[1], R, 0, TAU); ctx.fill();
   };
-  ctx.save(); for (let j = 0; j < said.n; j++) { const a = rayAt(said.n, j); ray(a, g.R * (0.975 - 0.021 * (j % 3)), clamp((front - Math.abs(a)) / 0.45), (many ? 0.75 + 0.85 * dice(j, 2) : 1.5) * u, many ? 0.74 + 0.26 * dice(j, 3) : 1, false); } ray(Math.PI, g.R * 1.012, clamp(said.mine || 0), 3.2 * u, 1, true); ctx.restore();
+  const others = (al) => { for (let j = 0; j < said.n; j++) { const a = rayAt(said.n, j); ray(a, g.R * (0.975 - 0.021 * (j % 3)), clamp((front - Math.abs(a)) / 0.45), (many ? 0.75 + 0.85 * dice(j, 2) : 1.5) * u, many ? 0.74 + 0.26 * dice(j, 3) : 1, false, al); } };
+  // once all of them are in they stand still: many are laid down once, and only one's own still moves
+  const cv = ctx.canvas; ctx.save(); if (many && front === 9 && cv && cv.width && ctx.getTransform && typeof document !== 'undefined') {
+    const m = ctx.getTransform(), key = [cv.width, cv.height, m.a, m.e, m.f, ro, fam.key, said.n, JSON.stringify(g)].join(); if (!laid || laid.key !== key) { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.setTransform(m); const to = ctx; ctx = x; others(1); ctx = to; laid = { key, c }; }
+    ctx.globalAlpha = al; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(laid.c, 0, 0); ctx.setTransform(m);
+  } else others(al); ray(Math.PI, g.R * 1.012, clamp(said.mine || 0), 3.2 * u, 1, true, al); ctx.restore();
 }
 // ---------- the tree
 // o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
