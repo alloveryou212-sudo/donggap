@@ -153,7 +153,7 @@ function route(keep) {
   if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) { scrollTo(0, 0); startPreview(reduced ? 1 : 3.4, null, true); return; } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
   words(); paint(true);
   // whoever comes with a letter reads it first
-  if (came && !go) { const mark = pack(came); if (read !== mark && (came.k === 'g' || folkOf(came.k) || D.stars.some((r) => r[11] === came.k))) { read = mark; { const own = sane(allWords()[shelf(came.k) + '|' + came.Y]); if (own.length) keepWords(came.k, came.Y, weave(came.list, own)); } scrollTo(0, 0); openSheet(t().to(toWhom(came.k)), (box) => letterSheet(box, came.k, came.Y)); } }
+  if (came && !go) { const mark = pack(came); if (read !== mark && (came.k === 'g' || folkOf(came.k) || D.stars.some((r) => r[11] === came.k))) { read = mark; { const own = sane(allWords()[shelf(came.k) + '|' + came.Y]); if (own.length) keepWords(came.k, came.Y, weave(came.list, own)); } scrollTo(0, 0); openSheet(t().to(toWhom(came.k)), (box) => letterSheet(box, came.k, came.Y), true); } }
 }
 function color() {
   fam = famFor();
@@ -242,7 +242,7 @@ function phaseWords(force) {
 const fansNow = () => { const seen = new Set(); return [...planted, ...folks].filter((f) => { const k = f.n + '.' + f.y; if (seen.has(k)) return false; seen.add(k); return true; }); };
 // a nickname with a letter that the page's own fonts do not hold: the two files with the rest are asked for then, and the names are drawn again
 let more = null;
-const letters = () => { const txt = [...planted, ...folks].map((f) => f.n).join('').replace(/[^가-힣]/g, ''); if (!txt || !window.FontFace) return Promise.resolve(false); return (more = more || fetch(new URL('fonts/have.txt', import.meta.url)).then((r) => (r.ok ? r.text() : '')).then((t) => ({ have: t, on: null })).catch(() => { more = null; return { have: '', on: null }; })).then((m) => { if (!m.have || ![...txt].some((c) => !m.have.includes(c))) return false; m.on = m.on || Promise.all([900, 700].map((w) => new FontFace('DG Gothic', `url(${new URL(`fonts/dg-gothic-${w}-more.woff2`, import.meta.url)})`, { weight: String(w), unicodeRange: 'U+AC00-D7A3' }).load().then((f) => document.fonts.add(f)))).then(() => { laid = ''; paint(true); return true; }, () => { m.on = null; return false; }); return m.on; }); };
+const letters = () => { const txt = ([...planted, ...folks].map((f) => f.n).join('') + (came ? came.list.map((p) => p.t).join('') : '') + (store.get('dg-words') || '')).replace(/[^가-힣]/g, ''); if (!txt || !window.FontFace) return Promise.resolve(false); return (more = more || fetch(new URL('fonts/have.txt', import.meta.url)).then((r) => (r.ok ? r.text() : '')).then((t) => ({ have: t, on: null })).catch(() => { more = null; return { have: '', on: null }; })).then((m) => { if (!m.have || ![...txt].some((c) => !m.have.includes(c))) return false; m.on = m.on || Promise.all([900, 700].map((w) => new FontFace('DG Gothic', `url(${new URL(`fonts/dg-gothic-${w}-more.woff2`, import.meta.url)})`, { weight: String(w), unicodeRange: 'U+AC00-D7A3' }).load().then((f) => document.fonts.add(f)))).then(() => { laid = ''; paint(true); return true; }, () => { m.on = null; return false; }); return m.on; }); };
 const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0]; return by; };
 const spec = (fans, fanA) => specOf({ kind: A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
@@ -292,7 +292,7 @@ const wordKey = () => (E.folk ? folkKey(E.folk.n, E.folk.y) : E.who ? E.who[11] 
 const allWords = () => { try { const x = JSON.parse(store.get('dg-words') || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
 const sane = (l) => (Array.isArray(l) ? l : []).map((p) => ({ n: cleanName(p && p.n), y: +(p && p.y), t: cleanWord(p && p.t) })).filter((p) => p.n && p.t && p.y >= 1900 && p.y <= 2100);
 const letterOf = (k, Y) => { const own = sane(allWords()[shelf(k) + '|' + Y]); return { k, Y, list: came && came.k === k && came.Y === Y && !allWords()[shelf(k) + '|' + Y] ? came.list : own }; };      // what came by link is read from the link until this device has its own copy of the letter
-const keepWords = (k, Y, list) => { const all = allWords(); delete all[shelf(k) + '|' + Y]; all[shelf(k) + '|' + Y] = list.slice(-24); const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - 60))) delete all[x]; store.set('dg-words', JSON.stringify(all)); };
+const keepWords = (k, Y, list) => { const all = allWords(); delete all[shelf(k) + '|' + Y]; all[shelf(k) + '|' + Y] = list.slice(-24); const ks = Object.keys(all); for (const x of ks.slice(0, Math.max(0, ks.length - 60))) delete all[x]; store.set('dg-words', JSON.stringify(all)); letters(); };
 const toWhom = (k) => { const f = folkOf(k), r = f || k === 'g' ? null : D.stars.find((x) => x[11] === k); return f ? f.n : r ? nm(r) : treeName(); };
 const whoAmI = () => { try { const m = JSON.parse(store.get('dg-me') || 'null'); return m && cleanName(m.n) && m.y >= 1900 ? { n: cleanName(m.n), y: +m.y } : null; } catch { return null; } };
 const isMe = (p) => { const m = whoAmI(); return !!m && m.n === p.n && m.y === p.y; };
@@ -404,9 +404,9 @@ function join(k = wordKey(), Y = wordYear()) {
     box.append(lw, two, msg, rowBtn(L.joinGo, save, 'strong'), el('p', '', L.joinP)); setTimeout(count, 0);
   }, true);
 }
-$('bWord').onclick = () => { if (!A) return; const k = wordKey(), Y = wordYear(); if (letterOf(k, Y).list.length) openSheet(t().to(toWhom(k)), (box) => letterSheet(box, k, Y)); else join(k, Y); };
+$('bWord').onclick = () => { if (!A) return; const k = wordKey(), Y = wordYear(); if (letterOf(k, Y).list.length) openSheet(t().to(toWhom(k)), (box) => letterSheet(box, k, Y), true); else join(k, Y); };
 // after writing: the picture, where there is one to give (the day itself, or a preview); before the midnight, the letter as it stands
-const picture = (k, Y) => { const p = phaseNow().p; if ((p === 'after' || p === 'wrap') && k === wordKey() && Y === wordYear()) $('bCard').onclick(); else openSheet(t().to(toWhom(k)), (box) => letterSheet(box, k, Y)); };
+const picture = (k, Y) => { const p = phaseNow().p; if ((p === 'after' || p === 'wrap') && k === wordKey() && Y === wordYear()) $('bCard').onclick(); else openSheet(t().to(toWhom(k)), (box) => letterSheet(box, k, Y), true); };
 $('bCard').onclick = () => {
   const L = t(), b = dayOf(), g = A.kind === 'g', preview = !!pv || VIRTUAL, n = E.n, name = E.y != null ? whose() : treeName();
   const kick = E.y != null ? L.sayB(n) : L.said(n), head = `${name}, ${kick}`;

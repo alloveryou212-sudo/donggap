@@ -113,7 +113,7 @@ jobs:
           npm i --no-save playwright@1
           npx playwright install --with-deps chromium webkit
       - name: Is every Korean letter of the pages in the pages' own fonts?
-        run: node test/letters.mjs dist
+        run: node test/letters.mjs dist && node test/letter.test.mjs
       - name: Walk the page
         env:
           ONLY: ${{ inputs.only }}
