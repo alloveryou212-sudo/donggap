@@ -123,7 +123,7 @@ jobs:
   idol-shots:
     if: inputs.what == 'idolshots'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -142,7 +142,7 @@ jobs:
       - name: Get the browsers
         run: |
           npm i --no-save playwright@1
-          for i in 1 2 3; do timeout 180 npx playwright install --with-deps chromium webkit && break; done      # now and then a machine hangs here
+          for i in 1 2 3 4 5; do timeout 150 npx playwright install --with-deps chromium webkit && break; sleep 20; done      # now and then a machine hangs here
       - name: Is every Korean letter of the pages in the pages' own fonts?
         run: node test/letters.mjs dist && node test/letter.test.mjs && node test/aura.test.mjs && node test/lang.test.mjs && node test/page.test.mjs
       - name: Walk the page
