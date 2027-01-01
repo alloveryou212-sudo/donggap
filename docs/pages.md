@@ -6,7 +6,7 @@
 - 제목(`<title>`)은 5,692가지입니다. 제목이 같은 쪽은 없습니다.
 - 설명(`meta description`)은 5,692가지입니다.
 - 공유 그림(`og:image`)은 1,504가지이고, 그림 파일이 없는 쪽은 67개입니다. 그룹과 스타의 쪽은 저마다 제 나무를 그린 그림을, 이름 쪽은 그 이름이 선 해의 나이테 그림을 씁니다.
-- `link rel="canonical"`이 없는 쪽은 1,366개입니다.
+- `link rel="canonical"`이 없는 쪽은 0개입니다.
 
 | 쪽의 갈래 | 쪽 수 | 제목 가짓수 | 설명 가짓수 | 공유 그림 가짓수 |
 |---|---:|---:|---:|---:|
@@ -26,7 +26,7 @@
 | [/g/bts/](https://alloveryou212-sudo.github.io/donggap/g/bts/) | 방탄소년단 멤버 생일과 나이테 \| 동갑내기 | 방탄소년단 7명의 생일 0시가 되면 그 멤버의 나이테가 밝아져요. 진 12월 4일, 슈가 3월 9일, 제이홉… | `g/bts/og.png` |
 | [/g/rescene/](https://alloveryou212-sudo.github.io/donggap/g/rescene/) | 리센느 멤버 생일과 나이테 \| 동갑내기 | 리센느 5명의 생일 0시가 되면 그 멤버의 나이테가 밝아져요. 원이 5월 25일, 리브 10월 11일, 미나… | `g/rescene/og.png` |
 | [/s/jisoo/](https://alloveryou212-sudo.github.io/donggap/s/jisoo/) | 지수 생일 1월 3일, 1995년 나이테 (블랙핑크) \| 동갑내기 | 블랙핑크 가수 지수의 생일 1월 3일 0시가 되면 1995년 나이테를 품은 나무에 새 나이테가 둘러져요. 동… | `s/jisoo/og.png` |
-| [/twins/](https://alloveryou212-sudo.github.io/donggap/twins/) | 생년월일까지 같은 스타 31쌍: 김의영과 아이유, 이찬원과 정연, 김봄소리와 테일러 스위프트 \| 동갑내기 | 이번 주 AI 답이나 GenRank 순위에 나온 스타와 그룹 멤버 962명을 생일에 세웠더니 31쌍이 같은 … | `twins/og.png` |
+| [/twins/](https://alloveryou212-sudo.github.io/donggap/twins/) | 생년월일까지 같은 스타 31쌍: 뷔와 조슈아, 고영열과 슈가, Druski와 RM \| 동갑내기 | 이번 주 AI 답이나 GenRank 순위에 나온 스타와 그룹 멤버 962명을 생일에 세웠더니 31쌍이 같은 … | `twins/og.png` |
 | [/all/](https://alloveryou212-sudo.github.io/donggap/all/) | 이름 962개의 생일 달력과 그룹 401그루 \| 동갑내기 | 이번 주 AI 답이나 GenRank 순위에 나온 스타와 그룹 멤버 962명의 생일을 달마다, 그룹 401곳의… | `og.png` |
 | [/y/1998/](https://alloveryou212-sudo.github.io/donggap/y/1998/) | 1998년생 호랑이띠와 동갑인 이름 43개: 무인년 \| 동갑내기 | 1998년(무인년, 노란 호랑이의 해)에 태어나 이번 주에도 AI가 추천하는 이름 43개: 가리온, 구글, … | `y/1998/og.png` |
 | [/y/1972/](https://alloveryou212-sudo.github.io/donggap/y/1972/) | 1972년생 쥐띠와 동갑인 이름 17개: 임자년 \| 동갑내기 | 1972년(임자년, 검은 쥐의 해)에 태어나 이번 주에도 AI가 추천하는 이름 17개: 대부, 서태지, 에미… | `y/1972/og.png` |
@@ -49,7 +49,8 @@
 <title>방탄소년단 멤버 생일과 나이테 | 동갑내기</title>
 <meta name="description" content="방탄소년단 7명의 생일 0시가 되면 그 멤버의 나이테가 밝아져요. 진 12월 4일, 슈가 3월 9일, 제이홉 2월 18일, RM 9월 12일, 지민 10월 13일, 뷔 12월 30일, 정국 9월 1일. 같은 나이테의 동갑: 제이홉·RM(1994년), 지민·뷔(1995년). 출처: GenRank.com">
 <meta property="og:title" content="방탄소년단 멤버 생일과 나이테 | 동갑내기">
-<meta property="og:image" content="../../g/bts/og.png">
+<meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/g/bts/og.png">
+<link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/g/bts/">
 ```
 
 `dist/s/jisoo/index.html` (주소 `/s/jisoo/`)
@@ -58,7 +59,8 @@
 <title>지수 생일 1월 3일, 1995년 나이테 (블랙핑크) | 동갑내기</title>
 <meta name="description" content="블랙핑크 가수 지수의 생일 1월 3일 0시가 되면 1995년 나이테를 품은 나무에 새 나이테가 둘러져요. 동갑은 승준, 템스, 아이묭, 화사. 출처: GenRank.com">
 <meta property="og:title" content="지수 생일 1월 3일, 1995년 나이테 (블랙핑크) | 동갑내기">
-<meta property="og:image" content="../../s/jisoo/og.png">
+<meta property="og:image" content="https://alloveryou212-sudo.github.io/donggap/s/jisoo/og.png">
+<link rel="canonical" href="https://alloveryou212-sudo.github.io/donggap/s/jisoo/">
 ```
 
 `dist/k/film/index.html` (주소 `/k/film/`)

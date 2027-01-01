@@ -166,3 +166,25 @@ jobs:
           git add -A
           git commit -q -m "demo video of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-video
+  full-build:
+    # the public build, made and looked through but not put anywhere: the same steps as pages.yml
+    if: inputs.what == 'fullbuild'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python3 -m pip install fonttools brotli pillow
+      - name: Build the site as pages.yml does
+        env:
+          SITE_URL: https://alloveryou212-sudo.github.io/donggap/
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: node scripts/build.mjs && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/star/site.mjs dist
+      - name: Letters, links and weight
+        run: node test/letters.mjs dist && python3 test/links.py dist https://alloveryou212-sudo.github.io/donggap/ && du -sh dist && find dist -type f | wc -l
