@@ -97,7 +97,8 @@ a.row { text-decoration: none; }
 .row i { font-style: normal; font-weight: 500; opacity: .6; font-size: 20px; }
 .row.strong { font-weight: 900; font-size: 21px; }
 .row.quiet { color: var(--dim); font-weight: 500; font-size: 17px; }
-.row:focus-visible, .lang select:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.panel h2:focus { outline: 0; }      /* the title takes the focus only so that it is read out */
 @media (hover: hover) { .row:hover i { opacity: 1; } }
 
 .foot { margin-top: auto; padding-top: 18px; font-size: 13px; line-height: 1.55; color: var(--dim); }
