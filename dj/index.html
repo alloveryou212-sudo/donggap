@@ -601,7 +601,8 @@ async function look() {
   const mine = ++S.turn; say('어디 보자.', '', READ_NOTE);
   rows(S.mode === 'mom' || !S.own ? [] : [{ t: '제가 말할게요', quiet: true, on: () => { if (S.turn !== mine) return; S.turn++; slot.classList.remove('reading'); whatIsIt(null, 'me'); } }]);
   slot.classList.add('reading'); const slow = setTimeout(() => { if (S.turn === mine) setHint('처음 한 번은 글자 읽는 법을 내려받느라 조금 걸려요. 캡처는 어디로도 안 보내요.'); }, 3500);
-  let r = null; try { r = await Promise.race([lookAt(readCanvas()), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 45000))]); } catch (e) { r = null; }
+  const began = performance.now(); let r = null; try { r = await Promise.race([lookAt(readCanvas()), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 45000))]); } catch (e) { r = null; }
+  const rest = (reduced ? 250 : 900) - (performance.now() - began); if (rest > 0) await new Promise((ok) => setTimeout(ok, rest));      // she takes a moment to look even when the reading is quick, so the scene does not flash by
   clearTimeout(slow); if (S.turn !== mine) return; slot.classList.remove('reading'); S.read = r; found(r);
 }
 // what mom calls the thing: the word she read when it is a plain name, the name of its kind otherwise

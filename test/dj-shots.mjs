@@ -64,8 +64,9 @@ async function run(label, engine, device, extra = {}, full = true) {
     const tap = await page.evaluate(() => { const out = []; for (const b of document.querySelectorAll('#replies button')) { const r = b.getBoundingClientRect(); for (const f of [0.15, 0.5, 0.85]) { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f); if (!e || !(e === b || b.contains(e))) out.push(`${b.textContent.trim().slice(0, 8)}@${f}: ${e ? e.id || e.tagName : 'none'}`); } } return out; });
     check(`${label}: nothing invisible lies over the answers`, tap.length === 0, tap.join(', '));
     // mom reads the capture herself: the first sample is a trainer
-    await row('이거요').click(); await sleep(400); await shot('02-look');
-    check(`${label}: while she reads, she says so and promises the capture stays here`, (await momq()) === '어디 보자.' && /어디로도 안 보내요/.test(await page.locator('#hint').textContent()));
+    await row('이거요').click(); await sleep(120);
+    { const lk = await page.evaluate(() => [document.querySelector('#momq').textContent, document.querySelector('#hint').textContent, document.querySelector('#slot').className]); check(`${label}: while she reads, she says so, promises the capture stays here, and leans in to look`, lk[0] === '어디 보자.' && /어디로도 안 보내요/.test(lk[1]) && /pal/.test(lk[2]) && /reading/.test(lk[2]), lk.join(' / ')); }
+    await sleep(280); await shot('02-look');
     await named(); await sleep(250); await shot('02a-named-shoes');
     const r0 = await readNote('the sample trainer'), q0 = await momq(), h0 = await page.locator('#hint').textContent();
     check(`${label}: mom says what the first sample is before I do`, /^(스니커즈|운동화)네\? 또\?$/.test(q0) && (await page.locator('#replies button').count()) === 3, q0);
@@ -133,7 +134,7 @@ async function run(label, engine, device, extra = {}, full = true) {
       await page.locator('#why2').click(); await sleep(400); await shot('06-why');
       const seen = await page.evaluate(() => { const s = document.querySelector('#sheet'), c = getComputedStyle(s), r = s.getBoundingClientRect(), top = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight - 30, r.top + 40)); return { op: c.opacity, tf: c.transform, vis: c.visibility, disp: c.display, z: c.zIndex, rect: [r.left, r.top, r.width, r.height].map(Math.round), vh: innerHeight, top: top ? (top.id || top.tagName) + (top.closest('#sheet') ? ' in sheet' : '') : 'none', anim: s.getAnimations().map((a) => a.playState + '@' + Math.round(a.currentTime)).join(','), appTf: getComputedStyle(document.querySelector('#app')).transform, bg: c.backgroundColor }; });
       report.notes.push(`${label}: why sheet ${JSON.stringify(seen)}`); await sleep(900); await shot('06b-why-late');
-      check(`${label}: the "왜요?" sheet is on the screen, not only in the page`, seen.op === '1' && seen.rect[3] > 200 && seen.rect[1] >= 0 && seen.rect[1] + seen.rect[3] <= seen.vh + 1 && seen.top.endsWith('in sheet'), JSON.stringify(seen)); check(`${label}: "왜요?" tells the joke, the questions, the count and the fact apart`, (await page.locator('#sheet dt').count()) === 5);
+      check(`${label}: the "왜요?" sheet is on the screen, not only in the page`, seen.op === '1' && seen.rect[3] > 200 && seen.rect[1] >= 0 && seen.rect[1] + seen.rect[3] <= seen.vh + 1 && seen.top.endsWith('in sheet'), JSON.stringify(seen)); check(`${label}: "왜요?" tells the joke, the questions, the count and the fact apart, and says how captures are read and what she remembers`, (await page.locator('#sheet dt').count()) === 6, String(await page.locator('#sheet dt').count()));
       await page.locator('#sheet .acts button', { hasText: '닫기' }).click(); await sleep(200);
       await row('친구도 한 대').click(); await sleep(600); await shot('07-share');
       const png = await page.evaluate(() => document.querySelector('#sheet canvas.pic').toDataURL('image/png')); fs.writeFileSync(path.join(out, `${label}-share-slap.png`), Buffer.from(png.split(',')[1], 'base64'));
