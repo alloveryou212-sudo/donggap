@@ -75,6 +75,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 #app[data-pv="1"] .pill i { display: none; }
 .pill:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .tree { position: relative; margin: 10px -6px 0; }
+#aura, #cv { will-change: transform; }
 #aura { position: absolute; z-index: -1; display: block; pointer-events: none; }      /* the light that leaves the tree lies behind every word */
 /* the whole tree stays on the first screen of a phone: it is as wide as the page, or as tall as what the words above leave */
 #cv { display: block; width: min(100%, max(200px, calc(100vh - 318px))); transition: opacity .5s ease; aspect-ratio: 1 / 1; margin: 0 auto; }
