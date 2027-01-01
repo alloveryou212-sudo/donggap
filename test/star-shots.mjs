@@ -248,6 +248,21 @@ if (want('pace')) for (const [label, engine, opts] of [['iphone', webkit, { ...d
   } catch (e) { check(`pace ${label}`, false, e.stack || e); }
   await browser.close();
 }
+// what in a frame of the light costs how much (milliseconds, the middle of twelve): only when asked for by name
+if (only && want('cost')) for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['android', chromium, { ...devices['Pixel 7'] }]]) {
+  const browser = await engine.launch(), context = await browser.newContext({ ...opts }), page = await context.newPage(); await page.goto(BASE + 'app/style.css');
+  const r = await page.evaluate(async (base) => {
+    const d = await import(base + 'app/draw.js'), D = await (await fetch(base + 'app/data.json')).json(), by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0];
+    const w = 346, px = w * 3, mk = (W, H = W) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, fam = d.famOf(1994), sp = d.specOf({ kind: 'g', members: [[1992, '진'], [1993, '슈가'], [1994, '제이홉'], [1994, 'RM'], [1995, '지민'], [1995, '뷔'], [1997, '정국']].map(([y, label]) => ({ y, label })), fans: [], ny: 2027, evY: 1994, Y0: D.Y0, by, fanA: 1 }), sc = d.scaleOf({ ...sp.scale, R: (w / 2 - 2) / d.REACH }), ext = sc.R * d.AURA, c = mk(px), x = c.getContext('2d'), u = mk(px), ux = u.getContext('2d'), out = {};
+    const o = { cx: w / 2, cy: w / 2, id: 'Q1', fam, sc, rings: sp.rings, wrap: 1, evLabel: '', fonts: { gothic: 'sans-serif' }, fanA: 1, alone: true }; ux.scale(3, 3); d.drawTree(ux, { ...o, layer: 'base' });
+    const time = (name, ctx, fn) => { const t = []; for (let i = 0; i < 12; i++) { const s = performance.now(); fn(i); ctx.getImageData(1, 1, 1, 1); t.push(performance.now() - s); } out[name] = +t.sort((p, q) => p - q)[6].toFixed(1); };
+    const base = () => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px); x.drawImage(u, 0, 0); x.setTransform(3, 0, 0, 3, 0, 0); };
+    time('read', x, () => {}); time('base', x, base);
+    for (const [n, side, few] of [['aura620', 620, false], ['aura300', 300, true]]) { const a = mk(Math.round(side * 390 / (2 * ext)), side), ax = a.getContext('2d'), k = side / (2 * ext), L = d.lightOf({ wrap: 1, t: 0.7 }); time(n, ax, () => { ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, a.width, a.height); ax.setTransform(k, 0, 0, k, 0, 0); d.drawAura(ax, { cx: 195, cy: ext, id: 'Q1', fam, sc, rings: sp.rings, L, few }); });
+      const lay = (q) => q.drawImage(a, w / 2 - 195, w / 2 - ext, 390, 2 * ext); base(); time(n + ' laid', x, () => lay(x)); base(); time(n + ' laid atop', x, () => { x.globalCompositeOperation = 'source-atop'; lay(x); x.globalCompositeOperation = 'source-over'; }); base(); time(n + ' frame', x, () => { base(); d.drawTree(x, { ...o, L, aura: lay, layer: 'ev', over: true, few }); }); base(); time(n + ' frame, no soft light', x, () => { base(); d.drawTree(x, { ...o, L, layer: 'ev', over: true, few }); }); base(); time(n + ' frame, clipped', x, () => { base(); d.drawTree(x, { ...o, alone: false, L, aura: lay, layer: 'ev', over: true, few }); }); }
+    base(); time('frame as it was', x, () => { base(); d.drawTree(x, { ...o, layer: 'ev', over: true }); }); return out;
+  }, BASE); notes.push(`cost ${label}: ${JSON.stringify(r)}`); await browser.close();
+}
 // 11. a slow phone on a slow line: how soon the first tree stands, and how even the light moves
 if (want('slow')) {
   const browser = await chromium.launch();
