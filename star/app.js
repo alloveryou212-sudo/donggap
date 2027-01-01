@@ -6,7 +6,7 @@
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
 import { MOST, ROOM, cleanWord, cleanName, lengthOf, tooLong, pack, unpack, join as weave, folkKey, folkOf } from './letter.js';
-import { famOf, scaleOf, specOf, drawTree, drawCard, REACH } from './draw.js';
+import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, AURA, LASTS, REACH } from './draw.js';
 import { LANGS } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
@@ -248,24 +248,38 @@ const letters = (typed = '') => { const txt = (typed + [...planted, ...folks].ma
 const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0]; return by; };
 const spec = (fans, fanA) => specOf({ kind: A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
-const cv = $('cv'), ctx = cv.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
-let raf = 0, painted = '', laid = '', sp = null, sc = null;
+const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
+let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 function paint(force) {
   if (!D || !A) return;
   const ph = phaseNow(), w = Math.max(200, Math.round(cv.getBoundingClientRect().width)), dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(w * dpr);
   if (cv.width !== px) { cv.width = cv.height = px; force = true; }
-  const wrap = ph.p === 'wrap' ? ph.dt / WRAP : ph.p === 'after' ? 1 : 0, fanA = ph.p === 'after' ? Math.round(50 * Math.max(0, Math.min(1, (ph.dt - WRAP) / FANLIGHT))) / 50 : 0;      // once the ring is lit, the rings fans stand on take the light too
-  const key = [w, dpr, A.id, E.at, LANG, ph.p, wrap.toFixed(4), fanA, fontsReady].join('|'); if (!force && key === painted) return; painted = key;
+  const wrap = ph.p === 'wrap' ? ph.dt / WRAP : ph.p === 'after' ? 1 : 0, since = ph.p === 'after' ? (ph.dt - WRAP) / 1000 : -1, live = since >= 0 && since < LASTS && !reduced, fanA = ph.p === 'after' ? Math.max(0, Math.min(1, (ph.dt - WRAP) / FANLIGHT)) : 0;      // once the ring is lit, the rings fans stand on take the light too
+  const before = ph.p === 'count' ? Math.max(0, Math.min(1, (ph.dt + 3000) / 900)) : 0, lit = ph.p === 'wrap' || ph.p === 'after' || before > 0;
+  const key = [w, dpr, A.id, E.at, LANG, ph.p, wrap.toFixed(4), fanA.toFixed(2), before.toFixed(2), live ? since.toFixed(2) : '', fontsReady].join('|'); if (!force && key === painted) return; painted = key;
   const o = { cx: w / 2, cy: w / 2, id: A.id, fam, fonts: F, fanA };
-  // the still part of the tree is painted once and kept; while the light moves only its own ring is drawn
-  const ukey = [w, dpr, A.id, E.at, LANG, fanA, fontsReady].join('|');
+  // the still part of the tree is painted once and kept; while the light moves only the light, the names and the midnight's ring are drawn
+  const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
   if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
+  for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
+  const L = lit ? lightOf({ wrap, t: live ? since : since < 0 ? -1 : Infinity, before, still: reduced && wrap >= 1 }) : null, lay = L && L.halo > 0 ? aura(w, L) : null; if (!lay && au.width > 1) au.width = au.height = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawTree(ctx, { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), layer: 'ev', ripple: !reduced && ph.p === 'after' ? (ph.dt - WRAP) / FANLIGHT : 0 });
+  const now = { ...o, sc, rings: sp.rings, wrap, ghost: ph.p === 'wait' || ph.p === 'count', evLabel: evWord(), L, aura: lay };
+  if (!L) drawTree(ctx, { ...now, layer: 'names' }); drawTree(ctx, { ...now, layer: 'ev', over: !!L });
 }
-const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + FANLIGHT + 400); };
+// the soft light stands on a small canvas of its own behind the tree, as wide as the screen lets it be, and the tree takes the same picture over its rings
+function aura(w, L) {
+  const ext = sc.R * AURA, c = cv.getBoundingClientRect(), f = au.parentElement.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = c.left + w / 2, x0 = Math.max(0, cx - ext), x1 = Math.min(vw, cx + ext), W = x1 - x0, H = 2 * ext, k = Math.min(1, (few ? 300 : vw >= 900 ? 860 : 620) / H), pw = Math.round(W * k), phh = Math.round(H * k);
+  if (au.width !== pw || au.height !== phh) { au.width = pw; au.height = phh; }
+  const css = `left:${(x0 - f.left).toFixed(1)}px;top:${(c.top + w / 2 - ext - f.top).toFixed(1)}px;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px`; if (au.dataset.at !== css) { au.dataset.at = css; au.style.cssText = css; }
+  actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, pw, phh); actx.setTransform(k, 0, 0, k, 0, 0); drawAura(actx, { cx: cx - x0, cy: ext, id: A.id, fam, sc, rings: sp.rings, L, few });
+  return (q) => q.drawImage(au, w / 2 - (cx - x0), w / 2 - ext, W, H);
+}
+const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + (reduced ? FANLIGHT + 400 : LASTS * 1000 + 300)); };
 function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
-function loop() { raf = requestAnimationFrame(() => { raf = 0; phaseWords(false); paint(false); if (moving()) loop(); }); }
+// while the light moves every frame is drawn; once it has burst and only the sheen still turns, twenty a second are enough. A phone that cannot keep up gets a simpler light.
+let last = 0, pace = 16;
+function loop() { raf = requestAnimationFrame((at) => { const ph = phaseNow(), calm = ph.p === 'after' && ph.dt > WRAP + 6000; if (calm && at - last < 48) { raf = 0; loop(); return; } if (!calm && last && at - last < 400) { pace += (at - last - pace) * 0.08; if (pace > 34) few = true; } last = at; raf = 0; phaseWords(false); paint(false); if (moving()) loop(); }); }
 // the whole tree on the first screen: as wide as the page, or as tall as what the words above leave. Measured once for a tree, so nothing moves at midnight.
 function seat() { const r = cv.parentElement.getBoundingClientRect(), room = document.documentElement.clientHeight - (r.top + scrollY) - 10; cv.style.width = innerWidth >= 900 ? '' : Math.round(Math.max(200, Math.min(r.width, room))) + 'px'; }
 let wide = innerWidth; addEventListener('resize', () => { if (A && innerWidth !== wide) { wide = innerWidth; seat(); } if (atDoor) gateFit(); paint(true); });
@@ -418,6 +432,7 @@ $('bCard').onclick = () => {
     const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), K = wordKey(), YR = wordYear(), all = letterOf(K, YR).list, own = all.find(isMe), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
     const en = (E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
     const draw = () => drawCard(c.getContext('2d'), { word: own ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
+      canvas: (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; },
       lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } });
     draw(); letters().then((more) => { if (more) draw(); });
     box.append(c, el('p', '', preview ? (E.folk ? L.prevL : L.cardPrev) : E.folk ? L.realL : L.cardReal));
