@@ -10,14 +10,14 @@ const isLink = (at) => /^(to|tie)\//.test(at), linkPages = pages.filter(isLink);
 const un = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const rows = pages.map((at) => { const h = fs.readFileSync(path.join(DIST, at, 'index.html'), 'utf8').slice(0, 6000), g = (re) => un((re.exec(h) || [, ''])[1]); return { at, title: g(/<title>([^<]*)<\/title>/), desc: g(/<meta name="description" content="([^"]*)"/), og: g(/<meta property="og:image" content="([^"]*)"/), canonical: g(/<link rel="canonical" href="([^"]*)"/) }; });
 const ogFile = (r) => r.og.replace(/^https?:\/\/[^/]+\/(donggap\/)?/, '').replace(/^(\.\.\/)+|^\.\//, '');
-const kindOf = (at) => (at === '' ? '첫 화면' : at.startsWith('y/') ? '해마다 (/y/해/)' : at.startsWith('k/') ? '갈래마다 (/k/갈래/)' : at.startsWith('n/') ? '이름마다 (/n/이름/)' : `그 밖 (/${at})`);
-const groups = new Map(); for (const r of rows) { const k = /^그 밖/.test(kindOf(r.at)) ? '그 밖 (발견, 이름 찾기, 만든 방법, 고갱이)' : kindOf(r.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+const kindOf = (at) => (at === '' ? '첫 화면' : at.startsWith('g/') ? '그룹마다 (/g/그룹/)' : at.startsWith('s/') ? '스타마다 (/s/스타/)' : at.startsWith('y/') ? '해마다 (/y/해/)' : at.startsWith('k/') ? '갈래마다 (/k/갈래/)' : at.startsWith('n/') ? '이름마다 (/n/이름/)' : `그 밖 (/${at})`);
+const groups = new Map(); for (const r of rows) { const k = /^그 밖/.test(kindOf(r.at)) ? '그 밖 (생년월일까지 같은 스타, 모든 이름, 모든 이름의 나무, 발견, 이름 찾기, 만든 방법, 고갱이)' : kindOf(r.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
 const count = (xs, f) => new Set(xs.map(f)).size, N = (n) => n.toLocaleString('en-US');
 const missingPic = rows.filter((r) => !fs.existsSync(path.join(DIST, ogFile(r)))).length, noCanon = rows.filter((r) => !r.canonical).length;
 const sitemap = fs.existsSync(path.join(DIST, 'sitemap.xml')) ? [...fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]) : [];
 const sameTitle = rows.length - count(rows, (r) => r.title);
 const pick = (at) => rows.find((r) => r.at === at);
-const sample = ['', 'y/1998/', 'y/1972/', 'k/film/', 'k/books/', 'n/기생충/', 'n/대부/', 'found/', 'find/', 'about/', 'pith/'].map(pick).filter(Boolean);
+const sample = ['', 'g/bts/', 'g/rescene/', 's/jisoo/', 'twins/', 'all/', 'y/1998/', 'y/1972/', 'k/film/', 'k/books/', 'n/기생충/', 'n/대부/', 'found/', 'find/', 'about/', 'pith/'].map(pick).filter(Boolean);
 const link = (r) => (SITE ? `[/${r.at}](${SITE}${encodeURI(r.at)})` : `/${r.at}`), cell = (t) => t.replace(/\|/g, '\\|');
 const week = (/(\d{4}년 \d+월 \d+일 주)/.exec(rows[0] ? pick('').desc : '') || [, ''])[1];
 let md = `# 쪽마다 다른 주소, 제목, 설명, 공유 그림\n\n`;
@@ -25,7 +25,7 @@ md += `지은 사이트(\`dist/\`)의 쪽을 하나씩 읽어 적은 표입니�
 md += `- 쪽은 ${N(rows.length)}개이고, 쪽마다 \`index.html\` 파일이 따로 있어 주소를 바로 열 수 있습니다.${sitemap.length ? ` \`sitemap.xml\`에 적힌 주소도 ${N(sitemap.length)}개입니다.` : ''}\n`;
 md += `- 제목(\`<title>\`)은 ${N(count(rows, (r) => r.title))}가지입니다.${sameTitle ? ` 제목이 같은 쪽이 ${N(sameTitle)}개 있습니다.` : ' 제목이 같은 쪽은 없습니다.'}\n`;
 md += `- 설명(\`meta description\`)은 ${N(count(rows, (r) => r.desc))}가지입니다.\n`;
-md += `- 공유 그림(\`og:image\`)은 ${N(count(rows, ogFile))}가지이고, 그림 파일이 없는 쪽은 ${N(missingPic)}개입니다. 이름 쪽은 그 이름이 선 해의 나이테 그림을 씁니다.\n`;
+md += `- 공유 그림(\`og:image\`)은 ${N(count(rows, ogFile))}가지이고, 그림 파일이 없는 쪽은 ${N(missingPic)}개입니다. 그룹과 스타의 쪽은 저마다 제 나무를 그린 그림을, 이름 쪽은 그 이름이 선 해의 나이테 그림을 씁니다.\n`;
 if (SITE) md += `- \`link rel="canonical"\`이 없는 쪽은 ${N(noCanon)}개입니다.\n`;
 md += `\n| 쪽의 갈래 | 쪽 수 | 제목 가짓수 | 설명 가짓수 | 공유 그림 가짓수 |\n|---|---:|---:|---:|---:|\n`;
 for (const [k, xs] of groups) md += `| ${k} | ${N(xs.length)} | ${N(count(xs, (r) => r.title))} | ${N(count(xs, (r) => r.desc))} | ${N(count(xs, ogFile))} |\n`;
@@ -42,10 +42,10 @@ if (linkPages.length) {
   md += `\n제목과 한 줄은 \`src/core/we-finds.js\`의 \`askCard\`와 \`tieCard\`가 쓰고, 그림은 \`src/core/we-card.js\`의 \`drawAsk\`와 \`drawTie\`가 그립니다. 첫 화면도 보내기 전에 같은 함수로 같은 카드를 보여 줍니다.\n`;
 }
 // 지은 쪽의 <head> 그대로: three of the files, as they were written, so the claim can be read off the page itself
-{ const heads = ['y/1998/', 'k/film/', 'n/기생충/'].filter((at) => fs.existsSync(path.join(DIST, at, 'index.html')));
-  if (heads.length) { md += `\n## 지은 쪽의 \`<head>\` 그대로\n\n주소마다 파일이 하나씩 있고, 그 파일의 \`<head>\`에 그 쪽만의 제목, 설명, 공유 그림, 제 주소(\`canonical\`)가 적혀 있습니다. 아래는 지은 파일 세 개에서 그대로 옮긴 줄입니다.\n`;
+{ const heads = ['g/bts/', 's/jisoo/', 'k/film/', 'n/기생충/'].filter((at) => fs.existsSync(path.join(DIST, at, 'index.html')));
+  if (heads.length) { md += `\n## 지은 쪽의 \`<head>\` 그대로\n\n주소마다 파일이 하나씩 있고, 그 파일의 \`<head>\`에 그 쪽만의 제목, 설명, 공유 그림, 제 주소(\`canonical\`)가 적혀 있습니다. 아래는 지은 파일 네 개에서 그대로 옮긴 줄입니다.\n`;
     for (const at of heads) { const h = fs.readFileSync(path.join(DIST, at, 'index.html'), 'utf8').slice(0, 8000), pick = [/<title>[^<]*<\/title>/, /<meta name="description" content="[^"]*">/, /<meta property="og:title" content="[^"]*">/, /<meta property="og:image" content="[^"]*">/, /<link rel="canonical" href="[^"]*">/].map((re) => (re.exec(h) || [''])[0]).filter(Boolean);
       md += `\n\`dist/${at}index.html\` (주소 \`/${at}\`)\n\n\`\`\`html\n${pick.join('\n')}\n\`\`\`\n`; } } }
-md += `\n제목, 설명, 공유 그림은 \`scripts/build.mjs\`의 \`page({ title, desc, og })\`에 쪽마다 넘깁니다. 쪽마다의 주소, 제목, 설명을 짓는 코드는 \`scripts/lib-site/pages.mjs\`의 \`PAGE_KINDS\` 한곳에 있습니다. 첫 화면은 \`homePage\`, 해는 \`yearPage\`, 갈래는 \`kindPage\`, 이름은 \`namePage\`, 발견은 \`foundPage\`가 만듭니다.\n`;
+md += `\n제목, 설명, 공유 그림은 \`scripts/build.mjs\`의 \`page({ title, desc, og })\`에 쪽마다 넘깁니다. 쪽마다의 주소, 제목, 설명을 짓는 코드는 \`scripts/lib-site/pages.mjs\`의 \`PAGE_KINDS\` 한곳에 있습니다. 첫 화면은 \`homePage\`, 해는 \`yearPage\`, 갈래는 \`kindPage\`, 이름은 \`namePage\`, 발견은 \`foundPage\`가, 그룹과 스타의 쪽은 \`scripts/star/site.mjs\`의 \`page\`가 만듭니다.\n`;
 fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, md);
 console.log(`link pages ${linkPages.length}; pages ${rows.length}, titles ${count(rows, (r) => r.title)}, descriptions ${count(rows, (r) => r.desc)}, pictures ${count(rows, ogFile)}, missing pictures ${missingPic}, sitemap ${sitemap.length}`);
