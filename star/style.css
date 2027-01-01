@@ -110,7 +110,7 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .sheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.42); display: flex; align-items: flex-end; justify-content: center; }
 .sheet[hidden] { display: none; }
 .panel { width: 100%; max-width: 460px; max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--field); color: var(--fg); border-radius: 22px 22px 0 0; padding: 24px 22px max(16px, env(safe-area-inset-bottom)); animation: up .45s cubic-bezier(.2,.7,.2,1); }
-@keyframes up { from { transform: translateY(24px); opacity: 0; } }
+@keyframes up { from { transform: translateY(40px); } }      /* never from nothing: on a busy phone the words must stand even before the first step */
 .panel h2 { margin: 0 0 12px; font-weight: 900; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; }
 .panel p { margin: 0 0 12px; font-size: 15px; color: var(--dim); }
 .field { display: block; margin: 0 0 14px; }
