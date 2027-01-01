@@ -1,104 +1,159 @@
-// Real browsers open the star page: the wait, the midnight (as a preview and as the clock really passing it), a fan's ring, the picture, another star, English.
+// Real browsers open the star page: the group's tree and the wait, the midnight (as a preview and as the clock really passing it), a fan's ring,
+// the picture, another star, six languages, a clock set ahead, a slow phone on a slow line, and a line that breaks.
 // usage: node test/star-shots.mjs <out-dir>    (serves star/ itself; pictures and report.json go to the out-dir)
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import { chromium, webkit, devices } from 'playwright';
 const OUT = process.argv[2] || 'out/star-shots'; fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve('star'), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
-let hold = false;
+let hold = null, dated = true, asked = [];
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f += 'index.html';
+  if (!dated) res.sendDate = false; asked.push(path.basename(f));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-  if (hold && f.endsWith('data.json')) { res.writeHead(503); res.end('held'); return; }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(res);
+  if (hold && hold.test(f)) { res.writeHead(503); res.end('held'); return; }
+  const ext = path.extname(f), zip = /\.(html|js|css|json)$/.test(f) && /gzip/.test(req.headers['accept-encoding'] || ''), body = fs.readFileSync(f);      // text goes compressed, as hosts send it
+  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-store', ...(zip ? { 'Content-Encoding': 'gzip' } : {}) }); res.end(zip ? zlib.gzipSync(body) : body);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}/`;
 const checks = [], notes = [], check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail: String(detail).slice(0, 700) }); if (!ok) console.log('FAIL', name, '|', String(detail).slice(0, 300)); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null, want = (n) => !only || only.includes(n);
 const DEV = [
   ['iphone', webkit, { ...devices['iPhone 14'] }],
   ['android', chromium, { ...devices['Pixel 7'] }],
   ['se', webkit, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
   ['desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
   ['still', chromium, { ...devices['Pixel 7'], reducedMotion: 'reduce' }],
-].filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').includes(n));
+].filter(([n]) => want(n));
+const reduce = (o) => o.reducedMotion === 'reduce';
+const measure = (page) => page.evaluate(() => ({ tree: Math.round(document.querySelector('#cv').getBoundingClientRect().bottom), treeW: Math.round(document.querySelector('#cv').getBoundingClientRect().width), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight, pill: Math.round(document.querySelector('#bPrev').getBoundingClientRect().bottom), small: Math.min(...[...document.querySelectorAll('p, button, a, small, select')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => parseFloat(getComputedStyle(e).fontSize))), tap: [...document.querySelectorAll('button, select, a.row')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20)), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight).join(', '), cv: (() => { const c = document.querySelector('#cv'), x = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return [c.width, c.height, x[3]]; })() }));
+const tools = (page, label) => {
+  const txt = (sel) => page.locator(sel).first().textContent(), phase = () => page.locator('#app').getAttribute('data-phase');
+  const ready = () => page.waitForFunction(() => document.querySelector('#name') && document.querySelector('#name').textContent.length > 0, null, { timeout: 20000 });
+  const open = async (q, h = '') => { await page.goto(BASE + '?' + q + h); await ready(); await page.evaluate(() => document.fonts.ready); await page.waitForLoadState('networkidle'); await sleep(350); };
+  return { txt, phase, ready, open, shot: (name) => page.screenshot({ path: path.join(OUT, `${label}-${name}.png`) }), top: () => page.evaluate(() => scrollTo(0, 0)) };
+};
+const keepCard = async (page, name) => { const data = await page.evaluate(() => document.querySelector('canvas.card').toDataURL('image/png')); fs.writeFileSync(path.join(OUT, name), Buffer.from(data.split(',')[1], 'base64')); };
+const WAIT = 'now=2027-01-02T10:00:00%2B09:00&lang=ko', BTS = '#g=Q13580495', JISOO = '#s=Q27655361';
 for (const [label, engine, opts] of DEV) {
   const browser = await engine.launch(), context = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: label === 'desktop' ? 'America/Sao_Paulo' : 'Asia/Seoul' }), page = await context.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  const shot = async (name) => { await page.screenshot({ path: path.join(OUT, `${label}-${name}.png`) }); };
-  const txt = (sel) => page.locator(sel).first().textContent();
-  const open = async (q, h = '') => { await page.goto(BASE + '?' + q + h); await page.waitForFunction(() => document.querySelector('#name') && document.querySelector('#name').textContent.length > 0, null, { timeout: 15000 }); await page.evaluate(() => document.fonts.ready); await sleep(350); };
+  const { txt, phase, open, shot, top } = tools(page, label);
   try {
-    // 1. two days before: the next birthday among the names AI called stands large, with the time left
-    await open('now=2027-01-02T10:00:00%2B09:00&lang=ko');
-    check(`${label}: the next birthday among the names AI called stands large`, (await txt('#name')) === '지수', await txt('#name'));
-    check(`${label}: it says when, in Korean time, and how long is left`, /1월 3일 0시 \(한국 시각\)/.test(await txt('#when')) && /(13:5\d|14:00):\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
+    // 1. the first tree: BTS, seven people on five rings, and the next birthday midnight of theirs
+    await open(WAIT);
+    check(`${label}: the first tree is BTS's, seven on five rings`, (await txt('#name')) === '방탄소년단' && /7명, 나이테 5줄/.test(await txt('#sub')), (await txt('#name')) + ' | ' + (await txt('#sub')));
+    check(`${label}: it says whose birthday comes next, when, in Korean time, and how long is left`, /^제이홉 · 2월 18일 0시 \(한국 시각\)/.test(await txt('#when')) && /^46일1[34]:\d\d:\d\d/.test(await txt('#clock')), (await txt('#when')) + ' | ' + (await txt('#clock')));
     if (label === 'desktop') check(`${label}: a viewer elsewhere also reads it in their own time`, /내 시각으로는/.test(await txt('#when')), await txt('#when'));
-    check(`${label}: what AI said of the name stands beside a link to GenRank`, /AI 답 635편 가운데 \d+편/.test(await txt('#ai')) && (await page.locator('#ai a').getAttribute('href')).startsWith('https://www.genrank.com/'), await txt('#ai'));
-    const fit = await page.evaluate(() => ({ tree: document.querySelector('#cv').getBoundingClientRect().bottom, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight, pill: document.querySelector('#bPrev').getBoundingClientRect().bottom, h1: parseFloat(getComputedStyle(document.querySelector('#name')).fontSize), small: Math.min(...[...document.querySelectorAll('p, button, a, small')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => parseFloat(getComputedStyle(e).fontSize))), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight).join(', '), cv: (() => { const c = document.querySelector('#cv'), x = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return [c.width, c.height, x[3]]; })() }));
+    check(`${label}: what AI said of the name stands beside a link to GenRank`, /AI 답 635편 가운데 57편/.test(await txt('#ai')) && (await page.locator('#ai a').getAttribute('href')).startsWith('https://www.genrank.com/ko-kr/e/'), await txt('#ai'));
+    check(`${label}: the nearest midnight of all is one tap away`, /지수/.test(await txt('#bSoon')) && /1월 3일/.test(await txt('#bSoon')), await txt('#bSoon'));
+    const fit = await measure(page);
     check(`${label}: nothing runs off the side`, fit.sw <= fit.cw + 1, JSON.stringify(fit));
     check(`${label}: the preview of the midnight is on the first screen`, fit.pill <= fit.vh, JSON.stringify(fit));
-    check(`${label}: the whole tree is on the first screen`, fit.tree <= fit.vh + 1, `${fit.tree} of ${fit.vh}`);
+    check(`${label}: the whole tree is on the first screen`, fit.tree <= fit.vh + 1, `${fit.tree} of ${fit.vh}, ${fit.treeW} wide`);
     check(`${label}: the web fonts are in use and the smallest type is 13px or more`, /DG Gothic/.test(fit.fonts) && fit.small >= 13, JSON.stringify(fit));
+    check(`${label}: everything to tap is 44px tall or more`, fit.tap.length === 0, fit.tap.join(', '));
     check(`${label}: the tree is drawn`, fit.cv[2] === 255, JSON.stringify(fit.cv));
     await shot('01-wait');
     // 2. a fan's ring: a nickname and a birth year, kept on this device
     await page.locator('#bMe').scrollIntoViewIfNeeded(); await page.locator('#bMe').click(); await sleep(500);
-    await page.locator('.field input').nth(0).fill('포동'); await page.locator('.field input').nth(1).fill('1988'); await shot('02-me-sheet');
+    await page.locator('.field input').nth(0).fill('포동'); await page.locator('.field input').nth(1).fill('1995'); await shot('02-me-sheet');
     await page.locator('.panel .row.strong').click(); await sleep(400);
-    check(`${label}: the fan stands on a ring of their own`, /포동의 자리는 1988년 테/.test(await txt('#mine')) && /일곱 테 안쪽/.test(await txt('#mine')), await txt('#mine'));
-    check(`${label}: the nickname and year stay on the device`, await page.evaluate(() => localStorage.getItem('dg-fan') === JSON.stringify({ n: '포동', y: 1988 })));
-    await page.evaluate(() => scrollTo(0, 0)); await sleep(200); await shot('03-with-me');
+    check(`${label}: a fan born the same year as a member is told so`, (await txt('#mine')) === '포동의 자리는 1995년 테. 같은 테에 선 동갑: 지민, 뷔.', await txt('#mine'));
+    check(`${label}: the nickname and year stay on the device`, await page.evaluate(() => localStorage.getItem('dg-fan') === JSON.stringify({ n: '포동', y: 1995 })));
+    await top(); await sleep(200); await shot('03-with-me');
     // 3. the midnight, as a preview
     await page.locator('#bPrev').click(); await sleep(reduce(opts) ? 300 : 2500);
     check(`${label}: before the midnight the picture is not offered yet`, !(await page.locator('#bCard').isVisible()));
-    if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3400); await shot('05-wrap'); await sleep(3600 + 2300); } else await sleep(1200);
-    check(`${label}: after the midnight the ring has closed and the count has gone up by one`, (await txt('#count')) === '서른두 번째 나이테가 둘러졌어요.' && (await txt('#clock')) === '서른두 번째 나이테' && (await page.locator('#app').getAttribute('data-phase')) === 'after' && await page.locator('#bCard').isVisible(), (await txt('#count')) + ' | ' + (await page.locator('#app').getAttribute('data-phase')));
+    if (!reduce(opts)) { check(`${label}: the last seconds are counted large`, /^[1-5]$/.test(await txt('#big')) && await page.evaluate(() => document.querySelector('#big').classList.contains('on')), await txt('#big')); await shot('04-count'); await sleep(2500 + 3000); await shot('05-wrap'); check(`${label}: as the light goes round, the large name is the one whose birthday it is`, (await txt('#name')) === '제이홉', await txt('#name')); await sleep(4000 + 2300); } else await sleep(1200);
+    check(`${label}: after the midnight the member's ring is lit`, (await txt('#count')) === '제이홉의 1994년 나이테가 밝아졌어요.' && (await txt('#clock')) === '서른세 번째 생일' && (await phase()) === 'after' && await page.locator('#bCard').isVisible(), (await txt('#count')) + ' | ' + (await txt('#clock')) + ' | ' + (await phase()));
     check(`${label}: a preview says it is a preview`, (await txt('#kicker')) === '미리 보기', await txt('#kicker'));
     await shot('06-after');
     // 4. the picture
     await page.locator('#bCard').scrollIntoViewIfNeeded(); await page.locator('#bCard').click(); await sleep(700);
-    const card = await page.evaluate(() => { const c = document.querySelector('canvas.card'), x = c.getContext('2d'); const px = x.getImageData(540, 40, 1, 1).data; return { w: c.width, h: c.height, px: [...px], bytes: c.toDataURL('image/png').length, note: document.querySelector('.panel p').textContent }; });
-    check(`${label}: the picture is drawn at 1080 by 1350 and says it is a preview`, card.w === 1080 && card.h === 1350 && card.bytes > 40000 && /미리 본 그림/.test(card.note), JSON.stringify({ ...card, px: card.px.join(',') }));
-    await shot('07-card');
-    if (label === 'iphone' || label === 'android') { const data = await page.evaluate(() => document.querySelector('canvas.card').toDataURL('image/png')); fs.writeFileSync(path.join(OUT, `${label}-card.png`), Buffer.from(data.split(',')[1], 'base64')); }
-    await page.locator('#shX').click(); await sleep(300);
-    await page.evaluate(() => scrollTo(0, 0)); await page.locator('#bPrev').click(); await sleep(400);
-    check(`${label}: back to now, the time left is shown again`, (await page.locator('#app').getAttribute('data-phase')) === 'wait' && /13:5\d/.test(await txt('#clock')), (await page.locator('#app').getAttribute('data-phase')) + ' | ' + (await txt('#clock')));
+    const card = await page.evaluate(() => { const c = document.querySelector('canvas.card'); return { w: c.width, h: c.height, bytes: c.toDataURL('image/png').length, note: document.querySelector('.panel p').textContent }; });
+    check(`${label}: the picture is drawn at 1080 by 1350 and says it is a preview`, card.w === 1080 && card.h === 1350 && card.bytes > 40000 && /미리 본 그림/.test(card.note), JSON.stringify(card));
+    await shot('07-card'); if (label === 'iphone' || label === 'android') await keepCard(page, `${label}-card.png`);
+    await page.locator('#shX').click(); await sleep(300); await top(); await page.locator('#bPrev').click(); await sleep(400);
+    check(`${label}: back to now, the time left is shown again`, (await phase()) === 'wait' && (await txt('#name')) === '방탄소년단' && /^46일/.test(await txt('#clock')), (await phase()) + ' | ' + (await txt('#clock')));
     // 5. another name: found by typing, and the page takes the colour of that star's year
-    await page.locator('#bFind').scrollIntoViewIfNeeded(); await page.locator('#bFind').click(); await sleep(400); await page.locator('.field input').fill('윈터'); await sleep(300); await shot('08-find');
-    const hits = await page.locator('.hits b').allTextContents(); check(`${label}: a name is found by typing`, hits.includes('윈터'), hits.join(','));
+    await page.locator('#bFind').scrollIntoViewIfNeeded(); await page.locator('#bFind').click(); await sleep(400); await page.locator('.field input').fill('에스파'); await sleep(200); notes.push(`${label}: typing 에스파 finds: ${(await page.locator('.hits b').allTextContents()).join(', ')}`); await page.locator('.field input').fill('winter'); await sleep(300); await shot('08-find');
+    const hits = await page.locator('.hits b').allTextContents(); check(`${label}: a name is found by typing, in Latin letters too`, hits.includes('윈터'), hits.join(','));
     await page.locator('.hits button', { hasText: '윈터' }).first().click(); await sleep(1300);
     const colour = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     check(`${label}: another star, another single colour`, (await txt('#name')) === '윈터' && colour !== 'rgb(42, 68, 150)', (await txt('#name')) + ' ' + colour);
-    await page.evaluate(() => scrollTo(0, 0)); await shot('09-winter');
-    // 6. English
-    await page.locator('#lang').click(); await sleep(400);
-    check(`${label}: the page reads in English, names in Latin letters`, (await txt('#name')) === 'Winter' && /Korean time/.test(await txt('#when')), (await txt('#name')) + ' | ' + (await txt('#when')));
-    await shot('10-english'); await page.locator('#lang').click(); await sleep(200);
-    // 7. on the birthday itself: the ring is already closed, and today's picture can be had
-    await open('now=2027-01-01T10:55:00%2B09:00&lang=ko');
-    check(`${label}: on a birthday the day's star stands large, the ring closed`, (await txt('#kicker')) === '미리 보기' && (await page.locator('#app').getAttribute('data-phase')) === 'after' && /번째 나이테가 둘러졌어요/.test(await txt('#count')), (await txt('#name')) + ' | ' + (await txt('#count')));
-    notes.push(`${label}: the star of 1 January: ${await txt('#name')}, ${await txt('#sub')}, ${await txt('#ai')}`);
-    await shot('11-today');
-    // 8. the clock really passes midnight while the page is open
+    check(`${label}: a star's tree leads to the group's`, /그룹 나무: /.test(await txt('#others')), await txt('#others'));
+    await top(); await shot('09-winter');
+    // 6. a star's own tree: the ring of the new year closes round it. The clock really passes midnight while the page is open
     if (label === 'iphone' || label === 'still') {
-      await open('now=2027-01-02T23:59:53%2B09:00&lang=ko', '#s=Q27655361'); await sleep(reduce(opts) ? 9000 : 7000 + 7000 + 2600);
-      check(`${label}: when the clock passes midnight the ring closes by itself`, (await page.locator('#app').getAttribute('data-phase')) === 'after' && (await txt('#count')) === '서른두 번째 나이테가 둘러졌어요.', (await txt('#count')));
-      await shot('12-crossed');
+      await page.goto('about:blank'); await open('now=2027-01-02T23:59:53%2B09:00&lang=ko', JISOO); await sleep(reduce(opts) ? 9000 : 7000 + 7000 + 2600);
+      check(`${label}: when the clock passes midnight the ring closes by itself`, (await phase()) === 'after' && (await txt('#count')) === '서른두 번째 나이테가 둘러졌어요.', (await txt('#count')));
+      await shot('10-crossed');
     }
-    // 9. the data does not come: the page says so and offers to try again
-    hold = true; await page.goto(BASE + '?now=2027-01-02T10:00:00%2B09:00&lang=ko'); await sleep(1500);
-    check(`${label}: when the tree does not load the page says so and offers to try again`, /불러오지 못했어요/.test(await txt('#state')) && (await page.locator('#state button').count()) === 1, await txt('#state'));
-    hold = false; await page.locator('#state button').click(); await sleep(1200);
-    check(`${label}: trying again brings the tree`, (await txt('#name')) === '지수', await txt('#name'));
+    // 7. the day a group began: the whole tree grows a ring
+    await page.goto('about:blank'); await open('now=2027-06-13T09:00:00%2B09:00&lang=ko', BTS);
+    check(`${label}: on the day the group began the tree has grown a ring`, (await phase()) === 'after' && (await txt('#count')) === '열네 번째 나이테가 둘러졌어요.' && /그룹이 시작한 날 · 6월 13일/.test(await txt('#when')), (await txt('#count')) + ' | ' + (await txt('#when')));
+    await shot('11-began');
+    // 8. the same page in the other five languages: nothing runs off the side, the tree stays on the first screen
+    for (const [l, name, zone] of [['en', 'BTS', /Korean time/], ['es', 'BTS', /hora de Corea/], ['ja', 'BTS', /韓国時間/], ['id', 'BTS', /waktu Korea/], ['pt', 'BTS', /horário da Coreia/]]) {
+      await page.goto('about:blank'); await open(`now=2027-02-18T09:00:00%2B09:00&lang=${l}`, BTS); const m2 = await measure(page);
+      check(`${label}: ${l}: the birthday reads in that language and fits`, (await page.evaluate(() => document.documentElement.lang)) === l && zone.test(await txt('#when')) && (await txt('#name')) === 'J-Hope' && m2.sw <= m2.cw + 1 && m2.pill <= m2.vh, [await txt('#kicker'), await txt('#when'), await txt('#clock'), await txt('#count'), m2.sw + '/' + m2.cw, m2.tree + '/' + m2.vh].join(' | '));
+      if (label === 'iphone' || label === 'se') await shot(`12-${l}`);
+      if (label === 'iphone') { await page.locator('#bCard').scrollIntoViewIfNeeded(); await page.locator('#bCard').click(); await sleep(500); await keepCard(page, `card-${l}.png`); await page.locator('#shX').click(); await sleep(200); }
+      await page.goto('about:blank'); await open(`now=2027-01-02T10:00:00%2B09:00&lang=${l}`, BTS); const m3 = await measure(page);
+      check(`${label}: ${l}: the wait fits`, m3.sw <= m3.cw + 1 && m3.pill <= m3.vh && m3.tree <= m3.vh + 1, [await txt('#when'), await txt('#clock'), m3.sw + '/' + m3.cw, m3.tree + '/' + m3.vh].join(' | '));
+      if (label === 'iphone') await shot(`13-${l}-wait`);
+    }
+    // 9. the line breaks: the first tree stands while the others are asked for again; with nothing at all the page says so
+    hold = /data\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT); await sleep(1800);
+    check(`${label}: when only the first tree has come, it stands and the page says the others have not`, (await txt('#name')) === '방탄소년단' && /다른 이름들은 아직/.test(await txt('#state')), (await txt('#name')) + ' | ' + (await txt('#state')));
+    hold = /\.json$/; await page.goto('about:blank'); await page.goto(BASE + '?' + WAIT); await sleep(1800);
+    check(`${label}: when nothing comes the page says so and offers to try again`, /불러오지 못했어요/.test(await txt('#state')) && (await page.locator('#state button').count()) === 1, await txt('#state'));
+    hold = null; await page.locator('#state button').click(); await sleep(1500);
+    check(`${label}: trying again brings the tree`, (await txt('#name')) === '방탄소년단' && (await txt('#state')) === '', (await txt('#name')) + ' | ' + (await txt('#state')));
     check(`${label}: no script error`, errors.filter((e) => !/503|Failed to load resource/.test(e)).length === 0, errors.join(' | '));
-  } catch (e) { check(`${label}: the walk finished`, false, e.stack || e); try { await shot('99-broke'); } catch { /* closed */ } }
+  } catch (e) { check(`${label}: the walk finished`, false, e.stack || e); hold = null; try { await shot('99-broke'); } catch { /* closed */ } }
   await browser.close();
 }
-function reduce(o) { return o.reducedMotion === 'reduce'; }
+// 10. whose clock: a phone whose clock is set to the birthday
+if (want('clock')) {
+  const browser = await chromium.launch(), ahead = new Date('2027-02-18T03:00:00Z');
+  for (const [name, withDate] of [['the host tells the time', true], ['the host tells no time', false]]) {
+    const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage(), { txt, phase, shot } = tools(page, 'clock');
+    try {
+      dated = withDate; await page.clock.install({ time: ahead }); await page.goto(BASE + '?lang=ko' + BTS); await page.waitForFunction(() => document.querySelector('#name').textContent.length > 0); await page.clock.runFor(1500);
+      if (withDate) check(`clock: ${name}: a phone set ahead to the birthday still waits, and no picture is given`, (await phase()) === 'wait' && !(await page.locator('#bCard').isVisible()), (await phase()) + ' | ' + (await txt('#clock')));
+      else { check(`clock: ${name}: on the day the page speaks of today, not of a preview`, (await phase()) === 'after' && (await txt('#kicker')) === '오늘의 생일' && (await txt('#bCard')).startsWith('오늘의 그림 받기'), (await txt('#kicker')) + ' | ' + (await txt('#bCard'))); await page.locator('#bCard').click(); await page.clock.runFor(600); await keepCard(page, 'card-real.png'); await shot('real-day'); }
+    } catch (e) { check(`clock: ${name}`, false, e.stack || e); }
+    dated = true; await context.close();
+  }
+  await browser.close();
+}
+// 11. a slow phone on a slow line: how soon the first tree stands, and how even the light moves
+if (want('slow')) {
+  const browser = await chromium.launch();
+  for (const [name, down, latency, cpu] of [['slow 4G, a phone four times slower', 1.6e6 / 8, 150, 4], ['3G, a phone six times slower', 4e5 / 8, 400, 6]]) {
+    const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage(), cdp = await context.newCDPSession(page);
+    try {
+      await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, downloadThroughput: down, uploadThroughput: down / 2, latency }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+      const t0 = Date.now(); asked = []; await page.goto(BASE + '?' + WAIT, { waitUntil: 'commit' });
+      await page.waitForFunction(() => { const c = document.querySelector('#cv'); return c && c.width > 300 && document.querySelector('#name').textContent && c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] === 255; }, null, { timeout: 60000, polling: 50 }); const tree = Date.now() - t0;
+      await page.screenshot({ path: path.join(OUT, `slow-${cpu}x-first.png`) }); await page.waitForFunction(() => !document.querySelector('#bSoon').hidden, null, { timeout: 90000, polling: 100 }); const all = Date.now() - t0;
+      const before = asked.length; await page.evaluate(() => { window.__f = []; let p = performance.now(); const go = (n) => { window.__f.push(n - p); p = n; if (window.__f.length < 4000) requestAnimationFrame(go); }; requestAnimationFrame(go); document.querySelector('#bPrev').click(); });
+      await sleep(5600); await page.evaluate(() => { window.__f.length = 0; }); await sleep(6000); const f = await page.evaluate(() => window.__f.slice().sort((a, b) => a - b)), med = f[f.length >> 1], p95 = f[Math.floor(f.length * 0.95)];
+      notes.push(`slow: ${name}: first tree after ${tree} ms, everyone after ${all} ms; while the light moves a frame takes ${med.toFixed(1)} ms (middle), ${p95.toFixed(1)} ms (95 of 100), ${f.length} frames in 6 s; files asked of the server during the midnight: ${asked.length - before}`);
+      check(`slow: ${name}: the first tree stands within ${cpu === 4 ? 5 : 12} seconds`, tree < (cpu === 4 ? 5000 : 12000), `${tree} ms, all ${all} ms`);
+      check(`slow: ${name}: the light moves evenly`, p95 < 70, `${med} / ${p95}`);
+      check(`slow: ${name}: nothing is asked of the server at midnight`, asked.length === before, asked.slice(before).join(', '));
+    } catch (e) { check(`slow: ${name}`, false, e.stack || e); }
+    await context.close();
+  }
+  await browser.close();
+}
 server.close();
 const ok = checks.filter((c) => c.ok).length;
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ summary: `${ok} of ${checks.length} checks passed`, checks, notes }, null, 1));
-console.log(`${ok} of ${checks.length} checks passed`);
+console.log(`${ok} of ${checks.length} checks passed`); for (const n of notes) console.log(n);

@@ -1,5 +1,5 @@
 {
- "made": "2027-01-01T01:53:28.344Z",
+ "made": "2027-01-01T02:09:53.046Z",
  "week": {
   "y": 2026,
   "w": 53,
@@ -28,13 +28,13 @@
    5
   ],
   [
-   "Q45981",
-   "rhythm and blues",
+   "Q131578",
+   "J-pop",
    5
   ],
   [
-   "Q131578",
-   "J-pop",
+   "Q45981",
+   "rhythm and blues",
    5
   ],
   [
@@ -43,8 +43,8 @@
    3
   ],
   [
-   "Q851213",
-   "electronic dance music",
+   "Q850412",
+   "contemporary R&B",
    3
   ]
  ],
@@ -148,13 +148,13 @@
    5
   ],
   [
-   "Q3357567",
-   "fashion model",
+   "Q1371925",
+   "announcer",
    2
   ],
   [
-   "Q1371925",
-   "announcer",
+   "Q3357567",
+   "fashion model",
    2
   ],
   [
@@ -240,13 +240,13 @@
    4
   ],
   [
-   "Q3501317",
-   "fashion designer",
+   "Q2490358",
+   "choreographer",
    4
   ],
   [
-   "Q2490358",
-   "choreographer",
+   "Q3501317",
+   "fashion designer",
    4
   ],
   [
@@ -270,13 +270,13 @@
    2
   ],
   [
-   "Q482980",
-   "author",
+   "Q43845",
+   "businessperson",
    2
   ],
   [
-   "Q43845",
-   "businessperson",
+   "Q482980",
+   "author",
    2
   ],
   [
@@ -290,23 +290,8 @@
    1
   ],
   [
-   "Q3922505",
-   "DJ producer",
-   1
-  ],
-  [
    "Q1028181",
    "painter",
-   1
-  ],
-  [
-   "Q13219587",
-   "figure skater",
-   1
-  ],
-  [
-   "Q5097093",
-   "chief strategy officer",
    1
   ],
   [
@@ -315,8 +300,13 @@
    1
   ],
   [
-   "Q47541952",
-   "producer",
+   "Q3922505",
+   "DJ producer",
+   1
+  ],
+  [
+   "Q5097093",
+   "chief strategy officer",
    1
   ],
   [
@@ -325,18 +315,28 @@
    1
   ],
   [
+   "Q47541952",
+   "producer",
+   1
+  ],
+  [
+   "Q13219587",
+   "figure skater",
+   1
+  ],
+  [
    "Q105186",
    "pharmacist",
    1
   ],
   [
-   "Q386854",
-   "drummer",
+   "Q483501",
+   "artist",
    1
   ],
   [
-   "Q483501",
-   "artist",
+   "Q970153",
+   "child actor",
    1
   ],
   [
@@ -350,8 +350,8 @@
    1
   ],
   [
-   "Q970153",
-   "child actor",
+   "Q386854",
+   "drummer",
    1
   ],
   [
@@ -360,13 +360,23 @@
    1
   ],
   [
-   "Q2059704",
-   "television director",
+   "Q2350126",
+   "opera vocal coach",
    1
   ],
   [
-   "Q2350126",
-   "opera vocal coach",
+   "Q27658988",
+   "reality television participant",
+   1
+  ],
+  [
+   "Q135301631",
+   "broadcaster",
+   1
+  ],
+  [
+   "Q2059704",
+   "television director",
    1
   ],
   [
@@ -378,16 +388,6 @@
    "Q2906862",
    "influencer",
    1
-  ],
-  [
-   "Q11484347",
-   "Familia",
-   1
-  ],
-  [
-   "Q17125263",
-   "YouTuber",
-   1
   ]
  ],
  "counted": {
@@ -397,7 +397,7 @@
   },
   "actor": {
    "onWikidata": 6050,
-   "withKoreanPage": 5581
+   "withKoreanPage": 5582
   },
   "dancer": {
    "onWikidata": 284,
@@ -439,13 +439,13 @@
    "onWikidata": 715,
    "withKoreanPage": 702
   },
-  "fashion model": {
-   "onWikidata": 18,
-   "withKoreanPage": 16
-  },
   "announcer": {
    "onWikidata": 796,
    "withKoreanPage": 794
+  },
+  "fashion model": {
+   "onWikidata": 18,
+   "withKoreanPage": 16
   },
   "musical theatre actor": {
    "onWikidata": 96,
@@ -468,21 +468,21 @@
    "withKoreanPage": 32
   }
  },
- "candidates": 14409,
+ "candidates": 14410,
  "weekGroups": 142,
  "weekPeople": 592,
- "calls": 255,
+ "calls": 330,
  "trouble": [],
- "stars": 12444,
- "alive": 11896,
- "onGenRank": 571,
- "inAGroupOnGenRank": 510,
+ "stars": 12450,
+ "alive": 11902,
+ "onGenRank": 573,
+ "inAGroupOnGenRank": 511,
  "left": {
   "notAPerson": 15,
   "noDate": 841,
   "notToTheDay": 1035,
   "datesDisagree": 66,
-  "noName": 8,
+  "noName": 3,
   "notAnswered": 0
  },
  "leftWeek": [
@@ -579,11 +579,11 @@
    "noName"
   ],
   [
-   "Q142450131",
+   "Dragos Chiriac",
    "noDate"
   ],
   [
-   "Q142451734",
+   "Jessy Caron",
    "notToTheDay"
   ],
   [
@@ -707,10 +707,6 @@
    "notToTheDay"
   ],
   [
-   "Q108468148",
-   "noName"
-  ],
-  [
    "Randy Miller",
    "noDate"
   ],
@@ -789,10 +785,10 @@
   "1940": 357,
   "1950": 553,
   "1960": 1062,
-  "1970": 2107,
-  "1980": 3718,
-  "1990": 3187,
-  "2000": 1070,
+  "1970": 2108,
+  "1980": 3719,
+  "1990": 3189,
+  "2000": 1072,
   "2010": 97,
   "2020": 1
  },
@@ -816,7 +812,7 @@
    "지대한 1969",
    "장은영 1970",
    "김찬호 1971",
-   "김현기 (1971년) 1971",
+   "김현기 1971",
    "송일곤 1971",
    "박광덕 1972",
    "김정태 1973",
@@ -824,7 +820,7 @@
    "김정민 1974",
    "윤건 1975",
    "고주희 1976",
-   "김용일 (1976년) 1976",
+   "김용일 1976",
    "이서연 1976",
    "박탐희 1977",
    "홍세은 1977",
@@ -836,7 +832,7 @@
    "하박 1982",
    "김일희 1983",
    "손산 1985",
-   "한수진 (배우) 1985",
+   "한수진 1985",
    "성민 1986",
    "지조 1986",
    "최민 1987",
@@ -860,12 +856,12 @@
    "도연진 1992",
    "이상운 1992",
    "김예은 1993",
-   "미미 1993",
-   "DPR LIVE 1993",
+   "정미미 1993",
+   "DPR 라이브 1993",
    "고도희 1994",
    "모브닝 1994",
    "이동원 1994",
-   "쿤 (1996년) 1996",
+   "쿤 1996",
    "기탁 1999",
    "원유진 1999",
    "김경민 2000",
@@ -1404,7 +1400,7 @@
   ],
   [
    "Cigarettes After Sex",
-   1
+   2
   ],
   [
    "데이브레이크",
@@ -1456,7 +1452,7 @@
   },
   "라틴 음악 아티스트": {
    "people": 39,
-   "kept": 37,
+   "kept": 38,
    "passedAway": 4
   },
   "트로트": {
@@ -1506,7 +1502,7 @@
   },
   "R&B와 소울": {
    "people": 26,
-   "kept": 25,
+   "kept": 26,
    "passedAway": 7
   },
   "OST": {
@@ -1558,7 +1554,7 @@
  "weekPeopleNoItem": 25,
  "days": {
   "withABirthday": 366,
-  "withACalledBirthday": 330,
+  "withACalledBirthday": 331,
   "of": 366
  }
 }

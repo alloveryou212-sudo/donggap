@@ -19,6 +19,8 @@ if (fs.existsSync(hmPath)) {
   hmInfo = lang ? { answers: lang.n, questions: lang.nq, week: lang.weeks?.[0]?.[0], models: lang.models } : null;
   for (const r of rows) if (r.t === 'e' && r.l === 'ko') { const pairs = r.d[2], e = [pairs.length / 2, new Set(pairs.filter((_, i) => i % 2)).size]; hm.set('slug:' + r.d[1], e); if (!hm.has('name:' + r.d[0])) hm.set('name:' + r.d[0], e); else hm.set('name:' + r.d[0], null); }
 }
+const hasHangul = (t) => /[\uAC00-\uD7A3]/.test(t || ''), hangulFirst = (...c) => clean(c.find((t) => t && hasHangul(t)) || c.find(Boolean) || '');
+const week = new Map((D.groups || []).map((g) => [g.q, g]));
 const alive = D.stars.filter((s) => !s.x && s.y >= Y0), nameCount = new Map();
 for (const s of alive) { const n = clean(s.n); nameCount.set(n, (nameCount.get(n) || 0) + 1); }
 const KO_OCC = { singer: '가수', 'pop singer': '가수', 'singer-songwriter': '가수', rapper: '래퍼', actor: '배우', 'film actor': '배우', 'television actor': '배우', 'stage actor': '배우', 'musical theatre actor': '배우', 'character actor': '배우', dancer: '댄서', 'ballet dancer': '무용가', model: '모델', 'fashion model': '모델', 'advertising model': '모델', comedian: '희극인', 'television presenter': '방송인', 'television personality': '방송인', announcer: '아나운서' };
@@ -28,15 +30,35 @@ const rows = alive.map((s) => {
   let f = 0; if (s.a) f |= 1; if ((s.g || []).some((x) => x[3] && !x[1])) f |= 2;
   const ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (ai) f |= 4;
   rep.stars++; if (f & 1) rep.called++; if (f & 2) rep.inCalledGroup++; if (f & 4) rep.inAnswers++;
-  return [n, en && en !== n ? en : 0, s.y, s.d, g ? clean(g[0]) : 0, g && g[2] ? clean(g[2]) : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q];
+  const gr = g && g[4] && week.get(g[4]), gko = g ? hangulFirst(gr && gr.n, g[0], gr && gr.ko) : 0, gen = g ? clean((gr && gr.en) || g[2] || '') : 0;
+  return [n, en && en !== n ? en : 0, s.y, s.d, gko || 0, gen && gen !== gko ? gen : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q];
 });
 rows.sort((a, b) => a[3].localeCompare(b[3]) || a[2] - b[2] || a[0].localeCompare(b[0], 'ko'));
+// the groups: every group with two or more members on the tree (people who are in it now). A group GenRank names this week carries its
+// place in GenRank's category (the order in which AI recommends, not a measure of quality or sales) and its count in the week's answers.
+const at = new Map(rows.map((r, i) => [r[11], i])), gmap = new Map();
+for (const s of alive) for (const x of s.g || []) { if (x[1] || !x[4]) continue; if (!gmap.has(x[4])) gmap.set(x[4], { q: x[4], ko: x[0], en: x[2], m: [] }); gmap.get(x[4]).m.push(at.get(s.q)); }
+const groups = [];
+for (const g of gmap.values()) {
+  if (g.m.length < 2) continue; const w = week.get(g.q), ko = hangulFirst(w && w.n, g.ko, w && w.ko), en = clean((w && w.en) || g.en || ''), ai = w ? hm.get('slug:' + w.slug) || hm.get('name:' + w.n) || null : null;
+  g.m.sort((a, b) => rows[a][2] - rows[b][2] || rows[a][3].localeCompare(rows[b][3]));
+  groups.push([g.q, ko, en && en !== ko ? en : 0, w && w.y ? w.y : 0, w && w.d ? w.d : 0, w ? w.slug : 0, w ? 1 : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, w ? w.cat : 0, w ? w.r : 0, g.m, w ? w.catKey : 0]);
+}
+groups.sort((a, b) => b[6] - a[6] || a[1].localeCompare(b[1], 'ko'));
+// the tree a first visit opens on: the group that stands first in GenRank's music artists this week
+const top = (() => { let best = -1; groups.forEach((g, i) => { if (!g[6] || g[12] !== 'content-music') return; if (best < 0 || g[10] < groups[best][10]) best = i; }); if (best < 0) groups.forEach((g, i) => { if (g[6] && (best < 0 || g[7] > groups[best][7])) best = i; }); return best; })();
+rep.groups = groups.length; rep.groupsOnGenRank = groups.filter((g) => g[6]).length; rep.groupsWithDay = groups.filter((g) => g[4]).length; rep.top = top >= 0 ? groups[top].slice(0, 11) : null;
 const days = new Set(rows.map((r) => r[3])), calledDays = new Set(rows.filter((r) => r[9] & 7).map((r) => r[3]));
 rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.counted = D.counted; rep.week = S.week; rep.answers = hmInfo;
-const out = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.models.length } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/', stars: rows };
+const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.models.length } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
+const out = { ...head, stars: rows, groups: groups.map((g) => g.slice(0, 12)), top };
+// the first screen does not wait for everyone: a small file with the first tree's own people comes first
+const first = top >= 0 ? { ...head, partial: 1, count: rows.length, stars: groups[top][11].map((i) => rows[i]), groups: [[...groups[top].slice(0, 11), groups[top][11].map((_, i) => i)]], top: 0 } : null;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(out)); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rep, null, 1));
+if (first) fs.writeFileSync(path.join(OUT, 'first.json'), JSON.stringify(first));
 // every character the page may have to set: for the font subsets
 const chars = new Set(); for (const r of rows) for (const t of [r[0], r[1], r[4], r[5]]) if (t) for (const c of t) chars.add(c);
+for (const g of groups) for (const t of [g[1], g[2], g[9]]) if (t) for (const c of t) chars.add(c);
 fs.writeFileSync(path.join(OUT, 'names.chars.txt'), [...chars].sort().join(''));
 console.log(JSON.stringify({ ...rep, left: undefined, counted: undefined }), 'bytes', fs.statSync(path.join(OUT, 'data.json')).size, 'chars', chars.size);

@@ -1,4 +1,4 @@
-// 한류 나이테: the drawing. One tree, one large colour, three rings that carry light: the star's, the fan's, this year's.
+// 한류 나이테: the drawing. One tree, one large colour, and the rings people stand on: a star's or a group's members', the fans', this year's.
 // Plain Canvas 2D, no DOM: the page draws with it, the share picture is drawn with it, and Node draws stills with it.
 // A ring is one year. Its colour is a tone of ONE family (the family of the star's birth year, by its 천간); the other four
 // families never show on the same screen, so nothing flickers. The ten-year rhythm stays as a quiet light-and-dark grain.
@@ -13,7 +13,7 @@ export const FAM = [
   { key: 'red', ko: '붉은', en: 'Red', field: '#B6432C', tones: ['#8F3220', '#A03A25', '#B6432C', '#C2513A', '#CC6049'], fg: '#FBF3EA', dim: 'rgba(251,243,234,.66)', hi: '#FBF3EA', hiText: '#7E2A1A', line: 'rgba(251,243,234,.18)' },
   { key: 'yellow', ko: '노란', en: 'Yellow', field: '#DDAE3D', tones: ['#C39023', '#CF9E2E', '#DDAE3D', '#E4BA52', '#EAC568'], fg: '#17130C', dim: 'rgba(23,19,12,.64)', hi: '#17130C', hiText: '#EFCF78', line: 'rgba(23,19,12,.16)' },
   { key: 'bone', ko: '흰', en: 'White', field: '#E9E4D8', tones: ['#CFC8B7', '#D9D3C4', '#E2DCCF', '#E9E4D8', '#F1EDE4'], fg: '#17140F', dim: 'rgba(23,20,15,.62)', hi: '#17140F', hiText: '#F1EDE4', line: 'rgba(23,20,15,.14)' },
-  { key: 'ink', ko: '검은', en: 'Black', field: '#181613', tones: ['#100F0C', '#181613', '#211E19', '#2B2721', '#36312A'], fg: '#F1EDE4', dim: 'rgba(241,237,228,.6)', hi: '#F1EDE4', hiText: '#181613', line: 'rgba(241,237,228,.14)' },
+  { key: 'ink', ko: '검은', en: 'Black', field: '#26231F', tones: ['#171512', '#1E1C18', '#26231F', '#302C27', '#3D3832'], fg: '#F1EDE4', dim: 'rgba(241,237,228,.62)', hi: '#F1EDE4', hiText: '#1E1C18', line: 'rgba(241,237,228,.14)' },
 ];
 export const famOf = (year) => FAM[gz(year).e];
 // the grain: a year's tone within the one family. The five pairs of the ten-year round rise and fall (1 2 3 2 1), so no ring meets a much darker one.
@@ -35,80 +35,142 @@ export function scaleOf({ Y0, Y1, from, by, open = {}, R, pith = 0.07, heart = 0
   return { Y0, Y1, from: f, R: edge[edge.length - 1], r0, rH, inner, outer, mid: (y) => (inner(y) + outer(y)) / 2, width: (y) => outer(y) - inner(y) };
 }
 
-// text set along a circle, centred on `at` (radians, 0 = twelve o'clock, clockwise), upright at the top of the tree
-export function arcText(ctx, text, cx, cy, r, at, font, color, track = 0) {
+// ---------- the shape: a cut tree, not a record. The pith sits low, so the rings open wider towards the top, where the names are written;
+// every tree has an outline of its own, drawn from the id of whose tree it is. All rings are one outline at different sizes, so none ever cross.
+export function shapeOf(id = '') {
+  let h = 2166136261; for (const c of String(id)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const u = (k) => { let x = (h ^ Math.imul(k + 1, 0x9E3779B9)) >>> 0; x = Math.imul(x ^ (x >>> 15), 0x85EBCA6B) >>> 0; return ((x ^ (x >>> 13)) >>> 0) / 4294967296; };
+  return { ex: (u(1) - 0.5) * 0.12, ey: 0.2 + u(2) * 0.05, a2: 0.012 + u(3) * 0.007, a3: 0.009 + u(4) * 0.006, a5: 0.003 + u(5) * 0.003, p2: u(6) * TAU, p3: u(7) * TAU, p5: u(8) * TAU };
+}
+export const REACH = 1.085;      // how far the bark can stand out from the radius of the last ring
+const wob = (g, a) => 1 + g.a2 * Math.cos(2 * a + g.p2) + g.a3 * Math.cos(3 * a + g.p3) + g.a5 * Math.cos(5 * a + g.p5);
+const spot = (g, r, a) => { const q = r * wob(g, a), e = g.R - r; return [g.cx + g.ex * e + q * Math.sin(a), g.cy + g.ey * e - q * Math.cos(a)]; };
+const SEG = 144;
+const trace = (ctx, g, r, a0 = 0, a1 = TAU, join = false) => { const n = Math.max(6, Math.ceil(SEG * Math.abs(a1 - a0) / TAU)); for (let i = 0; i <= n; i++) { const [x, y] = spot(g, r, a0 + (a1 - a0) * i / n); if (i || join) ctx.lineTo(x, y); else ctx.moveTo(x, y); } };
+const loop = (ctx, g, r) => { trace(ctx, g, r); ctx.closePath(); };
+const ring = (ctx, g, ri, ro, fill) => { ctx.beginPath(); loop(ctx, g, ro); if (ri > 0) loop(ctx, g, ri); ctx.fillStyle = fill; ctx.fill('evenodd'); };
+const line = (ctx, g, r) => { ctx.beginPath(); loop(ctx, g, r); ctx.stroke(); };
+// a piece of a ring from a0 to a1 with round ends
+const band = (ctx, g, ri, ro, a0, a1) => {
+  ctx.beginPath(); trace(ctx, g, ro, a0, a1); trace(ctx, g, ri, a1, a0, true); ctx.closePath(); ctx.fill();
+  for (const a of [a0, a1]) { const p = spot(g, ri, a), q = spot(g, ro, a); ctx.beginPath(); ctx.arc((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.hypot(q[0] - p[0], q[1] - p[1]) / 2, 0, TAU); ctx.fill(); }
+};
+// a nickname can be in any script: letters that join or stack (Arabic, Hebrew, Devanagari, Thai ...) are set as one piece, the others one by one
+const SEGM = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const pieces = (text) => (/[\u0590-\u0DFF\u0E00-\u109F\u1780-\u17FF]/.test(text) ? text.split(/( · )/).filter(Boolean) : SEGM ? [...SEGM.segment(text)].map((x) => x.segment) : Array.from(text));
+// text set along the ring of radius r, centred on `at` (radians, 0 = twelve o'clock, clockwise)
+export function arcText(ctx, text, g, r, at, font, color, track = 0) {
   ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  const chars = Array.from(text), ws = chars.map((c) => ctx.measureText(c).width + track), total = ws.reduce((a, b) => a + b, 0) - track;
+  const chars = pieces(text), ws = chars.map((c) => ctx.measureText(c).width + track), total = ws.reduce((a, b) => a + b, 0) - track;
   let a = at - total / (2 * r);
-  for (let i = 0; i < chars.length; i++) { const half = (ws[i] - track) / 2; a += half / r; ctx.save(); ctx.translate(cx + r * Math.sin(a), cy - r * Math.cos(a)); ctx.rotate(a); ctx.fillText(chars[i], 0, 0); ctx.restore(); a += (half + track) / r; }
+  for (let i = 0; i < chars.length; i++) {
+    const half = (ws[i] - track) / 2; a += half / r; const [x, y] = spot(g, r, a), p = spot(g, r, a - 0.02), q = spot(g, r, a + 0.02);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(q[1] - p[1], q[0] - p[0])); ctx.fillText(chars[i], 0, 0); ctx.restore(); a += (half + track) / r;
+  }
   ctx.restore(); return total;
 }
-const ring = (ctx, cx, cy, ri, ro, fill) => { ctx.beginPath(); ctx.arc(cx, cy, ro, 0, TAU); ctx.arc(cx, cy, ri, 0, TAU, true); ctx.fillStyle = fill; ctx.fill('evenodd'); };
-const arcBand = (ctx, cx, cy, ri, ro, a0, a1, fill) => { ctx.beginPath(); ctx.arc(cx, cy, ro, a0 - Math.PI / 2, a1 - Math.PI / 2); ctx.arc(cx, cy, ri, a1 - Math.PI / 2, a0 - Math.PI / 2, true); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const fit = (ctx, text, family, weight, max, size, min = 9) => { let s = size; for (; s > min; s -= 0.5) { ctx.font = `${weight} ${s}px ${family}`; if (ctx.measureText(text).width <= max) break; } return s; };
 
-// ---------- the tree
-// o: { cx, cy, R, fam, sc (scaleOf), star: { y, label }, fans: [{ y, label, a (0..1 lit) }], now: year of the ring under the bark,
-//      wrap: 0..1 how far the light has gone round this year's ring, lit: 0..1 how settled the ring is once closed, ghost: show this year's ring as not yet the star's,
-//      fonts: { gothic, digits }, labels: bool }
-export function drawTree(ctx, o) {
-  const { cx, cy, fam, sc } = o, F = o.fonts || { gothic: 'sans-serif', digits: 'sans-serif' };
-  ctx.save();
-  // heartwood: decades, two near tones
-  if (sc.from > sc.Y0) {
-    const d0 = Math.floor(sc.Y0 / 10) * 10;
-    for (let d = Math.floor((sc.from - 1) / 10) * 10; d >= d0; d -= 10) { const ro = sc.inner(Math.min(sc.from, d + 10)), ri = sc.inner(Math.max(sc.Y0, d)); if (ro - ri > 0.2) ring(ctx, cx, cy, ri, ro, fam.tones[(d / 10) % 2 ? 1 : 0]); }
-  }
-  ctx.beginPath(); ctx.arc(cx, cy, sc.r0, 0, TAU); ctx.fillStyle = fam.tones[0]; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.6, sc.r0 * 0.22), 0, TAU); ctx.fillStyle = fam.fg; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
-  // the rings: a tone of the one family for each year, by that year's own place in the ten-year round
-  for (let y = sc.from; y <= sc.Y1; y++) ring(ctx, cx, cy, sc.inner(y), sc.outer(y), toneOf(fam, y));
-  // the bark
-  ctx.beginPath(); ctx.arc(cx, cy, sc.R + 1.2, 0, TAU); ctx.lineWidth = 2.4; ctx.strokeStyle = fam.tones[0]; ctx.stroke();
+// ---------- who stands where
+// A person's tree: the star's ring carries the light, and the ring of the birthday's year closes round the tree at the midnight.
+// A group's tree: each member stands on the ring of the year they were born (two born the same year share a ring); on a member's birthday
+// that ring takes the light, and on the day the group began the tree grows a ring. Fans stand on the ring of their own year in both.
+// in: kind 's' | 'g', star { y, label }, members [{ y, label }], fans [{ y, label }], ny (year of the midnight), evY (the ring the light
+// goes round; null = the ring of that year), fanA (0..1 how far the fans' rings have taken the light). out: rings and the scale to draw them on.
+export function specOf({ kind, star, members = [], fans = [], ny, evY = null, Y0, by, fanA = 0 }) {
+  const rings = new Map();
+  if (kind === 's') rings.set(star.y, { y: star.y, label: star.label, subs: [], st: 'lit' });
+  else for (const m of members) { const r = rings.get(m.y); if (r) r.label += ' · ' + m.label; else rings.set(m.y, { y: m.y, label: m.label, subs: [], st: 'stand' }); }
+  let fanRings = 0;
+  for (const f of fans) { if (f.y >= ny) continue; const r = rings.get(f.y); if (r) { if (r.st === 'fan') r.label += ' · ' + f.label; else r.subs.push(f.label); } else { rings.set(f.y, { y: f.y, label: f.label, subs: [], st: 'fan', a: fanA }); fanRings++; } }
+  const E = evY == null ? ny : evY; let ev = rings.get(E); if (!ev) { ev = { y: E, label: null, subs: [], st: 'year' }; rings.set(E, ev); } ev.ev = true;
+  const open = {}, fanShare = Math.min(0.125, 0.3 / Math.max(1, fanRings));
+  for (const r of rings.values()) open[r.y] = r.st === 'lit' ? 0.135 : r.st === 'stand' ? 0.13 : r.st === 'fan' ? fanShare : kind === 's' ? 0.11 : 0.09;
+  return { rings: [...rings.values()], scale: { Y0, Y1: ny, from: Math.min(...rings.keys()), by, open, ...(kind === 'g' ? { pith: 0.05, heart: 0.07 } : {}) } };
+}
 
-  // a ring someone stands on: a = 0 an outlined ring with the name in the colour of the page, a = 1 a ring of light with the name cut dark in it
-  const lit = (y, a, label, sub) => {
-    if (y < sc.from || y > sc.Y1) return;
-    const ri = sc.inner(y) + 0.5, ro = sc.outer(y) - 0.5, w = ro - ri, size = Math.min(sc.R * 0.1, Math.max(10.5, w * 0.6)), r = (ri + ro) / 2 - size * 0.04, show = label && o.labels !== false && w >= 11;
-    const words = (color) => { const used = arcText(ctx, label, cx, cy, r, 0, `900 ${size}px ${F.gothic}`, color, size * 0.02); if (sub) { const s2 = Math.max(9.5, size * 0.66); ctx.font = `700 ${s2}px ${F.gothic}`; const w2 = ctx.measureText(sub).width; if ((used + w2 + 26) / r < 2.4) arcText(ctx, sub, cx, cy, r, (used / 2 + 13 + w2 / 2) / r, `700 ${s2}px ${F.gothic}`, color, 0); } };
-    if (a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.lineWidth = 1.2; ctx.strokeStyle = fam.fg; for (const rr of [ri, ro]) { ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke(); } if (show) words(fam.fg); ctx.restore(); }
-    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ring(ctx, cx, cy, ri, ro, fam.hi); if (show) words(fam.hiText); ctx.restore(); }
+// ---------- the tree
+// o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
+//      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
+//      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight) | 'ev' (only that ring) | nothing = both }
+export function drawTree(ctx, o) {
+  const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = o.layer !== 'ev', evt = o.layer !== 'base';
+  ctx.save(); ctx.lineJoin = 'round';
+  if (base) {
+    // the bark, then the heartwood by decades in two near tones, then a tone of the one family for each year, by its place in the ten-year round
+    ring(ctx, g, sc.R * 0.99, sc.R * 1.04, fam.tones[0]);
+    if (sc.from > sc.Y0) {
+      const d0 = Math.floor(sc.Y0 / 10) * 10;
+      for (let d = Math.floor((sc.from - 1) / 10) * 10; d >= d0; d -= 10) { const ro = sc.inner(Math.min(sc.from, d + 10)), ri = sc.inner(Math.max(sc.Y0, d)); if (ro - ri > 0.2) ring(ctx, g, ri, ro, fam.tones[(d / 10) % 2 ? 1 : 0]); }
+    }
+    ring(ctx, g, 0, sc.r0, fam.tones[0]);
+    for (let y = sc.from; y <= sc.Y1; y++) ring(ctx, g, sc.inner(y), sc.outer(y) + 0.3, toneOf(fam, y));
+  }
+  const open = 1 + g.ey;      // at twelve o'clock a ring is this much wider than its share
+  const geo = (y) => { const ri = sc.inner(y) + 0.5, ro = sc.outer(y) - 0.5, w = (ro - ri) * open, size = Math.min(sc.R * 0.118, Math.max(10.5, w * 0.62)); return { ri, ro, w, size, r: (ri + ro) / 2 - size * 0.04, show: o.labels !== false && w >= 12 }; };
+  // the names on a ring, upright at twelve o'clock. A fan who shares the ring stands beside them on a short band of their own: an outline
+  // while waiting, light once the midnight has passed
+  const words = (k, q, color, label = k.label, under = null) => {
+    if (!q.show || !label) return;
+    const used = arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02), sub = k.subs && k.subs.join(' · ');
+    if (!sub) return;
+    const s2 = Math.max(10, q.size * 0.84), pad = s2 * 0.6, gap = q.size * 0.55; ctx.font = `900 ${s2}px ${F.gothic}`; const w2 = ctx.measureText(sub).width; if ((used + w2 + (gap + pad) * 2) / q.r > 5.6) return;
+    const at = (used / 2 + gap + pad + w2 / 2) / q.r, mid = (q.ri + q.ro) / 2, h = Math.min((q.ro - q.ri) * 0.9, s2 * 1.45), half = w2 / 2 / mid; let c2 = color;
+    if (under) {
+      const piece = (lw, col, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.fillStyle = col; band(ctx, g, mid - lw / 2, mid + lw / 2, at - half, at + half); ctx.restore(); };
+      const a = o.fanA || 0; piece(h, fam.fg, 1); if (a < 1) piece(h - 2.4, under, 1 - a * 0.999); if (a > 0) piece(h, fam.hi, a); c2 = a > 0.5 ? fam.hiText : fam.fg;
+    }
+    arcText(ctx, sub, g, mid - s2 * 0.04, at, `900 ${s2}px ${F.gothic}`, c2, 0);
   };
-  // this year's ring: not yet the star's (a dotted line), the light on its way round, or closed and settled
-  const ny = o.now, nri = sc.inner(ny) + 0.5, nro = sc.outer(ny) - 0.5, nr = (nri + nro) / 2;
-  if (o.ghost && !(o.wrap > 0)) { ctx.save(); ctx.setLineDash([0.1, 6.4]); ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = fam.fg; ctx.globalAlpha = 0.72; ctx.beginPath(); ctx.arc(cx, cy, nr, 0, TAU); ctx.stroke(); ctx.restore(); }
-  if (o.wrap > 0 && o.wrap < 1) {
-    const a = Math.max(0.004, ease(o.wrap) * Math.PI);      // from twelve o'clock both ways round, meeting at the foot of the tree; the two ends are round
-    ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = nro - nri; ctx.strokeStyle = fam.hi; ctx.beginPath(); ctx.arc(cx, cy, nr, -a - Math.PI / 2, a - Math.PI / 2); ctx.stroke(); ctx.restore();
-  } else if (o.wrap >= 1) lit(ny, 1, o.nowLabel, o.nowSub);
-  for (const f of o.fans || []) lit(f.y, f.a == null ? 1 : f.a, f.label, f.sub);
-  lit(o.star.y, 1, o.star.label, o.star.sub);
+  const dots = (r) => { ctx.save(); ctx.setLineDash([0.1, 6.3]); ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = fam.fg; ctx.globalAlpha *= 0.76; line(ctx, g, r); ctx.restore(); };
+  const light = (k, q, a, label) => { ctx.save(); ctx.globalAlpha = a; ring(ctx, g, q.ri, q.ro, fam.hi); words(k, q, fam.hiText, label); ctx.restore(); };
+  // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
+  const rest = (k, q) => {
+    if (k.st === 'stand') { ring(ctx, g, q.ri, q.ro, fam.tones[4]); words(k, q, fam.fg, k.label, fam.tones[4]); }
+    else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); ctx.restore(); } if (a > 0) light(k, q, a); }
+    else if (k.st === 'lit') light(k, q, 1);
+  };
+  for (const k of o.rings) {
+    if (k.y < sc.from || k.y > sc.Y1) continue; const q = geo(k.y);
+    if (!k.ev) { if (base) rest(k, q); continue; }
+    if (!evt) continue;
+    // the ring of the midnight: waiting (dotted), the light on its way round from twelve o'clock both ways, or closed
+    const label = k.label || o.evLabel;
+    if (wrap >= 1) { light(k, q, 1, label); continue; }
+    rest(k, q);
+    if (wrap > 0) {
+      const a = Math.max(0.004, ease(wrap) * Math.PI);
+      ctx.save(); ctx.fillStyle = fam.hi; band(ctx, g, q.ri, q.ro, -a, a);
+      if (k.label) { ctx.beginPath(); trace(ctx, g, q.ro + 1, -a, a); trace(ctx, g, Math.max(0, q.ri - 1), a, -a, true); ctx.closePath(); ctx.clip(); words(k, q, fam.hiText); }      // where the light has passed, the names turn dark
+      ctx.restore();
+    } else if (o.ghost) { if (k.label) { dots(q.ri); dots(q.ro); } else dots((q.ri + q.ro) / 2); }
+  }
   ctx.restore();
 }
 
 // ---------- the picture a fan keeps: 1080 x 1350
-// c: { fam, star: { name, en, y }, count (which ring it is), countWord, date (text), zone (text), fan: { name, y } | null, lines: { brand, kicker, fanLine, ai, source, note, stamp }, sc opts, fonts }
+// c: { fam, fonts, name, en, date, zone, tree: { id, scale, rings, evLabel }, lines: { brand, kicker, fanLine, ai, source, note, stamp } }
 export function drawCard(ctx, c) {
   const W = 1080, H = 1350, fam = c.fam, F = c.fonts, m = 72;
   ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fam.fg;
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
-  ctx.font = `900 34px ${F.serif}`; const bw = (() => { ctx.font = `900 34px ${F.gothic}`; return ctx.measureText(c.lines.brand).width; })(); ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);
+  const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);
   ctx.textAlign = 'right'; ctx.font = `700 28px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.date, W - m, 92); ctx.font = `700 22px ${F.gothic}`; ctx.fillText(c.zone, W - m, 124);
   // the name, as large as the width allows
   ctx.textAlign = 'left'; ctx.fillStyle = fam.fg;
-  const ns = fit(ctx, c.star.name, F.gothic, 900, W - 2 * m, 176, 72); ctx.font = `900 ${ns}px ${F.gothic}`; ctx.fillText(c.star.name, m - ns * 0.04, 168 + ns * 0.8);
-  let y = 168 + ns * 0.8 + 50;
-  if (c.star.en) { ctx.font = `700 30px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.star.en, m, y); y += 10; }
-  ctx.fillStyle = fam.fg; ctx.font = `900 50px ${F.gothic}`; y += 56; ctx.fillText(c.lines.kicker, m, y);
+  const ns = fit(ctx, c.name, F.gothic, 900, W - 2 * m, 176, 64), nameTop = c.lines.stamp ? 40 : 0; ctx.font = `900 ${ns}px ${F.gothic}`; ctx.fillText(c.name, m - ns * 0.04, 168 + nameTop + ns * 0.8);
+  let y = 168 + nameTop + ns * 0.8 + 50;
+  if (c.en) { ctx.font = `700 30px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.en, m, y); y += 10; }
+  ctx.fillStyle = fam.fg; const ks = fit(ctx, c.lines.kicker, F.gothic, 900, W - 2 * m, 50, 30); ctx.font = `900 ${ks}px ${F.gothic}`; y += 56; ctx.fillText(c.lines.kicker, m, y);
   // under the tree: the fan's line, what AI said, the sources
   const foot = H - 64, lines = [c.lines.fanLine, c.lines.ai].filter(Boolean), top = y + 44, bottom = foot - 86 - lines.length * 46 - (lines.length ? 26 : 0);
-  const R = Math.min((bottom - top) / 2, (W - 2 * m) / 2), cx = W / 2, cy = top + R, sc = scaleOf({ ...c.scale, R });
-  drawTree(ctx, { cx, cy, fam, sc, star: { y: c.star.y, label: c.star.name, sub: c.fan && c.fan.y === c.star.y ? c.fan.name : null }, fans: c.fan && c.fan.y !== c.star.y ? [{ y: c.fan.y, label: c.fan.name }] : [], now: c.scale.Y1, wrap: 1, nowLabel: c.lines.nowLabel, fonts: { gothic: F.gothic, digits: F.digits }, labels: true });
+  const half = Math.min((bottom - top) / 2, (W - 2 * m) / 2), cx = W / 2, cy = top + half, sc = scaleOf({ ...c.tree.scale, R: half / REACH });
+  drawTree(ctx, { cx, cy, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true });
   let by = bottom + 26 + 40; ctx.textAlign = 'left';
-  if (c.lines.fanLine) { ctx.fillStyle = fam.fg; ctx.font = `900 36px ${F.gothic}`; ctx.fillText(c.lines.fanLine, m, by); by += 46; }
-  if (c.lines.ai) { ctx.fillStyle = fam.fg; ctx.font = `700 28px ${F.gothic}`; ctx.fillText(c.lines.ai, m, by); }
-  ctx.font = `500 21px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.lines.source, m, foot - 30); ctx.fillText(c.lines.note, m, foot);
-  if (c.lines.stamp) { ctx.save(); ctx.translate(W - m, 214); ctx.textAlign = 'right'; ctx.font = `900 30px ${F.gothic}`; const w = ctx.measureText(c.lines.stamp).width; ctx.strokeStyle = fam.fg; ctx.lineWidth = 3; ctx.strokeRect(-w - 28, -44, w + 56, 60); ctx.fillStyle = fam.fg; ctx.fillText(c.lines.stamp, -0, -4); ctx.restore(); }
+  if (c.lines.fanLine) { ctx.fillStyle = fam.fg; const fs = fit(ctx, c.lines.fanLine, F.gothic, 900, W - 2 * m, 36, 22); ctx.font = `900 ${fs}px ${F.gothic}`; ctx.fillText(c.lines.fanLine, m, by); by += 46; }
+  if (c.lines.ai) { ctx.fillStyle = fam.fg; const as = fit(ctx, c.lines.ai, F.gothic, 700, W - 2 * m, 28, 18); ctx.font = `700 ${as}px ${F.gothic}`; ctx.fillText(c.lines.ai, m, by); }
+  ctx.fillStyle = fam.dim; for (const [t, yy] of [[c.lines.source, foot - 30], [c.lines.note, foot]]) { const s = fit(ctx, t, F.gothic, 500, W - 2 * m, 21, 14); ctx.font = `500 ${s}px ${F.gothic}`; ctx.fillText(t, m, yy); }
+  if (c.lines.stamp) { ctx.save(); ctx.translate(W - m, 176); ctx.textAlign = 'right'; ctx.font = `900 26px ${F.gothic}`; const w = ctx.measureText(c.lines.stamp).width; ctx.strokeStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(-w - 40, -36, w + 40, 50); ctx.fillStyle = fam.fg; ctx.fillText(c.lines.stamp, -20, -3); ctx.restore(); }
 }
