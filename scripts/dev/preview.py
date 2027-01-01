@@ -5,7 +5,7 @@ import sys, shutil, pathlib
 src, out = map(pathlib.Path, sys.argv[1:3])
 if out.exists(): shutil.rmtree(out)
 out.mkdir(parents=True)
-for f in ['data.json', 'first.json', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'lang.js', 'letter.js', 'style.css', 'app.js', 'index.html']: shutil.copy(src / f, out / f)
+for f in ['data.json', 'first.json', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'boast.js', 'lang.js', 'letter.js', 'style.css', 'app.js', 'index.html']: shutil.copy(src / f, out / f)
 shutil.copytree(src / 'fonts', out / 'fonts'); shutil.copytree(src / 'shard', out / 'shard')
 def swap(name, pairs):
     p = out / name; s = p.read_text()

@@ -2,7 +2,7 @@
 // Each pixel is a ray that goes into the piece, bends, runs on inside from wall to wall and comes out again, red, green and blue each by a way of
 // its own; nothing here is a picture with a sparkle laid on it. The years are one field of rings in space, the same kind as on the page's tree, and every wall of the piece
 // cuts through that field, so they go on round each edge as they do in split wood.
-// Four kinds, drawn by chance (star/aura.js), and four different pieces: another outline, another body, another thing inside.
+// Seven kinds, drawn by chance (star/aura.js), and four different pieces: another outline, another body, another thing inside.
 // No library, no model file. Where WebGL is missing, on a slow phone and for who wants no movement there are four still pictures (star/shard/*.webp) drawn by this same code.
 
 // A piece is what is left of a block after it broke along these planes [x, y, z, distance], and no further out than the ellipsoid `e`, which wears the points down.
@@ -16,10 +16,18 @@ export const PIECES = [
   { e: [1.16, 1.1, 0.5], c: [0, 0, 0], planes: cut([0.12, 0.08, 1, 0.26], [-0.1, -0.06, -1, 0.26], [0.62, 1, 0.22, 0.66], [-1, 0.5, 0.3, 0.72], [-0.75, -0.9, 0.25, 0.76], [1, -0.28, 0.34, 0.72], [0.3, -1, -0.3, 0.86], [-0.35, 1, -0.5, 0.84], [0.5, 0.1, 0.9, 0.42], [-0.6, 0.2, 0.85, 0.5], [0.8, 0.5, -0.7, 0.62]), axis: [0.15, 0.1, 1], from: [0.15, -1.25, 0], freq: 7 },
   // double rainbow: clear as water, many walls, and a second point grown out of its shoulder
   { e: [1.0, 1.28, 0.9], c: [0, 0, 0], planes: cut([1, 0.42, 0.3, 0.6], [-1, 0.5, 0.42, 0.58], [0.2, 0.34, 1, 0.56], [-0.3, 0.34, -1, 0.56], [0.78, 0.3, -0.75, 0.6], [-0.72, 0.1, -0.7, 0.62], [0.68, -0.05, 0.75, 0.6], [-0.62, 0.0, 0.8, 0.6], [0.5, -0.9, 0.3, 0.72], [-0.55, -0.9, 0.25, 0.72], [0.1, -0.9, -0.62, 0.72], [0.05, -0.8, 0.7, 0.74], [0.35, 1, 0.25, 0.94], [-0.5, 1, -0.1, 0.9]), axis: [0.1, 0.2, 1], from: [0, -0.78, 0], freq: 9 },
+  // dew: a drop that has only just set, round nearly everywhere, with one side it was broken from
+  { e: [0.84, 1.02, 0.78], c: [0, 0, 0], worn: 0.24, planes: cut([-0.9, 0.55, 0.5, 0.64], [0.85, 0.9, 0.3, 0.84], [0.3, -1, 0.3, 0.86], [0.95, -0.5, 0.45, 0.72], [0.1, 0.2, -1, 0.62]), axis: [0.2, 0.15, 1], from: [0.1, -0.2, 0], freq: 7 },
+  // halo: a milky tablet with the moon's ring afloat in it
+  { e: [1.04, 1.04, 0.56], c: [0, 0, 0], worn: 0.1, planes: cut([0.1, 0.1, 1, 0.34], [-0.1, 0.06, -1, 0.34], [-0.86, 0.9, 0.28, 0.78], [1, 0.22, 0.3, 0.8], [-0.7, -1, 0.3, 0.8], [0.6, -0.95, 0.25, 0.86], [0.5, 1, 0.3, 0.9]), axis: [0.05, 0.05, 1], from: [0, 0, 0], freq: 9 },
+  // galaxy: a long black stone with a river of stars deep inside
+  { e: [0.98, 1.34, 0.84], c: [0, 0, 0], worn: 0.05, planes: cut([1, 0.34, 0.5, 0.5], [-1, 0.16, 0.42, 0.52], [0.12, 0.3, 1, 0.46], [-0.2, 0.1, -1, 0.5], [0.86, -0.62, 0.3, 0.62], [-0.72, -0.9, 0.36, 0.72], [0.4, 1, 0.3, 0.94], [-0.95, 0.8, 0.3, 0.72], [0.2, -1, 0.5, 0.9], [0.8, 0.2, -0.8, 0.56]), axis: [0.3, 0.35, 1], from: [-0.35, -0.95, 0], freq: 9 },
 ];
 const NP = 16, LOOK = [      // bend, spread of the colours, mirror, years; the night round it from below to above; what every further wall leaves of the light; how proud the years stand
   { c: [1.5, 0.02, 0.05, 0.5], e: [[0.10, 0.07, 0.16], [0.34, 0.34, 0.46]], w: [1, 1, 1], r: 0.10 }, { c: [1.5, 0.022, 0.05, 0.5], e: [[0.03, 0.008, 0.07], [0.15, 0.05, 0.09]], w: [0.72, 0.5, 0.5], r: 0.045 },
   { c: [1.46, 0.02, 0.045, 0.4], e: [[0.004, 0.01, 0.05], [0.015, 0.07, 0.10]], w: [0.55, 0.8, 0.85], r: 0.045 }, { c: [1.56, 0.05, 0.065, 0.3], e: [[0.010, 0.006, 0.04], [0.035, 0.045, 0.11]], w: [0.95, 0.95, 0.95], r: 0.045 },
+  { c: [1.36, 0.016, 0.05, 0.16], e: [[0.05, 0.065, 0.09], [0.17, 0.20, 0.25]], w: [0.9, 0.97, 1], r: 0.05 }, { c: [1.34, 0.012, 0.05, 0.12], e: [[0.10, 0.12, 0.20], [0.26, 0.31, 0.44]], w: [0.6, 0.66, 0.75], r: 0.03 },
+  { c: [1.55, 0.03, 0.05, 0.3], e: [[0.006, 0.005, 0.02], [0.02, 0.018, 0.06]], w: [0.2, 0.2, 0.28], r: 0.05 },
 ];
 
 const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -28,7 +36,7 @@ precision highp float;
 #define NP ${NP}
 #define STEPS ${fine ? 9 : 5}
 #define WALLS ${fine ? 4 : 3}
-uniform vec2 R; uniform mat3 M; uniform float T, G, Q; uniform vec4 P[NP]; uniform vec3 E, U, O; uniform float Y, K, RL; uniform vec4 C; uniform vec3 E0, E1, WT;      // K: which of the four. C: how much it bends, how far it spreads the colours, how much it mirrors, how bright the years are
+uniform vec2 R; uniform mat3 M; uniform float T, G, Q; uniform vec4 P[NP]; uniform vec3 E, U, O; uniform float Y, K, RL, WN; uniform vec4 C; uniform vec3 E0, E1, WT;      // K: which of the four. C: how much it bends, how far it spreads the colours, how much it mirrors, how bright the years are
 const float FAR = 1e4;
 float h1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); float n = dot(i, vec3(1., 57., 113.));
@@ -65,8 +73,11 @@ float year(vec3 p){ vec3 q = p - O; float r = length(q - U*dot(q, U)); return (r
 vec2 rings(vec3 p, float soft){ float y = year(p), k = floor(y), f = y - k, w = .1 + soft; float at = .5 + .28*(h1(k) - .5), a = exp(-pow((f - at)/w, 2.)); return vec2(a * (.35 + .65*h1(k + 7.)), k == 5. ? exp(-pow((f - at)/(w*1.7), 2.)) : 0.); }
 vec3 RING(vec3 p){
   if (K < .5) return vec3(.85,.62,.72); if (K < 1.5) return vec3(1.,.66,.34); if (K < 2.5) return mix(vec3(.30,1.,.66), vec3(.72,.52,1.), smoothstep(-.35,.75,p.y));
+  if (K > 3.5) return K < 4.5 ? vec3(.62,.88,1.) : K < 5.5 ? vec3(1.,.94,.80) : vec3(.62,.60,1.);
   vec3 q = p - O; float r = length(q - U*dot(q, U)); return bow(r) + vec3(.07,.08,.11);
 }
+float stars(vec3 o, vec3 d, float t1, out vec3 tint){ float s = 0.; tint = vec3(0.); for (int i = 0; i < 7; i++) { float z = -.42 + .14*float(i), t = (z - o.z)/d.z; if (t < 0. || t > t1) continue; vec3 p = o + d*t; vec2 g = (p.xy + float(i)*.37)*9., c = floor(g); float h = h1(dot(c, vec2(17.3, 91.7)) + float(i)*7.1);
+    float band = exp(-pow(dot(p, vec3(.60,-.74,.30)) + .16*sin(p.y*2.3 + 1.), 2.)*7.); if (h > .36 + .5*(1. - band)) { vec2 q = fract(g) - .5 - .32*(vec2(h1(h*71.), h1(h*133.)) - .5)*2.; float b = pow(h1(h*311.), 4.), r = .05 + .09*b, v = exp(-dot(q, q)/(r*r)) * (.5 + 2.6*b); v += b*.5*(exp(-abs(q.x)*34. - abs(q.y)*7.) + exp(-abs(q.y)*34. - abs(q.x)*7.)); s += v; tint += v*mix(vec3(.72,.82,1.), vec3(1.,.80,.72), h1(h*517.)); } } return s; }
 // what shines and what darkens inside, gathered along the way from one wall to the next
 void inside(vec3 a, vec3 b, inout vec3 tr, inout vec3 sum, float w){
   vec3 s = (b - a) / float(STEPS); float l = length(s);
@@ -75,6 +86,10 @@ void inside(vec3 a, vec3 b, inout vec3 tr, inout vec3 sum, float w){
     ab = (1.04 - c) * 1.9; float sun = exp(-dot(p - vec3(.02,-.12,0.), p - vec3(.02,-.12,0.)) * 5.5); em = c * c * (.20 + 1.25*sun) + vec3(1.,.42,.16)*sun*.55; }
     else if (K < 2.5) { ab = vec3(1.25,.70,.42); float x = p.x + .22*sin(p.y*2.1 + .5*T + 2.*p.z) + .1*sin(p.y*5. - .3*T), v = pow(.5 + .5*sin(x*7.5 + 2.2*n3(vec3(p.x*2., p.y*.7, .1*T))), 3.), hgt = clamp(.5 + .55*p.y, 0., 1.);
     em = mix(vec3(.10,1.,.58), mix(vec3(.16,.62,1.), vec3(.86,.22,1.), smoothstep(.5,.85,hgt)), smoothstep(.2,.62,hgt)) * v * (1.5*smoothstep(-.02,.22,hgt)*(1.15 - .35*hgt)); em += vec3(.004,.035,.06); }
+    else if (K > 5.5) { float d = dot(p, vec3(.60,-.74,.30)) + .16*sin(p.y*2.3 + 1.) + .10*(n3(p*3.1) - .5), f = .55*n3(p*3.4 + 5.) + .3*n3(p*7.3) + .15*n3(p*15.); ab = vec3(2.3,2.4,1.9);
+      vec3 c = mix(mix(vec3(.16,.22,1.), vec3(.78,.26,1.), smoothstep(-.5,.45,p.y + .5*(f - .5))), vec3(1.,.72,.66), smoothstep(.52,.8,f)); em = c * exp(-d*d*34.) * smoothstep(.36,.78,f) * 5.4 + vec3(1.,.86,.9)*exp(-d*d*150.)*smoothstep(.46,.74,f)*2.6 + vec3(.006,.006,.03); }
+    else if (K > 4.5) { float q = length(p - U*dot(p, U)), z = dot(p, U); ab = vec3(1.5,1.28,1.0); em = vec3(.50,.60,.86)*(.95 + .5*p.y) + vec3(1.,.90,.70)*exp(-pow((q - .56)/.055, 2.))*exp(-z*z*26.)*5.5 + vec3(.95,.90,1.)*exp(-pow((q - .56)/.17, 2.))*exp(-z*z*12.)*.9 + vec3(1.,.96,.88)*exp(-q*q*34.)*exp(-z*z*20.)*4.; em *= mix(vec3(1.), vec3(.72,.80,1.06), smoothstep(.56,.2,q)*(1. - exp(-q*q*20.))*.6); }
+    else if (K > 3.5) { ab = vec3(.30,.10,.05); em = vec3(.018,.026,.034) + vec3(.55,.85,1.)*exp(-dot(p - vec3(.20,-.52,.1), p - vec3(.20,-.52,.1))*9.)*.9; }
     else { ab = vec3(.22,.20,.14); vec3 q = p - O; em = bow(length(q - U*dot(q, U))) * .25 * exp(-p.z*p.z*9.) + vec3(.01,.012,.028); }
     sum += tr * em * l * w; tr *= exp(-ab * l); }
 }
@@ -84,7 +99,7 @@ void main(){
   vec2 uv = (gl_FragCoord.xy*2. - R)/min(R.x, R.y); vec3 o = vec3(uv*.18, 5.2), d = normalize(vec3(uv*1.3, 0.) - o); mat3 W = M; vec3 ov = o, dv = d; o = W*o; d = W*d;
   float tn, tf; vec3 nn, nf; hull(o, d, tn, tf, nn, nf); float px = 2.7/min(R.x, R.y); if (tf <= tn) { gl_FragColor = vec4(0.); return; }
   float cover = smoothstep(0., px*2.4, tf - tn);
-  vec3 p = o + d*tn, flat_ = nn, n = worn(p, nn, .05); vec2 rg = rings(p, px*Y*1.2); vec3 col;
+  vec3 p = o + d*tn, flat_ = nn, n = worn(p, nn, WN); vec2 rg = rings(p, px*Y*1.2); vec3 col;
   // on a break the years stand a little proud of each other and catch the light
   vec3 g = p - O; g = normalize(g - U*dot(g, U)); n = normalize(n + g * (rg.x - .4) * RL); if (dot(n, d) > -.02) n = normalize(n - d*(dot(n, d) + .03));
   vec3 rf = reflect(d, n); float ca = -dot(n, d);
@@ -102,14 +117,16 @@ void main(){
     for (int k = 0; k < WALLS; k++) { float a, b; vec3 na, nb; hull(q, r, a, b, na, nb); b = max(b, 0.); vec3 z = q + r*b; if (k < 2) inside(q, z, tr, glow, c == 1 ? w : 0.); else tr *= WT;
       // the years, drawn on the wall the ray has come to
       vec2 rr = rings(z, px*Y*(1.2 + float(k))); vec3 line = RING(z)*rr.x*C.w + vec3(1.,.82,.5)*rr.y*1.5; got += mask * line * tr * w * (k == 0 ? 1. : .4);
-      vec3 m = k == 0 ? worn(z, nb, .035) : nb; vec3 gg = z - O; gg = normalize(gg - U*dot(gg, U)); m = normalize(m + gg*(rr.x - .4)*.05); if (dot(m, r) < .02) m = nb;
+      vec3 m = k == 0 ? worn(z, nb, WN*.7) : nb; vec3 gg = z - O; gg = normalize(gg - U*dot(gg, U)); m = normalize(m + gg*(rr.x - .4)*.05); if (dot(m, r) < .02) m = nb;
       vec3 outw = refract(r, -m, 1./e); float fo = 1.; if (dot(outw, outw) > .01) { fo = fres(dot(outw, m), F0); got += mask * env(B*outw) * tr * w * (1. - fo); }
       w *= fo; if (w < .03) break; r = reflect(r, -m); q = z - nb*.002; }
     got += mask * env(B*r) * tr * w * .5;
-    if (K > 2.5) { vec3 r0 = refract(d, n, e); float h = -dot(p, U)/dot(r0, U); vec3 s = p + r0*h; float a, b; vec3 na, nb; hull(p - flat_*.002, r0, a, b, na, nb); if (h > 0. && h < b) { vec3 v = s - O; float q = length(v - U*dot(v, U)), m = smoothstep(.0,.3,q)*smoothstep(-.34,.02,v.y); vec3 bw = crisp(q); float k = clamp(max(bw.r, max(bw.g, bw.b)), 0., 1.)*m; got = got*(1. - mask*k*.72) + mask*bw*m*1.25; } } }
+    if (K > 2.5 && K < 3.5) { vec3 r0 = refract(d, n, e); float h = -dot(p, U)/dot(r0, U); vec3 s = p + r0*h; float a, b; vec3 na, nb; hull(p - flat_*.002, r0, a, b, na, nb); if (h > 0. && h < b) { vec3 v = s - O; float q = length(v - U*dot(v, U)), m = smoothstep(.0,.3,q)*smoothstep(-.34,.02,v.y); vec3 bw = crisp(q); float k = clamp(max(bw.r, max(bw.g, bw.b)), 0., 1.)*m; got = got*(1. - mask*k*.72) + mask*bw*m*1.25; } } }
+  if (K > 5.5) { vec3 r0 = refract(d, n, 1./ior), tint; float a, b; vec3 na, nb; hull(p - flat_*.002, r0, a, b, na, nb); stars(p, r0, max(b, 0.), tint); got = got*.34 + tint*1.5; col *= .5; }
+  if (K > 4.5 && K < 5.5) got *= .55;
   col += (got + glow) * (1. - F); col += RING(p) * rg.x * .05 + vec3(1.,.8,.5)*rg.y*.12; }
   // edges catch a hair of light
-  float ed = 1. - dot(n, flat_); col += vec3(1.)*smoothstep(.02,.2,ed)*.10;
+  float ed = 1. - dot(n, flat_); col += vec3(1.)*smoothstep(.02,.2,ed)*.10; if (K > 5.5) col *= .12 + .88*smoothstep(.02, .5, max(col.r, max(col.g, col.b))); if (K > 5.5) col = max(mix(vec3(dot(col, vec3(.3,.55,.15))), col, 1.75), 0.); if (K > 5.5) col += mix(vec3(.34,.38,1.), vec3(.9,.5,1.), .5 + .5*p.y) * (pow(1. - ca, 3.)*.7 + .006); if (K > 4.5 && K < 5.5) col += vec3(.75,.85,1.)*pow(1. - ca, 2.)*.28;
   // while it sets, it is light first and gets its body afterwards
   float q = 1. - Q; col = col*(1. + 2.2*q) + (RING(p)*.5 + vec3(.35)) * q * (.35 + 1.2*pow(1. - ca, 1.4)); col = tone(col);
   gl_FragColor = vec4(col, 1.) * cover * G;
@@ -117,7 +134,7 @@ void main(){
 
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 // how it lies in the hand at first, and how it turns: y round the upright, x towards the eye
-export const POSE = [[0.42, 0.06], [0.35, 0.08], [0.02, -0.12], [0.16, 0.04]];
+export const POSE = [[0.42, 0.06], [0.35, 0.08], [0.02, -0.12], [0.16, 0.04], [0.25, 0.05], [0.28, 0.14], [-0.6, -0.2]];
 export const turn = (ry, rx, rz = 0) => { const [a, b, c, d, e, f] = [Math.cos(ry), Math.sin(ry), Math.cos(rx), Math.sin(rx), Math.cos(rz), Math.sin(rz)];
   const Y = [a, 0, -b, 0, 1, 0, b, 0, a], X = [1, 0, 0, 0, c, d, 0, -d, c], Z = [e, f, 0, -f, e, 0, 0, 0, 1], mul = (A, B) => { const o = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) o.push(A[i] * B[j * 3] + A[3 + i] * B[j * 3 + 1] + A[6 + i] * B[j * 3 + 2]); return o; }; return mul(Y, mul(X, Z)); };
 // One program draws all four, so it can be made ready while the finger still rests and nobody knows yet which one comes.
@@ -125,14 +142,14 @@ export const turn = (ry, rx, rz = 0) => { const [a, b, c, d, e, f] = [Math.cos(r
 export function shardGL(gl, fine = true) {
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram(), side = gl.getExtension('KHR_parallel_shader_compile');
   const vs = make(gl.VERTEX_SHADER, VERT), fs = make(gl.FRAGMENT_SHADER, FRAG(fine)); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  let ok = null, u = null, now = -1, asked = 0; const names = ['R', 'M', 'T', 'G', 'Q', 'P[0]', 'E', 'U', 'O', 'Y', 'K', 'C', 'E0', 'E1', 'WT', 'RL'];
+  let ok = null, u = null, now = -1, asked = 0; const names = ['R', 'M', 'T', 'G', 'Q', 'P[0]', 'E', 'U', 'O', 'Y', 'K', 'C', 'E0', 'E1', 'WT', 'RL', 'WN'];
   const ready = (must = false) => {
     if (ok != null) return ok; if (!must && side && !gl.getProgramParameter(pr, side.COMPLETION_STATUS_KHR) && asked++ < 400) return null; ok = !!gl.getProgramParameter(pr, gl.LINK_STATUS); if (!ok) return ok;
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
     u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(pr, n)])); return ok;
   };
   const kind = (k) => { if (!ready(true) || now === k) return; now = k; const p = PIECES[k], l = LOOK[k], pl = []; for (let i = 0; i < NP; i++) pl.push(...(p.planes[i] || [0, 1, 0, 50]));
-    gl.uniform4fv(u['P[0]'], new Float32Array(pl)); gl.uniform3fv(u.E, p.e); gl.uniform3fv(u.U, norm(p.axis)); gl.uniform3fv(u.O, p.from); gl.uniform1f(u.Y, p.freq); gl.uniform1f(u.K, k); gl.uniform4fv(u.C, l.c); gl.uniform3fv(u.E0, l.e[0]); gl.uniform3fv(u.E1, l.e[1]); gl.uniform3fv(u.WT, l.w); gl.uniform1f(u.RL, l.r); };
+    gl.uniform4fv(u['P[0]'], new Float32Array(pl)); gl.uniform3fv(u.E, p.e); gl.uniform3fv(u.U, norm(p.axis)); gl.uniform3fv(u.O, p.from); gl.uniform1f(u.Y, p.freq); gl.uniform1f(u.K, k); gl.uniform4fv(u.C, l.c); gl.uniform3fv(u.E0, l.e[0]); gl.uniform3fv(u.E1, l.e[1]); gl.uniform3fv(u.WT, l.w); gl.uniform1f(u.RL, l.r); gl.uniform1f(u.WN, p.worn || 0.05); };
   const draw = ({ w, h, rot, t = 0, body = 1, show = 1 }) => { gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.R, w, h); gl.uniformMatrix3fv(u.M, false, new Float32Array(rot)); gl.uniform1f(u.T, t); gl.uniform1f(u.G, show); gl.uniform1f(u.Q, body); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   // A processor that imitates a graphics card draws this too, but far too slowly. Some browsers say so and some do not, so it is measured: a small piece, drawn and read back
   const quick = () => { const info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return false; const px = new Uint8Array(4), c = gl.canvas, [w, h] = [c.width, c.height]; c.width = c.height = 256; kind(3); const t = []; for (let i = 0; i < 4; i++) { const a = performance.now(); draw({ w: 256, h: 256, rot: turn(i, 0.2), t: 1 }); gl.readPixels(128, 128, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - a); } gl.clear(gl.COLOR_BUFFER_BIT); c.width = w; c.height = h; return Math.min(...t) < 24; };
@@ -142,7 +159,7 @@ export function shardGL(gl, fine = true) {
 // A piece in its place on the page: the canvas `cv` is drawn live where the device can. Where it cannot, where the graphics are only imitated by the processor, where drawing
 // falls behind, or where somebody has asked for less movement, the picture `img` beside it stands there in its stead (data-show on `box`: 'live' | 'still' | '').
 // show(k, form): which one and how far it has set, 0..1; hide(); push(v): a turn from outside. soft: take imitated graphics too (the tests and the film)
-export const STILL = ['pearl', 'sunset', 'aurora', 'rainbow'];
+export const STILL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy'];
 export function mountShard(box, cv, img, { at, quiet = false, soft = false, on = () => {} }) {
   let gl = null, S = null, kind = null, form = 1, yaw = 0, pitch = 0, vy = 0, vx = 0, id = null, lx = 0, ly = 0, raf = 0, last = 0, k = 1, slow = 14, rest = 0; const t0 = performance.now();
   if (!quiet) { try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !soft }); S = gl && shardGL(gl, !soft); } catch { S = null; } }

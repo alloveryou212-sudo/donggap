@@ -1,6 +1,7 @@
 // 한마디: short words written to the one whose birthday it is, carried from hand to hand inside the link itself.
 // Nothing is sent to a server and nothing here ever becomes markup: the page sets these words with textContent and fillText only.
 export const MOST = 8, ROOM = 40;      // how many people's words one link carries; how long one may be (a Korean letter or an emoji counts 1, a Latin letter a half)
+const MUCH = 6;      // and never more than this many marks for each letter of it: a family emoji alone is eleven
 const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 export const letters = (s) => (SEG ? [...SEG.segment(String(s))].map((x) => x.segment) : Array.from(String(s)));
 const wideOne = (c) => /[\u1100-\u11FF\u2E80-\uD7A3\uF900-\uFAFF\uFF00-\uFFEF]|\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(c);
@@ -8,29 +9,29 @@ export const lengthOf = (s) => letters(s).reduce((a, c) => a + (wideOne(c) ? 1 :
 // one line of plain words: no line breaks, no control marks, nothing that turns the reading direction, no towers of accents
 const whole = (s) => Array.from(String(s == null ? '' : s)).filter((c) => !(c.length === 1 && c >= '\uD800' && c <= '\uDFFF')).join('');
 const plain = (s) => whole(s).normalize('NFC').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]+/g, ' ').replace(/[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB\u{E0000}-\u{E001F}]/gu, '').replace(/(\p{M}{3})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim();
-const cut = (s, room) => { let n = 0, out = ''; for (const c of letters(s)) { n += wideOne(c) ? 1 : 0.5; if (n > room || out.length + c.length > room * 2) break; out += c; } return out.trim(); };
+const cut = (s, room) => { let n = 0, out = ''; for (const c of letters(s)) { n += wideOne(c) ? 1 : 0.5; if (n > room || out.length + c.length > room * MUCH) break; out += c; } return out.trim(); };
 export const cleanWord = (s) => cut(plain(s), ROOM);
-export const tooLong = (s) => lengthOf(plain(s)) > ROOM;
-export const cleanName = (s) => letters(plain(String(s == null ? '' : s).replace(/[<>&"'#=,]+/g, ' '))).slice(0, 12).join('').slice(0, 48).trim();
+export const tooLong = (s) => (lengthOf(plain(s)) > ROOM || plain(s).length > ROOM * MUCH);
+export const cleanName = (s) => letters(plain(String(s == null ? '' : s).replace(/[<>&"'#=,]+/g, ' ').replace(/\.(?=\d)/g, ' '))).slice(0, 12).join('').slice(0, 48).trim();
 
 // ---------- in the link
 // A letter: { k: who it is to (a star's Wikidata item, 'g' for the group itself, 'f.1969.엄마' for someone a person planted), Y: which year's birthday,
-// list: [{ n, y, t, a }] }, where a is the light that person drew (0..3, star/aura.js; 4 more when it was only a preview) and t may then be empty. Written as lines, in whichever of UTF-8 and UTF-16 comes out shorter, in the base64 that an address can hold.
+// list: [{ n, y, t, a, r }] }, where r counts how often they changed their words (the higher one is the newer), a is the light that person drew (0..13, star/aura.js says how) and t may then be empty. Written as lines, in whichever of UTF-8 and UTF-16 comes out shorter, in the base64 that an address can hold.
 const b64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 // Three marks at the end tell whether the whole of it arrived: an app that cuts a long address must not leave half a sentence under somebody's name.
 // They are no lock. Whoever wants to can write a letter of their own, and the page says so where a letter is sent.
 const tail = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; return [0, 6, 12].map((k) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[(h >>> k) & 63]).join(''); };
 export function pack(L) {
-  const sum = (t) => t + tail(t), s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefgh'[p.a]), p.t])].join('\n'), u8 = new TextEncoder().encode(s);
+  const sum = (t) => t + tail(t), s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefghijklmn'[p.a]) + (p.r > 0 ? Math.min(99, p.r) : ''), p.t])].join('\n'), u8 = new TextEncoder().encode(s);
   if (u8.length <= s.length * 2) return sum('c' + b64(u8)); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return sum('d' + b64(u16));
 }
 export function unpack(t) {
   try {
-    if (!/^[a-d][\w-]{4,6000}$/.test(t || '')) return null; if (t[0] > 'b') { const whole = t.slice(0, -3); if (tail(whole) !== t.slice(-3)) return null; t = (t[0] === 'c' ? 'a' : 'b') + whole.slice(1); } const b = unb64(t.slice(1)); let s = '';
+    if (!/^[cd][\w-]{4,8000}$/.test(t || '')) return null; { const whole = t.slice(0, -3); if (tail(whole) !== t.slice(-3)) return null; t = (t[0] === 'c' ? 'a' : 'b') + whole.slice(1); } const b = unb64(t.slice(1)); let s = '';
     if (t[0] === 'a') s = new TextDecoder('utf-8', { fatal: true }).decode(b); else for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]);
     const r = s.split('\n'), f = /^f\.(\d{4})\.(.+)$/.exec(r[0]), Y = +r[1], k = f ? folkKey(cleanName(f[2]), +f[1]) : r[0]; if (!(f ? yearOk(+f[1]) && cleanName(f[2]) : /^(g|Q\d{1,12})$/.test(k)) || !yearOk(Y)) return null;
-    const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-h]?)$/.exec(r[i + 1]) || [], p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(r[i + 2]), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }
+    const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-n]?)(\d{0,2})$/.exec(r[i + 1]) || [], p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(r[i + 2]), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}), ...(+m[3] ? { r: +m[3] } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }
     return list.length ? { k, Y, list } : null;
   } catch { return null; }
 }

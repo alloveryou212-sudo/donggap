@@ -71,7 +71,7 @@ export function arcText(ctx, text, g, r, at, font, color, track = 0) {
   ctx.restore(); return total;
 }
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-const fit = (ctx, text, family, weight, max, size, min = 9) => { let s = size; for (; s > min; s -= 0.5) { ctx.font = `${weight} ${s}px ${family}`; if (ctx.measureText(text).width <= max) break; } return s; };
+export const fit = (ctx, text, family, weight, max, size, min = 9) => { let s = size; for (; s > min; s -= 0.5) { ctx.font = `${weight} ${s}px ${family}`; if (ctx.measureText(text).width <= max) break; } return s; };
 
 // ---------- who stands where
 // A person's tree: the star's ring carries the light, and the ring of the birthday's year closes round the tree at the midnight.
@@ -113,22 +113,26 @@ const centre = (g, r) => [g.cx + g.ex * (g.R - r), g.cy + g.ey * (g.R - r)];
 const out3 = (t) => 1 - (1 - t) ** 3, clamp = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 // how far round the light is: it sets out slowly and is at its fastest when the two ends meet
 export const roundOf = (w) => { const t = clamp(w); return t * t * (1.7 - 0.7 * t); };
-// The four lights a closing can take (star/aura.js says how often). pearl: every colour of a shell, round and round. sunset: the evening from violet
+// The seven lights a closing can take (star/aura.js says how often). pearl: every colour of a shell, round and round. sunset: the evening from violet
 // down to gold. aurora: curtains that stand up from the bark. rainbow: two bows over the tree, the outer one fainter and turned over, as in the sky.
+// dew: clear as water, one ripple after another. halo: the ring round the moon. galaxy: a river of stars across the whole tree.
 // slow: how much longer than the first each one stays. The ring itself keeps the colours of its light from then on.
 const KIND = [
   { slow: 1, waves: [[0, 1], [0.9, 0.34]], grand: 1 },
   { slow: 1.35, waves: [[0, 1], [1, 0.5]], grand: 1.12, ring: ['#FFF1C9', '#FFD9A0', '#FFC3A6', '#FFB9C6', '#E8C2F2', '#FFC9B4', '#FFE3A8'] },
   { slow: 1.75, waves: [[0, 1], [1, 0.45]], grand: 1.24, thin: 0.6, ring: ['#E4FFF0', '#A8F7D3', '#9CF0E4', '#B3E4FF', '#CFCBFF', '#B9F3F0', '#B6FADB'] },
   { slow: 2.4, waves: [[0, 1], [0.95, 0.5]], grand: 1.34, thin: 0.74 },
+  { slow: 1.15, waves: [[0, 0.9], [0.42, 0.55], [0.9, 0.34]], grand: 1.05, ring: ['#F7FEFF', '#D5F2FB', '#FFFFFF', '#C6E9F7', '#EAFBF8', '#FFFFFF', '#CFE6F8'] },
+  { slow: 1.55, waves: [[0, 1], [1, 0.4]], grand: 1.16, thin: 0.8, ring: ['#FFF6DE', '#F4F0FF', '#DCE3FF', '#FFFFFF', '#E6ECFF', '#FFF3DA', '#E0E6FF'] },
+  { slow: 2.05, waves: [[0, 1], [0.95, 0.5]], grand: 1.3, thin: 0.66, ring: ['#DAD4FF', '#B9B4FF', '#E6BEFF', '#FFC9E6', '#C4C9FF', '#A9BCFF', '#F0D2FF'] },
 ];
 const TINT = {
-  dark: { sunset: ['#8F83FF', '#D77BEA', '#FF7DB0', '#FF9476', '#FFC062', '#FFEBA6'], aurora: ['#DFFFF0', '#8DFFD0', '#4FF0B8', '#49C9F2', '#8C8CFF', '#E07BF2'] },
-  pale: { sunset: ['#A78CFF', '#E98AE0', '#FF7FA8', '#FF8B70', '#FFC27A', '#FFF6D6'], aurora: ['#FFFFFF', '#FAFFF6', '#D9FAE6', '#7FDDE8', '#8C97FF', '#D283F2'] },
+  dark: { sunset: ['#8F83FF', '#D77BEA', '#FF7DB0', '#FF9476', '#FFC062', '#FFEBA6'], aurora: ['#DFFFF0', '#8DFFD0', '#4FF0B8', '#49C9F2', '#8C8CFF', '#E07BF2'], dew: ['#FFFFFF', '#E3F8FF', '#B4E6FF', '#8FD0F5', '#A8F0E6', '#DDF7FF'], halo: ['#FFF3D2', '#FFFDF2', '#E2E6FF', '#AEBBF2', '#8E9CE6', '#C9CFFF'], galaxy: ['#7C86FF', '#8E74FF', '#B676FF', '#F08AE0', '#FFB4C8', '#8FA0FF'] },
+  pale: { sunset: ['#A78CFF', '#E98AE0', '#FF7FA8', '#FF8B70', '#FFC27A', '#FFF6D6'], aurora: ['#FFFFFF', '#FAFFF6', '#D9FAE6', '#7FDDE8', '#8C97FF', '#D283F2'], dew: ['#FFFFFF', '#E6F8FF', '#A9DDF5', '#7FC4E8', '#9BE6DC', '#CFF0FA'], halo: ['#FFF8E2', '#FFFFFF', '#DCE0FA', '#A5B0E6', '#8C98DA', '#BEC6F5'], galaxy: ['#6C74F0', '#7D62EE', '#A262EE', '#E070CC', '#F79AB6', '#7F90F5'] },
 };
 const BOW = ['#FF7272', '#FF8F5E', '#FFB054', '#FFD65C', '#DDEB6A', '#93EC86', '#5FE6BE', '#5CD3EE', '#6DB2FF', '#8C98FF', '#AE8BFF', '#CC90FF'];
 // what the light is doing. wrap: 0..1 on its way round; t: seconds since it burst (Infinity = long ago, under 0 = the ring has closed and waits to be
-// pressed); age: seconds since it closed; now: any clock in seconds; charge: 0..1 how much light a pressing finger has gathered; kind: which of the four; still: nothing moves
+// pressed); age: seconds since it closed; now: any clock in seconds; charge: 0..1 how much light a pressing finger has gathered; kind: which of the seven; still: nothing moves
 export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0, charge = 0, age = 99, now = age }) {
   const shut = wrap >= 1, c = ease(charge), K = KIND[kind], T = still && t >= 0 ? Infinity : t, far = T === Infinity, lit = shut && T >= 0;
   const up = !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
@@ -146,7 +150,7 @@ const BELL = (q) => Math.exp(-(q * q) * 4.2) * (1 - q) ** 0.35, PEAK = (q) => (1
 export function drawAura(ctx, o) {
   const { fam, sc, L } = o, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, k = o.rings.find((r) => r.ev); if (!k || !(L.halo > 0)) return;
   const P = LIGHTS[fam.key], K = KIND[L.kind], TN = TINT[DARK(fam) ? 'dark' : 'pale'], ri = sc.inner(k.y), ro = sc.outer(k.y), mid = (ri + ro) / 2, w = ro - ri, R = sc.R, shut = L.wrap >= 1, a = shut ? Math.PI : Math.max(0.004, roundOf(L.wrap) * Math.PI), [mx, my] = centre(g, mid), reach = R * AURA, C = L.charge;
-  const thin = L.lit && K.thin ? 1 - (1 - K.thin) * ease(L.t / 0.5) * (DARK(fam) || L.kind === 2 ? 1 : 1.25) : 1, own = L.kind === 1 ? TN.sunset : L.kind === 2 ? TN.aurora : P.glow;      // the colours of sparks and of the meeting point
+  const thin = L.lit && K.thin ? 1 - (1 - K.thin) * ease(L.t / 0.5) * (DARK(fam) || L.kind === 2 ? 1 : 1.25) : 1, own = [P.glow, TN.sunset, TN.aurora, P.glow, TN.dew, TN.halo, TN.galaxy][L.kind];      // the colours of sparks and of the meeting point
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ctx.fillStyle = '#FFFFFF';
   const path = (r) => { ctx.beginPath(); if (shut) loop(ctx, g, r); else trace(ctx, g, r, -a, a); };
   // a soft band of light round the heart of the tree, at radius r, half as wide as W to each side
@@ -161,11 +165,16 @@ export function drawAura(ctx, o) {
     if (u < RUN + 1) for (const [d, al] of K.waves) { const t = (u - d) / RUN; if (t <= 0 || t >= 1) continue; const p = go(t), r = mid + (reach * 0.9 - mid) * p; soft(r, R * (0.1 + 0.34 * p) * K.grand, al * 0.8 * thin * (1 - t) ** 1.2 * clamp(t * 14)); }
     const t = u / 1.7; if (t < 1 && ri > sc.r0 * 1.5) soft(Math.max(1, ri * (1 - out3(t))), R * 0.09, 0.4 * (1 - t));      // and once inwards, to the heart
     if (L.kind === 2) curtains(ctx, o, g, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 3) + 0.74 * ease((L.t - 0.3) / 1) * Math.exp(-Math.max(0, L.t - 3) / 4)));
+    // the ring round the moon: it opens out of the lit ring, stands still, and stays as a breath
+    if (L.kind === 5) { const q = L.t === Infinity ? 1 : 1 - Math.exp(-L.t / 0.7), up = L.t === Infinity ? 0.34 : 0.34 * ease(L.t / 2) + 0.66 * ease((L.t - 0.2) / 0.9) * Math.exp(-Math.max(0, L.t - 3.4) / 4), r = mid + (R * 1.52 - mid) * q; soft(r, R * 0.2, up * 0.95 * (1 - 0.7 * C)); soft(r, R * 0.52, up * 0.34 * (1 - 0.7 * C)); }
+    if (L.kind === 6) river(ctx, o, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.4 : 0.4 * ease(L.t / 3) + 0.6 * ease((L.t - 0.3) / 1.1) * Math.exp(-Math.max(0, L.t - 3.6) / 4.5)));
   }
   ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1;
   if (L.kind === 1) { const b = ctx.createLinearGradient(o.cx + R * 0.25, o.cy - R * 1.5, o.cx - R * 0.25, o.cy + R * 1.35); TN.sunset.forEach((c, i) => b.addColorStop(i / (TN.sunset.length - 1), c)); ctx.fillStyle = b; }
   else if (L.kind === 2) { const [x, y] = centre(g, mid), b = ctx.createRadialGradient(x, y, mid * 0.4, x, y, R * 2.05); (DARK(fam) ? [0, 0.16, 0.34, 0.5, 0.7, 1] : [0, 0.3, 0.44, 0.53, 0.7, 1]).forEach((p, i) => b.addColorStop(p, TN.aurora[i])); ctx.fillStyle = b; }
-  else ctx.fillStyle = wheel(ctx, mx, my, L.rot * 1.3, P.glow, R * 2);
+  else if (L.kind === 5) { const b = ctx.createRadialGradient(o.cx, o.cy, R * 0.3, o.cx, o.cy, R * 2.1); [0, 0.3, 0.56, 0.68, 0.82, 1].forEach((p, i) => b.addColorStop(p, TN.halo[[2, 1, 0, 2, 3, 4][i]])); ctx.fillStyle = b; }
+  else if (L.kind === 6) { const b = ctx.createLinearGradient(o.cx - R * 1.3, o.cy + R * 1.2, o.cx + R * 1.3, o.cy - R * 1.2); TN.galaxy.slice(0, 5).forEach((c, i) => b.addColorStop(i / 4, c)); ctx.fillStyle = b; }
+  else ctx.fillStyle = wheel(ctx, mx, my, L.rot * 1.3, L.kind === 4 ? TN.dew : P.glow, R * 2);
   ctx.fillRect(o.cx - reach * 1.1, o.cy - reach * 1.1, reach * 2.2, reach * 2.2);
   if (L.lit && L.kind === 3) bows(ctx, o, g, L, mid, (1 - 0.8 * C));
   ctx.globalCompositeOperation = 'lighter';
@@ -180,6 +189,8 @@ export function drawAura(ctx, o) {
   // fine dust: while a finger presses it runs in to the ring; the closing throws it off again, slowing as it goes
   if (C > 0 && !o.few) for (const m of MOTES) { const q = (L.now * (0.62 + 0.3 * m.turn) + m.d * 1.67 + m.far) % 1, r = ro + R * (0.12 + 0.95 * m.far) * (1 - q) ** 1.6, [x, y] = spot(g, Math.min(r, reach * 0.95), m.a + m.turn * (1 - q)); blob(x, y, R * 0.036 * (0.6 + m.s), C * Math.min(1, q * 4) * (1 - q ** 6) * 0.75, P.glow[m.c % P.glow.length]); }
   if (L.lit && !o.few && L.t < 5.3 * K.slow) for (const m of MOTES) { const t = (L.u - m.d) / m.life; if (t <= 0 || t >= 1) continue; const r = ro + R * m.far * K.grand * out3(t) + R * 0.03, [x, y] = spot(g, Math.min(r, reach * 0.95), m.a + m.turn * t), al = Math.min(1, t * 9) * (1 - t) ** 1.1, q = R * 0.0085 * (0.6 + m.s) * (1 + (K.grand - 1) * 1.6); blob(x, y - (L.kind === 1 ? R * 0.35 * t * t : 0), q * 4.2, al * 0.8, L.kind === 3 ? BOW[m.c] : own[m.c % own.length]); }
+  // the stars that stand in the river: they come up one by one and glimmer slowly, each in its own time
+  if (L.kind === 6 && L.lit && !o.few) { const at = L.t === Infinity ? 99 : L.t; for (const m of MOTES) { const up = ease((at - 0.5 - m.d * 2.2) / 0.9); if (up <= 0) continue; const s = (m.a / TAU * 2 - 1) * 1.95, off = (m.turn * 1.5) * (0.5 + 0.5 * m.far), x = o.cx + R * (s * 0.77 + off * 0.64), y = o.cy - R * (s * 0.64 - off * 0.77), d = Math.hypot(x - o.cx, y - o.cy); if (d > reach * 0.95) continue; blob(x, y, R * 0.03 * (0.5 + m.s), up * (1 - C) * (0.62 + 0.2 * Math.sin(0.9 * L.now + m.a * 7)) * (at === 99 ? 0.6 : 0.6 + 0.4 * Math.exp(-Math.max(0, at - 5) / 5)), m.c % 3 ? TN.galaxy[0] : TN.galaxy[4]); } }
   // and what has burst runs together again in the heart of the tree, where the piece sets
   if (L.lit && L.set > 0 && L.set < 1.2 && !o.few) for (const m of MOTES) { const t = clamp((L.set - m.d * 0.5) / 0.72); if (t <= 0 || t >= 1) continue; const q = t * t * (3 - 2 * t), r = R * (0.3 + 0.8 * m.far) * (1 - q) ** 1.25, a = m.a + m.turn + 2.4 * q; blob(o.cx + r * Math.sin(a), o.cy - r * Math.cos(a), R * 0.05 * (0.5 + 0.7 * m.s), Math.min(1, t * 6) * (1 - q ** 7) * 0.9, L.kind === 3 ? BOW[m.c] : own[m.c % own.length]); }
   ctx.restore();
@@ -189,6 +200,12 @@ function curtains(ctx, o, g, L, al) {
   if (al <= 0.01) return; const R = o.sc.R, n = o.few ? 90 : 180, T = L.t === Infinity ? 40 : L.t, [x, y] = centre(g, R * 0.95), rise = L.t === Infinity ? 1 : 0.55 + 0.45 * ease(L.t / 2.2), r0 = R * 0.74, r1 = R * (1.1 + 1.25 * rise), b = ctx.createRadialGradient(x, y, r0, x, y, r1);
   for (const [p, v] of [[0, 0], [0.06, 0.08], [0.13, 0.42], [0.2, 0.9], [0.27, 1], [0.4, 0.66], [0.62, 0.28], [0.82, 0.08], [1, 0]]) b.addColorStop(p, `rgba(255,255,255,${v})`); ctx.fillStyle = b;
   for (let i = 0; i < n; i++) { const th = (i + 0.5) / n * TAU, s = TAU / n * 0.5, f = 3 * th + 0.9 * Math.sin(2 * th + 0.22 * T), v = (0.5 + 0.5 * Math.sin(f + 0.35 * T + 1)) ** 1.5 * (0.72 + 0.28 * Math.sin(3 * f - 0.5 * T + 4)) * (0.86 + 0.14 * Math.sin(23 * th + 0.8 * T)) * 1.15 * (0.2 + 0.8 * clamp(0.45 + 0.8 * Math.cos(th))); if (v < 0.01) continue; ctx.globalAlpha = Math.min(1, al * v); ctx.beginPath(); ctx.moveTo(x + r0 * Math.sin(th - s), y - r0 * Math.cos(th - s)); ctx.arc(x, y, r1, th - s - Math.PI / 2, th + s - Math.PI / 2); ctx.lineTo(x + r0 * Math.sin(th + s), y - r0 * Math.cos(th + s)); ctx.fill(); }
+}
+// a river of light that runs across the whole tree, from low on the left to high on the right, thicker and thinner along its way
+function river(ctx, o, L, al) {
+  if (al <= 0.01) return; const R = o.sc.R, run = L.t === Infinity ? 1 : 0.35 + 0.65 * ease(L.t / 1.6); ctx.save(); ctx.translate(o.cx, o.cy); ctx.rotate(-0.69);
+  for (let i = 0; i < 15; i++) { const s = (i / 14 * 2 - 1) * run, w = 0.3 + 0.12 * Math.sin(i * 1.9) + 0.06 * Math.sin(i * 4.3), y = 0.09 * Math.sin(i * 1.3 + 0.6), b = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); b.addColorStop(0, 'rgba(255,255,255,.62)'); b.addColorStop(0.4, 'rgba(255,255,255,.34)'); b.addColorStop(1, 'rgba(255,255,255,0)'); ctx.save(); ctx.translate(s * R * 1.78, y * R); ctx.scale(R * 0.42, R * w); ctx.globalAlpha = al * (1 - s * s * 0.72); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore(); }
+  ctx.restore();
 }
 // two bows: they swell out of the ring, stand high, and come down to rest just over the bark. Like bows in the sky they have no lower half.
 function bows(ctx, o, g, L, mid, al) {
@@ -278,7 +295,7 @@ export function drawTree(ctx, o) {
 // c.canvas(w, h) gives an empty canvas: with it the light of the closing stays in the picture, just after it has burst
 export function drawCard(ctx, c) {
   const at = {}; layCard(ctx, c, at); if (!c.canvas) return;
-  const ext = at.sc.R * AURA, G = 720, a = c.canvas(G, G), x = a.getContext('2d'), kind = c.aura ? c.aura.kind : 0, L = lightOf({ wrap: 1, t: [1.1, 1.15, 1.7, 1.35][kind], kind }); x.setTransform(G / (2 * ext), 0, 0, G / (2 * ext), 0, 0);
+  const ext = at.sc.R * AURA, G = 720, a = c.canvas(G, G), x = a.getContext('2d'), kind = c.aura ? c.aura.kind : 0, L = lightOf({ wrap: 1, t: [1.1, 1.15, 1.7, 1.35, 1.1, 1.6, 1.9][kind], kind }); x.setTransform(G / (2 * ext), 0, 0, G / (2 * ext), 0, 0);
   drawAura(x, { cx: ext, cy: ext, id: c.tree.id, fam: c.fam, sc: at.sc, rings: c.tree.rings, L }); layCard(ctx, c, { L, horizon: at.horizon, lay: (q, al = 1) => { q.save(); q.globalAlpha *= al; q.drawImage(a, at.cx - ext, at.cy - ext, ext * 2, ext * 2); q.restore(); } });
 }
 function layCard(ctx, c, at) {
@@ -319,7 +336,7 @@ export function footAt({ id, cx, cy, sc, rings }) { const k = rings.find((r) => 
 // how the tree gives under the finger and springs back when the light goes: c 0..1 gathered, t seconds since the burst
 export const giveOf = (c, t) => (t >= 0 && t < 1.2 ? 1 - 0.05 * Math.exp(-6 * t) * Math.cos(12 * t) : 1 - 0.05 * (1 - (1 - clamp(c)) ** 2.4));
 // the seal: the name of the light that was drawn and how often it comes, on a slip of that same light
-export const SLIP = [['#FFF6E4', '#FFD9E6', '#DCCDFF', '#BFE3FF', '#C6FBE6'], ['#C9B6FF', '#FFA9CF', '#FFB08C', '#FFD98A'], ['#9BFFD6', '#7FE9EE', '#A9B4FF', '#E0A6F7'], ['#FF9C93', '#FFC97A', '#FFF09A', '#A6F2A8', '#8FDBF7', '#A9AEFF', '#DDA6FA']];
+export const SLIP = [['#FFF6E4', '#FFD9E6', '#DCCDFF', '#BFE3FF', '#C6FBE6'], ['#C9B6FF', '#FFA9CF', '#FFB08C', '#FFD98A'], ['#9BFFD6', '#7FE9EE', '#A9B4FF', '#E0A6F7'], ['#FF9C93', '#FFC97A', '#FFF09A', '#A6F2A8', '#8FDBF7', '#A9AEFF', '#DDA6FA'], ['#F4FDFF', '#D6F1FD', '#BFE6F8', '#E6FAF5'], ['#FFF4D6', '#F6F1FF', '#D8DFFC', '#C3D0F4'], ['#B3B8FF', '#CBA8FF', '#F3B0E6', '#C5C4FF']];
 function seal(ctx, right, base, a, F, size, al = 1) {
   ctx.save(); ctx.font = `900 ${size}px ${F.gothic}`; ctx.textAlign = 'left'; const w = ctx.measureText(a.text).width + size * 1.3, h = size * 1.7, x = right - w, y = base - size * 0.36 - h / 2;
   if (al) { const b = ctx.createLinearGradient(x, 0, x + w, 0), c = SLIP[a.kind]; c.forEach((k, i) => b.addColorStop(i / (c.length - 1), k)); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + h / 2, y); ctx.arc(x + w - h / 2, y + h / 2, h / 2, -Math.PI / 2, Math.PI / 2); ctx.arc(x + h / 2, y + h / 2, h / 2, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1A1630'; ctx.fillText(a.text, x + size * 0.65, base); }

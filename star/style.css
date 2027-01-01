@@ -98,10 +98,14 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .clock .pct { font-family: var(--digits); font-weight: 900; font-size: .78em; color: var(--fg); letter-spacing: 0; margin-left: .32em; }
 .draw { margin: 14px 0 4px; } .draw p { margin: 0; font-weight: 700; font-size: 16px; } .draw .small { font-weight: 500; font-size: 14px; color: var(--dim); }
 #app[data-draw="got"] #drawHow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }      /* the large letters say it already; kept for those who listen */
-.odds { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px -4px 8px; padding: 0; }
-.odds .aura { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; min-height: 96px; padding: 8px 2px 7px; background: none; border: 0; border-radius: 14px; text-align: center; } .odds button { cursor: pointer; }
-.odds .chip { width: 64px; height: 64px; margin: -4px 0 3px; transition: transform .3s cubic-bezier(.2,.7,.2,1); } .odds b { font-weight: 900; font-size: 15px; line-height: 1.2; letter-spacing: -0.03em; } .odds em { font: 900 17px/1.25 var(--digits); font-style: normal; }
-.odds .on .aura { background: var(--line); } .odds .on .chip { transform: scale(1.14); }
+.odds { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 14px -10px 6px; padding: 0; }
+.odds .aura { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; min-height: 88px; padding: 6px 0 6px; background: none; border: 0; border-radius: 12px; text-align: center; } .odds button { cursor: pointer; }
+.odds .chip { width: 100%; max-width: 58px; height: auto; aspect-ratio: 1; margin: -2px 0 4px; transition: transform .3s cubic-bezier(.2,.7,.2,1); } .odds b { font-weight: 900; font-size: 12.5px; line-height: 1.2; letter-spacing: -0.05em; min-height: 1.2em; } .odds em { margin-top: auto; font: 900 14px/1.3 var(--digits); font-style: normal; }
+.odds .chip.none { display: block; background: currentColor; opacity: .3; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.odds .on .aura { background: var(--line); } .odds .on .chip { transform: scale(1.12); opacity: 1; }
+@media (max-width: 350px) { .odds { grid-template-columns: repeat(4, 1fr); } .odds b { font-size: 13.5px; } }
+html[lang=es] .odds b, html[lang=pt] .odds b, html[lang=id] .odds b, html[lang=en] .odds b { font-size: 11.5px; }
+.shelfNote { font-size: 14px; line-height: 1.45; } .shelfNote:empty { display: none; }
 #bDraw { margin-top: 12px; } #bDraw[hidden] { display: none; }
 .big { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--digits); font-weight: 900; font-size: min(46vw, 210px); line-height: 1; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .5s ease; text-shadow: 0 0 40px var(--field); }
 .big.on { opacity: .96; }
@@ -196,3 +200,8 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 }
 @media (max-width: 340px) { #app { --pad: 16px; padding-left: 16px; padding-right: 16px; } .row { font-size: 17px; } .count { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { body, .gate b, .count, .big { transition: none; } .panel { animation: none; } }
+
+.aloud { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.clock:focus { outline: none; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 12px; border: 2px solid var(--fg); border-radius: 999px; overflow: hidden; } .pick button { min-height: 46px; padding: 8px 10px; background: none; border: 0; color: var(--fg); font: 900 16px/1.2 inherit; font-family: inherit; cursor: pointer; } .pick .on { background: var(--fg); color: var(--field); }
+.pick button:focus-visible { outline: 3px solid var(--hi); outline-offset: -5px; }
