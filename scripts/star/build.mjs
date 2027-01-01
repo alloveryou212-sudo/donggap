@@ -20,15 +20,22 @@ if (fs.existsSync(hmPath)) {
 }
 const hasHangul = (t) => /[\uAC00-\uD7A3]/.test(t || ''), hangulFirst = (...c) => clean(c.find((t) => t && hasHangul(t)) || c.find(Boolean) || '');
 const week = new Map((D.groups || []).map((g) => [g.q, g]));
-// A second look (scripts/idol/verify.mjs): every date set beside the person's own pages on the Korean and the English Wikipedia, and a list of people
-// looked up by hand. Where two pages agree with each other against the data, their date is taken; where the sources do not settle it, the person is
-// left out. A first of January that no page repeats is taken for a filled-in date. Someone whose page gives a lunar date, or says they have died, is left out.
-const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), V = (has('data/verify.json') || {}).people || {}, H = has('data/checked.json') || { leave: {}, date: {} }, second = { looked: 0, agree: 0, corrected: [], byHand: [], died: [], lunar: [], disagree: [], firstOfJanuary: [], twice: [], notFound: 0 }; H.en ||= {};
+// A second look (scripts/idol/verify.mjs, verify-rest.mjs): every date of the public data set beside the person's own pages on the Korean and the English
+// Wikipedia, or, for a member without one, the page of the group; and a list looked up by hand (data/checked.json). Who stays: the pages give the same
+// date and no other. Corrected: both pages agree with each other on another date. Left out: the pages disagree, the day is counted by the moon, nobody
+// repeats the date, a first of January that only one of the two gives (often a filled-in date), or a page says the person has died.
+const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), V = (has('data/verify.json') || {}).people || {}, H = has('data/checked.json') || { leave: {}, date: {} }, second = { looked: 0, agree: 0, corrected: [], byHand: [], died: [], lunar: [], disagree: [], firstOfJanuary: [], twice: [], onGroupPage: 0, notFound: [] }, Rest = { dead: {}, found: {}, ...(has('data/verify-rest.json') || {}) }; H.en ||= {};
 const settled = (s) => {
   const v = V[s.q], say = [s.q, s.n, `${s.y}-${s.d}`]; if (H.leave[s.q]) { second.byHand.push([...say, H.leave[s.q]]); return null; } if (H.date[s.q]) { const d = H.date[s.q].d || H.date[s.q]; if (d !== say[2]) second.corrected.push([...say, d]); return { ...s, y: +d.slice(0, 4), d: d.slice(5) }; }
-  if (!v) return s; second.looked++; if (v.died) { second.died.push(say); return null; } if (v.lunar) { second.lunar.push([...say, v.lunar]); return null; }
-  if (v.fix) { second.corrected.push([...say, v.fix]); return { ...s, y: +v.fix.slice(0, 4), d: v.fix.slice(5) }; } if (v.other || v.years) { second.disagree.push([...say, v.other || v.years]); return null; }
-  if (v.ok) second.agree++; else { if (s.d === '01-01') { second.firstOfJanuary.push(say); return null; } second.notFound++; } return s;
+  if (!v) return s; second.looked++;
+  const gone = Rest.dead[s.q]; if (v.died && !(gone && ['ko', 'en'].every((l) => !gone[l] || (gone[l].live && !gone[l].cat)))) { second.died.push(say); return null; }
+  if (v.lunar && !(v.ok && /일\]*\s*\(\[*음력|일\]*\s*\(\s*\[*음력/.test(v.lunar))) { second.lunar.push(say); return null; }
+  const other = (v.other || []).filter((d) => Math.abs(+d.slice(0, 4) - s.y) < 10);      // a date ten years or more away in the first lines is a debut, not a birthday
+  if (v.fix) { second.corrected.push([...say, v.fix]); return { ...s, y: +v.fix.slice(0, 4), d: v.fix.slice(5) }; }
+  if (other.length) { second.disagree.push([...say, other.join(' / ')]); return null; }
+  if (v.ok) { if (s.d === '01-01' && v.src !== 'ko+en') { second.firstOfJanuary.push(say); return null; } second.agree++; return s; }
+  if (Rest.found[s.q]) { second.onGroupPage++; return s; }
+  second.notFound.push(say); return null;
 };
 const alive = D.stars.filter((s) => !s.x && s.y >= Y0).map(settled).filter(Boolean), nameCount = new Map();
 // a name alone joins an answer to a person only when nobody else could be meant: one bearer here, no bracket in the title of their page, and no other
@@ -65,7 +72,7 @@ groups.sort((a, b) => b[6] - a[6] || a[1].localeCompare(b[1], 'ko'));
 // the tree a first visit opens on: the group that stands first in GenRank's music artists this week
 const top = (() => { let best = -1; groups.forEach((g, i) => { if (!g[6] || g[13] !== 'content-music') return; if (best < 0 || g[10] < groups[best][10]) best = i; }); if (best < 0) groups.forEach((g, i) => { if (g[6] && (best < 0 || g[7] > groups[best][7])) best = i; }); return best; })();
 rep.groups = groups.length; rep.groupsOnGenRank = groups.filter((g) => g[6]).length; rep.groupsWithDay = groups.filter((g) => g[4]).length; rep.top = top >= 0 ? groups[top].slice(0, 11) : null;
-rep.second = { ...second, disagree: second.disagree.length, disagreeList: second.disagree.filter((x) => 1).slice(0, 400) };
+rep.second = second;
 const days = new Set(rows.map((r) => r[3])), calledDays = new Set(rows.filter((r) => r[9] & 7).map((r) => r[3]));
 rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.counted = D.counted; rep.week = S.week; rep.answers = hmInfo;
 const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.ais } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
