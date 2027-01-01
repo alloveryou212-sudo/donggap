@@ -272,7 +272,7 @@ export function drawTree(ctx, o) {
 
 // ---------- the picture a fan keeps: 1080 x 1350
 // c: { fam, fonts, name, en, date, zone, tree: { id, scale, rings, evLabel }, lines: { brand, kicker, fanLine, ai, source, note, stamp } }
-// c.aura { kind, text }: the light this fan drew, and what the seal on the picture says of it
+// c.aura { kind, text, img }: the piece this fan drew, what the seal on the picture says of it, and its own picture once that has come
 // c.canvas(w, h) gives an empty canvas: with it the light of the closing stays in the picture, just after it has burst
 export function drawCard(ctx, c) {
   const at = {}; layCard(ctx, c, at); if (!c.canvas) return;
@@ -292,7 +292,7 @@ function layCard(ctx, c, at) {
   const ns = fit(ctx, c.name, F.gothic, 900, W - 2 * m, 176, 64), nameTop = c.lines.stamp ? 40 : 0; ctx.font = `900 ${ns}px ${F.gothic}`; ctx.fillText(c.name, m - ns * 0.04, 168 + nameTop + ns * 0.8);
   let y = 168 + nameTop + ns * 0.8 + 50;
   if (c.en) { ctx.font = `700 30px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.en, m, y); y += 10; }
-  ctx.fillStyle = fam.fg; const sw = c.aura ? seal(ctx, W - m, y + 56, c.aura, F, 40, 0) : 0, ks = fit(ctx, c.lines.kicker, F.gothic, 900, W - 2 * m - (sw ? sw + 24 : 0), 50, 30); ctx.font = `900 ${ks}px ${F.gothic}`; y += 56; ctx.fillText(c.lines.kicker, m, y); if (sw) seal(ctx, W - m, y, c.aura, F, 40);
+  ctx.fillStyle = fam.fg; const st = c.aura ? 176 : 0, sw = c.aura ? seal(ctx, W - m - st, y + 56, c.aura, F, 32, 0) + st : 0, ks = fit(ctx, c.lines.kicker, F.gothic, 900, W - 2 * m - (sw ? sw + 24 : 0), 50, 30); ctx.font = `900 ${ks}px ${F.gothic}`; y += 56; ctx.fillText(c.lines.kicker, m, y); if (sw) { seal(ctx, W - m - st, y, c.aura, F, 32); stone(ctx, W - m - 84, y - 22, 236, c.aura); }
   // under the tree: the fan's line, what AI said, the sources
   const foot = H - 64, lines = [c.lines.fanLine, c.lines.ai].filter(Boolean), top = y + 44, bottom = foot - 86 - lines.length * 46 - (lines.length ? 26 : 0);
   const half = Math.min((bottom - top) / 2, (W - 2 * m) / 2), cx = W / 2, cy = top + half, sc = scaleOf({ ...c.tree.scale, R: half / REACH });
@@ -321,6 +321,8 @@ function seal(ctx, right, base, a, F, size, al = 1) {
   if (al) { const b = ctx.createLinearGradient(x, 0, x + w, 0), c = SLIP[a.kind]; c.forEach((k, i) => b.addColorStop(i / (c.length - 1), k)); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x + h / 2, y); ctx.arc(x + w - h / 2, y + h / 2, h / 2, -Math.PI / 2, Math.PI / 2); ctx.arc(x + h / 2, y + h / 2, h / 2, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1A1630'; ctx.fillText(a.text, x + size * 0.65, base); }
   ctx.restore(); return w;
 }
+// the piece itself, hard and clear in front of the light it came from
+function stone(ctx, x, y, size, a) { if (!a.img) return; ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, size * 0.5); g.addColorStop(0, 'rgba(10,13,46,.34)'); g.addColorStop(1, 'rgba(10,13,46,0)'); ctx.fillStyle = g; ctx.fillRect(x - size / 2, y - size / 2, size, size); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(a.img, x - size / 2, y - size / 2, size, size); ctx.restore(); }
 function footOf(ctx, c, { W, H, m, fam, F }) {
   const foot = H - 64; ctx.textAlign = 'left';
   ctx.fillStyle = fam.dim; for (const [t, yy] of [[c.lines.source, foot - 37], [c.lines.note, foot]]) { const s = fit(ctx, t, F.gothic, 500, W - 2 * m, 26, 15); ctx.font = `500 ${s}px ${F.gothic}`; ctx.fillText(t, m, yy); }
@@ -334,13 +336,13 @@ function wordCard(ctx, c, { W, H, m, fam, F }, at) {
   // as large as four lines of it can be, or five when it is long
   let size = 138, ls = []; for (; size >= 50; size -= 2) { ctx.font = `900 ${size}px ${F.gothic}`; ls = lines(c.word.text, room, (t) => ctx.measureText(t).width); if (ls.length * size * 1.16 <= 400 && ls.every((l) => ctx.measureText(l).width <= room)) break; }
   ls = ls.slice(0, 6); ctx.font = `900 ${size}px ${F.gothic}`; ctx.fillStyle = fam.fg; y += 34 + size * 0.86; ls.forEach((l, i) => ctx.fillText(l, m - size * 0.03, y + i * size * 1.16)); y += (ls.length - 1) * size * 1.16 + size * 0.3;
-  y += 46; const sw = c.aura ? seal(ctx, W - m, y, c.aura, F, 40) + 24 : 0; say(c.word.by, m, y, 900, fit(ctx, c.word.by, F.gothic, 900, room - sw, 40, 24), fam.fg);
-  if (c.word.more) { y += 40; say(c.word.more, m, y, 700, fit(ctx, c.word.more, F.gothic, 700, room, 26, 18), fam.dim); }
+  y += 46; const by = y, sw = c.aura ? seal(ctx, W - m - 176, y, c.aura, F, 32) + 200 : 0; say(c.word.by, m, y, 900, fit(ctx, c.word.by, F.gothic, 900, room - sw, 40, 24), fam.fg);
+  if (c.word.more) { y += 40; say(c.word.more, m, y, 700, fit(ctx, c.word.more, F.gothic, 700, room - (c.aura ? 210 : 0), 26, 18), fam.dim); }
   // the tree rises from the foot of the picture, as wide as there is room for: down to the whole of the innermost ring somebody stands on
   const top = y + 46, floor = foot - 88 - (c.lines.ai ? 54 : 8), unit = scaleOf({ ...c.tree.scale, R: 1 / REACH }), inner = Math.min(...c.tree.rings.map((k) => k.y)), deep = unit.outer(inner) * 1.06 + 0.02, half = Math.min(W / 2 - 26, (floor - top) / (1 + deep)), sc = scaleOf({ ...c.tree.scale, R: half / REACH });
   Object.assign(at, { cx: W / 2, cy: top + half, sc, horizon: floor });
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, floor); ctx.clip();
-  drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay }); ctx.restore();
+  drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay }); ctx.restore(); if (c.aura) stone(ctx, W - m - 84, by + 8, 236, c.aura);      // beside the name of who wrote, a hand's breadth under the words
   ctx.textAlign = 'left'; if (c.lines.ai) say(c.lines.ai, m, foot - 88, 700, fit(ctx, c.lines.ai, F.gothic, 700, room, 26, 18), fam.fg);
   footOf(ctx, c, { W, H, m, fam, F });
 }

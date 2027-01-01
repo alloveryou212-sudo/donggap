@@ -77,6 +77,12 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .pill:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 .tree { position: relative; margin: 10px -6px 0; }
 #aura, #cv { will-change: transform; }
+/* 별조각, in the heart of the tree: large while it is new, then as large as the heartwood */
+.shard { position: absolute; left: 50%; transform: translate(-50%, -50%); transition: transform 1.4s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .shard.rest { transform: translate(-50%, -50%) scale(.66); }
+.shard::before { content: ''; position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(closest-side, var(--under, rgba(10,13,46,.62)) 20%, transparent); }
+.shard canvas, .shard img { position: absolute; inset: 0; width: 100%; height: 100%; } .shard[data-show="live"] img, .shard:not([data-show="live"]) canvas, .shard[data-show=""] img { display: none; }
+#piece { pointer-events: auto; touch-action: pan-y; cursor: grab; border-radius: 50%; } #piece:active { cursor: grabbing; }
+.shard:has(#piece:active) { transform: translate(-50%, -50%); transition-duration: .35s; }
 #aura { position: absolute; z-index: -1; display: block; pointer-events: none; }      /* the light that leaves the tree lies behind every word */
 /* the whole tree stays on the first screen of a phone: it is as wide as the page, or as tall as what the words above leave */
 #cv { display: block; width: min(100%, max(200px, calc(100vh - 318px))); transition: opacity .5s ease; aspect-ratio: 1 / 1; margin: 0 auto; }
@@ -94,12 +100,8 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 #app[data-draw="got"] #drawHow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }      /* the large letters say it already; kept for those who listen */
 .odds { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px -4px 8px; padding: 0; }
 .odds .aura { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; min-height: 96px; padding: 8px 2px 7px; background: none; border: 0; border-radius: 14px; text-align: center; } .odds button { cursor: pointer; }
-.odds .aura i { width: 42px; height: 42px; border-radius: 50%; margin-bottom: 7px; transition: transform .3s cubic-bezier(.2,.7,.2,1); } .odds b { font-weight: 900; font-size: 15px; line-height: 1.2; letter-spacing: -0.03em; } .odds em { font: 900 17px/1.25 var(--digits); font-style: normal; }
-.odds .on .aura { background: var(--line); } .odds .on i { transform: scale(1.08); }
-.aura.pearl i, .slip.pearl { background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 30%), conic-gradient(from 210deg, #FFF8EA, #FFD0E0, #D9CBFF, #BFE3FF, #C9FBE8, #FFF1C4, #FFF8EA); }
-.aura.sunset i, .slip.sunset { background: radial-gradient(circle at 50% 78%, #FFF6D0 0 13%, transparent 34%), linear-gradient(#8F83FF, #D77BEA 28%, #FF7DB0 50%, #FF9476 70%, #FFC062); }
-.aura.aurora i, .slip.aurora { background: linear-gradient(96deg, transparent 18%, rgba(160,255,214,.9) 26%, transparent 40%, transparent 52%, rgba(150,240,255,.85) 62%, transparent 76%), linear-gradient(#5B4BD0, #3F7FE0 38%, #2FD6B4 74%, #9BFFD6); }
-.aura.rainbow i, .slip.rainbow { background: radial-gradient(circle at 50% 96%, transparent 31%, #AE8BFF 33%, #6DB2FF 37%, #93EC86 41%, #FFD65C 45%, #FF7272 49%, transparent 52%, transparent 63%, rgba(255,114,114,.75) 66%, rgba(255,214,92,.75) 69%, rgba(147,236,134,.75) 72%, rgba(109,178,255,.75) 75%, rgba(174,139,255,.75) 78%, transparent 81%), linear-gradient(#4C6FD6, #BFD8FF); }
+.odds .chip { width: 64px; height: 64px; margin: -4px 0 3px; transition: transform .3s cubic-bezier(.2,.7,.2,1); } .odds b { font-weight: 900; font-size: 15px; line-height: 1.2; letter-spacing: -0.03em; } .odds em { font: 900 17px/1.25 var(--digits); font-style: normal; }
+.odds .on .aura { background: var(--line); } .odds .on .chip { transform: scale(1.14); }
 #bDraw { margin-top: 12px; } #bDraw[hidden] { display: none; }
 .big { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-family: var(--digits); font-weight: 900; font-size: min(46vw, 210px); line-height: 1; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .5s ease; text-shadow: 0 0 40px var(--field); }
 .big.on { opacity: .96; }
@@ -147,7 +149,7 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .letter { list-style: none; margin: 0 0 4px; padding: 0; border-top: 1px solid var(--line); }
 .letter li { display: grid; grid-template-columns: 1fr 44px; align-items: center; padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
 .letter .w { grid-column: 1 / -1; margin: 0; color: var(--fg); font-weight: 900; font-size: 29px; line-height: 1.24; letter-spacing: -0.035em; word-break: keep-all; overflow-wrap: anywhere; }
-.letter li { position: relative; } .letter .slip { position: absolute; right: 52px; bottom: 19px; width: 20px; height: 20px; border-radius: 50%; } .letter li:not(:has(.x)) { padding-bottom: 18px; } .letter li:not(:has(.x)) .slip { right: 12px; }
+.letter li { position: relative; } .letter .chip { position: absolute; right: 44px; bottom: 7px; width: 46px; height: 46px; } .letter li:not(:has(.x)) { padding-bottom: 18px; } .letter li:not(:has(.x)) .chip { right: 0; }
 .letter span { font-size: 14px; font-weight: 700; color: var(--dim); } .letter .x { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--dim); font-size: 20px; cursor: pointer; }
 .row small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 .field input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 5px; }

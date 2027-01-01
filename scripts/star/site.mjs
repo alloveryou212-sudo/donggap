@@ -16,7 +16,8 @@ const put = (rel, body) => { const p = path.join(OUT, rel); fs.mkdirSync(path.di
 const wk = /^\d{4}-(\d\d)-(\d\d)/, wa = wk.exec((D.answers && D.answers.week) || D.week), week = L.md(+wa[1], +wa[2]), md = (x) => L.md(+x.slice(0, 2), +x.slice(3)), TAIL = '출처: GenRank.com';
 
 // ---------- the files the pages share
-for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, fs.readFileSync('star/' + f));
+for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, fs.readFileSync('star/' + f));
+for (const f of fs.readdirSync('star/shard')) put('app/shard/' + f, fs.readFileSync('star/shard/' + f));
 for (const f of fs.readdirSync('star/fonts')) put('app/fonts/' + f, fs.readFileSync('star/fonts/' + f));
 
 // ---------- the picture a link shows: 1200 x 630, the name large on the left, the tree standing in from the right

@@ -169,6 +169,7 @@ function color() {
 }
 
 // ---------- the words on the page
+const chip = (k) => { const i = new Image(); i.className = 'chip'; i.alt = ''; i.width = i.height = 160; i.src = new URL(`shard/${AURAS[k].id}-s.webp`, import.meta.url).href; return i; };      // the piece, small
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const setRow = (id, text) => { $(id).firstElementChild.textContent = text; };
 const link = (href, text) => { const a = el('a', '', text); a.href = href; return a; };
@@ -257,7 +258,7 @@ function phaseWords(force) {
   drawWords(ph, force);
 }
 
-// ---------- 아우라 뽑기: from the midnight on, a finger pressed on the tree gathers the light, and when it lets go one of four auras bursts.
+// ---------- 별조각 뽑기: from the midnight on, a finger pressed on the tree gathers the light, and when it lets go it bursts, runs together again and sets into one of four pieces (shard.js).
 // Which one is chance (aura.js). It is drawn once for each birthday and kept on this device; in a preview it is drawn as often as one likes, and marked so.
 // S: the draw of the midnight on the screen { kind: null = not drawn yet, born: when this page first stood before it, t0: when it burst, c: how much light is gathered, rush: how far a press has hurried the light round }
 let S = { key: '' };
@@ -306,7 +307,7 @@ function drawWords(ph, force) {
   c.className = 'clock said'; c.textContent = ''; if (line) c.append(line); else c.append(L.auras[s.kind], el('small', 'pct', AURAS[s.kind].pct + '%')); if (sizeOf(c.textContent) > 7.2) c.classList.add('small');
   const all = isPreview(); $('drawHow').textContent = s.kind == null ? L.drawHow : L.drawGot(L.auras[s.kind], AURAS[s.kind].pct); $('drawNote').textContent = all ? L.drawAll : lost ? L.drawLost : L.drawOnce; $('bDraw').hidden = s.kind != null; $('bDraw').firstElementChild.textContent = L.drawTap;
   const ul = $('odds'), had = ul.contains(document.activeElement) ? [...ul.querySelectorAll('button')].indexOf(document.activeElement) : -1; ul.textContent = '';
-  AURAS.forEach((a, k) => { const li = el('li', k === s.kind ? 'on' : ''), b = el(all ? 'button' : 'span', 'aura ' + a.id); b.append(el('i'), el('b', '', L.auras[k]), el('em', '', a.pct + '%')); b.querySelector('i').setAttribute('aria-hidden', 'true'); if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
+  AURAS.forEach((a, k) => { const li = el('li', k === s.kind ? 'on' : ''), b = el(all ? 'button' : 'span', 'aura ' + a.id); b.append(chip(k), el('b', '', L.auras[k]), el('em', '', a.pct + '%')); if (all) { b.type = 'button'; b.setAttribute('aria-label', `${L.drawSee(L.auras[k])}, ${a.pct}%`); b.onclick = () => { if (phaseNow().p === 'wrap') S.rush += WRAP; toTree(); burst(k); }; } li.append(b); ul.append(li); });
   if (had >= 0) ul.querySelectorAll('button')[had].focus({ preventScroll: true });
 }
 
@@ -320,9 +321,16 @@ const spec = (fans, fanA) => specOf({ kind: A.md ? 'd' : A.kind, star: A.kind ==
 const evWord = () => t().ringNth(E.n);
 const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
+// The piece stands in the heart of its tree. What draws it is fetched while the light is still on its way round, and nothing waits for it: without it the light alone is there.
+let maker = null, piece = null, tried = 0; const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).href, SETS = [[0.95, 1.3], [1.15, 1.5], [1.5, 1.7], [1.9, 2.3]];      // seconds after the burst until it begins to set, and how long it takes
+function gem(ph) {
+  const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = import('./shard.js').then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
+  if (!piece) return; const since = nowS() - q.t0, [a, b] = SETS[q.kind || 0], f = !on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b)) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
+  const w = cv.clientWidth; if (box.hidden || box.dataset.w !== String(w)) { box.hidden = false; box.dataset.w = w; box.style.width = box.style.height = Math.round(w * 0.6) + 'px'; box.style.top = cv.offsetTop + w / 2 + 'px'; } const k = AURAS[q.kind].id; if (box.dataset.kind !== k) box.dataset.kind = k; const say = `${t().piece(t().auras[q.kind])}. ${t().pieceTurn}`; if ($('piece').getAttribute('aria-label') !== say) { $('piece').setAttribute('aria-label', say); $('flat').alt = t().piece(t().auras[q.kind]); } box.classList.toggle('rest', since > a + b + 4.5); piece.show(q.kind, f);
+}
 function paint(force) {
   if (!D || !A) return;
-  const ph = phaseNow(), w = Math.max(200, Math.round(cv.getBoundingClientRect().width)), dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(w * dpr);
+  const ph = phaseNow(); gem(ph); const w = Math.max(200, Math.round(cv.getBoundingClientRect().width)), dpr = Math.min(3, window.devicePixelRatio || 1), px = Math.round(w * dpr);
   if (cv.width !== px) { cv.width = cv.height = px; force = true; }
   const q = scene(), at = nowS(), wrap = ph.p === 'wrap' ? Math.min(0.9999, ph.dt / WRAP) : ph.p === 'after' ? 1 : 0, age = wrap >= 1 ? Math.min((ph.dt - WRAP) / 1000, Math.max(0, at - q.born)) : -1, since = wrap >= 1 && q.kind != null ? at - q.t0 : -1;
   const live = !reduced && (since >= 0 ? since < LASTS : age >= 0) || q.c > 0, fanA = wrap >= 1 && q.fan ? Math.max(0, Math.min(1, (at - q.fan) * 1000 / FANLIGHT)) : 0;      // once the light has burst, the rings fans stand on take it too
@@ -399,7 +407,7 @@ function letterSheet(box, k, Y) {
   const L = t(), all = letterOf(k, Y).list, mine = all.find(isMe), again = () => { box.textContent = ''; letterSheet(box, k, Y); lastPhase = ''; words(); paint(true); };
   const ev = eventOf(k, Y); box.append(el('p', '', [nth(k, Y), String(Y)].filter(Boolean).join(' · ')));
   const ul = el('ul', 'letter');
-  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { keepWords(k, Y, all.filter((q) => q !== p)); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; li.append(el('p', 'w', p.t || auraSay(p.a)), el('span', '', `${p.n} · ${p.y}${p.a == null || !p.t ? '' : ' · ' + auraSay(p.a)}`)); if (p.a != null) li.append(el('i', 'slip ' + AURAS[p.a % 4].id)); if (p.t || !isMe(p)) li.append(x); ul.append(li); }
+  for (const p of all) { const li = el('li'), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', L.remove(p.n)); x.onclick = () => { keepWords(k, Y, all.filter((q) => q !== p)); planted = planted.filter((q) => !(q.n === p.n && q.y === p.y)); again(); }; li.append(el('p', 'w', p.t || auraSay(p.a)), el('span', '', `${p.n} · ${p.y}${p.a == null || !p.t ? '' : ' · ' + auraSay(p.a)}`)); if (p.a != null) li.append(chip(p.a % 4)); if (p.t || !isMe(p)) li.append(x); ul.append(li); }
   if (all.length) box.append(ul);
   box.append(rowBtn(mine && mine.t ? L.wordEdit : all.some((p) => p.t) ? L.wordToo : L.wordRow(toWhom(k)), () => { closeSheet(); join(k, Y); }, mine && mine.t ? '' : 'strong'));
   if (all.length) sendRow(box, k, Y, mine && mine.t ? 'strong' : '');
@@ -538,11 +546,11 @@ $('bCard').onclick = () => {
   openSheet(head, (box) => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);
     const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), K = wordKey(), YR = wordYear(), all = letterOf(K, YR).list, own = all.find(isMe), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
-    const star1 = A.md ? A.all[0] : null, en = (A.md && E.folk ? [L.dayAlso(A.all.length)] : E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
-    const draw = () => drawCard(c.getContext('2d'), { aura: kind == null ? null : { kind, text: `${L.auras[kind]} ${AURAS[kind].pct}%` }, word: !(own && own.t) && A.md && E.folk ? { text: L.daySay(nm(star1), star1[2] === E.folk.y), by: E.folk.n, head, more: '' } : own && own.t ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
+    let stone = null; const star1 = A.md ? A.all[0] : null, en = (A.md && E.folk ? [L.dayAlso(A.all.length)] : E.folk ? [L.atTree(treeName())] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
+    const draw = () => drawCard(c.getContext('2d'), { aura: kind == null ? null : { kind, text: `${L.piece(L.auras[kind])} ${AURAS[kind].pct}%`, img: stone }, word: !(own && own.t) && A.md && E.folk ? { text: L.daySay(nm(star1), star1[2] === E.folk.y), by: E.folk.n, head, more: '' } : own && own.t ? { text: own.t, by: own.n, head, more: all.length > 1 ? L.wordWith(all.filter((p) => p !== own).slice(-3).map((p) => p.n).join(', '), Math.max(0, all.length - 4)) : '' } : null, fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
       canvas: (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; },
       lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers && !E.folk ? (g ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: E.folk && !A.md ? L.cNoteL(treeName()) : L.cNote, stamp: preview ? L.stamp : '' } });
-    draw(); letters().then((more) => { if (more) draw(); });
+    draw(); letters().then((more) => { if (more) draw(); }); if (kind != null) { const i = new Image(); i.onload = () => { stone = i; draw(); c.dataset.stone = '1'; }; i.src = pieceAt(kind); }
     box.append(c, el('p', '', preview ? (E.folk ? L.prevL : L.cardPrev) : E.folk ? L.realL : L.cardReal));
     const file = () => new Promise((ok) => c.toBlob((bl) => ok(new File([bl], `donggap-${E.folk ? 'family' : A.id}-${b.y}${String(b.m).padStart(2, '0')}${String(b.d).padStart(2, '0')}${preview ? '-preview' : ''}.png`, { type: 'image/png' })), 'image/png'));
     box.append(rowBtn(L.cardSave, async () => { const f = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'strong'));
