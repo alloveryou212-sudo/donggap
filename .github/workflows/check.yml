@@ -102,9 +102,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/idol/verify.mjs out/verify
+      - run: if [ "$ONLY" = rest ]; then mkdir -p out/verify && cp data/verify.json out/verify/ && node scripts/idol/verify-rest.mjs data/verify.json out/verify; else node scripts/idol/verify.mjs out/verify; fi
         env:
           MINUTES: '40'
+          ONLY: ${{ inputs.only }}
       - name: Keep the answer on the branch `star-facts`
         env:
           GH_TOKEN: ${{ github.token }}
