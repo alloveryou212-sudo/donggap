@@ -156,7 +156,7 @@ jobs:
           name: part-${{ strategy.job-index }}
           path: out/star-shots
   idol-shots-together:
-    if: always() && inputs.what == 'idolshots' && needs.idol-shots.result != 'cancelled'
+    if: ${{ !cancelled() && inputs.what == 'idolshots' }}
     needs: idol-shots
     runs-on: ubuntu-latest
     steps:
