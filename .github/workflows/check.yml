@@ -144,7 +144,10 @@ jobs:
           npm i --no-save playwright@1
           for i in 1 2 3 4 5; do timeout 150 npx playwright install --with-deps chromium webkit && break; sleep 20; done      # now and then a machine hangs here
       - name: Is every Korean letter of the pages in the pages' own fonts?
-        run: node test/letters.mjs dist && node test/letter.test.mjs && node test/aura.test.mjs && node test/lang.test.mjs && node test/page.test.mjs
+        run: |
+          for t in "letters.mjs dist" letter.test.mjs aura.test.mjs lang.test.mjs page.test.mjs; do
+            node test/$t > said.txt 2>&1 && tail -2 said.txt || { cat said.txt; echo "::error::$t: $(grep -A4 '✗' said.txt | head -12 | tr '\n' ' ')$(tail -2 said.txt | tr '\n' ' ')"; exit 1; }
+          done
       - name: Walk the page
         env:
           ONLY: ${{ matrix.part }}
