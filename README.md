@@ -6,6 +6,14 @@
 
 ![첫 화면의 BTS와 리센느, 제이홉의 생일 자정, 같은 나무에 선 엄마의 생일, 받은 그림](docs/scenes.png)
 
+| 한눈에 | |
+|---|---|
+| 무엇 | 사랑하는 사람들을 태어난 해의 나이테에 함께 세우고, 생일 0시에 그 나이테가 켜지는 것을 함께 보는 사이트 |
+| 실행 | `npm ci` 다음 `npm run build`, 그리고 `npx serve dist` (API 키 없이 됩니다) |
+| GenRank API v2 | `/runs`, `/categories`, `/categories/{key}/rankings`, `/categories/{key}/questions`, `/questions/results`, `/entities/{id}` |
+| 열어 볼 주소 | [/](https://alloveryou212-sudo.github.io/donggap/), [/g/bts/](https://alloveryou212-sudo.github.io/donggap/g/bts/), [/g/rescene/](https://alloveryou212-sudo.github.io/donggap/g/rescene/), [/s/jisoo/](https://alloveryou212-sudo.github.io/donggap/s/jisoo/), [/twins/](https://alloveryou212-sudo.github.io/donggap/twins/) |
+| 휴대폰용 코드 | `star/style.css` (320px부터, 900px에서 두 단), 잰 값은 [docs/browser-check.md](docs/browser-check.md) |
+
 - **들어오자마자 벌어집니다.** 첫 화면은 이름 둘입니다. BTS를 누르면 설명도 입력도 없이 셋을 세고, 제이홉이 선 1994년 나이테에 빛이 둘러집니다. 그다음에 별명과 태어난 해를 묻고, 이 나무에 서 있던 그림을 줍니다. 진짜 자정이 아니므로 화면과 그림에 "미리 보기"라고 적고, 진짜 자정까지 며칠 남았는지 함께 보여 줍니다.
 - **생일 자정.** 스타의 생일 0시(한국 시각)에 전 세계의 화면에서 같은 나이테가 밝아집니다. 그룹 나무에서는 멤버의 생일마다 그 멤버의 테가, 그룹이 시작한 날에는 바깥에 새 테가 켜집니다. 오늘의 그림은 그날에만 받습니다.
 - **엄마도 같은 나무에.** `사랑하는 사람 세우기`에 이름과 태어난 해를 적으면 스타 곁에 섭니다. 생일까지 적으면 엄마의 생일 0시에도 같은 장면이 켜집니다. 적은 것은 이 기기에만 둡니다.
