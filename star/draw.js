@@ -166,13 +166,13 @@ export function drawAura(ctx, o) {
     const t = u / 1.7; if (t < 1 && ri > sc.r0 * 1.5) soft(Math.max(1, ri * (1 - out3(t))), R * 0.09, 0.4 * (1 - t));      // and once inwards, to the heart
     if (L.kind === 2) curtains(ctx, o, g, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 3) + 0.74 * ease((L.t - 0.3) / 1) * Math.exp(-Math.max(0, L.t - 3) / 4)));
     // the ring round the moon: it opens out of the lit ring, stands still, and stays as a breath
-    if (L.kind === 5) { const q = L.t === Infinity ? 1 : 1 - Math.exp(-L.t / 0.7), up = L.t === Infinity ? 0.34 : 0.34 * ease(L.t / 2) + 0.66 * ease((L.t - 0.2) / 0.9) * Math.exp(-Math.max(0, L.t - 3.4) / 4), r = mid + (R * 1.52 - mid) * q; soft(r, R * 0.2, up * 0.95 * (1 - 0.7 * C)); soft(r, R * 0.52, up * 0.34 * (1 - 0.7 * C)); }
+    if (L.kind === 5) { const q = L.t === Infinity ? 1 : 1 - Math.exp(-L.t / 0.7), up = L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 2) + 0.74 * ease((L.t - 0.2) / 0.9) * Math.exp(-Math.max(0, L.t - 3.4) / 4), r = mid + (R * 1.3 - mid) * q; soft(r, R * 0.2, up * 0.95 * (1 - 0.7 * C)); soft(r, R * 0.52, up * 0.34 * (1 - 0.7 * C)); }
     if (L.kind === 6) river(ctx, o, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.4 : 0.4 * ease(L.t / 3) + 0.6 * ease((L.t - 0.3) / 1.1) * Math.exp(-Math.max(0, L.t - 3.6) / 4.5)));
   }
   ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1;
   if (L.kind === 1) { const b = ctx.createLinearGradient(o.cx + R * 0.25, o.cy - R * 1.5, o.cx - R * 0.25, o.cy + R * 1.35); TN.sunset.forEach((c, i) => b.addColorStop(i / (TN.sunset.length - 1), c)); ctx.fillStyle = b; }
   else if (L.kind === 2) { const [x, y] = centre(g, mid), b = ctx.createRadialGradient(x, y, mid * 0.4, x, y, R * 2.05); (DARK(fam) ? [0, 0.16, 0.34, 0.5, 0.7, 1] : [0, 0.3, 0.44, 0.53, 0.7, 1]).forEach((p, i) => b.addColorStop(p, TN.aurora[i])); ctx.fillStyle = b; }
-  else if (L.kind === 5) { const b = ctx.createRadialGradient(o.cx, o.cy, R * 0.3, o.cx, o.cy, R * 2.1); [0, 0.3, 0.56, 0.68, 0.82, 1].forEach((p, i) => b.addColorStop(p, TN.halo[[2, 1, 0, 2, 3, 4][i]])); ctx.fillStyle = b; }
+  else if (L.kind === 5) { const b = ctx.createRadialGradient(o.cx, o.cy, R * 0.3, o.cx, o.cy, R * 2.1); [0, 0.26, 0.48, 0.6, 0.76, 1].forEach((p, i) => b.addColorStop(p, TN.halo[[2, 1, 0, 2, 3, 4][i]])); ctx.fillStyle = b; }
   else if (L.kind === 6) { const b = ctx.createLinearGradient(o.cx - R * 1.3, o.cy + R * 1.2, o.cx + R * 1.3, o.cy - R * 1.2); TN.galaxy.slice(0, 5).forEach((c, i) => b.addColorStop(i / 4, c)); ctx.fillStyle = b; }
   else ctx.fillStyle = wheel(ctx, mx, my, L.rot * 1.3, L.kind === 4 ? TN.dew : P.glow, R * 2);
   ctx.fillRect(o.cx - reach * 1.1, o.cy - reach * 1.1, reach * 2.2, reach * 2.2);

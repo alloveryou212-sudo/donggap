@@ -75,9 +75,10 @@ let started = false, arrived = () => {};      // arrived: what is open and waits
 function begin() {
   if (started) return; started = true;
   readFolks();
-  addEventListener('hashchange', () => { pv = null; hideSheet(); route(); });
+  addEventListener('hashchange', () => { hash0 = location.hash; over = !!(history.state && history.state.sheet); pv = null; hideSheet(); route(); });
   addEventListener('pageshow', (e) => { if (!e.persisted) return; readFolks(); S = { key: '' }; if (A) { lastPhase = ''; words(); paint(true); } });      // a page that was put away and taken out again
-  addEventListener('popstate', () => { if (!sheet.hidden) { hideSheet(); } });
+  // A sheet lays one entry of its own over the page, so Back closes it. Where it was closed by its button that entry is passed over: one Back is always one step
+  addEventListener('popstate', () => { const same = location.hash === hash0; hash0 = location.hash; if (!sheet.hidden) { hideSheet(); over = false; } else if (over && same) { over = false; history.back(); } else over = !!(history.state && history.state.sheet); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsReady = true; if (A) seat(); if (atDoor) gateFit(); paint(true); }); else fontsReady = true;
   setInterval(tick, 250);
 }
@@ -145,7 +146,7 @@ function gateFit() {
 }
 function paintField(f) {
   const root = document.documentElement.style;
-  for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
+  for (const [k, v] of [['--shape', f.key === 'yellow' || f.key === 'bone' ? 'brightness(0)' : 'brightness(0) invert(1)'], ['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
   document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
 }
 const known = (k) => k === 'g' || !!folkOf(k) || D.stars.some((r) => r[11] === k);      // somebody a letter can be for
@@ -179,7 +180,7 @@ function color() {
 
 // ---------- the words on the page
 const chip = (k) => { const i = new Image(); i.className = 'chip'; i.alt = ''; i.width = i.height = 160; i.src = new URL(`shard/${AURAS[k].id}-s.webp`, import.meta.url).href; return i; };      // the piece, small
-const shape = (k) => { const i = el('i', 'chip none'), u = `url("${new URL(`shard/${AURAS[k].id}-s.webp`, import.meta.url).href}")`; i.setAttribute('aria-hidden', 'true'); i.style.webkitMaskImage = u; i.style.maskImage = u; return i; };      // and one that has not come yet: its shape alone
+const GLOW = ['#F3DFFF', '#FF8FB4', '#6FF0D2', '#FFE27A', '#BFEAFF', '#DCE4FF', '#B59BFF'], shape = (k) => { const i = chip(k); i.className = 'chip none'; i.style.setProperty('--tint', GLOW[k]); return i; };      // and one that has not come yet: its shape alone, with a breath of its own colour round it
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const setRow = (id, text) => { $(id).firstElementChild.textContent = text; };
 const link = (href, text) => { const a = el('a', '', text); a.href = href; return a; };
@@ -341,7 +342,7 @@ let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 let maker = null, piece = null, tried = 0, held1 = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) $('piece').addEventListener(k, (e) => { if (k !== 'pointermove' || e.buttons) held1 = nowS(); });
 const pieceAt = (k) => new URL(`shard/${AURAS[k].id}.webp`, import.meta.url).href, SETS = [[0.95, 1.3], [1.15, 1.5], [1.5, 1.7], [1.9, 2.3], [1.05, 1.35], [1.35, 1.6], [1.75, 2]];      // seconds after the burst until it begins to set, and how long it takes
 // Everything of it is asked for while the page is idle, long before a midnight, so that nothing is asked of a server at that moment
-const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of ['-s', '']) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
+const keptPics = [], making = () => import('./shard.js'), ahead = () => { if (keptPics.length) return; making().catch(() => {}); for (const a of AURAS) for (const s of (navigator.connection && navigator.connection.saveData ? ['-s'] : ['-s', ''])) { const i = new Image(); i.src = new URL(`shard/${a.id}${s}.webp`, import.meta.url).href; keptPics.push(i); } };
 function gem(ph) {
   const q = scene(), on = ph.p === 'after' && q.kind != null, box = $('shard'); if ((ph.p === 'wrap' || ph.p === 'after') && !maker && performance.now() > tried) { tried = performance.now() + 8000; maker = making().then((m) => { piece = m.mountShard(box, $('piece'), $('flat'), { at: pieceAt, quiet: reduced, soft: Q.has('soft') }); paint(true); }, () => { maker = null; }); }
   if (!piece) return; const since = nowS() - q.t0, [a, b] = SETS[q.kind || 0], f = !on ? 0 : reduced ? 1 : Math.max(0, Math.min(1, (since - a) / b)) * Math.max(0, 1 - q.c * 2.2); if (f <= 0) { if (!box.hidden) { box.hidden = true; piece.hide(); } return; }
@@ -405,8 +406,9 @@ $('lang').onchange = (e) => { LANG = e.target.value; store.set('dg-lang', LANG);
 
 // ---------- sheets
 const sheet = $('sheet'), shT = $('shT'), shB = $('shB'); let opener = null;
+let over = false, hash0 = location.hash;      // over: the entry a sheet has laid is the one we stand on
 // the page behind a sheet can neither be reached by a finger nor by a key, and Back closes the sheet before it leaves the page
-function openSheet(title, build, quiet = false) { if (sheet.hidden) opener = document.activeElement; $('app').inert = true; if (!(history.state && history.state.sheet)) { try { history.pushState({ sheet: 1 }, ''); } catch { /* a frame that keeps no history */ } } shT.textContent = title; shB.textContent = ''; build(shB); setRow('shX', t().close); sheet.hidden = false; const f = shB.querySelector('input, button'); if (quiet) { shT.tabIndex = -1; shT.focus({ preventScroll: true }); } else if (f) f.focus(); }
+function openSheet(title, build, quiet = false) { if (sheet.hidden) opener = document.activeElement; $('app').inert = true; if (!(history.state && history.state.sheet)) { try { history.pushState({ sheet: 1 }, ''); over = true; hash0 = location.hash; } catch { /* a frame that keeps no history */ } } shT.textContent = title; shB.textContent = ''; build(shB); setRow('shX', t().close); sheet.hidden = false; const f = shB.querySelector('input, button'); if (quiet) { shT.tabIndex = -1; shT.focus({ preventScroll: true }); } else if (f) f.focus(); }
 function hideSheet() { sheet.hidden = true; $('app').inert = false; }
 function closeSheet() { const was = sheet.hidden; hideSheet(); if (!was && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true }); }
 sheet.addEventListener('input', (e) => letters(e.target.value || ''));      // a rare letter stands in the page's own type while it is being written, too
