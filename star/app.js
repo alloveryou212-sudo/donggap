@@ -276,7 +276,7 @@ function aura(w, L) {
   return (q) => q.drawImage(au, w / 2 - (cx - x0), w / 2 - ext, W, H);
 }
 const moving = () => { const ph = phaseNow(); return ph.p === 'wrap' || ph.p === 'count' || (ph.p === 'after' && ph.dt < WRAP + (reduced ? FANLIGHT + 400 : LASTS * 1000 + 300)); };
-function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + FANLIGHT + 900) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
+function tick() { if (atDoor) doorClock(); if (!A) return; watchClock(); if (asked === 'soon' && pv && phaseNow().dt > WRAP + (reduced ? 1200 : 4300)) { asked = true; if (sheet.hidden) join(); } phaseWords(false); if (moving()) { if (!raf) loop(); } else paint(false); }
 // while the light moves every frame is drawn; once it has burst and only the sheen still turns, twenty a second are enough. A phone that cannot keep up gets a simpler light.
 let last = 0, pace = 16;
 function loop() { raf = requestAnimationFrame((at) => { const ph = phaseNow(), calm = ph.p === 'after' && ph.dt > WRAP + 6000; if (calm && at - last < 48) { raf = 0; loop(); return; } if (!calm && last && at - last < 400) { pace += (at - last - pace) * 0.08; if (pace > 34) few = true; } last = at; raf = 0; phaseWords(false); paint(false); if (moving()) loop(); }); }

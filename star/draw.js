@@ -191,7 +191,7 @@ export function drawTree(ctx, o) {
   // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
   const rest = (k, q, body = true, said = true) => {
     if (k.st === 'stand') { if (body) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
-    else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
+    else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha *= 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
     else if (k.st === 'lit') light(k, q, 1, k.label, body, said);
   };
   const each = (fn) => { for (const k of o.rings) if (k.y >= sc.from && k.y <= sc.Y1) fn(k, geo(k.y)); };
@@ -208,7 +208,7 @@ export function drawTree(ctx, o) {
     // the ring of the midnight: waiting (dotted), the light on its way round from twelve o'clock both ways, or closed
     const label = k.label || o.evLabel;
     if (wrap >= 1) { light(k, q, 1, label, true, false, pearl(q)); edge(q, 0, TAU); words(k, q, L ? onPearl : fam.hiText, label); continue; }
-    if (k.st === 'fan' && o.ghost) words(k, q, fam.fg); else rest(k, q);
+    if (k.st === 'fan' && o.ghost) words(k, q, fam.fg); else if (k.st === 'fan' && wrap > 0) { ctx.save(); ctx.globalAlpha = 1 - clamp(wrap * 1.6); rest(k, q); ctx.restore(); } else rest(k, q);
     if (wrap > 0) {
       const a = Math.max(0.004, roundOf(wrap) * Math.PI);
       ctx.save(); ctx.fillStyle = pearl(q); band(ctx, g, q.ri, q.ro, -a, a); edge(q, -a, a);
