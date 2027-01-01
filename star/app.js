@@ -531,7 +531,7 @@ function giftSheet(say = '') {
   const L = t(), got = toGive(), me = whoAmI(), lw = el('label', 'field word'), word = document.createElement('textarea'), msg = el('p', 'msg', ''); let link = '';
   openSheet(L.giftRow, (box) => {
     if (got) { const d = el('div', 'gift'); d.append(gemEl(kindOf(got.a), 92), el('p', '', L.gift(me ? me.n : L.giftMe, fromName(got.f), L.auras[kindOf(got.a)]))); box.append(d); } else box.append(el('p', '', L.giftNone));
-    Object.assign(word, { rows: 2, placeholder: L.wordPh, autocomplete: 'off', value: say }); lw.append(el('span', '', L.word), word); const [ln, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }); msg.setAttribute('role', 'alert');
+    Object.assign(word, { rows: 2, placeholder: L.giftNeed, autocomplete: 'off', value: say }); lw.append(el('span', '', got ? L.word : L.word.replace(/\s*[(（].*$/, '')), word); const [ln, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }); msg.setAttribute('role', 'alert');
     const row = copyRow(L.giftGo, () => link, 'strong'), go = row.onclick; row.onclick = (e) => { const n = cleanName(nick.value), w = cleanWord(word.value); msg.textContent = tooLong(word.value) ? L.wordLong(ROOM) : !n ? L.needNick : !got && !w ? L.giftNeed : ''; if (msg.textContent) { (tooLong(word.value) || (n && !w) ? word : nick).focus(); return; } link = giftUrl({ n, t: w, ...(got || {}) }); return go(e); };
     box.append(lw, ln, msg, row, el('p', '', L.giftNote));
   }, true);
