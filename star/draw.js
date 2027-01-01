@@ -237,11 +237,21 @@ function bows(ctx, o, g, L, mid, al) {
   }
 }
 
+// ---------- who was called: the answers of the week stand as grains in the bark, and from each answer that called the name a ray runs in to its ring, as the rays do in real wood.
+// said: { n: how many answers called the name, of: how many there were, mine: 0..1 how far one's own ray has come }. Where a ray stands says nothing; how many there are is the count
+const rayAt = (n, j) => { const few = n < 8 ? 0.9 : 0.36, left = j % 2, all = left ? n >> 1 : (n + 1) >> 1, q = ((j >> 1) + 0.5) / all, a = few + (Math.PI - few - 0.42) * q; return left ? -a : a; };
+const grains = (ctx, g, fam, of) => { const d = Math.max(0.5, g.R * 0.0048), step = g.R * 0.021; ctx.save(); ctx.globalAlpha *= DARK(fam) ? 0.42 : 0.38; ctx.fillStyle = fam.fg; ctx.beginPath(); for (let j = 0; j < of; j++) { const [x, y] = spot(g, g.R * 0.975 - (j % 3) * step, TAU * j / of); ctx.moveTo(x + d, y); ctx.arc(x, y, d, 0, TAU); } ctx.fill(); ctx.restore(); };
+function rays(ctx, g, fam, ro, said, front, al) {
+  const u = g.R / 170, out = g.R * 0.955, ray = (a, from, p, w, strong) => { if (p <= 0) return; const A = spot(g, from, a), B0 = spot(g, ro, a), B = [A[0] + (B0[0] - A[0]) * p, A[1] + (B0[1] - A[1]) * p], f = ctx.createLinearGradient(A[0], A[1], B0[0], B0[1]); f.addColorStop(0, '#FFFDF4'); f.addColorStop(0.5, strong ? '#FFF3CF' : 'rgba(255,253,244,.42)'); f.addColorStop(1, 'rgba(255,253,244,.9)');
+    if (strong) { ctx.globalAlpha = al * 0.28; ctx.strokeStyle = '#FFF3CF'; ctx.lineWidth = w * 3.2; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); }
+    ctx.globalAlpha = al; ctx.strokeStyle = f; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); const R = (strong ? 15 : 7) * u, q = ctx.createRadialGradient(A[0], A[1], 0, A[0], A[1], R); q.addColorStop(0, 'rgba(255,253,240,.95)'); q.addColorStop(strong ? 0.2 : 0.3, 'rgba(255,250,228,.5)'); q.addColorStop(1, 'rgba(255,250,228,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(A[0], A[1], R, 0, TAU); ctx.fill(); };
+  ctx.save(); ctx.lineCap = 'round'; for (let j = 0; j < said.n; j++) { const a = rayAt(said.n, j); ray(a, out, clamp((front - Math.abs(a)) / 0.45), (said.n < 8 ? 1.5 : 1) * u, false); } ray(Math.PI, g.R * 1.01, clamp(said.mine || 0), 3 * u, true); ctx.restore();
+}
 // ---------- the tree
 // o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
 //      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
 //      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight, without fans' rings and without names) |
-//      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); alone: nothing but the tree is on this canvas; aura: (ctx) => lays the soft light down }
+//      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); alone: nothing but the tree is on this canvas; aura: (ctx) => lays the soft light down; said: whose answers called the name (see above) }
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
@@ -283,7 +293,7 @@ export function drawTree(ctx, o) {
     else if (k.st === 'lit' && said) light(k, q, 1, k.label);
   };
   const each = (fn) => { for (const k of o.rings) if (k.y >= sc.from && k.y <= sc.Y1) fn(k, geo(k.y)); };
-  if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); });
+  if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); }); if (base && o.said && o.said.of) grains(ctx, g, fam, o.said.of);
   // the rest of the tree is turned down, and the light lies over it
   if (evt && L && (L.halo > 0 || L.shade > 0)) {
     ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); if (L.dark > 0) { ctx.globalAlpha = 0.8 * L.dark; ctx.fillStyle = DUSK; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); } ctx.globalAlpha = 1;
@@ -297,7 +307,7 @@ export function drawTree(ctx, o) {
   if (evt) for (const k of o.rings) {
     if (k.y < sc.from || k.y > sc.Y1 || !k.ev) continue; const q = geo(k.y);
     // the ring of the midnight: waiting (dotted), the light on its way round from twelve o'clock both ways, or closed
-    const label = k.label || o.evLabel;
+    const label = k.label || o.evLabel; if (o.said && wrap > 0) rays(ctx, g, fam, q.ro, o.said, wrap >= 1 ? 9 : roundOf(wrap) * Math.PI, 1 - (L ? L.dark : 0));
     if (wrap >= 1) { light(k, q, 1, label, true, false, pearl(q)); edge(q, 0, TAU); if (L && L.ember > 0) { ctx.save(); ctx.globalAlpha = 0.9 * L.ember; ring(ctx, g, q.ri - 1, q.ro + 1, DUSK); ctx.restore(); } words(k, q, L ? onPearl : fam.hiText, label); continue; }
     if (k.st === 'fan' && o.ghost) words(k, q, fam.fg); else if (k.st === 'fan' && wrap > 0) { ctx.save(); ctx.globalAlpha = 1 - clamp(wrap * 1.6); rest(k, q); ctx.restore(); } else rest(k, q);
     if (wrap > 0) {
