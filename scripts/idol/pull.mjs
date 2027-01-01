@@ -43,6 +43,10 @@ const top = (map, n = 8) => [...map.entries()].sort((a, b) => b[1].n - a[1].n).s
 const tally = (map, id, label) => { const e = map.get(id) || { n: 0, label }; e.n++; if (!e.label && label) e.label = label; map.set(id, e); };
 
 const kpop = S.names.filter((n) => n.catKey === 'content-music-kpop' && n.qid);
+// the stars GenRank itself names this week, in every category that holds stars: all of music, entertainment, athletes, creators.
+// Politicians, religious leaders, business people, scholars, health and teaching names, historical figures and the arts category are left where they are.
+const STAR = /^(content-music|people-entertainment$|people-sports$|people-creators$)/;
+const weekGroups = S.names.filter((n) => n.qid && STAR.test(n.catKey) && n.b !== '출생'), weekPeople = S.names.filter((n) => n.qid && STAR.test(n.catKey) && n.b === '출생'), kpopSet = new Set(kpop.map((n) => n.qid));
 const report = { made: new Date().toISOString(), week: S.week, kpopCategory: kpop.length };
 const save = (out) => { report.calls = calls; report.trouble = trouble; fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify(out)); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); };
 
@@ -55,9 +59,9 @@ const KPOP = report.genres.length ? report.genres[0][0] : null;
 // 2. members: of the week's groups, and of every group with the genre
 const memberOf = new Map();      // person -> [{ q: group, f: former }]
 const addMem = (p, g, f) => { const a = memberOf.get(p) || []; const e = a.find((x) => x.q === g); if (e) e.f = e.f && f; else a.push({ q: g, f }); memberOf.set(p, a); };
-for (const b of await askMany(kpop.map((n) => n.qid), (part) => `SELECT ?g ?m ?end WHERE { VALUES ?g { ${vals(part)} } ?m p:P463 ?st . ?st ps:P463 ?g . OPTIONAL { ?st pq:P582 ?end } }`, 'members of the week\'s groups', 40)) addMem(q(b, 'm'), q(b, 'g'), v(b, 'end') ? 1 : 0);
-for (const b of await askMany(kpop.map((n) => n.qid), (part) => `SELECT ?g ?m WHERE { VALUES ?g { ${vals(part)} } ?g wdt:P527 ?m . }`, 'parts of the week\'s groups', 40)) addMem(q(b, 'm'), q(b, 'g'), 0);
-const weekMembers = new Set(memberOf.keys());
+for (const b of await askMany(weekGroups.map((n) => n.qid), (part) => `SELECT ?g ?m ?end WHERE { VALUES ?g { ${vals(part)} } ?m p:P463 ?st . ?st ps:P463 ?g . OPTIONAL { ?st pq:P582 ?end } }`, 'members of the week\'s groups', 40)) addMem(q(b, 'm'), q(b, 'g'), v(b, 'end') ? 1 : 0);
+for (const b of await askMany(weekGroups.map((n) => n.qid), (part) => `SELECT ?g ?m WHERE { VALUES ?g { ${vals(part)} } ?g wdt:P527 ?m . }`, 'parts of the week\'s groups', 40)) addMem(q(b, 'm'), q(b, 'g'), 0);
+const weekMembers = new Set(memberOf.keys()), kpopMembers = new Set([...memberOf.entries()].filter(([, a]) => a.some((x) => kpopSet.has(x.q))).map(([m]) => m));
 if (KPOP) for (const b of await safe(() => ask(`SELECT ?g ?m ?end WHERE { ?g wdt:P136 wd:${KPOP} . ?m p:P463 ?st . ?st ps:P463 ?g . OPTIONAL { ?st pq:P582 ?end } }`, 'members of every group with the genre'), 'members of every group with the genre')) addMem(q(b, 'm'), q(b, 'g'), v(b, 'end') ? 1 : 0);
 report.memberships = memberOf.size; report.weekMembers = weekMembers.size;
 // the names of the groups
@@ -65,9 +69,9 @@ const groupIds = [...new Set([...memberOf.values()].flat().map((x) => x.q))], gN
 for (const b of await askMany(groupIds, (part) => `SELECT ?g ?ko ?en WHERE { VALUES ?g { ${vals(part)} } OPTIONAL { ?g rdfs:label ?ko FILTER(lang(?ko) = "ko") } OPTIONAL { ?g rdfs:label ?en FILTER(lang(?en) = "en") } }`, 'group names', 120)) gName.set(q(b, 'g'), { ko: v(b, 'ko'), en: v(b, 'en') });
 
 // 3. the country and the occupations, from the week's own names
-const seed = [...new Set([...weekMembers, ...S.names.filter((n) => n.qid && n.b === '출생' && (n.catKey === 'people-entertainment' || n.catKey === 'content-music-kpop' || n.catKey === 'content-music-trot' || n.catKey === 'content-music-ballad')).map((n) => n.qid)])];
+const seed = [...new Set([...kpopMembers, ...S.names.filter((n) => n.qid && n.b === '출생' && (n.catKey === 'people-entertainment' || n.catKey === 'content-music-kpop' || n.catKey === 'content-music-trot' || n.catKey === 'content-music-ballad')).map((n) => n.qid)])];
 const cCount = new Map(), oCount = new Map();
-for (const b of await askMany(seed, (part) => `SELECT ?m ?c ?cl WHERE { VALUES ?m { ${vals(part)} } ?m wdt:P27 ?c . OPTIONAL { ?c rdfs:label ?cl FILTER(lang(?cl) = "en") } }`, 'citizenship of the seed', 150)) if (weekMembers.has(q(b, 'm'))) tally(cCount, q(b, 'c'), v(b, 'cl'));
+for (const b of await askMany(seed, (part) => `SELECT ?m ?c ?cl WHERE { VALUES ?m { ${vals(part)} } ?m wdt:P27 ?c . OPTIONAL { ?c rdfs:label ?cl FILTER(lang(?cl) = "en") } }`, 'citizenship of the seed', 150)) if (kpopMembers.has(q(b, 'm'))) tally(cCount, q(b, 'c'), v(b, 'cl'));
 for (const b of await askMany(seed, (part) => `SELECT ?m ?o ?ol WHERE { VALUES ?m { ${vals(part)} } ?m wdt:P106 ?o . OPTIONAL { ?o rdfs:label ?ol FILTER(lang(?ol) = "en") } }`, 'occupations of the seed', 150)) tally(oCount, q(b, 'o'), v(b, 'ol'));
 report.citizenships = top(cCount, 6).map(([c, e]) => [c, e.label, e.n]);
 const KR = report.citizenships.length ? report.citizenships[0][0] : null; report.country = KR ? report.citizenships[0].slice(0, 2) : null;
@@ -85,7 +89,7 @@ if (KR) for (const [occ, e] of occs) {
   for (const b of rows) { const id = q(b, 'p'); (occOf.get(id) || occOf.set(id, new Set()).get(id)).add(e.label); }
 }
 report.counted = counted;
-const everyone = [...new Set([...occOf.keys(), ...memberOf.keys()])]; report.candidates = everyone.length;
+const everyone = [...new Set([...occOf.keys(), ...memberOf.keys(), ...weekPeople.map((n) => n.qid)])]; report.candidates = everyone.length; report.weekGroups = weekGroups.length; report.weekPeople = weekPeople.length;
 save({ note: 'partial: candidates only' });
 
 // 5. each person's dates and names
@@ -109,11 +113,17 @@ for (const id of everyone) {
   stars.push({ q: id, n: name, ...(nm.en && nm.en !== name ? { en: nm.en } : {}), y: +d.slice(0, 4), d: d.slice(5), ...(occOf.has(id) ? { o: [...occOf.get(id)] } : {}), ...(g.length ? { g } : {}), ...(rows.some((b) => v(b, 'dod')) ? { x: 1 } : {}), ...(t ? { a: { r: t.r, cat: t.cat, catKey: t.catKey, i: t.i, slug: t.slug, n: t.n } } : {}) });
 }
 stars.sort((a, b) => a.y - b.y || a.d.localeCompare(b.d) || a.n.localeCompare(b.n, 'ko'));
-const groups = kpop.filter((n) => n.b !== '출생').map((n) => ({ n: n.n, q: n.qid, y: n.y, d: n.d || null, b: n.b, r: n.r, cat: n.cat, catKey: n.catKey, i: n.i, slug: n.slug }));
+const groups = weekGroups.map((n) => ({ n: n.n, q: n.qid, y: n.y, d: n.d || null, b: n.b, r: n.r, cat: n.cat, catKey: n.catKey, i: n.i, slug: n.slug }));
 report.stars = stars.length; report.alive = stars.filter((s) => !s.x).length; report.onGenRank = stars.filter((s) => s.a).length; report.inAGroupOnGenRank = stars.filter((s) => (s.g || []).some((x) => x[3] && !x[1])).length; report.left = left; report.leftWeek = leftWeek;
 report.byDecade = {}; for (const s of stars) { const k = Math.floor(s.y / 10) * 10; report.byDecade[k] = (report.byDecade[k] || 0) + 1; }
 const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 10);
 report.todayKST = [kst, stars.filter((s) => s.d === kst && !s.x).map((s) => `${s.n} ${s.y}${s.a ? ' *' : ''}`).slice(0, 80)];
 report.perGroup = groups.map((g) => [g.n, stars.filter((s) => (s.g || []).some((x) => x[0] === (gName.get(g.q)?.ko || gName.get(g.q)?.en) && !x[1])).length]);
+// by GenRank category: how many people it names, how many stand on the tree with a birth date, how many were left out
+const keptQ = new Set(stars.map((s) => s.q)); report.byCategory = {};
+for (const n of weekPeople) { const e = report.byCategory[n.cat] || (report.byCategory[n.cat] = { people: 0, kept: 0, passedAway: 0 }); e.people++; const st = keptQ.has(n.qid) && stars.find((s) => s.q === n.qid); if (st) { e.kept++; if (st.x) e.passedAway++; } }
+report.weekPeopleNoItem = S.names.filter((n) => !n.qid && STAR.test(n.catKey) && n.b === '출생').length;
+const md = (s) => s.d, alive = stars.filter((s) => !s.x), daysAll = new Set(alive.map(md)), daysCalled = new Set(alive.filter((s) => s.a || (s.g || []).some((x) => x[3] && !x[1])).map(md));
+report.days = { withABirthday: daysAll.size, withACalledBirthday: daysCalled.size, of: 366 };
 save({ made: report.made, week: S.week, source: 'Wikidata', genre: report.genres[0] || null, country: report.country, occupations: report.occupations, counted, left, groups, stars });
 console.log(JSON.stringify({ ...report, perGroup: undefined, occupationsNotUsed: undefined }).slice(0, 4000));
