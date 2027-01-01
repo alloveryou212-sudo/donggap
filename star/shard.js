@@ -19,7 +19,7 @@ export const PIECES = [
 ];
 const NP = 16, LOOK = [      // bend, spread of the colours, mirror, years; the night round it from below to above; what every further wall leaves of the light; how proud the years stand
   { c: [1.5, 0.02, 0.05, 0.5], e: [[0.10, 0.07, 0.16], [0.34, 0.34, 0.46]], w: [1, 1, 1], r: 0.10 }, { c: [1.5, 0.022, 0.05, 0.5], e: [[0.03, 0.008, 0.07], [0.15, 0.05, 0.09]], w: [0.72, 0.5, 0.5], r: 0.045 },
-  { c: [1.46, 0.02, 0.045, 0.4], e: [[0.004, 0.01, 0.05], [0.015, 0.07, 0.10]], w: [0.55, 0.8, 0.85], r: 0.045 }, { c: [1.62, 0.085, 0.075, 0.85], e: [[0.010, 0.006, 0.04], [0.035, 0.045, 0.11]], w: [0.95, 0.95, 0.95], r: 0.045 },
+  { c: [1.46, 0.02, 0.045, 0.4], e: [[0.004, 0.01, 0.05], [0.015, 0.07, 0.10]], w: [0.55, 0.8, 0.85], r: 0.045 }, { c: [1.56, 0.05, 0.065, 0.3], e: [[0.010, 0.006, 0.04], [0.035, 0.045, 0.11]], w: [0.95, 0.95, 0.95], r: 0.045 },
 ];
 
 const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -37,6 +37,8 @@ vec3 hue(float x){ return .5 + .5*cos(6.28318*(x + vec3(0., .33, .67))); }
 // two bows round the heart: the inner one red outside, the outer one the other way round, and the dark band between them
 vec3 spec(float x){ vec3 c = clamp(abs(fract(.02 + .78*x + vec3(0., .667, .333))*6. - 3.) - 1., 0., 1.); return pow(c*c*(3. - 2.*c), vec3(1.15)) * vec3(1.05,.82,1.1); }
 vec3 bow(float r){ float a = (r - .30)/.46, b = (r - .90)/.44; return spec(1. - a)*smoothstep(0.,.12,a)*smoothstep(1.,.88,a)*1.25 + spec(b)*smoothstep(0.,.12,b)*smoothstep(1.,.86,b)*.8; }
+vec3 wide(float x){ vec3 c = clamp(abs(fract(-.015 + .80*x + vec3(0., .667, .333))*6. - 3.) - 1., 0., 1.); c = c*c*(3. - 2.*c); return c*vec3(1.35,.80,1.15) + vec3(.18,0.,0.)*smoothstep(.24,.0,x); }
+vec3 crisp(float r){ float a = (r - .48)/.33, b = (r - .98)/.28; return wide(1. - a)*smoothstep(0.,.10,a)*smoothstep(1.,.94,a)*1.12 + wide(b)*smoothstep(0.,.06,b)*smoothstep(1.,.88,b)*.74; }
 // the room the piece hangs in: night, one large window, a long lamp at the side, a warm one low behind
 float box(vec3 d, vec3 c, vec3 u, vec2 s, float b){ float z = dot(d, c); if (z < .05) return 0.; vec3 v = normalize(cross(c, u)), w = cross(v, c); vec2 q = abs(vec2(dot(d, v), dot(d, w)) / z) - s; return smoothstep(b, -b, max(q.x, q.y)); }
 vec3 env(vec3 d){
@@ -73,7 +75,7 @@ void inside(vec3 a, vec3 b, inout vec3 tr, inout vec3 sum, float w){
     ab = (1.04 - c) * 1.9; float sun = exp(-dot(p - vec3(.02,-.12,0.), p - vec3(.02,-.12,0.)) * 5.5); em = c * c * (.20 + 1.25*sun) + vec3(1.,.42,.16)*sun*.55; }
     else if (K < 2.5) { ab = vec3(1.25,.70,.42); float x = p.x + .22*sin(p.y*2.1 + .5*T + 2.*p.z) + .1*sin(p.y*5. - .3*T), v = pow(.5 + .5*sin(x*7.5 + 2.2*n3(vec3(p.x*2., p.y*.7, .1*T))), 3.), hgt = clamp(.5 + .55*p.y, 0., 1.);
     em = mix(vec3(.10,1.,.58), mix(vec3(.16,.62,1.), vec3(.86,.22,1.), smoothstep(.5,.85,hgt)), smoothstep(.2,.62,hgt)) * v * (1.5*smoothstep(-.02,.22,hgt)*(1.15 - .35*hgt)); em += vec3(.004,.035,.06); }
-    else { ab = vec3(.22,.20,.14); vec3 q = p - O; em = bow(length(q - U*dot(q, U))) * .8 * exp(-p.z*p.z*9.) + vec3(.01,.012,.028); }
+    else { ab = vec3(.22,.20,.14); vec3 q = p - O; em = bow(length(q - U*dot(q, U))) * .25 * exp(-p.z*p.z*9.) + vec3(.01,.012,.028); }
     sum += tr * em * l * w; tr *= exp(-ab * l); }
 }
 float fres(float c, float f0){ return f0 + (1. - f0)*pow(1. - clamp(c, 0., 1.), 5.); }
@@ -89,10 +91,10 @@ void main(){
   // light from the room is told in the room's own directions, so it stays while the piece turns
   mat3 B = mat3(W[0][0], W[1][0], W[2][0], W[0][1], W[1][1], W[2][1], W[0][2], W[1][2], W[2][2]);
   if (K < .5) { vec3 und = vec3(n3(p*2.1 + 3.), n3(p*2.1 + 11.), n3(p*2.1 + 27.)) - .5; n = normalize(n + und*.62); rf = reflect(d, n); ca = clamp(-dot(n, d), 0., 1.); vec3 wn = B*n, key = normalize(vec3(-.55,.75,.6)); float df = clamp(.5 + .5*dot(wn, key), 0., 1.), yr = year(p), film = 1.15*ca + .07*yr + .22*n3(p*1.7);
-  vec3 nacre = mix(vec3(.96,.86,.84), hue(film*1.5)*.72 + .26, .46 + .4*pow(1. - ca, 1.2)), deep = mix(vec3(.20,.13,.34), vec3(1.), smoothstep(.2,.98,df)); float lay = rg.x;
-  col = nacre * deep * (.10 + .78*df*df*df); col *= 1. - .34*lay*vec3(.45,.8,.55); col += nacre * nacre * .20 * pow(1. - ca, 1.5); col += vec3(1.,.72,.42)*rg.y*.75;
+  vec3 nacre = mix(vec3(.96,.86,.84), hue(film*1.5)*.72 + .26, .46 + .4*pow(1. - ca, 1.2)), deep = mix(vec3(.58,.36,.62), vec3(1.), smoothstep(.1,.95,df)); float lay = rg.x;
+  float soul = exp(-dot(p - vec3(.05,-.05,.02), p - vec3(.05,-.05,.02))*1.5); col = nacre * deep * (.20 + .62*df*df) + mix(vec3(1.,.66,.62), hue(film*1.5 + .1), .35) * (.10 + .34*soul) * (.45 + .55*ca); col *= 1. - .34*lay*vec3(.45,.8,.55); col += nacre * nacre * .20 * pow(1. - ca, 1.5); col += vec3(1.,.72,.42)*rg.y*.75;
   float depth = clamp((tf - tn)*1.1, 0., 1.); col += vec3(1.,.72,.66) * (1. - depth) * .16;
-  vec3 mr = env(B*rf); col += mr / (1. + .25*mr) * mix(vec3(1.), nacre, .5) * fres(ca, .09) * 1.3; vec3 hv = normalize(key - dv); col += vec3(1.) * pow(max(dot(wn, hv), 0.), 90.) * 1.3 + vec3(1.,.97,.95) * pow(max(dot(wn, hv), 0.), 14.) * .28;
+  vec3 mr = env(B*rf); col += mr / (1. + .25*mr) * mix(vec3(1.), nacre, .5) * fres(ca, .09) * 1.3; vec3 hv = normalize(key - dv); col += vec3(1.) * pow(max(dot(wn, hv), 0.), 90.) * 1.3 + vec3(1.,.95,.92) * pow(max(dot(wn, hv), 0.), 14.) * .22;
   col += hue(film*2. + .2)*pow(max(dot(wn, hv), 0.), 7.)*.20;
   } else { float ior = C.x, sp = C.y, F0 = C.z, F = fres(ca, F0); col = env(B*rf)*F;
   vec3 got = vec3(0.), glow = vec3(0.);
@@ -103,7 +105,8 @@ void main(){
       vec3 m = k == 0 ? worn(z, nb, .035) : nb; vec3 gg = z - O; gg = normalize(gg - U*dot(gg, U)); m = normalize(m + gg*(rr.x - .4)*.05); if (dot(m, r) < .02) m = nb;
       vec3 outw = refract(r, -m, 1./e); float fo = 1.; if (dot(outw, outw) > .01) { fo = fres(dot(outw, m), F0); got += mask * env(B*outw) * tr * w * (1. - fo); }
       w *= fo; if (w < .03) break; r = reflect(r, -m); q = z - nb*.002; }
-    got += mask * env(B*r) * tr * w * .5; }
+    got += mask * env(B*r) * tr * w * .5;
+    if (K > 2.5) { vec3 r0 = refract(d, n, e); float h = -dot(p, U)/dot(r0, U); vec3 s = p + r0*h; float a, b; vec3 na, nb; hull(p - flat_*.002, r0, a, b, na, nb); if (h > 0. && h < b) { vec3 v = s - O; float q = length(v - U*dot(v, U)), m = smoothstep(.0,.3,q)*smoothstep(-.34,.02,v.y); vec3 bw = crisp(q); float k = clamp(max(bw.r, max(bw.g, bw.b)), 0., 1.)*m; got = got*(1. - mask*k*.72) + mask*bw*m*1.25; } } }
   col += (got + glow) * (1. - F); col += RING(p) * rg.x * .05 + vec3(1.,.8,.5)*rg.y*.12; }
   // edges catch a hair of light
   float ed = 1. - dot(n, flat_); col += vec3(1.)*smoothstep(.02,.2,ed)*.10;
@@ -114,7 +117,7 @@ void main(){
 
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 // how it lies in the hand at first, and how it turns: y round the upright, x towards the eye
-export const POSE = [[0.9, 0.16], [0.35, 0.08], [0.02, -0.12], [-0.22, -0.14]];
+export const POSE = [[0.42, 0.06], [0.35, 0.08], [0.02, -0.12], [0.16, 0.04]];
 export const turn = (ry, rx, rz = 0) => { const [a, b, c, d, e, f] = [Math.cos(ry), Math.sin(ry), Math.cos(rx), Math.sin(rx), Math.cos(rz), Math.sin(rz)];
   const Y = [a, 0, -b, 0, 1, 0, b, 0, a], X = [1, 0, 0, 0, c, d, 0, -d, c], Z = [e, f, 0, -f, e, 0, 0, 0, 1], mul = (A, B) => { const o = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) o.push(A[i] * B[j * 3] + A[3 + i] * B[j * 3 + 1] + A[6 + i] * B[j * 3 + 2]); return o; }; return mul(Y, mul(X, Z)); };
 // One program draws all four, so it can be made ready while the finger still rests and nobody knows yet which one comes.
