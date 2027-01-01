@@ -1,0 +1,46 @@
+// The demo video: the real site in a real browser, one frame at a time. The browser's clock is moved by hand (1/30 s a frame), so the light
+// goes round exactly as it does on a phone, however slow this machine is. 1920 x 1080, 30 frames a second, no sound (added afterwards).
+// usage: node test/star-video.mjs out/star-video      (after the site is built into dist/; needs playwright and ffmpeg)
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+const OUT = process.argv[2] || 'out/star-video', ROOT = path.resolve('dist'), FPS = 30; fs.mkdirSync(OUT, { recursive: true });
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const STAGE = `<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="app/style.css"><style>
+html,body{margin:0;width:960px;height:540px;overflow:hidden;background:#2A4496;color:#F3EFE6;transition:none}
+#phone{position:absolute;left:600px;top:19px;width:232px;height:502px;border-radius:30px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.3),0 0 0 5px rgba(0,0,0,.28)}
+#phone iframe{width:390px;height:844px;border:0;transform:scale(.5949);transform-origin:0 0;display:block}
+#say{position:absolute;left:72px;top:0;width:470px;height:540px;display:flex;flex-direction:column;justify-content:center}
+#say b{font:900 46px/1.18 'DG Gothic';letter-spacing:-.045em;word-break:keep-all;white-space:pre-line} #say span{font:700 18px/1.55 'DG Gothic';letter-spacing:-.02em;margin-top:16px;opacity:.74;white-space:pre-line}
+#mark{position:absolute;left:72px;top:36px;font:900 15px 'DG Gothic';letter-spacing:-.03em} #src{position:absolute;left:72px;bottom:32px;font:500 12px 'DG Gothic';opacity:.66}
+#dot{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(0,0,0,.25);opacity:0}</style>
+<div id="mark">동갑내기</div><div id="say"><b></b><span></span></div><div id="phone"><iframe id="f"></iframe></div><div id="dot"></div><div id="src">출처: GenRank.com · 이름과 생일: Wikidata · 팬이 만든 비공식 작품이에요. 본인이나 소속사와 관계없어요.</div></html>`;
+const server = http.createServer((req, res) => { const u = new URL(req.url, 'http://x'); if (u.pathname === '/stage.html') { res.writeHead(200, { 'Content-Type': MIME['.html'] }); res.end(STAGE); return; } let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f += 'index.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.sendDate = false; res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage();
+await page.clock.install({ time: new Date('2027-01-02T12:00:00Z') }); await page.goto(BASE + 'stage.html');
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, 'silent.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+let n = 0; const marks = [], mark = (name) => marks.push([name, +(n / FPS).toFixed(2)]);
+const frame = async () => { await page.clock.runFor(1000 / FPS); const b = await page.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(b)) await new Promise((ok) => ff.stdin.once('drain', ok)); n++; };
+const hold = async (sec) => { for (let i = 0; i < Math.round(sec * FPS); i++) await frame(); };
+const say = (b, s = '') => page.evaluate(([b, s]) => { document.querySelector('#say b').textContent = b; document.querySelector('#say span').textContent = s; }, [b, s]);
+const inner = () => page.frames().find((f) => f !== page.mainFrame());
+const tint = () => page.evaluate(() => { const d = document.querySelector('#f').contentDocument, s = getComputedStyle(d.documentElement); const bg = s.getPropertyValue('--field').trim(), fg = s.getPropertyValue('--fg').trim(); if (bg) { document.body.style.background = bg; document.documentElement.style.background = bg; document.body.style.color = fg; } });
+const go = async (u) => { await page.evaluate((u) => { document.querySelector('#f').src = u; }, u); for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 60)); await page.clock.runFor(60); const ok = await inner()?.evaluate(() => document.readyState === 'complete' && (document.querySelector('.gate i') || document.querySelector('.list') || (document.querySelector('#clock') && document.querySelector('#clock').textContent))).catch(() => false); if (ok && i > 8) break; } await inner().evaluate(() => document.fonts.ready); await tint(); };
+// a finger: a soft dot glides to the thing, presses, and the page is pressed
+const finger = async (sel, nth = 0, press = true) => { const r = await inner().locator(sel).nth(nth).evaluate((e) => { e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }); const x = 600 + r[0] * .5949, y = 19 + r[1] * .5949; for (let i = 0; i <= 12; i++) { const k = i / 12, e = k * k * (3 - 2 * k); await page.evaluate(([x, y, o]) => { const d = document.querySelector('#dot').style; d.left = x + 'px'; d.top = y + 'px'; d.opacity = o; }, [x + (1 - e) * 46, y + (1 - e) * 60, Math.min(1, k * 1.6)]); await frame(); } await hold(.15); if (press) await inner().locator(sel).nth(nth).evaluate((e) => e.click()); for (let i = 0; i < 6; i++) { await page.evaluate((o) => { document.querySelector('#dot').style.opacity = o; }, 1 - (i + 1) / 6); await frame(); } };
+const type = async (i, text) => { for (let k = 1; k <= text.length; k++) { await inner().locator('.field input').nth(i).evaluate((e, v) => { e.value = v; }, text.slice(0, k)); await hold(.13); } };
+
+await go(BASE); await say('사랑하는 모든 사람이\n한 나무에', '좋아하는 스타도, 엄마도, 친구도, 나도.'); await page.evaluate(() => document.fonts.load("900 40px 'DG Gothic'")); mark('door'); await hold(3.2);
+await say('이름을 누르면\n생일 자정이 벌어져요', '설명도, 입력도 없어요.'); await hold(1.2); await finger('.gate', 0); await tint(); mark('count'); await hold(2.2);
+await say('제이홉의 생일 0시', '1994년 나이테에 빛이 둘러져요.\nRM도 같은 해에 태어난 동갑이에요.'); mark('light'); await hold(7.4); mark('lit'); await hold(2.2);
+await say('그 순간에 서 있던 그림', '별명과 태어난 해를 적으면 받아요.\n진짜 자정의 그림은 그날 하루만 받을 수 있어요.'); await hold(1); await type(0, '포동'); await type(1, '1995'); await hold(.3); await finger('.panel .row.strong'); mark('picture'); await hold(4);
+await finger('#shX'); await say('1995년에 태어났다면\n지민, 뷔와 동갑', '같은 해에 태어난 사람은 같은 나이테에 서요.'); await inner().evaluate(() => { document.querySelector('#mine').scrollIntoView({ block: 'end' }); }); await hold(3.4);
+await say('엄마도 같은 나무에', '태어난 해와 생일을 적어요.\n적은 것은 이 기기에만 둬요.'); await finger('#bMe'); await hold(.6); await type(0, '엄마'); await type(1, '1969'); await type(2, '0518'); await hold(.3); await finger('.panel .row.strong'); await hold(1);
+await finger('.folks .who', 1); await tint(); await say('엄마의 생일 0시에도', '같은 장면이 켜져요.'); mark('mother'); await hold(5); mark('light2'); await hold(7.2); mark('lit2'); await hold(3);
+await go(BASE + '?lang=en#g=Q124856415'); await say('어느 나라에서 보든\n같은 순간', '0시는 한국 시각이고, 여섯 말로 볼 수 있어요.\n자정은 저마다의 화면에서 벌어져서 몰려도 느려지지 않아요.'); mark('world'); await hold(4.6);
+await go(BASE + 'twins/'); await say('이름을 생일에 세우면\n보이는 것', '이번 주 AI 답이나 GenRank 순위에 나온 스타 가운데\n생년월일까지 같은 사람들이에요.'); mark('twins'); await hold(1.6); for (let i = 0; i < 90; i++) { await inner().evaluate((y) => scrollTo(0, y), 1100 * (i / 90) ** 1.2); await frame(); } await hold(1.2);
+await go(BASE); await say('동갑내기', 'alloveryou212-sudo.github.io/donggap'); mark('end'); await hold(3.6);
+ff.stdin.end(); await new Promise((ok) => ff.on('close', ok)); fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ seconds: n / FPS, marks })); console.log(n, 'frames', n / FPS, 's', JSON.stringify(marks)); await browser.close(); server.close();

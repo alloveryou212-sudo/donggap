@@ -130,3 +130,37 @@ jobs:
           git commit -q -m "pictures of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-shots
 
+  star-video:
+    if: inputs.what == 'starvideo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install fonttools brotli
+      - name: Build the page's data and fonts from what is in the repository
+        run: npm ci && node scripts/build.mjs --no-images && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/star/site.mjs dist --no-images
+      - name: Get the browsers
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Record the demo video
+        run: (command -v ffmpeg || sudo apt-get install -y ffmpeg) && node test/star-video.mjs out/star-video
+      - name: Keep the video on the branch `star-video`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/star-video/marks.json ]; then echo "::notice::No video was made."; exit 0; fi
+          cd out/star-video
+          git init -q -b star-video
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "demo video of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-video
