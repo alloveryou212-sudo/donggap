@@ -10,6 +10,8 @@ else {
   try {
     run('scripts/idol/pull.mjs', 'out/idol'); const now = read('out/idol/data.json'), n = now?.stars?.length || 0, was = had?.stars?.length || 0, in0 = (d) => (d?.stars || []).filter((s) => s.g).length;
     if (n < was * 0.95 || in0(now) < in0(had) * 0.9) console.log(`::notice::${n} people against ${was}: not taken, last week's list stays`);
-    else { fs.copyFileSync('out/idol/data.json', 'data/stars.json'); fs.copyFileSync('out/idol/report.json', 'data/stars.report.json'); console.log(`${n} people (${was} before)`); }
+    else { fs.copyFileSync('out/idol/data.json', 'data/stars.json'); fs.copyFileSync('out/idol/report.json', 'data/stars.report.json'); console.log(`${n} people (${was} before)`); 
+      // the second look: each date against the person's own pages. If it does not come back whole, last week's stays, and a person it has not seen is not held to it
+      try { run('scripts/idol/verify.mjs', 'out/verify'); const v = read('out/verify/verify.json'), k = Object.values(v?.people || {}).filter((x) => x.ok).length; if (k > n * 0.5) fs.copyFileSync('out/verify/verify.json', 'data/verify.json'); else console.log(`::notice::the second look confirmed only ${k}: not taken`); } catch (e) { console.log(`::notice::no second look (${e.message.split('\n')[0]})`); } }
   } catch (e) { console.log(`::notice::the people were not read (${e.message.split('\n')[0]}): last week's list stays`); }
 }

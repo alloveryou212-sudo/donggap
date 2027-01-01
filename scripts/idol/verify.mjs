@@ -8,12 +8,13 @@ const OUT = process.argv[2] || 'out/verify'; fs.mkdirSync(OUT, { recursive: true
 const D = JSON.parse(fs.readFileSync('data/stars.json', 'utf8')), P = D.stars.filter((s) => !s.x), trouble = []; let calls = 0;
 async function api(host, params) {
   for (let i = 0; ; i++) {
-    calls++; let res; try { res = await fetch(`https://${host}/w/api.php`, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params }), signal: AbortSignal.timeout(60000) }); } catch (e) { if (i >= 3) { trouble.push(host + ' ' + e.message); return null; } await sleep(3000 * (i + 1)); continue; }
+    calls++; let res; try { res = await fetch(`https://${host}/w/api.php`, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: '2', ...params }), signal: AbortSignal.timeout(60000) }); } catch (e) { if (i >= 3) { trouble.push(host + ' ' + e.message); return null; } await sleep(3000 * (i + 1)); continue; }
     const j = res.ok ? await res.json().catch(() => null) : null; if (j && !j.error) { await sleep(150); return j; } if (i >= 4) { trouble.push(`${host} ${res.status} ${j && j.error ? j.error.code : ''}`); return null; } await sleep(1000 * Math.min(60, Math.max(+res.headers.get('retry-after') || 0, 4 * (i + 1))));
   }
 }
 const page = new Map();      // item -> { ko, en } titles
-for (let i = 0; i < P.length; i += 50) { const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: P.slice(i, i + 50).map((s) => s.q).join('|'), props: 'sitelinks', sitefilter: 'kowiki|enwiki' }); if (j) for (const [q, e] of Object.entries(j.entities)) page.set(q, { ko: e.sitelinks?.kowiki?.title, en: e.sitelinks?.enwiki?.title }); }
+for (let i = 0; i < P.length; i += 50) { if (i % 2500 === 0) console.log(i, Math.round(performance.now() / 1000), 's'); const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: P.slice(i, i + 50).map((s) => s.q).join('|'), props: 'sitelinks', sitefilter: 'kowiki|enwiki' }); if (j) for (const [q, e] of Object.entries(j.entities)) page.set(q, { ko: e.sitelinks?.kowiki?.title, en: e.sitelinks?.enwiki?.title }); }
+console.log(`${page.size} people looked up, ${calls} calls, ${trouble.length} in trouble, ${Math.round(performance.now() / 1000)} s`);
 const p2 = (x) => String(x).padStart(2, '0'), iso = (y, m, d) => (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 && +y > 1850 ? `${y}-${p2(m)}-${p2(d)}` : null), MON = 'january february march april may june july august september october november december'.split(' ');
 const clean = (t) => t.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/&nbsp;/g, ' ');
 const field = (t, re) => { const m = re.exec(t); if (!m) return ''; let i = m.index + m[0].length, sq = 0, cu = 0; const from = i; for (; i < t.length; i++) { const two = t.substr(i, 2); if (two === '[[') { sq++; i++; } else if (two === ']]') { sq--; i++; } else if (two === '{{') { cu++; i++; } else if (two === '}}') { if (!cu) break; cu--; i++; } else if (t[i] === '|' && !sq && !cu) break; } return t.slice(from, i); };
@@ -30,7 +31,7 @@ function readEn(raw) {
 const got = new Map();
 await Promise.all([['ko', readKo], ['en', readEn]].map(async ([lang, read]) => {
   const list = P.filter((s) => page.get(s.q)?.[lang]).map((s) => [s.q, page.get(s.q)[lang]]);
-  for (let i = 0; i < list.length; i += 40) {
+  for (let i = 0; i < list.length; i += 40) { if (i % 2000 === 0) console.log(lang, i, 'of', list.length, Math.round(performance.now() / 1000), 's');
     const part = list.slice(i, i + 40), texts = new Map(), to = new Map(); let more = {};
     do { const j = await api(`${lang}.wikipedia.org`, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: part.map((x) => x[1]).join('|'), ...more }); if (!j) break; for (const x of [...(j.query?.normalized || []), ...(j.query?.redirects || [])]) to.set(x.from, x.to); for (const p of j.query?.pages || []) if (p.revisions) texts.set(p.title, p.revisions[0].slots.main.content); more = j.continue || null; } while (more);
     for (const [q, title] of part) { let n = title, k = 0; while (to.has(n) && k++ < 5) n = to.get(n); const x = texts.get(n); if (x) { const e = got.get(q) || {}; e[lang] = read(x); got.set(q, e); } }

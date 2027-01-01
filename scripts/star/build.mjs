@@ -20,14 +20,28 @@ if (fs.existsSync(hmPath)) {
 }
 const hasHangul = (t) => /[\uAC00-\uD7A3]/.test(t || ''), hangulFirst = (...c) => clean(c.find((t) => t && hasHangul(t)) || c.find(Boolean) || '');
 const week = new Map((D.groups || []).map((g) => [g.q, g]));
-const alive = D.stars.filter((s) => !s.x && s.y >= Y0), nameCount = new Map();
+// A second look (scripts/idol/verify.mjs): every date set beside the person's own pages on the Korean and the English Wikipedia, and a list of people
+// looked up by hand. Where two pages agree with each other against the data, their date is taken; where the sources do not settle it, the person is
+// left out. A first of January that no page repeats is taken for a filled-in date. Someone whose page gives a lunar date, or says they have died, is left out.
+const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), V = (has('data/verify.json') || {}).people || {}, H = has('data/checked.json') || { leave: {}, date: {} }, second = { looked: 0, agree: 0, corrected: [], byHand: [], died: [], lunar: [], disagree: [], firstOfJanuary: [], notFound: 0 };
+const settled = (s) => {
+  const v = V[s.q], say = [s.q, s.n, `${s.y}-${s.d}`]; if (H.leave[s.q]) { second.byHand.push([...say, H.leave[s.q]]); return null; } if (H.date[s.q]) { const d = H.date[s.q].d || H.date[s.q]; if (d !== say[2]) second.corrected.push([...say, d]); return { ...s, y: +d.slice(0, 4), d: d.slice(5) }; }
+  if (!v) return s; second.looked++; if (v.died) { second.died.push(say); return null; } if (v.lunar) { second.lunar.push([...say, v.lunar]); return null; }
+  if (v.fix) { second.corrected.push([...say, v.fix]); return { ...s, y: +v.fix.slice(0, 4), d: v.fix.slice(5) }; } if (v.other || v.years) { second.disagree.push([...say, v.other || v.years]); return null; }
+  if (v.ok) second.agree++; else { if (s.d === '01-01') { second.firstOfJanuary.push(say); return null; } second.notFound++; } return s;
+};
+const alive = D.stars.filter((s) => !s.x && s.y >= Y0).map(settled).filter(Boolean), nameCount = new Map();
+// a name alone joins an answer to a person only when nobody else could be meant: one bearer here, no bracket in the title of their page, and no other
+// birth year at GenRank's own name of that address
+const yearAt = new Map(S.names.filter((n) => n.b === '출생').map((n) => [n.slug, n.y])), slugBy = new Map(); if (fs.existsSync(hmPath)) for (const [name, slug] of JSON.parse(fs.readFileSync(hmPath, 'utf8')).e) slugBy.set(name, slug);
+const noOther = (s, n) => { const t = V[s.q] && V[s.q].t, y = yearAt.get(slugBy.get(n)); if (y && y !== s.y) return false; return !t || t === n || (y === s.y) || (s.g || []).some((x) => x[3] && !x[1]); };
 for (const s of alive) { const n = clean(s.n); nameCount.set(n, (nameCount.get(n) || 0) + 1); }
 const KO_OCC = { singer: '가수', 'pop singer': '가수', 'singer-songwriter': '가수', rapper: '래퍼', actor: '배우', 'film actor': '배우', 'television actor': '배우', 'stage actor': '배우', 'musical theatre actor': '배우', 'character actor': '배우', dancer: '댄서', 'ballet dancer': '무용가', model: '모델', 'fashion model': '모델', 'advertising model': '모델', comedian: '희극인', 'television presenter': '방송인', 'television personality': '방송인', announcer: '아나운서' };
 const ORDER = ['가수', '배우', '래퍼', '희극인', '방송인', '아나운서', '모델', '댄서', '무용가'], OCC = ORDER, rep = { stars: 0, called: 0, inCalledGroup: 0, inAnswers: 0, passedAway: D.stars.filter((s) => s.x).length };
 const rows = alive.map((s) => {
   const n = clean(s.n), en = s.en ? clean(s.en) : 0, g = (s.g || []).filter((x) => !x[1]).sort((a, b) => b[3] - a[3])[0], occ = [...new Set((s.o || []).map((o) => KO_OCC[o]).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
   let f = 0; if (s.a) f |= 1; if ((s.g || []).some((x) => x[3] && !x[1])) f |= 2;
-  const ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (ai) f |= 4;
+  const ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && noOther(s, n) && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (ai) f |= 4;
   rep.stars++; if (f & 1) rep.called++; if (f & 2) rep.inCalledGroup++; if (f & 4) rep.inAnswers++;
   const gr = g && g[4] && week.get(g[4]), gko = g ? hangulFirst(gr && gr.n, g[0], gr && gr.ko) : 0, gen = g ? clean((gr && gr.en) || g[2] || '') : 0;
   return [n, en && en !== n ? en : 0, s.y, s.d, gko || 0, gen && gen !== gko ? gen : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q];
@@ -47,6 +61,7 @@ groups.sort((a, b) => b[6] - a[6] || a[1].localeCompare(b[1], 'ko'));
 // the tree a first visit opens on: the group that stands first in GenRank's music artists this week
 const top = (() => { let best = -1; groups.forEach((g, i) => { if (!g[6] || g[13] !== 'content-music') return; if (best < 0 || g[10] < groups[best][10]) best = i; }); if (best < 0) groups.forEach((g, i) => { if (g[6] && (best < 0 || g[7] > groups[best][7])) best = i; }); return best; })();
 rep.groups = groups.length; rep.groupsOnGenRank = groups.filter((g) => g[6]).length; rep.groupsWithDay = groups.filter((g) => g[4]).length; rep.top = top >= 0 ? groups[top].slice(0, 11) : null;
+rep.second = { ...second, disagree: second.disagree.length, disagreeList: second.disagree.filter((x) => 1).slice(0, 400) };
 const days = new Set(rows.map((r) => r[3])), calledDays = new Set(rows.filter((r) => r[9] & 7).map((r) => r[3]));
 rep.days = days.size; rep.calledDays = calledDays.size; rep.left = D.left; rep.counted = D.counted; rep.week = S.week; rep.answers = hmInfo;
 const head = { made: D.made, week: S.week.start, names: S.names.length, Y0, bark, by, occ: OCC, answers: hmInfo ? { n: hmInfo.answers, q: hmInfo.questions, week: hmInfo.week, ais: hmInfo.ais } : null, src: 'https://www.genrank.com/ko-kr/', wd: 'https://www.wikidata.org/wiki/' };
