@@ -45,7 +45,7 @@ const parseFans = (s) => String(s || '').split(',').map((x) => { const m = /^(.+
 // where the site begins, and whose tree this page is: written into the head of each page
 const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || '', ROOT = new URL(meta('root') || './', location.href.split(/[?#]/)[0]), FIRST = new URL('first.json', import.meta.url), ALL = new URL('data.json', import.meta.url);
 const param = (k) => { const own = meta('tree'), h = new URLSearchParams(location.hash.replace(/^#/, '')), any = h.get('s') || h.get('g') || Q.get('s') || Q.get('g'); return !any && own.startsWith(k + '=') ? own.slice(2) : asked1(k); };
-const asked1 = (k) => new URLSearchParams(location.hash.replace(/^#/, '')).get(k) || Q.get(k);
+const asked1 = (k) => { const h = new URLSearchParams(location.hash.replace(/^#/, '')); return h.has(k) ? h.get(k) : Q.get(k); };
 // 나랑 생일 같은 스타: everyone here who was born on one day of the year. Seven of them stand on the tree, and the page says by what rule: who was born on
 // the very same day of the same year, then the names AI answers and GenRank's rankings hold this week, then those nearest in age. The rest are in a list.
 const ON = 7, dayRows = (md, y) => D.stars.filter((r) => r[3] === md).sort((p, q) => (y ? (q[2] === y) - (p[2] === y) : 0) || weight(q) - weight(p) || (called(p) ? q[7] - p[7] : 0) || (y ? Math.abs(p[2] - y) - Math.abs(q[2] - y) : q[2] - p[2]) || p[0].localeCompare(q[0], 'ko'));
@@ -104,7 +104,7 @@ const doorGroups = () => (D.door || []).map((i) => D.groups[i]);
 function door() {
   const L = t(), box = $('gates'), gs = doorGroups(), fams = []; atDoor = true; A = null; pv = null; $('app').dataset.view = 'door'; $('app').dataset.phase = 'door'; $('door').hidden = false;
   document.documentElement.lang = LANG; document.title = L.title; $('lang').value = LANG; $('lang').setAttribute('aria-label', L.pick);
-  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.day); box.textContent = '';
+  $('doorTag').textContent = L.tag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); box.textContent = '';
   gs.forEach((g, k) => {
     const T = treeOf(g), e = nextEvent(T, realNow(), true), b = e.day || kst(e.at), own = famOf(e.who ? e.who[2] : g[3]), f = k % 2 ? turned(own) : own, a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶'); fams.push(f);
     a.href = '#g=' + g[0]; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
@@ -192,7 +192,7 @@ function words() {
   // another birthday of the same day on this tree: a tap goes over to it
   tooRow();
   $('bWord').hidden = !!(E.folk && isMe(E.folk));      // nobody is asked to write to themselves
-  setRow('bDay', A.md ? L.dayAll(A.all.length) : L.day);
+  setRow('bDay', A.md ? L.dayAll(A.all.length) : L.dayRow);
   // the nearest midnight of all, when it is not this tree's
   const so = $('bSoon'), nb = D.partial ? null : nearest(realNow()); so.hidden = !nb || nb.r === A.r || A.ms.includes(nb.r);
   if (!so.hidden) { const bb = kst(nb.a); so.href = '#s=' + nb.r[11]; so.firstElementChild.textContent = ''; so.firstElementChild.append(nm(nb.r), el('small', '', (nb.a <= realNow() ? L.soonToday : L.soon) + ' · ' + L.md(bb.m, bb.d))); }
@@ -477,8 +477,8 @@ function linkRows(box) {
 }
 
 // my birthday: a day is enough to see who shares it; with the year and a name I stand among them
-$('doorDay').onclick = () => D && openSheet(t().day, daySheet);
-$('bDay').onclick = () => A && (A.md ? openSheet(t().dayAll(A.all.length), dayList) : openSheet(t().day, daySheet));
+$('doorDay').onclick = () => D && openSheet(t().dayRow, daySheet);
+$('bDay').onclick = () => A && (A.md ? openSheet(t().dayAll(A.all.length), dayList) : openSheet(t().dayRow, daySheet));
 function daySheet(box) {
   const L = t(), thisYear = kst(realNow()).y, me = whoAmI(), was = myDay(), [l1, day] = field(L.dayAsk, { type: 'text', inputMode: 'numeric', maxLength: 5, placeholder: '0218', className: 'n big', autocomplete: 'off', enterKeyHint: 'next', value: was ? was.d.replace('-', '') : '' });
   const [l2, year] = field(L.dayYear, { type: 'text', inputMode: 'numeric', maxLength: 4, placeholder: '1998', className: 'n', autocomplete: 'off', enterKeyHint: 'next', value: me ? String(me.y) : '' }), [l3, nick] = field(L.nick, { type: 'text', maxLength: 24, placeholder: L.nickPh, autocomplete: 'off', enterKeyHint: 'done', value: me ? me.n : '' }), msg = el('p', 'msg', ''), two = el('div', 'two'); msg.setAttribute('role', 'alert'); two.append(l2, l3);
@@ -493,7 +493,7 @@ function daySheet(box) {
 function dayList(box) {
   const L = t(), m = myDay(), y = m && m.d === A.md ? m.y : 0, ul = el('ul', 'hits'); box.append(el('p', '', L.dayRule(Math.min(ON, A.all.length), !!y)));
   for (const r of A.all) { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', called(r) ? 'called' : '', nm(r)), el('span', 'd', r[2] === y ? L.daySame : String(r[2])), el('em', '', [other(r), grp(r), KO() && D.occ[r[10]] ? D.occ[r[10]] : ''].filter(Boolean).join(' · '))); b.onclick = () => { closeSheet(); pv = null; location.hash = 's=' + r[11]; }; li.append(b); ul.append(li); }
-  box.append(ul, rowBtn(L.dayOther, () => { closeSheet(); openSheet(L.day, daySheet); }));
+  box.append(ul, rowBtn(L.dayOther, () => { closeSheet(); openSheet(L.dayRow, daySheet); }));
   if (D.twins && meta('root')) { const a = el('a', 'row'); a.href = new URL('twins/', ROOT).href; a.append(el('span', '', L.twins(D.twins)), el('i', '', '→')); box.append(a); }
 }
 

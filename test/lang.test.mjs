@@ -1,0 +1,9 @@
+// Every language says every word once: no key twice in one table (the later would silently win), none missing, and functions where Korean has functions.
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import { LANGS } from '../star/lang.js';
+const src = fs.readFileSync(new URL('../star/lang.js', import.meta.url), 'utf8').split(/\nconst (?=\w\w = \{)/).slice(1);
+for (const t of src) {      // a small reader: strings and templates are stepped over, and what stands before a colon one brace deep is a key
+  const code = t.slice(0, 2), keys = [], q = []; let d = 0; for (let i = 0; i < t.length; i++) { const c = t[i], in_ = q[q.length - 1]; if (c === '\\') { i++; continue; } if (in_ === '`') { if (c === '`') q.pop(); else if (c === '$' && t[i + 1] === '{') { q.push('{'); i++; } continue; } if (c === "'") { do i++; while (t[i] !== "'" || t[i - 1] === '\\'); continue; } if (c === '`') { q.push('`'); continue; } if (in_ === '{') { if (c === '{') q.push('{'); else if (c === '}') q.pop(); continue; }
+    if ('{(['.includes(c)) d++; else if ('})]'.includes(c)) d--; else if (d === 1 && /[\s,{]/.test(t[i - 1])) { const m = /^([A-Za-z]\w*):/.exec(t.slice(i, i + 40)); if (m) { keys.push(m[1]); i += m[0].length - 1; } } }
+  const twice = keys.filter((k, i) => keys.indexOf(k) !== i); assert.deepEqual(twice, [], `${code}: twice ${twice}`); assert.ok(keys.length > 90, `${code}: only ${keys.length} keys were read`); }
+const ko = LANGS.ko; for (const [c, L] of Object.entries(LANGS)) for (const k of Object.keys(ko)) { assert.ok(k in L, `${c}: no ${k}`); assert.equal(typeof L[k], typeof ko[k], `${c}: ${k}`); if (Array.isArray(ko[k])) assert.equal(L[k].length, ko[k].length, `${c}: ${k}`); }
+console.log(`${Object.keys(LANGS).length} languages, ${Object.keys(ko).length} words each, none twice`);
