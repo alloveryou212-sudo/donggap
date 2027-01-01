@@ -139,7 +139,7 @@ function heroWords(on) {
   const g = A.kind === 'g', star = g && on && E.who, main = star ? nm(E.who) : treeName(), L = t();
   const h1 = $('name'), big = Math.max(sizeOf(treeName()), g && E.who ? sizeOf(nm(E.who)) : 0), rings = g ? new Set(A.ms.map((r) => r[2])).size : 0;
   h1.className = big > 9 ? 'longest' : big > 6.5 ? 'longer' : big > 4.2 ? 'long' : ''; h1.textContent = main;
-  $('sub').textContent = (star ? [other(E.who), gnm(A.g)] : g ? [gother(A.g), L.members(A.ms.length, rings)] : [other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
+  $('sub').textContent = (star ? [other(E.who), gnm(A.g)] : g ? [gother(A.g), L.members(A.ms.length, rings, A.g[12] || 0)] : [other(A.r), grp(A.r), KO() && D.occ[A.r[10]] ? D.occ[A.r[10]] : '']).filter(Boolean).join(' · ');
 }
 function phaseWords(force) {
   const L = t(), ph = phaseNow(), app = $('app'), g = A.kind === 'g';
