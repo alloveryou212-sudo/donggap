@@ -1,10 +1,18 @@
 {
- "note": "People looked up one by one in newspapers, broadcasters, encyclopedias and music databases on 2027-01-01. leave: not put on the trees, and why. date: the date those sources give where the public data had another.",
+ "note": "People looked up one by one in newspapers, broadcasters, encyclopedias and music databases on 2027-01-01. leave: not put on the trees, and why. date: the date those sources give where the public data had another. en: the name as the group itself writes it in Latin letters.",
  "leave": {
   "Q16090774": "이능룡: the page gives the day by the lunar calendar",
   "Q16091150": "이지윤: no source outside wikis gives the day",
   "Q113490408": "미미미누: no source outside wikis gives the day, only the year",
   "Q484812": "신혜성: a final conviction reported by the press"
  },
- "date": {}
+ "date": {},
+ "en": {
+  "Q124856415": "RESCENE",
+  "Q132007176": "WONI",
+  "Q132007179": "LIV",
+  "Q132007182": "MINAMI",
+  "Q132007185": "MAY",
+  "Q132007188": "ZENA"
+ }
 }

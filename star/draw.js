@@ -286,7 +286,7 @@ function layCard(ctx, c, at) {
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fam.fg;
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
   const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);
-  ctx.textAlign = 'right'; ctx.font = `700 28px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.date, W - m, 92); ctx.font = `700 22px ${F.gothic}`; ctx.fillText(c.zone, W - m, 124);
+  ctx.textAlign = 'right'; ctx.font = `700 28px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.date, W - m, 92); ctx.font = `700 26px ${F.gothic}`; ctx.fillText(c.zone, W - m, 128);
   if (c.word) { wordCard(ctx, c, { W, H, m, fam, F }, at); return; }
   // the name, as large as the width allows
   ctx.textAlign = 'left'; ctx.fillStyle = fam.fg;
@@ -312,8 +312,8 @@ function seal(ctx, right, base, a, F, size, al = 1) {
 }
 function footOf(ctx, c, { W, H, m, fam, F }) {
   const foot = H - 64; ctx.textAlign = 'left';
-  ctx.fillStyle = fam.dim; for (const [t, yy] of [[c.lines.source, foot - 30], [c.lines.note, foot]]) { const s = fit(ctx, t, F.gothic, 500, W - 2 * m, 21, 14); ctx.font = `500 ${s}px ${F.gothic}`; ctx.fillText(t, m, yy); }
-  if (c.lines.stamp) { ctx.save(); ctx.translate(W - m, 176); ctx.textAlign = 'right'; ctx.font = `900 26px ${F.gothic}`; const w = ctx.measureText(c.lines.stamp).width; ctx.strokeStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(-w - 40, -36, w + 40, 50); ctx.fillStyle = fam.fg; ctx.fillText(c.lines.stamp, -20, -3); ctx.restore(); }
+  ctx.fillStyle = fam.dim; for (const [t, yy] of [[c.lines.source, foot - 37], [c.lines.note, foot]]) { const s = fit(ctx, t, F.gothic, 500, W - 2 * m, 26, 15); ctx.font = `500 ${s}px ${F.gothic}`; ctx.fillText(t, m, yy); }
+  if (c.lines.stamp) { ctx.save(); ctx.translate(W - m, 184); ctx.textAlign = 'right'; ctx.font = `900 26px ${F.gothic}`; const w = ctx.measureText(c.lines.stamp).width; ctx.strokeStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(-w - 40, -36, w + 40, 50); ctx.fillStyle = fam.fg; ctx.fillText(c.lines.stamp, -20, -3); ctx.restore(); }
 }
 // the same picture with the fan's own words: they are the largest thing on it, the one they are for stands above, and the tree of that midnight below
 function wordCard(ctx, c, { W, H, m, fam, F }, at) {
@@ -326,10 +326,10 @@ function wordCard(ctx, c, { W, H, m, fam, F }, at) {
   y += 46; const sw = c.aura ? seal(ctx, W - m, y, c.aura, F, 40) + 24 : 0; say(c.word.by, m, y, 900, fit(ctx, c.word.by, F.gothic, 900, room - sw, 40, 24), fam.fg);
   if (c.word.more) { y += 40; say(c.word.more, m, y, 700, fit(ctx, c.word.more, F.gothic, 700, room, 26, 18), fam.dim); }
   // the tree rises from the foot of the picture, as wide as there is room for: down to the whole of the innermost ring somebody stands on
-  const top = y + 46, floor = foot - 78 - (c.lines.ai ? 54 : 8), unit = scaleOf({ ...c.tree.scale, R: 1 / REACH }), inner = Math.min(...c.tree.rings.map((k) => k.y)), deep = unit.outer(inner) * 1.06 + 0.02, half = Math.min(W / 2 - 26, (floor - top) / (1 + deep)), sc = scaleOf({ ...c.tree.scale, R: half / REACH });
+  const top = y + 46, floor = foot - 88 - (c.lines.ai ? 54 : 8), unit = scaleOf({ ...c.tree.scale, R: 1 / REACH }), inner = Math.min(...c.tree.rings.map((k) => k.y)), deep = unit.outer(inner) * 1.06 + 0.02, half = Math.min(W / 2 - 26, (floor - top) / (1 + deep)), sc = scaleOf({ ...c.tree.scale, R: half / REACH });
   Object.assign(at, { cx: W / 2, cy: top + half, sc, horizon: floor });
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, floor); ctx.clip();
   drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay }); ctx.restore();
-  ctx.textAlign = 'left'; if (c.lines.ai) say(c.lines.ai, m, foot - 78, 700, fit(ctx, c.lines.ai, F.gothic, 700, room, 26, 18), fam.fg);
+  ctx.textAlign = 'left'; if (c.lines.ai) say(c.lines.ai, m, foot - 88, 700, fit(ctx, c.lines.ai, F.gothic, 700, room, 26, 18), fam.fg);
   footOf(ctx, c, { W, H, m, fam, F });
 }

@@ -23,7 +23,7 @@ const week = new Map((D.groups || []).map((g) => [g.q, g]));
 // A second look (scripts/idol/verify.mjs): every date set beside the person's own pages on the Korean and the English Wikipedia, and a list of people
 // looked up by hand. Where two pages agree with each other against the data, their date is taken; where the sources do not settle it, the person is
 // left out. A first of January that no page repeats is taken for a filled-in date. Someone whose page gives a lunar date, or says they have died, is left out.
-const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), V = (has('data/verify.json') || {}).people || {}, H = has('data/checked.json') || { leave: {}, date: {} }, second = { looked: 0, agree: 0, corrected: [], byHand: [], died: [], lunar: [], disagree: [], firstOfJanuary: [], notFound: 0 };
+const has = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), V = (has('data/verify.json') || {}).people || {}, H = has('data/checked.json') || { leave: {}, date: {} }, second = { looked: 0, agree: 0, corrected: [], byHand: [], died: [], lunar: [], disagree: [], firstOfJanuary: [], notFound: 0 }; H.en ||= {};
 const settled = (s) => {
   const v = V[s.q], say = [s.q, s.n, `${s.y}-${s.d}`]; if (H.leave[s.q]) { second.byHand.push([...say, H.leave[s.q]]); return null; } if (H.date[s.q]) { const d = H.date[s.q].d || H.date[s.q]; if (d !== say[2]) second.corrected.push([...say, d]); return { ...s, y: +d.slice(0, 4), d: d.slice(5) }; }
   if (!v) return s; second.looked++; if (v.died) { second.died.push(say); return null; } if (v.lunar) { second.lunar.push([...say, v.lunar]); return null; }
@@ -38,12 +38,14 @@ const noOther = (s, n) => { const t = V[s.q] && V[s.q].t, y = yearAt.get(slugBy.
 for (const s of alive) { const n = clean(s.n); nameCount.set(n, (nameCount.get(n) || 0) + 1); }
 const KO_OCC = { singer: '가수', 'pop singer': '가수', 'singer-songwriter': '가수', rapper: '래퍼', actor: '배우', 'film actor': '배우', 'television actor': '배우', 'stage actor': '배우', 'musical theatre actor': '배우', 'character actor': '배우', dancer: '댄서', 'ballet dancer': '무용가', model: '모델', 'fashion model': '모델', 'advertising model': '모델', comedian: '희극인', 'television presenter': '방송인', 'television personality': '방송인', announcer: '아나운서' };
 const ORDER = ['가수', '배우', '래퍼', '희극인', '방송인', '아나운서', '모델', '댄서', '무용가'], OCC = ORDER, rep = { stars: 0, called: 0, inCalledGroup: 0, inAnswers: 0, passedAway: D.stars.filter((s) => s.x).length };
+// Korean names written the Czech way (Či Kon-u) are not how anyone would look for them
+const latin = (s) => { const t = s.en ? clean(s.en).replace(/\u2011/g, '-') : ''; return !t || (hasHangul(s.n) && /[čČžŽ]|tchä/.test(t)) ? 0 : t; };
 const rows = alive.map((s) => {
-  const n = clean(s.n), en = s.en ? clean(s.en) : 0, g = (s.g || []).filter((x) => !x[1]).sort((a, b) => b[3] - a[3])[0], occ = [...new Set((s.o || []).map((o) => KO_OCC[o]).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
+  const n = clean(s.n), en = H.en[s.q] || latin(s), g = (s.g || []).filter((x) => !x[1]).sort((a, b) => b[3] - a[3])[0], occ = [...new Set((s.o || []).map((o) => KO_OCC[o]).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
   let f = 0; if (s.a) f |= 1; if ((s.g || []).some((x) => x[3] && !x[1])) f |= 2;
   const ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && noOther(s, n) && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (ai) f |= 4;
   rep.stars++; if (f & 1) rep.called++; if (f & 2) rep.inCalledGroup++; if (f & 4) rep.inAnswers++;
-  const gr = g && g[4] && week.get(g[4]), gko = g ? hangulFirst(gr && gr.n, g[0], gr && gr.ko) : 0, gen = g ? clean((gr && gr.en) || g[2] || '') : 0;
+  const gr = g && g[4] && week.get(g[4]), gko = g ? hangulFirst(gr && gr.n, g[0], gr && gr.ko) : 0, gen = g ? H.en[g[4]] || clean((gr && gr.en) || g[2] || '') : 0;
   return [n, en && en !== n ? en : 0, s.y, s.d, gko || 0, gen && gen !== gko ? gen : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q];
 });
 rows.sort((a, b) => a[3].localeCompare(b[3]) || a[2] - b[2] || a[0].localeCompare(b[0], 'ko'));
@@ -53,7 +55,7 @@ const at = new Map(rows.map((r, i) => [r[11], i])), gmap = new Map();
 for (const s of alive) for (const x of s.g || []) { if (x[1] || !x[4]) continue; if (!gmap.has(x[4])) gmap.set(x[4], { q: x[4], ko: x[0], en: x[2], m: [] }); gmap.get(x[4]).m.push(at.get(s.q)); }
 const groups = [];
 for (const g of gmap.values()) {
-  if (g.m.length < 2) continue; const w = week.get(g.q), ko = hangulFirst(w && w.n, g.ko, w && w.ko), en = clean((w && w.en) || g.en || ''), ai = w ? hm.get('slug:' + w.slug) || hm.get('name:' + w.n) || null : null;
+  if (g.m.length < 2) continue; const w = week.get(g.q), ko = hangulFirst(w && w.n, g.ko, w && w.ko), en = H.en[g.q] || clean((w && w.en) || g.en || ''), ai = w ? hm.get('slug:' + w.slug) || hm.get('name:' + w.n) || null : null;
   g.m.sort((a, b) => rows[a][2] - rows[b][2] || rows[a][3].localeCompare(rows[b][3]));
   groups.push([g.q, ko, en && en !== ko ? en : 0, w && w.y ? w.y : 0, w && w.d ? w.d : 0, w ? w.slug : 0, w ? 1 : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, w ? w.cat : 0, w ? w.r : 0, g.m, Math.max(g.m.length, (D.totals || {})[g.q] || 0), w ? w.catKey : 0, ((D.alias || {})[g.q] || []).filter((x) => x !== ko && x !== en).slice(0, 8).join('|') || 0]);
 }
