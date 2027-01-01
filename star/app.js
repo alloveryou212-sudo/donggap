@@ -11,6 +11,7 @@ import { AURAS, ORDER, MARKS, markOf, kindOf, onlySeen, drawOne } from './aura.j
 import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
 import { LANGS } from './lang.js';
 
+let shapeInk = '#fff';      // what the shapes of pieces to come are cut from, black on the light fields
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 // what is kept on this device. Where the browser keeps nothing (storage blocked or full) this page remembers it until it is closed, and says so (`lost`)
@@ -148,8 +149,9 @@ function gateFit() {
   }
 }
 function paintField(f) {
+  const ink = f.key === 'yellow' || f.key === 'bone' ? '#000' : '#fff'; if (ink !== shapeInk) { shapeInk = ink; for (const c of document.querySelectorAll('.none')) if (c.paint) c.paint(); }
   const root = document.documentElement.style;
-  for (const [k, v] of [['--shape', f.key === 'yellow' || f.key === 'bone' ? 'brightness(0)' : 'brightness(0) invert(1)'], ['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
+  for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
   document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
 }
 const known = (k) => k === 'g' || !!folkOf(k) || D.stars.some((r) => r[11] === k);      // somebody a letter can be for
@@ -183,7 +185,7 @@ function color() {
 
 // ---------- the words on the page
 const chip = (k) => { const i = new Image(); i.className = 'chip'; i.alt = ''; i.width = i.height = 160; i.src = new URL(`shard/${AURAS[k].id}-s.webp`, import.meta.url).href; return i; };      // the piece, small
-const GLOW = ['#F3DFFF', '#FF8FB4', '#6FF0D2', '#FFE27A', '#BFEAFF', '#DCE4FF', '#B59BFF'], shape = (k) => { const i = chip(k); i.className = 'chip none'; i.style.setProperty('--tint', GLOW[k]); return i; };      // and one that has not come yet: its shape alone, with a breath of its own colour round it
+const GLOW = ['#F3DFFF', '#FF8FB4', '#6FF0D2', '#FFE27A', '#BFEAFF', '#DCE4FF', '#B59BFF'], shape = (k) => { const i = chip(k), c = el('canvas', 'chip none'), g = c.getContext('2d'); c.width = c.height = 176; c.paint = () => { if (!i.naturalWidth) return; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 176, 176); g.shadowColor = GLOW[k]; g.shadowBlur = 20; g.drawImage(i, 8, 8, 160, 160); g.shadowBlur = 0; g.shadowColor = 'transparent'; const t = cutOut(i); if (t) g.drawImage(t, 8, 8); }; i.onload = c.paint; c.setAttribute('aria-hidden', 'true'); return c; }, cutOut = (i) => { const t = el('canvas'), x = t.getContext('2d'); t.width = t.height = 160; x.drawImage(i, 0, 0, 160, 160); x.globalCompositeOperation = 'source-in'; x.fillStyle = shapeInk; x.fillRect(0, 0, 160, 160); return t; };      // and one that has not come yet: its shape alone, with a breath of its own colour round it
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const weekSaid = () => { const w = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''); return w ? t().md(+w[1], +w[2]) : undefined; };
 const setRow = (id, text) => { $(id).firstElementChild.textContent = text; };
