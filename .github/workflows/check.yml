@@ -92,6 +92,29 @@ jobs:
           git commit -q -m "members and birth dates from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" idol-data
 
+  # A second look at every birthday: the same person's pages on the Korean and the English Wikipedia. The answer goes to the branch `star-facts`.
+  star-facts:
+    if: inputs.what == 'starfacts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/idol/verify.mjs out/verify
+      - name: Keep the answer on the branch `star-facts`
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out/verify
+          git init -q -b star-facts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "birthdays looked at twice, run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-facts
+
   # The star page in real browsers: pictures and report.json go to the branch `star-shots`.
   # Each device and each subject is walked on a machine of its own, side by side; the last job lays the parts together.
   idol-shots:
