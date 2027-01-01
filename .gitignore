@@ -15,3 +15,4 @@ star/fonts/
 star/names.chars.txt
 star/report.json
 star/first.json
+__pycache__/

@@ -39,7 +39,7 @@ precision highp float;
 #define NP ${NP}
 #define STEPS ${fine ? 9 : 5}
 #define WALLS ${fine ? 4 : 3}
-uniform vec2 R; uniform mat3 M; uniform float T, G, Q; uniform vec4 P[NP]; uniform vec3 E, U, O; uniform float Y, K, RL, WN; uniform vec4 C; uniform vec3 E0, E1, WT; uniform sampler2D TX; uniform vec2 INK; uniform vec3 TU, TV, TN;      // K: which of the four. C: how much it bends, how far it spreads the colours, how much it mirrors, how bright the years are
+uniform vec2 R; uniform mat3 M; uniform float T, G, Q; uniform vec4 P[NP]; uniform vec3 E, U, O; uniform float Y, K, RL, WN; uniform vec4 C; uniform vec3 E0, E1, WT;      // K: which of the four. C: how much it bends, how far it spreads the colours, how much it mirrors, how bright the years are
 const float FAR = 1e4;
 float h1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); float n = dot(i, vec3(1., 57., 113.));
@@ -97,13 +97,6 @@ void inside(vec3 a, vec3 b, inout vec3 tr, inout vec3 sum, float w){
     sum += tr * em * l * w; tr *= exp(-ab * l); }
 }
 float fres(float c, float f0){ return f0 + (1. - f0)*pow(1. - clamp(c, 0., 1.), 5.); }
-// the name cut into the piece. It lies a little under the front of it and bends with the years (TX: red the letters, green the breath of light round them).
-// INK.x: is anything cut; INK.y: 1 where the piece stands still, so all of it is lit. Else it is faint, and the light runs over it as the piece turns.
-void cutIn(vec3 p, vec3 d, vec3 n, vec3 front, inout vec3 col){ if (INK.x < .5) return; float on = smoothstep(.12, .5, dot(n, TN)); if (on <= 0.) return;
-  vec3 w = p + refract(d, n, .72)*(K > 5.5 ? .012 : .045); vec2 q = vec2(dot(w, TU), dot(w, TV)), t = q*.5 + .5, e = vec2(.0032, 0.); vec4 m = texture2D(TX, t); vec2 g = vec2(texture2D(TX, t + e.xy).r - texture2D(TX, t - e.xy).r, texture2D(TX, t + e.yx).r - texture2D(TX, t - e.yx).r);
-  float at = front.x*2.1 + .12, run = exp(-pow((q.x + .25*q.y - at)/.34, 2.)), lit = max(run, INK.y*.7), side = dot(g, vec2(-.55,.84)), lip = max(side, 0.), wall = max(-side, 0.);      // a groove: the side towards the light is in shadow, the far lip catches it
-  if (K < .5 || (K > 3.5 && K < 5.5)) { vec3 dye = K < .5 ? vec3(.24,.06,.12) : K < 4.5 ? vec3(.03,.13,.27) : vec3(.05,.08,.30); col = mix(col, col*dye, clamp(m.r*.92 + wall*.5, 0., 1.)*on); col += (vec3(1.,.98,.94)*lip*(.45 + .5*lit) + vec3(1.,.78,.42)*m.r*run*.40)*on; }
-  else { vec3 ink = K < 1.5 ? vec3(1.,.92,.70) : K < 2.5 ? vec3(.86,1.,.94) : K < 3.5 ? vec3(1.,.99,.95) : K < 6.5 ? vec3(.88,.90,1.) : vec3(1.,.82,.52); col *= 1. - clamp((K > 5.5 && K < 6.5 ? 1.25 : .50)*m.g + .8*wall, 0., .92)*on; col += ink*(m.r*(.30 + 1.05*lit) + m.g*.10*lit + lip*(.25 + .45*lit))*on; } }
 // what burns behind the black sun: years again, rings of fire this time, one outside the other, longer in some directions than in others. s: the one point on its rim where the light breaks through
 vec4 crown(vec2 v, float r0, vec3 s){ float r = length(v), x = max(0., (r - r0)/(1. - r0)); vec3 a = vec3(v/max(r, .001), 0.);
   float th = dot(a.xy, normalize(vec2(.86,.50))), wing = pow(abs(th), 3.), f1 = n3(a*2.2 + vec3(4.,1.,.05*T)), f2 = n3(a*8. + vec3(0.,7.,r*1.2 - .07*T)), f3 = n3(a*30. + vec3(3.,1.,r*2.)), far = .17 + .50*wing + .40*f1*f1*f1;
@@ -125,7 +118,7 @@ void main(){
   vec3 rf = reflect(d, n); float ca = -dot(n, d);
   // light from the room is told in the room's own directions, so it stays while the piece turns
   mat3 B = mat3(W[0][0], W[1][0], W[2][0], W[0][1], W[1][1], W[2][1], W[0][2], W[1][2], W[2][2]);
-  if (K > 6.5) { float edge = pow(1. - ca, 2.5); vec3 m = env(B*rf); col = m*(fres(ca, .05)*.55 + .012) + vec3(.006,.006,.010) + vec3(1.,.74,.52)*edge*edge*.7; cutIn(p, d, flat_, B*TN, col); col = tone(col)*smoothstep(0.,.5,Q); vec2 q2 = uv - spot; float e2 = dot(q2, q2); col += vec3(1.,.97,.92)*(exp(-e2*210.)*1.6 + exp(-e2*30.)*.34)*Q*lit; gl_FragColor = mix(fire, vec4(min(col, 1.), 1.), cover*smoothstep(0.,.3,Q))*G; return; }
+  if (K > 6.5) { float edge = pow(1. - ca, 2.5); vec3 m = env(B*rf); col = m*(fres(ca, .05)*.55 + .012) + vec3(.006,.006,.010) + vec3(1.,.74,.52)*edge*edge*.7; col = tone(col)*smoothstep(0.,.5,Q); vec2 q2 = uv - spot; float e2 = dot(q2, q2); col += vec3(1.,.97,.92)*(exp(-e2*210.)*1.6 + exp(-e2*30.)*.34)*Q*lit; gl_FragColor = mix(fire, vec4(min(col, 1.), 1.), cover*smoothstep(0.,.3,Q))*G; return; }
   if (K < .5) { vec3 und = vec3(n3(p*2.1 + 3.), n3(p*2.1 + 11.), n3(p*2.1 + 27.)) - .5; n = normalize(n + und*.62); rf = reflect(d, n); ca = clamp(-dot(n, d), 0., 1.); vec3 wn = B*n, key = normalize(vec3(-.55,.75,.6)); float df = clamp(.5 + .5*dot(wn, key), 0., 1.), yr = year(p), film = 1.15*ca + .07*yr + .22*n3(p*1.7);
   vec3 nacre = mix(vec3(.96,.86,.84), hue(film*1.5)*.72 + .26, .46 + .4*pow(1. - ca, 1.2)), deep = mix(vec3(.58,.36,.62), vec3(1.), smoothstep(.1,.95,df)); float lay = rg.x;
   float soul = exp(-dot(p - vec3(.05,-.05,.02), p - vec3(.05,-.05,.02))*1.5); col = nacre * deep * (.20 + .62*df*df) + mix(vec3(1.,.66,.62), hue(film*1.5 + .1), .35) * (.10 + .34*soul) * (.45 + .55*ca); col *= 1. - .34*lay*vec3(.45,.8,.55); col += nacre * nacre * .20 * pow(1. - ca, 1.5); col += vec3(1.,.72,.42)*rg.y*.75;
@@ -148,37 +141,11 @@ void main(){
   col += (got + glow) * (1. - F); col += RING(p) * rg.x * .05 + vec3(1.,.8,.5)*rg.y*.12; }
   // edges catch a hair of light
   float ed = 1. - dot(n, flat_); col += vec3(1.)*smoothstep(.02,.2,ed)*.10; if (K > 5.5) col *= .12 + .88*smoothstep(.02, .5, max(col.r, max(col.g, col.b))); if (K > 5.5) col = max(mix(vec3(dot(col, vec3(.3,.55,.15))), col, 1.75), 0.); if (K > 5.5) col += mix(vec3(.34,.38,1.), vec3(.9,.5,1.), .5 + .5*p.y) * (pow(1. - ca, 3.)*.7 + .006); if (K > 4.5 && K < 5.5) col += vec3(.75,.85,1.)*pow(1. - ca, 2.)*.28;
-  cutIn(p, d, flat_, B*TN, col);
   // while it sets, it is light first and gets its body afterwards
   float q = 1. - Q; col = col*(1. + 2.2*q) + (RING(p)*.5 + vec3(.35)) * q * (.35 + 1.2*pow(1. - ca, 1.4)); col = tone(col);
   gl_FragColor = vec4(col, 1.) * cover * G;
 }`;
 
-// Where on each piece the name is cut: round which point (null: the heart its own years go round), at what radius, how far along, how long and how high it may be, and where the date stands: under it (0) or across from it, as on a coin (1)
-const PLACE = [[null, 1.02, 0.56, 0.86, 0.17, 0], [[0, -1.3], 1.12, 0, 0.62, 0.15, 0], [null, 1.3, -0.04, 1.02, 0.17, 0], [null, 0.83, 0, 0.92, 0.155, 0], [null, 0.36, 0, 0.98, 0.17, 1], [null, 0.33, 0, 0.96, 0.17, 1], [[-0.1, -1.25], 1.065, 0.03, 0.8, 0.17, 0], [null, 0.315, 0, 0.9, 0.165, 1]];
-const SEGS = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null, each = (t) => (SEGS ? [...SEGS.segment(t)].map((x) => x.segment) : Array.from(t));
-// What is cut into piece k, as white lines on an empty square of side S. Thin, with air between the letters, as inside a ring; a sign in colours (an emoji) becomes its shape. e: { name, sub, font }; mk(w, h) gives an empty canvas
-function lines(S, k, e, mk) {
-  const cv = mk(S, S), ctx = cv.getContext('2d'), [at, rad, along, W, H, coin] = PLACE[k], f = turn(...POSE[k]), O = PIECES[k].from, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], u = S / 2, c = at || [dot(O, f.slice(0, 3)), dot(O, f.slice(3, 6))], cx = (1 + c[0]) * u, cy = (1 - c[1]) * u, AIR = 0.1;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.fillStyle = ctx.strokeStyle = '#FFF';
-  const set = (px) => { ctx.font = `500 ${px}px ${e.font}`; }, wide = (t, px, air) => { set(px); return each(t).reduce((a, x) => a + ctx.measureText(x).width + px * air, -px * air); };
-  // one line along the years: at radius r, its middle at the angle a. under: along the lower side, still to be read from left to right
-  const line = (t, r, a, px, air, under, how) => { set(px); const all = wide(t, px, air); let q = (under ? 1 : -1) * all / 2 / r; for (const x of each(t)) { const m = ctx.measureText(x).width, go = (m / 2) / r, s = under ? -1 : 1; q += s * go; ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + q); ctx.translate(0, under ? r : -r); how(x, px); ctx.restore(); q += s * (go + px * air / r); } };
-  let px = H * u, rows = [e.name.trim()]; const need = wide(rows[0], px, AIR), room = W * u, tight = coin ? 1.5 : 1.1;      // a second line lies further in, where the same words take a wider bend
-  if (need > room) { const one = px * room / need, parts = rows[0].split(' '); let best = null; for (let i = 1; i < parts.length; i++) { const two = [parts.slice(0, i).join(' '), parts.slice(i).join(' ')], q = Math.min(px * 0.8, px * room / Math.max(wide(two[0], px, AIR), wide(two[1], px, AIR) * tight)); if (!best || q > best[0]) best = [q, two]; } if (best && best[0] > one * 1.12) { [px, rows] = best; } else px = one; }
-  const r0 = rad * u + (rows.length === 2 ? px * 0.55 : 0), sub = Math.max(H * u * 0.46, S * 0.027), all = (how) => { rows.forEach((t, i) => line(t, r0 - i * px * 1.22, along, px, AIR, false, how)); if (e.sub) { if (coin) line(e.sub, rad * u + sub * 0.72, 0, sub, 0.14, true, how); else line(e.sub, r0 - (rows.length - 1) * px * 1.22 - px * 0.34 - sub * 1.1, along, sub, 0.14, false, how); } };
-  all((x) => ctx.fillText(x, 0, 0)); ctx.globalCompositeOperation = 'destination-out'; all((x, q) => { if (q > H * u * 0.6) { ctx.lineWidth = q * 0.022; ctx.strokeText(x, 0, 0); } });      // drawn finer than the letters of the page
-  return cv;
-}
-const inked = (m, col, mk) => { const c = mk(m.width, m.height), x = c.getContext('2d'); x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; };
-// for the live piece: red the lines, green the breath round them, on black
-export function engrave(S, k, e, mk) { const m = lines(S, k, e, mk), c = mk(S, S), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.globalCompositeOperation = 'lighter'; x.drawImage(inked(m, '#F00', mk), 0, 0); x.shadowColor = '#0F0'; x.shadowBlur = S * 0.02; x.drawImage(inked(m, '#0F0', mk), 0, 0); return c; }
-// and for a picture of it: the still piece `img` with the same lines cut in, on a square of side S
-export function carved(img, S, k, e, mk) {
-  const c = mk(S, S), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, S, S); if (!e || !e.name) return c; const m = lines(S, k, e, mk), z = S / 1.2, o = (S - z) / 2, d = S / 640, pale = k === 0 || k === 4 || k === 5;
-  const lay = (col, dx, dy, al) => { x.globalAlpha = al; x.drawImage(inked(m, col, mk), o + dx * d, o + dy * d, z, z); }; if (k === 6) for (let i = 0; i < 24; i++) lay('#1E0E42', (i % 2 ? 4 : 9) * Math.cos(i * 0.262), (i % 2 ? 4 : 9) * Math.sin(i * 0.262), 0.085);      // the cloud behind it is as bright as the letters: a breath of night round them
-  lay('#05060F', -0.9, -1.1, 0.55); lay('#FFFFFF', 0.9, 1.1, pale ? 0.9 : 0.35); lay(['#8E4B5C', '#FFF1CF', '#E6FFF4', '#FFFFFF', '#27506F', '#4A57A0', '#F0F0FF', '#FFDFA8'][k], 0, 0, pale ? 0.86 : 0.94); x.globalAlpha = 1; return c;
-}
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 // how it lies in the hand at first, and how it turns: y round the upright, x towards the eye
 export const POSE = [[0.42, 0.06], [0.35, 0.08], [0.02, -0.12], [0.16, 0.04], [0.25, 0.05], [0.28, 0.14], [-0.6, -0.2], [0, 0]];
@@ -189,33 +156,29 @@ export const turn = (ry, rx, rz = 0) => { const [a, b, c, d, e, f] = [Math.cos(r
 export function shardGL(gl, fine = true) {
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram(), side = gl.getExtension('KHR_parallel_shader_compile');
   const vs = make(gl.VERTEX_SHADER, VERT), fs = make(gl.FRAGMENT_SHADER, FRAG(fine)); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  let ok = null, u = null, now = -1, asked = 0; const names = ['R', 'M', 'T', 'G', 'Q', 'P[0]', 'E', 'U', 'O', 'Y', 'K', 'C', 'E0', 'E1', 'WT', 'RL', 'WN', 'TX', 'INK', 'TU', 'TV', 'TN'];
+  let ok = null, u = null, now = -1, asked = 0; const names = ['R', 'M', 'T', 'G', 'Q', 'P[0]', 'E', 'U', 'O', 'Y', 'K', 'C', 'E0', 'E1', 'WT', 'RL', 'WN'];
   const ready = (must = false) => {
     if (ok != null) return ok; if (!must && side && !gl.getProgramParameter(pr, side.COMPLETION_STATUS_KHR) && asked++ < 400) return null; ok = !!gl.getProgramParameter(pr, gl.LINK_STATUS); if (!ok) return ok;
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
     u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(pr, n)])); return ok;
   };
   const kind = (k) => { if (!ready(true) || now === k) return; now = k; const p = PIECES[k], l = LOOK[k], pl = []; for (let i = 0; i < NP; i++) pl.push(...(p.planes[i] || [0, 1, 0, 50]));
-    gl.uniform4fv(u['P[0]'], new Float32Array(pl)); gl.uniform3fv(u.E, p.e); gl.uniform3fv(u.U, norm(p.axis)); gl.uniform3fv(u.O, p.from); gl.uniform1f(u.Y, p.freq); gl.uniform1f(u.K, k); gl.uniform4fv(u.C, l.c); gl.uniform3fv(u.E0, l.e[0]); gl.uniform3fv(u.E1, l.e[1]); gl.uniform3fv(u.WT, l.w); gl.uniform1f(u.RL, l.r); gl.uniform1f(u.WN, p.worn || 0.05); const f = turn(...POSE[k]); gl.uniform3fv(u.TU, f.slice(0, 3)); gl.uniform3fv(u.TV, f.slice(3, 6)); gl.uniform3fv(u.TN, f.slice(6)); };
-  // the name: a square picture of it (a canvas, or plain bytes with its side), or null for none
-  let tex = null, cutNow = false; const name = (src, side) => { if (!ready(true)) return; cutNow = !!src; if (!src) return; if (!tex) tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); if (side) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, side, side, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(u.TX, 0); };
-  const draw = ({ w, h, rot, t = 0, body = 1, show = 1, still = 0 }) => { gl.uniform2f(u.INK, cutNow ? 1 : 0, still); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.R, w, h); gl.uniformMatrix3fv(u.M, false, new Float32Array(rot)); gl.uniform1f(u.T, t); gl.uniform1f(u.G, show); gl.uniform1f(u.Q, body); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    gl.uniform4fv(u['P[0]'], new Float32Array(pl)); gl.uniform3fv(u.E, p.e); gl.uniform3fv(u.U, norm(p.axis)); gl.uniform3fv(u.O, p.from); gl.uniform1f(u.Y, p.freq); gl.uniform1f(u.K, k); gl.uniform4fv(u.C, l.c); gl.uniform3fv(u.E0, l.e[0]); gl.uniform3fv(u.E1, l.e[1]); gl.uniform3fv(u.WT, l.w); gl.uniform1f(u.RL, l.r); gl.uniform1f(u.WN, p.worn || 0.05); };
+  const draw = ({ w, h, rot, t = 0, body = 1, show = 1 }) => { gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.R, w, h); gl.uniformMatrix3fv(u.M, false, new Float32Array(rot)); gl.uniform1f(u.T, t); gl.uniform1f(u.G, show); gl.uniform1f(u.Q, body); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   // A processor that imitates a graphics card draws this too, but far too slowly. Some browsers say so and some do not, so it is measured: a small piece, drawn and read back
   const quick = () => { const info = gl.getExtension('WEBGL_debug_renderer_info'), name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return false; const px = new Uint8Array(4), c = gl.canvas, [w, h] = [c.width, c.height]; c.width = c.height = 256; kind(3); const t = []; for (let i = 0; i < 4; i++) { const a = performance.now(); draw({ w: 256, h: 256, rot: turn(i, 0.2), t: 1 }); gl.readPixels(128, 128, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - a); } gl.clear(gl.COLOR_BUFFER_BIT); c.width = w; c.height = h; return Math.min(...t) < 24; };
-  return { ready, kind, name, draw, quick, why: () => gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr) };
+  return { ready, kind, draw, quick, why: () => gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr) };
 }
 
 // A piece in its place on the page: the canvas `cv` is drawn live where the device can. Where it cannot, where the graphics are only imitated by the processor, where drawing
 // falls behind, or where somebody has asked for less movement, the picture `img` beside it stands there in its stead (data-show on `box`: 'live' | 'still' | '').
-// show(k, form, e): which one, how far it has set, 0..1, and what is cut into it { name, sub, font, v }; hide(); push(v): a turn from outside. soft: take imitated graphics too (the tests and the film)
+// show(k, form): which one and how far it has set, 0..1; hide(); push(v): a turn from outside. soft: take imitated graphics too (the tests and the film)
 export const STILL = ['pearl', 'sunset', 'aurora', 'rainbow', 'dew', 'halo', 'galaxy', 'eclipse'];
 export function mountShard(box, cv, img, { at, quiet = false, soft = false, on = () => {} }) {
-  let words = null, told = '', held = ''; const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, sign = () => (words ? [kind, words.name, words.sub, words.v].join('|') : '');
   let gl = null, S = null, kind = null, form = 1, yaw = 0, pitch = 0, vy = 0, vx = 0, id = null, lx = 0, ly = 0, raf = 0, last = 0, k = 1, slow = 14, rest = 0; const t0 = performance.now();
   if (!quiet) { try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !soft }); S = gl && shardGL(gl, !soft); } catch { S = null; } }
-  const set = (v) => { if (box.dataset.show !== v) { box.dataset.show = v; on(v); } }, fall = () => { S = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (kind != null) still(); }, still = () => { const src = at(kind), s = sign(); if (held !== kind + s) { held = kind + s; img.src = src; if (words) { const k = kind, e = words, i = new Image(); i.onload = () => { if (held === k + s) { try { img.src = carved(i, 640, k, e, mk).toDataURL('image/png'); } catch { /* the piece alone */ } } }; i.src = src; } } img.style.opacity = form; set('still'); };      // the picture, with the same name cut into it
-  const paint = (now) => { const w = Math.max(40, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1) * k)); if (cv.width !== w) cv.width = cv.height = w; const t = (now - t0) / 1000, q = 1 - Math.pow(1 - form, 3), sway = id == null ? Math.sin(t * 0.55) * 0.34 : 0; if (id == null) rest += (sway - rest) * 0.03; const [ry, rx] = POSE[kind]; S.kind(kind); if (told !== sign()) { told = sign(); S.name(words ? engrave(1024, kind, words, mk) : null); }
+  const set = (v) => { if (box.dataset.show !== v) { box.dataset.show = v; on(v); } }, fall = () => { S = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (kind != null) still(); }, still = () => { const src = at(kind); if (img.getAttribute('src') !== src) img.src = src; img.style.opacity = form; set('still'); };
+  const paint = (now) => { const w = Math.max(40, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1) * k)); if (cv.width !== w) cv.width = cv.height = w; const t = (now - t0) / 1000, q = 1 - Math.pow(1 - form, 3), sway = id == null ? Math.sin(t * 0.55) * 0.34 : 0; if (id == null) rest += (sway - rest) * 0.03; const [ry, rx] = POSE[kind]; S.kind(kind);
     S.draw({ w, h: w, rot: turn(ry + yaw + rest + (1 - q) * 4.2, rx + pitch + Math.sin(t * 0.4) * 0.05), t, body: Math.min(1, Math.max(0, form * 1.7 - 0.7)), show: Math.min(1, form * 3) }); set('live'); };
   if (S && !soft) { const wait = () => { if (!S) return; const ok = S.ready(); if (ok === null) { setTimeout(wait, 60); return; } if (!ok || !S.quick()) fall(); }; setTimeout(wait, 30); }      // found out while the ring still closes
   const step = (now) => { raf = 0; if (kind == null || !S) return; const ok = S.ready(); if (ok === false) { fall(); return; }
@@ -228,5 +191,5 @@ export function mountShard(box, cv, img, { at, quiet = false, soft = false, on =
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, (e) => { if (e.pointerId === id) id = null; });
   cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]; if (!d) return; e.preventDefault(); vy += d[0]; vx += d[1]; });
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fall(); });
-  return { show(n, f = 1, e = null) { words = e; if (n !== kind) { kind = n; yaw = pitch = vy = vx = rest = 0; held = ''; if (S) img.removeAttribute('src'); } form = f; if (!S) still(); else go(); }, hide() { kind = null; if (raf) cancelAnimationFrame(raf); raf = 0; set(''); }, push(v) { vy += v; } };
+  return { show(n, f = 1) { if (n !== kind) { kind = n; yaw = pitch = vy = vx = rest = 0; if (S) img.removeAttribute('src'); } form = f; if (!S) still(); else go(); }, hide() { kind = null; if (raf) cancelAnimationFrame(raf); raf = 0; set(''); }, push(v) { vy += v; } };
 }

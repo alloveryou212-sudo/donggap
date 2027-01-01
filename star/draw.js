@@ -239,13 +239,19 @@ function bows(ctx, o, g, L, mid, al) {
 
 // ---------- who was called: the answers of the week stand as grains in the bark, and from each answer that called the name a ray runs in to its ring, as the rays do in real wood.
 // said: { n: how many answers called the name, of: how many there were, mine: 0..1 how far one's own ray has come }. Where a ray stands says nothing; how many there are is the count
-const rayAt = (n, j) => { const few = n < 8 ? 0.9 : 0.36, left = j % 2, all = left ? n >> 1 : (n + 1) >> 1, q = ((j >> 1) + 0.5) / all, a = few + (Math.PI - few - 0.42) * q; return left ? -a : a; };
-const grains = (ctx, g, fam, of) => { const d = Math.max(0.5, g.R * 0.0048), step = g.R * 0.021; ctx.save(); ctx.globalAlpha *= DARK(fam) ? 0.42 : 0.38; ctx.fillStyle = fam.fg; ctx.beginPath(); for (let j = 0; j < of; j++) { const [x, y] = spot(g, g.R * 0.975 - (j % 3) * step, TAU * j / of); ctx.moveTo(x + d, y); ctx.arc(x, y, d, 0, TAU); } ctx.fill(); ctx.restore(); };
+const dice = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const rayAt = (n, j) => { const few = n < 8 ? 0.9 : 0.34, left = j % 2, all = left ? n >> 1 : (n + 1) >> 1, q = ((j >> 1) + 0.5 + (n < 8 ? 0 : (dice(j, 1) - 0.5) * 0.62)) / all, a = few + (Math.PI - few - 0.4) * q; return left ? -a : a; };
+const grains = (ctx, g, fam, of) => { const d = Math.max(0.5, g.R * 0.0046), step = g.R * 0.021; ctx.save(); ctx.globalAlpha *= DARK(fam) ? 0.4 : 0.34; ctx.fillStyle = fam.fg; ctx.beginPath(); for (let j = 0; j < of; j++) { const [x, y] = spot(g, g.R * 0.975 - (j % 3) * step, TAU * j / of); ctx.moveTo(x + d, y); ctx.arc(x, y, d, 0, TAU); } ctx.fill(); ctx.restore(); };
+// a ray is wide at the bark and thins out on its way in; of many, no two are as wide or go as deep as each other
 function rays(ctx, g, fam, ro, said, front, al) {
-  const u = g.R / 170, out = g.R * 0.955, ray = (a, from, p, w, strong) => { if (p <= 0) return; const A = spot(g, from, a), B0 = spot(g, ro, a), B = [A[0] + (B0[0] - A[0]) * p, A[1] + (B0[1] - A[1]) * p], f = ctx.createLinearGradient(A[0], A[1], B0[0], B0[1]); f.addColorStop(0, '#FFFDF4'); f.addColorStop(0.5, strong ? '#FFF3CF' : 'rgba(255,253,244,.42)'); f.addColorStop(1, 'rgba(255,253,244,.9)');
-    if (strong) { ctx.globalAlpha = al * 0.28; ctx.strokeStyle = '#FFF3CF'; ctx.lineWidth = w * 3.2; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); }
-    ctx.globalAlpha = al; ctx.strokeStyle = f; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); const R = (strong ? 15 : 7) * u, q = ctx.createRadialGradient(A[0], A[1], 0, A[0], A[1], R); q.addColorStop(0, 'rgba(255,253,240,.95)'); q.addColorStop(strong ? 0.2 : 0.3, 'rgba(255,250,228,.5)'); q.addColorStop(1, 'rgba(255,250,228,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(A[0], A[1], R, 0, TAU); ctx.fill(); };
-  ctx.save(); ctx.lineCap = 'round'; for (let j = 0; j < said.n; j++) { const a = rayAt(said.n, j); ray(a, out, clamp((front - Math.abs(a)) / 0.45), (said.n < 8 ? 1.5 : 1) * u, false); } ray(Math.PI, g.R * 1.01, clamp(said.mine || 0), 3 * u, true); ctx.restore();
+  const u = g.R / 170, many = said.n >= 8, warm = (x) => `rgba(255,250,232,${x})`;
+  const ray = (a, from, p, w, deep, mine) => {
+    if (p <= 0) return; const A = spot(g, from, a), E = spot(g, ro - 1, a), d = Math.min(p, deep), B = [A[0] + (E[0] - A[0]) * d, A[1] + (E[1] - A[1]) * d], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, ny = (B[0] - A[0]) / l;
+    const wedge = (w0, w1, c0, c1, c2) => { const f = ctx.createLinearGradient(A[0], A[1], B[0], B[1]); f.addColorStop(0, warm(c0)); f.addColorStop(0.55, warm(c1)); f.addColorStop(1, warm(c2)); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(A[0] + nx * w0, A[1] + ny * w0); ctx.lineTo(B[0] + nx * w1, B[1] + ny * w1); ctx.lineTo(B[0] - nx * w1, B[1] - ny * w1); ctx.lineTo(A[0] - nx * w0, A[1] - ny * w0); ctx.closePath(); ctx.fill(); };
+    const end = mine || !many ? 1 : 0.1; ctx.globalAlpha = al; wedge(w * 2.6, w * 1.5, 0.24, 0.13, 0.05 + 0.16 * (end === 1)); wedge(w * 0.72, w * (mine ? 0.55 : 0.26), 0.95, mine ? 0.95 : 0.6, mine ? 1 : end * 0.85);
+    const R = (mine ? 17 : 5.5 + w * 1.6) * u, q = ctx.createRadialGradient(A[0], A[1], 0, A[0], A[1], R); q.addColorStop(0, warm(1)); q.addColorStop(mine ? 0.16 : 0.26, warm(0.55)); q.addColorStop(1, warm(0)); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(A[0], A[1], R, 0, TAU); ctx.fill();
+  };
+  ctx.save(); for (let j = 0; j < said.n; j++) { const a = rayAt(said.n, j); ray(a, g.R * (0.975 - 0.021 * (j % 3)), clamp((front - Math.abs(a)) / 0.45), (many ? 0.75 + 0.85 * dice(j, 2) : 1.5) * u, many ? 0.74 + 0.26 * dice(j, 3) : 1, false); } ray(Math.PI, g.R * 1.012, clamp(said.mine || 0), 3.2 * u, 1, true); ctx.restore();
 }
 // ---------- the tree
 // o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
@@ -346,7 +352,7 @@ function layCard(ctx, c, at) {
   // under the tree: the fan's line, what AI said, the sources
   const foot = H - 64, lines = [c.lines.fanLine, c.lines.ai].filter(Boolean), top = y + 44, bottom = foot - 86 - lines.length * 46 - (lines.length ? 26 : 0);
   const half = Math.min((bottom - top) / 2, (W - 2 * m) / 2), cx = W / 2, cy = top + half, sc = scaleOf({ ...c.tree.scale, R: half / REACH });
-  Object.assign(at, { cx, cy, sc, horizon: bottom + 26 }); drawTree(ctx, { cx, cy, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay });
+  Object.assign(at, { cx, cy, sc, horizon: bottom + 26 }); drawTree(ctx, { cx, cy, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, said: c.tree.said, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay });
   let by = bottom + 26 + 40; ctx.textAlign = 'left';
   if (c.lines.fanLine) { ctx.fillStyle = fam.fg; const fs = fit(ctx, c.lines.fanLine, F.gothic, 900, W - 2 * m, 36, 22); ctx.font = `900 ${fs}px ${F.gothic}`; ctx.fillText(c.lines.fanLine, m, by); by += 46; }
   if (c.lines.ai) { ctx.fillStyle = fam.fg; const as = fit(ctx, c.lines.ai, F.gothic, 700, W - 2 * m, 28, 18); ctx.font = `700 ${as}px ${F.gothic}`; ctx.fillText(c.lines.ai, m, by); }
@@ -394,7 +400,7 @@ function wordCard(ctx, c, { W, H, m, fam, F }, at) {
   const top = y + 46, floor = foot - 88 - (c.lines.ai ? 54 : 8), unit = scaleOf({ ...c.tree.scale, R: 1 / REACH }), inner = Math.min(...c.tree.rings.map((k) => k.y)), deep = unit.outer(inner) * 1.06 + 0.02, half = Math.min(W / 2 - 26, (floor - top) / (1 + deep)), sc = scaleOf({ ...c.tree.scale, R: half / REACH });
   Object.assign(at, { cx: W / 2, cy: top + half, sc, horizon: floor });
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, floor); ctx.clip();
-  drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay }); ctx.restore(); if (c.aura) stone(ctx, W - m - 84, by + 8, 236, c.aura);      // beside the name of who wrote, a hand's breadth under the words
+  drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, said: c.tree.said, fonts: { gothic: F.gothic }, labels: true, L: at.L, aura: at.lay }); ctx.restore(); if (c.aura) stone(ctx, W - m - 84, by + 8, 236, c.aura);      // beside the name of who wrote, a hand's breadth under the words
   ctx.textAlign = 'left'; if (c.lines.ai) say(c.lines.ai, m, foot - 88, 700, fit(ctx, c.lines.ai, F.gothic, 700, room, 26, 18), fam.fg);
   footOf(ctx, c, { W, H, m, fam, F });
 }

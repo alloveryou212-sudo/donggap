@@ -156,7 +156,7 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .letter li { display: grid; grid-template-columns: 1fr 44px; align-items: center; padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
 .letter .w { grid-column: 1 / -1; margin: 0; color: var(--fg); font-weight: 900; font-size: 29px; line-height: 1.24; letter-spacing: -0.035em; word-break: keep-all; overflow-wrap: anywhere; }
 .letter li.has { grid-template-columns: 1fr 76px 44px; } .letter .gem { margin: 2px 0 6px; } .letter li.has:not(:has(.x)) { grid-template-columns: 1fr 76px; } .letter li:not(.has):not(:has(.x)) { padding-bottom: 18px; } .letter small { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.45; }
-.gem { display: block; flex: none; } .cut { display: grid; grid-template-columns: 104px 1fr; gap: 0 14px; align-items: center; margin-top: 10px; } .cut p { grid-column: 1 / -1; margin: 2px 0 8px; }
+.gem { display: block; flex: none; } .gift:empty { display: none; } .gift { display: grid; grid-template-columns: 92px 1fr; gap: 0 16px; align-items: center; margin-top: 12px; } .gift p { margin: 0; }
 .letter span { font-size: 14px; font-weight: 700; color: var(--dim); } .letter .x { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--dim); font-size: 20px; cursor: pointer; }
 .row small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 .field input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 5px; }
