@@ -13,8 +13,8 @@ def swap(name, pairs):
         assert s.count(a) == 1, (name, s.count(a), a[:90]); s = s.replace(a, b)
     p.write_text(s)
 swap('app.js', [
-  ("if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: document.title, url: url() }); if (sent) sent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }\n",
-   "{ const say = lk.firstElementChild, h = url().split('#')[1] || ''; if (!/(^|&)w=/.test(h)) { say.textContent = '비공개 미리보기라 링크는 아직 열리지 않아요'; return; } if (!lk.dataset.told) { lk.dataset.told = '1'; say.textContent = '받은 사람 화면으로 보기'; if (sent) sent(); return; } store.set('dg-me', null); store.set('dg-words', null); store.set('dg-last', null); came = null; read = ''; closeSheet(); location.hash = ''; setTimeout(() => { location.hash = h; }, 60); return; }\n"),
+  ("if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: t().title, url: url() }); if (sent) sent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }\n",
+   "{ const say = lk.firstElementChild, h = url().split('#')[1] || ''; if (!/(^|&)w=/.test(h)) { say.textContent = '비공개 미리보기라 링크는 아직 열리지 않아요'; return; } if (!lk.dataset.told) { lk.dataset.told = '1'; say.textContent = '받은 사람 화면으로 보기'; if (sent) sent(); return; } store.set('dg-me', null); store.set('dg-words', null); store.set('dg-last', null); store.set('dg-gone', null); came = null; read = ''; closeSheet(); location.hash = ''; setTimeout(() => { location.hash = h; }, 60); return; }\n"),
   ("box.append(rowBtn(L.cardSave, async () => { const f = await file(), a = document.createElement('a');",
    "box.append(rowBtn(L.cardSave, async () => { const f = await file(); try { const d = window.claude && await window.claude.use('downloads'); if (d) { await d.save({ filename: f.name, data: f }); return; } } catch { return; } const a = document.createElement('a');"),
 ])
