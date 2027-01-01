@@ -153,7 +153,7 @@ export function drawAura(ctx, o) {
 // o: { cx, cy, id, fam, sc (scaleOf), rings (specOf), wrap: 0..1 how far the light has gone round the ring of the midnight (1 = closed),
 //      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
 //      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight, without fans' rings and without names) |
-//      'names' (those two) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); aura: (ctx) => lays the soft light down }
+//      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); aura: (ctx) => lays the soft light down }
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
@@ -192,7 +192,7 @@ export function drawTree(ctx, o) {
   const rest = (k, q, body = true, said = true) => {
     if (k.st === 'stand') { if (body) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
     else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha *= 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
-    else if (k.st === 'lit') light(k, q, 1, k.label, body, said);
+    else if (k.st === 'lit' && said) light(k, q, 1, k.label);
   };
   const each = (fn) => { for (const k of o.rings) if (k.y >= sc.from && k.y <= sc.Y1) fn(k, geo(k.y)); };
   if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); });
