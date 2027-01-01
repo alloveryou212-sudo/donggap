@@ -16,7 +16,7 @@ const clean = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 const hm = new Map(); let hmInfo = null;
 if (fs.existsSync(hmPath)) {
   const A = JSON.parse(fs.readFileSync(hmPath, 'utf8')); hmInfo = { answers: A.n, questions: A.nq, week: A.week, ais: A.ais };
-  for (const [name, slug, n, k] of A.e) { hm.set('slug:' + slug, [n, k]); hm.set('name:' + name, hm.has('name:' + name) ? null : [n, k]); }
+  for (const [name, slug, n, k] of A.e) { hm.set('slug:' + slug, [n, k, slug]); hm.set('name:' + name, hm.has('name:' + name) ? null : [n, k, slug]); }
 }
 const hasHangul = (t) => /[\uAC00-\uD7A3]/.test(t || ''), hangulFirst = (...c) => clean(c.find((t) => t && hasHangul(t)) || c.find(Boolean) || '');
 const week = new Map((D.groups || []).map((g) => [g.q, g]));
@@ -53,7 +53,7 @@ const latin = (s) => { const t = s.en ? clean(s.en).replace(/\u2011/g, '-') : ''
 // A member is often called with the group beside the name ("BTS 뷔", "우지 (세븐틴)", "하이드 (HYDE)"), or shares the name with someone else on the tree.
 // What can be told apart is counted; what cannot is marked, and the page then says nothing of how often that person was called.
 const flat = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), HAZY = /^(가수|래퍼|배우|인물|아티스트|뮤지션|.*가수·?.*|.*래퍼.*|.*배우.*)$/;
-const called = hmInfo ? JSON.parse(fs.readFileSync(hmPath, 'utf8')).e.map(([name, , c, k]) => { const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(name); return { c, k, all: flat(name), a: flat(m ? m[1] : name), b: m ? flat(m[2]) : '', note: m ? m[2] : '', words: String(name).split(/\s+/).map(flat) }; }) : [];
+const called = hmInfo ? JSON.parse(fs.readFileSync(hmPath, 'utf8')).e.map(([name, slug, c, k]) => { const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(name); return { c, k, slug, all: flat(name), a: flat(m ? m[1] : name), b: m ? flat(m[2]) : '', note: m ? m[2] : '', words: String(name).split(/\s+/).map(flat) }; }) : [];
 function soloOf(s, n) {
   const gs = (s.g || []).filter((x) => x[3] && !x[1]); if (!gs.length || !called.length) return null;
   const ks = new Set([flat(n), flat(s.en && clean(s.en)), flat(H.en[s.q])].filter(Boolean)), gn = new Set(gs.flatMap((x) => [x[0], x[2], H.en[x[4]], ...((D.alias || {})[x[4]] || [])]).map(flat).filter(Boolean)), full = /^[가-힣]{3,}$/.test(n); let hazy = false;
@@ -68,10 +68,11 @@ function soloOf(s, n) {
 const rows = alive.map((s) => {
   const n = clean(s.n), en = H.en[s.q] || latin(s), g = (s.g || []).filter((x) => !x[1]).sort((a, b) => b[3] - a[3])[0], occ = [...new Set((s.o || []).map((o) => KO_OCC[o]).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
   let f = 0; if (s.a) f |= 1; if ((s.g || []).some((x) => x[3] && !x[1])) f |= 2;
-  let ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && noOther(s, n) && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (!ai) { const e = soloOf(s, n); if (e === 'hazy') { f |= 8; rep.hazy = (rep.hazy || []).concat(n); } else if (e) { ai = [e.c, e.k]; rep.besides = (rep.besides || []).concat(`${n} ${e.c}`); } } if (ai) f |= 4;
+  let ai = (s.a && hm.get('slug:' + s.a.slug)) || (nameCount.get(n) === 1 && noOther(s, n) && hm.get('name:' + n)) || (s.a && hm.get('name:' + s.a.n)) || null; if (!ai) { const e = soloOf(s, n); if (e === 'hazy') { f |= 8; rep.hazy = (rep.hazy || []).concat(n); } else if (e) { ai = [e.c, e.k, e.slug]; rep.besides = (rep.besides || []).concat(`${n} ${e.c}`); } } if (ai) f |= 4;
   rep.stars++; if (f & 1) rep.called++; if (f & 2) rep.inCalledGroup++; if (f & 4) rep.inAnswers++;
   const gr = g && g[4] && week.get(g[4]), gko = g ? hangulFirst(gr && gr.n, g[0], gr && gr.ko) : 0, gen = g ? H.en[g[4]] || clean((gr && gr.en) || g[2] || '') : 0;
-  return [n, en && en !== n ? en : 0, s.y, s.d, gko || 0, gen && gen !== gko ? gen : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q];
+  const row = [n, en && en !== n ? en : 0, s.y, s.d, gko || 0, gen && gen !== gko ? gen : 0, s.a ? s.a.slug : 0, ai ? ai[0] : 0, ai ? ai[1] : 0, f, occ ? OCC.indexOf(occ) : -1, s.q]; if (!row[6] && ai) { row[12] = 0; row[13] = ai[2]; }      // 13: GenRank's own address of a name that is in the answers but not in this week's ranking
+  return row;
 });
 rows.sort((a, b) => a[3].localeCompare(b[3]) || a[2] - b[2] || a[0].localeCompare(b[0], 'ko'));
 // the groups: every group with two or more members on the tree (people who are in it now). A group GenRank names this week carries its

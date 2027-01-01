@@ -286,7 +286,7 @@ const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}�
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
   FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
 const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)
-const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 큰 점 ${numCount(FOUND.teens.length)} 명이 십 대예요. 그 가운데 흰 ${numCount(FOUND.teenTop)} 명이 ${teenWho}예요.`;
+const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 큰 점 ${numCount(FOUND.teens.length)} 명이 십 대예요. ${FOUND.teenTop === FOUND.teens.length ? '모두' : `그 가운데 흰 ${numCount(FOUND.teenTop)} 명이`} ${teenWho}예요.`;
 const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');
 // who the teens are, and what stands beside them in K-Pop; what the count leaves out is said with it
 const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(nb(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어려요.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생이에요(그룹은 결성한 해의 나이테에 서요).` : ''}`)); };
@@ -806,7 +806,7 @@ function images() {
     ctx.font = '46px "Pretendard 900"'; ctx.fillText(teenOn ? `AI가 추천한 사람 ${N(F.people.length)}명 가운데` : 'AI가 추천하는 이름 절반보다', 64, 200);
     ctx.font = '118px "Pretendard 900"'; const lead = teenOn ? '십 대는' : '어른은', lw = ctx.measureText(lead).width; ctx.fillText(lead, 58, 388);
     ctx.font = '250px "Sofia Sans Extra Condensed 900"'; ctx.fillText(String(big), 58 + lw + 24, 392); const nw = ctx.measureText(String(big)).width; ctx.font = '118px "Pretendard 900"'; ctx.fillText(teenOn ? '명' : '살부터', 58 + lw + 32 + nw, 388);
-    if (teenOn) { ctx.font = '50px "Pretendard 900"'; ctx.fillText(`그중 ${numCount(F.teenTop)} 명이 ${teenWho}`, 64, 486);
+    if (teenOn) { ctx.font = '50px "Pretendard 900"'; ctx.fillText(`${F.teenTop === F.teens.length ? '모두' : `그중 ${numCount(F.teenTop)} 명이`} ${teenWho}`, 64, 486);
       const G = FIELD(22), u = 14.6, X = 1200 - 64 - G.cols * u, Y = (630 - G.rowsN * u) / 2 + 4; 
       for (let k = 0; k < F.people.length; k++) { const old = k < F.old100.length; ctx.globalAlpha = old ? 0.92 : 0.42; ctx.beginPath(); ctx.arc(X + (k % G.cols + 0.5) * u, Y + (Math.floor(k / G.cols) + 0.5) * u, old ? 4.2 : 3.1, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
       for (const t of G.teens) { ctx.beginPath(); ctx.arc(X + (t.at[0] + 0.5) * u, Y + (t.at[1] + 0.5) * u, 7.2, 0, 7); ctx.fillStyle = t.main ? BONE : g0.pal.fg; ctx.fill(); } ctx.fillStyle = g0.pal.fg; }

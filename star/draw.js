@@ -349,7 +349,8 @@ function layCard(ctx, c, at) {
   ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H); if (at.lay) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, at.horizon); ctx.clip(); at.lay(ctx, 0.85); if (!c.word) { const f = ctx.createLinearGradient(0, at.horizon - 130, 0, at.horizon); f.addColorStop(0, fam.field + '00'); f.addColorStop(1, fam.field); ctx.fillStyle = f; ctx.fillRect(0, at.horizon - 130, W, 131); } ctx.restore(); }      // the light ends where the small print begins
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fam.fg;
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
-  const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);
+  const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103); if (c.lines.at) { ctx.font = `700 22px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.lines.at, m, 138); ctx.fillStyle = fam.fg; }      // where the picture comes from, for whoever gets only the picture
+ 
   ctx.textAlign = 'right'; ctx.font = `700 28px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.date, W - m, 92); ctx.font = `700 26px ${F.gothic}`; ctx.fillText(c.zone, W - m, 128);
   if (c.word) { wordCard(ctx, c, { W, H, m, fam, F }, at); return; }
   // the name, as large as the width allows
@@ -370,7 +371,7 @@ function layCard(ctx, c, at) {
 // Where a finger may go, and that it must stay there: a fingertip comes down on the meeting point, a line fills round it while it rests, and a ring opens when it lifts
 export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
   const k = rings.find((r) => r.ev); if (!k || !(L.calls > 0)) return;
-  const g = { ...shapeOf(id), cx, cy, R: sc.R }, mid = (sc.inner(k.y) + sc.outer(k.y)) / 2, [x, y0] = spot(g, mid, Math.PI), t = (L.now / 3.1 % 1) * 3.1, f = Math.max(13, sc.R * 0.095), dark = DARK(fam), y = y0 + (mid < sc.R * 0.3 ? f * 1.9 : 0), down = ease(t / 0.32), held = clamp((t - 0.34) / 1.3), up = clamp((t - 1.72) / 0.95), tau = Math.PI * 2;
+  const g = { ...shapeOf(id), cx, cy, R: sc.R }, mid = (sc.inner(k.y) + sc.outer(k.y)) / 2, [x, y0] = spot(g, mid, Math.PI), t = (L.now / 3.1 % 1) * 3.1, f = Math.max(13, sc.R * 0.095), dark = DARK(fam), y = Math.min(y0 + (mid < sc.R * 0.3 ? f * 1.9 : 0), cy + sc.R * 0.86), down = ease(t / 0.32), held = clamp((t - 0.34) / 1.3), up = clamp((t - 1.72) / 0.95), tau = Math.PI * 2;
   ctx.save(); ctx.lineCap = 'round'; const s = ctx.createRadialGradient(x, y, f * 0.6, x, y, f * 2.9), c = dark ? '9,13,52' : '255,250,236'; s.addColorStop(0, `rgba(${c},.78)`); s.addColorStop(0.5, `rgba(${c},.5)`); s.addColorStop(1, `rgba(${c},0)`);      // a quiet place behind it, or a white fingertip is lost on a ring of pearl
   ctx.globalAlpha = L.calls * down * (1 - ease(up * 1.3)); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, f * 2.9, 0, tau); ctx.fill(); ctx.strokeStyle = ctx.fillStyle = dark ? '#FFFFFF' : fam.fg;
   ctx.globalAlpha = L.calls * (dark ? 0.94 : 0.66) * down * (1 - ease(up * 1.6)); ctx.beginPath(); ctx.arc(x, y, f * (1.45 - 0.45 * down + 0.3 * up), 0, tau); ctx.fill();

@@ -14,11 +14,11 @@ export function drawBoast(ctx, c) {
   const sh = ctx.createRadialGradient(cx, cy, 60, cx, cy, 420); const pale = fam.key === 'yellow' || fam.key === 'bone', ink = pale ? '120,64,20' : '8,10,40'; sh.addColorStop(0, `rgba(${ink},${pale ? 0.2 : 0.5})`); sh.addColorStop(0.55, `rgba(${ink},${pale ? 0.12 : 0.26})`); sh.addColorStop(1, `rgba(${ink},0)`); ctx.fillStyle = sh; ctx.fillRect(0, cy - 440, W, 880);
   if (c.img) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c.img, cx - 410, cy - 410, 820, 820); }
   const say = (s, at, weight, size, col) => { const px = fit(ctx, s, F.gothic, weight, room, size, 22); ctx.font = `${weight} ${px}px ${F.gothic}`; ctx.fillStyle = col; ctx.fillText(s, cx, at); return px; };
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; say(c.brand, TOP + 34, 900, 34, fam.fg);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; say(c.brand, TOP + 34, 900, 34, fam.fg); if (c.at) say(c.at, TOP + 68, 700, 22, fam.dim);
   let at = 1238; say(c.piece, at, 900, 104, fam.fg); at += 68; say(c.rare, at, 900, 50, fam.hi); at += 52; say(c.got, at, 700, 36, fam.fg);
   // one's own words, no more than two lines of them
   if (c.word) { let size = 40, ls; for (; size >= 26; size -= 2) { ctx.font = `700 ${size}px ${F.gothic}`; ls = lines(c.word, room, (s) => ctx.measureText(s).width); if (ls.length <= 2) break; } at += 22 + size; ctx.fillStyle = fam.fg; ctx.globalAlpha = 0.25; ctx.fillRect(cx - 28, at - size - 2, 56, 2); ctx.globalAlpha = 1; at += 8; ls.slice(0, 2).forEach((l, i) => ctx.fillText(l, cx, at + i * size * 1.24)); at += (ls.length - 1) * size * 1.24 + 36; if (at < H - FOOT - 30) say(c.by, at, 700, 26, fam.dim); }
   say(c.note, H - FOOT - 4, 500, 22, fam.dim);
-  if (c.stamp) { ctx.font = `900 30px ${F.gothic}`; const w = ctx.measureText(c.stamp).width; ctx.strokeStyle = ctx.fillStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(cx - w / 2 - 22, TOP + 62, w + 44, 54); ctx.fillText(c.stamp, cx, TOP + 100); }
+  if (c.stamp) { ctx.font = `900 30px ${F.gothic}`; const w = ctx.measureText(c.stamp).width; ctx.strokeStyle = ctx.fillStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(cx - w / 2 - 22, TOP + 84, w + 44, 54); ctx.fillText(c.stamp, cx, TOP + 122); }
   return at;
 }
