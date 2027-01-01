@@ -147,7 +147,7 @@ function route(keep) {
   atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (sid || gid) store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
   const next = r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
-  const same = A && A.id === next.id; A = next; planted = parseFans(param('f'));
+  const same = A && A.id === next.id; A = next; planted = parseFans(param('f')); letters();
   if (!(keep && same && pv)) { E = nextEvent(A, realNow()); color(); if (go) { scrollTo(0, 0); startPreview(reduced ? 1 : 3.4, null, true); return; } if (Q.has('preview') && !(keep && same)) startPreview(+Q.get('preview') || 5); }
   words(); paint(true);
 }
@@ -236,6 +236,9 @@ function phaseWords(force) {
 
 // ---------- the tree
 const fansNow = () => { const seen = new Set(); return [...planted, ...folks].filter((f) => { const k = f.n + '.' + f.y; if (seen.has(k)) return false; seen.add(k); return true; }); };
+// a nickname with a letter that the page's own fonts do not hold: the two files with the rest are asked for then, and the names are drawn again
+let more = null;
+const letters = () => { const txt = [...planted, ...folks].map((f) => f.n).join('').replace(/[^가-힣]/g, ''); if (!txt || !window.FontFace) return Promise.resolve(false); return (more = more || fetch(new URL('fonts/have.txt', import.meta.url)).then((r) => (r.ok ? r.text() : '')).then((t) => ({ have: t, on: null })).catch(() => { more = null; return { have: '', on: null }; })).then((m) => { if (!m.have || ![...txt].some((c) => !m.have.includes(c))) return false; m.on = m.on || Promise.all([900, 700].map((w) => new FontFace('DG Gothic', `url(${new URL(`fonts/dg-gothic-${w}-more.woff2`, import.meta.url)})`, { weight: String(w), unicodeRange: 'U+AC00-D7A3' }).load().then((f) => document.fonts.add(f)))).then(() => { laid = ''; paint(true); return true; }, () => { m.on = null; return false; }); return m.on; }); };
 const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y] = D.by[y - D.Y0]; return by; };
 const spec = (fans, fanA) => specOf({ kind: A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
@@ -281,7 +284,7 @@ const rowBtn = (text, on, cls = '') => { const b = el('button', 'row ' + cls); b
 const field = (label, attrs) => { const l = el('label', 'field'); l.append(el('span', '', label)); const i = document.createElement('input'); Object.assign(i, attrs); l.append(i); return [l, i]; };
 
 // those who stand here with the star: a name, a birth year and, if it is given, a birthday. All of it stays on this device.
-const keep = () => store.set('dg-folks', folks.length ? JSON.stringify(folks) : null);
+const keep = () => { store.set('dg-folks', folks.length ? JSON.stringify(folks) : null); letters(); };
 const readMd = (v) => { const x = String(v).replace(/\D/g, ''); if (!x) return 0; const m = +x.slice(0, 2), d = +x.slice(2); return x.length === 4 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(2024, m, 0).getDate() ? x.slice(0, 2) + '-' + x.slice(2) : null; };
 $('bMe').onclick = () => A && openSheet(t().bMe, folkSheet);
 function folkSheet(box) {
@@ -356,8 +359,9 @@ $('bCard').onclick = () => {
     const c = el('canvas', 'card'); c.width = 1080; c.height = 1350; c.setAttribute('role', 'img'); c.setAttribute('aria-label', head);
     const fans = fansNow().filter((f) => f.y <= b.y), wk = /^\d{4}-(\d\d)-(\d\d)/.exec((D.answers && D.answers.week) || D.week || ''), week = wk ? L.md(+wk[1], +wk[2]) : D.week, s1 = spec(fans, 1), cnt = g ? A.g[7] : A.r[9] & 4 ? A.r[7] : 0;
     const en = (E.folk ? [treeName()] : g ? (E.who ? [other(E.who), gnm(A.g)] : [gother(A.g)]) : [other(A.r), grp(A.r)]).filter(Boolean).join(' · ');
-    drawCard(c.getContext('2d'), { fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
+    const draw = () => drawCard(c.getContext('2d'), { fam, fonts: F, name, en: en || null, date: L.cDate(b.y, b.m, b.d), zone: E.folk ? '' : L.cZone, tree: { id: A.id, scale: s1.scale, rings: s1.rings, evLabel: evWord() },
       lines: { brand: '동갑내기', kicker: kick, fanLine: fans.length === 1 ? L.cFan(fans[0].n, fans[0].y) : fans.length ? L.cMany(fans.map((f) => f.n).join(', ')) : '', ai: cnt && D.answers ? (g || E.folk ? treeName() + ': ' : '') + L.cAi(D.answers.n, cnt) : '', source: L.cSrc(week), note: L.cNote, stamp: preview ? L.stamp : '' } });
+    draw(); letters().then((more) => { if (more) draw(); });
     box.append(c, el('p', '', preview ? (E.folk ? L.prevL : L.cardPrev) : E.folk ? L.realL : L.cardReal));
     const file = () => new Promise((ok) => c.toBlob((bl) => ok(new File([bl], `donggap-${E.folk ? 'family' : A.id}-${b.y}${String(b.m).padStart(2, '0')}${String(b.d).padStart(2, '0')}${preview ? '-preview' : ''}.png`, { type: 'image/png' })), 'image/png'));
     box.append(rowBtn(L.cardSave, async () => { const f = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'strong'));
