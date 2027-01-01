@@ -13,7 +13,7 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; background: var(--field); color: var(--fg); }
 body { font: 500 16px/1.5 var(--gothic); letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; transition: background-color .9s ease, color .9s ease; }
-button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .n { font-family: var(--digits); font-weight: 900; letter-spacing: .01em; font-size: 1.12em; }
 .hj { font-family: 'DG Serif', serif; font-weight: 900; }
@@ -117,6 +117,14 @@ a.row { text-decoration: none; }
 .field input { width: 100%; min-height: 52px; padding: 8px 0; background: none; border: 0; border-bottom: 2px solid var(--fg); border-radius: 0; font-weight: 900; font-size: 26px; letter-spacing: -0.02em; }
 .field input::placeholder { color: var(--dim); opacity: .7; font-weight: 700; }
 .field input.n { font-family: var(--digits); font-size: 34px; letter-spacing: .04em; }
+.field textarea { display: block; width: 100%; min-height: 88px; padding: 4px 0 8px; background: none; color: inherit; border: 0; border-bottom: 2px solid var(--fg); border-radius: 0; resize: none; overflow: hidden; font: 900 30px/1.24 var(--gothic); letter-spacing: -0.035em; word-break: keep-all; overflow-wrap: anywhere; }
+.field textarea::placeholder { color: var(--dim); opacity: .7; } .field textarea:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 5px; }
+.word { position: relative; } .word .left { position: absolute; right: 0; top: 0; font: 800 15px var(--digits); color: var(--dim); letter-spacing: .03em; } .word .left.over { color: var(--fg); text-decoration: underline; }
+.letter { list-style: none; margin: 0 0 4px; padding: 0; border-top: 1px solid var(--line); }
+.letter li { display: grid; grid-template-columns: 1fr 44px; align-items: center; padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
+.letter .w { grid-column: 1 / -1; margin: 0; color: var(--fg); font-weight: 900; font-size: 29px; line-height: 1.24; letter-spacing: -0.035em; word-break: keep-all; overflow-wrap: anywhere; }
+.letter span { font-size: 14px; font-weight: 700; color: var(--dim); } .letter .x { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--dim); font-size: 20px; cursor: pointer; }
+.row small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 .field input:focus-visible { outline: 0; border-bottom-width: 5px; padding-bottom: 5px; }
 .two .field input { height: 56px; line-height: 40px; }
 .hits { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }

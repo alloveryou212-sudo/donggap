@@ -2,6 +2,7 @@
 // Plain Canvas 2D, no DOM: the page draws with it, the share picture is drawn with it, and Node draws stills with it.
 // A ring is one year. Its colour is a tone of ONE family (the family of the star's birth year, by its 천간); the other four
 // families never show on the same screen, so nothing flickers. The ten-year rhythm stays as a quiet light-and-dark grain.
+import { lines } from './letter.js';
 const TAU = Math.PI * 2;
 export const STEMS = '甲乙丙丁戊己庚辛壬癸', BRANCHES = '子丑寅卯辰巳午未申酉戌亥', STEMS_KO = '갑을병정무기경신임계', BRANCHES_KO = '자축인묘진사오미신유술해';
 export const ANIMALS = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'], ANIMALS_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
@@ -162,6 +163,7 @@ export function drawCard(ctx, c) {
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
   const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103);
   ctx.textAlign = 'right'; ctx.font = `700 28px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.date, W - m, 92); ctx.font = `700 22px ${F.gothic}`; ctx.fillText(c.zone, W - m, 124);
+  if (c.word) { wordCard(ctx, c, { W, H, m, fam, F }); return; }
   // the name, as large as the width allows
   ctx.textAlign = 'left'; ctx.fillStyle = fam.fg;
   const ns = fit(ctx, c.name, F.gothic, 900, W - 2 * m, 176, 64), nameTop = c.lines.stamp ? 40 : 0; ctx.font = `900 ${ns}px ${F.gothic}`; ctx.fillText(c.name, m - ns * 0.04, 168 + nameTop + ns * 0.8);
@@ -175,6 +177,27 @@ export function drawCard(ctx, c) {
   let by = bottom + 26 + 40; ctx.textAlign = 'left';
   if (c.lines.fanLine) { ctx.fillStyle = fam.fg; const fs = fit(ctx, c.lines.fanLine, F.gothic, 900, W - 2 * m, 36, 22); ctx.font = `900 ${fs}px ${F.gothic}`; ctx.fillText(c.lines.fanLine, m, by); by += 46; }
   if (c.lines.ai) { ctx.fillStyle = fam.fg; const as = fit(ctx, c.lines.ai, F.gothic, 700, W - 2 * m, 28, 18); ctx.font = `700 ${as}px ${F.gothic}`; ctx.fillText(c.lines.ai, m, by); }
+  footOf(ctx, c, { W, H, m, fam, F });
+}
+function footOf(ctx, c, { W, H, m, fam, F }) {
+  const foot = H - 64; ctx.textAlign = 'left';
   ctx.fillStyle = fam.dim; for (const [t, yy] of [[c.lines.source, foot - 30], [c.lines.note, foot]]) { const s = fit(ctx, t, F.gothic, 500, W - 2 * m, 21, 14); ctx.font = `500 ${s}px ${F.gothic}`; ctx.fillText(t, m, yy); }
   if (c.lines.stamp) { ctx.save(); ctx.translate(W - m, 176); ctx.textAlign = 'right'; ctx.font = `900 26px ${F.gothic}`; const w = ctx.measureText(c.lines.stamp).width; ctx.strokeStyle = fam.fg; ctx.lineWidth = 2.5; ctx.strokeRect(-w - 40, -36, w + 40, 50); ctx.fillStyle = fam.fg; ctx.fillText(c.lines.stamp, -20, -3); ctx.restore(); }
+}
+// the same picture with the fan's own words: they are the largest thing on it, the one they are for stands above, and the tree of that midnight below
+function wordCard(ctx, c, { W, H, m, fam, F }) {
+  const foot = H - 64, room = W - 2 * m, say = (t, x, y, w, size, col) => { ctx.font = `${w} ${size}px ${F.gothic}`; ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  ctx.textAlign = 'left'; const hs = fit(ctx, c.word.head, F.gothic, 900, room - (c.lines.stamp ? 190 : 0), 46, 26); say(c.word.head, m, 226, 900, hs, fam.fg); let y = 226;
+  if (c.en) { const es = fit(ctx, c.en, F.gothic, 700, room, 26, 18); y += 40; say(c.en, m, y, 700, es, fam.dim); }
+  // as large as four lines of it can be, or five when it is long
+  let size = 138, ls = []; for (; size >= 50; size -= 2) { ctx.font = `900 ${size}px ${F.gothic}`; ls = lines(c.word.text, room, (t) => ctx.measureText(t).width); if (ls.length * size * 1.16 <= 400 && ls.every((l) => ctx.measureText(l).width <= room)) break; }
+  ls = ls.slice(0, 6); ctx.font = `900 ${size}px ${F.gothic}`; ctx.fillStyle = fam.fg; y += 34 + size * 0.86; ls.forEach((l, i) => ctx.fillText(l, m - size * 0.03, y + i * size * 1.16)); y += (ls.length - 1) * size * 1.16 + size * 0.3;
+  y += 46; say(c.word.by, m, y, 900, fit(ctx, c.word.by, F.gothic, 900, room, 40, 24), fam.fg);
+  if (c.word.more) { y += 40; say(c.word.more, m, y, 700, fit(ctx, c.word.more, F.gothic, 700, room, 26, 18), fam.dim); }
+  // the tree rises from the foot of the picture, as wide as there is room for: down to the whole of the innermost ring somebody stands on
+  const top = y + 46, floor = foot - 78 - (c.lines.ai ? 54 : 8), unit = scaleOf({ ...c.tree.scale, R: 1 / REACH }), inner = Math.min(...c.tree.rings.map((k) => k.y)), deep = unit.outer(inner) * 1.06 + 0.02, half = Math.min(W / 2 - 26, (floor - top) / (1 + deep)), sc = scaleOf({ ...c.tree.scale, R: half / REACH });
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, floor); ctx.clip();
+  drawTree(ctx, { cx: W / 2, cy: top + half, id: c.tree.id, fam, sc, rings: c.tree.rings, wrap: 1, fanA: 1, evLabel: c.tree.evLabel, fonts: { gothic: F.gothic }, labels: true }); ctx.restore();
+  ctx.textAlign = 'left'; if (c.lines.ai) say(c.lines.ai, m, foot - 78, 700, fit(ctx, c.lines.ai, F.gothic, 700, room, 26, 18), fam.fg);
+  footOf(ctx, c, { W, H, m, fam, F });
 }

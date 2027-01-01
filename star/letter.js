@@ -1,0 +1,50 @@
+// 한마디: short words written to the one whose birthday it is, carried from hand to hand inside the link itself.
+// Nothing is sent to a server and nothing here ever becomes markup: the page sets these words with textContent and fillText only.
+export const MOST = 8, ROOM = 40;      // how many people's words one link carries; how long one may be (a Korean letter or an emoji counts 1, a Latin letter a half)
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+export const letters = (s) => (SEG ? [...SEG.segment(String(s))].map((x) => x.segment) : Array.from(String(s)));
+const wideOne = (c) => /[\u1100-\u11FF\u2E80-\uD7A3\uF900-\uFAFF\uFF00-\uFFEF]|\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(c);
+export const lengthOf = (s) => letters(s).reduce((a, c) => a + (wideOne(c) ? 1 : 0.5), 0);
+// one line of plain words: no line breaks, no control marks, nothing that turns the reading direction, no towers of accents
+const whole = (s) => Array.from(String(s == null ? '' : s)).filter((c) => !(c.length === 1 && c >= '\uD800' && c <= '\uDFFF')).join('');
+const plain = (s) => whole(s).normalize('NFC').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]+/g, ' ').replace(/[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB\u{E0000}-\u{E001F}]/gu, '').replace(/(\p{M}{3})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim();
+const cut = (s, room) => { let n = 0, out = ''; for (const c of letters(s)) { n += wideOne(c) ? 1 : 0.5; if (n > room || out.length + c.length > room * 2) break; out += c; } return out.trim(); };
+export const cleanWord = (s) => cut(plain(s), ROOM);
+export const tooLong = (s) => lengthOf(plain(s)) > ROOM;
+export const cleanName = (s) => letters(plain(String(s == null ? '' : s).replace(/[<>&"'#=,]+/g, ' '))).slice(0, 12).join('').slice(0, 48).trim();
+
+// ---------- in the link
+// A letter: { k: who it is to (a star's Wikidata item, 'g' for the group itself, 'f.1969.엄마' for someone a person planted), Y: which year's birthday,
+// list: [{ n, y, t }] }. Written as lines, in whichever of UTF-8 and UTF-16 comes out shorter, in the base64 that an address can hold.
+const b64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export function pack(L) {
+  const s = [L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y, p.t])].join('\n'), u8 = new TextEncoder().encode(s);
+  if (u8.length <= s.length * 2) return 'a' + b64(u8); const u16 = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); u16[2 * i] = c >> 8; u16[2 * i + 1] = c & 255; } return 'b' + b64(u16);
+}
+export function unpack(t) {
+  try {
+    if (!/^[ab][\w-]{4,6000}$/.test(t || '')) return null; const b = unb64(t.slice(1)); let s = '';
+    if (t[0] === 'a') s = new TextDecoder('utf-8', { fatal: true }).decode(b); else for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]);
+    const r = s.split('\n'), f = /^f\.(\d{4})\.(.+)$/.exec(r[0]), Y = +r[1], k = f ? folkKey(cleanName(f[2]), +f[1]) : r[0]; if (!(f ? yearOk(+f[1]) && cleanName(f[2]) : /^(g|Q\d{1,12})$/.test(k)) || !yearOk(Y)) return null;
+    const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const p = { n: cleanName(r[i]), y: +r[i + 1], t: cleanWord(r[i + 2]) }; if (p.n && p.t && yearOk(p.y)) list.push(p); }
+    return list.length ? { k, Y, list } : null;
+  } catch { return null; }
+}
+const yearOk = (y) => Number.isInteger(y) && y >= 1900 && y <= 2100;
+export const folkKey = (n, y) => `f.${y}.${n}`;
+export const folkOf = (k) => { const m = /^f\.(\d{4})\.(.+)$/.exec(k || ''); return m ? { y: +m[1], n: m[2] } : null; };
+const same = (p, q) => p.n === q.n && p.y === q.y;
+// two lists of one letter laid together: the order they were written in, one word a person (the later one stands)
+export const join = (a, b) => b.reduce((l, p) => { const i = l.findIndex((x) => same(x, p)); if (i < 0) return [...l, p]; const c = [...l]; c[i] = p; return c; }, a);
+
+// ---------- on the picture: words broken into lines, between words where there are spaces and never before a closing mark
+export function lines(text, width, measure) {
+  const out = []; let now = '';
+  const push = (w, gap) => { const t = now ? now + gap + w : w; if (measure(t) <= width) { now = t; return true; } return false; };
+  for (const w of text.split(' ')) {
+    if (push(w, ' ')) continue; if (measure(w) <= width) { if (now) out.push(now); now = w; continue; }
+    let gap = ' '; for (const c of letters(w)) { if (!push(c, gap)) { if (/^[.,!?~。、！？」』）)…ー]/.test(c) && letters(now).length > 1) { const l = letters(now), last = l.pop(); out.push(l.join('')); now = last + c; } else { if (now) out.push(now); now = c; } } gap = ''; }
+  }
+  if (now) out.push(now); return out;
+}
