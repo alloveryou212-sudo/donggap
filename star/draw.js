@@ -375,7 +375,7 @@ export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
   ctx.save(); ctx.lineCap = 'round'; const s = ctx.createRadialGradient(x, y, f * 0.6, x, y, f * 2.9), c = dark ? '9,13,52' : '255,250,236'; s.addColorStop(0, `rgba(${c},.78)`); s.addColorStop(0.5, `rgba(${c},.5)`); s.addColorStop(1, `rgba(${c},0)`);      // a quiet place behind it, or a white fingertip is lost on a ring of pearl
   ctx.globalAlpha = L.calls * down * (1 - ease(up * 1.3)); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, f * 2.9, 0, tau); ctx.fill(); ctx.strokeStyle = ctx.fillStyle = dark ? '#FFFFFF' : fam.fg;
   ctx.globalAlpha = L.calls * (dark ? 0.94 : 0.66) * down * (1 - ease(up * 1.6)); ctx.beginPath(); ctx.arc(x, y, f * (1.45 - 0.45 * down + 0.3 * up), 0, tau); ctx.fill();
-  if (t > 0.34) { ctx.lineWidth = f * 0.2; ctx.globalAlpha = L.calls * 0.24 * clamp((t - 0.34) / 0.2) * (1 - up); ctx.beginPath(); ctx.arc(x, y, f * 1.62, 0, tau); ctx.stroke(); ctx.globalAlpha = L.calls * (1 - up) ** 1.4; ctx.beginPath(); ctx.arc(x, y, f * (1.62 + 2.1 * out3(up)), -Math.PI / 2, -Math.PI / 2 + tau * held); ctx.stroke(); }
+  if (t > 0.34) { ctx.lineWidth = f * 0.2; ctx.globalAlpha = L.calls * 0.24 * clamp((t - 0.34) / 0.2) * (1 - up); ctx.beginPath(); ctx.arc(x, y, f * 1.62, 0, tau); ctx.stroke(); ctx.globalAlpha = L.calls * (1 - up) ** 1.4; ctx.beginPath(); ctx.arc(x, y, f * (1.62 + Math.min(2.1, Math.max(0.2, (cy + sc.R * 1.075 - y) / f - 1.75)) * out3(up)), -Math.PI / 2, -Math.PI / 2 + tau * held); ctx.stroke(); }
   ctx.restore();
 }
 // where a finger has pressed, at the foot of the lit ring: there the piece is set in the end, like a stone in a ring. On a ring that runs near the bark it keeps inside the picture

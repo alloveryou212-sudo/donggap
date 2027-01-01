@@ -37,7 +37,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .gates { flex: none; display: flex; flex-direction: column; height: max(372px, calc(100vh - 158px)); height: max(372px, calc(100svh - 158px)); max-height: 640px; }
 .gate { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px var(--pad, 22px) 9px; overflow: hidden; text-decoration: none; isolation: isolate; }
 .gate canvas { position: absolute; z-index: -1; left: 50%; top: 50%; }
-.gate b { display: block; font-weight: 900; line-height: .98; letter-spacing: -0.035em; white-space: nowrap; transform-origin: left bottom; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.gate b { display: block; font-weight: 900; line-height: .98; letter-spacing: -0.012em; white-space: nowrap; transform-origin: left bottom; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .gate span { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; margin-top: 5px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
 .gate i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 11px; padding-left: 2px; }
 .gate:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
