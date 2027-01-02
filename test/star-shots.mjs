@@ -478,7 +478,7 @@ if (want('old')) {
 }
 // 13. a look, and nothing but a look: the scenes of the page one after the other as a telephone shows them, with the wood drawn whatever it costs (?wood=1)
 if (only && only.some((x) => /^look/.test(x))) {
-  const GIFTS = [['gift-blue', { n: '민지', t: '너한테 주고 싶었어', a: 2, f: 'Q16236223.2027', to: '하루', d: '20270218', c: [3, 635, '20261227'] }], ['gift-mother', { n: '하루', t: '엄마도 이 사람만큼 빛나', a: 5, f: 'Q90872620.2027', to: '엄마', d: '20270616', w: 1, c: [45, 635, '20261227'] }]], { packGift } = await import('../star/letter.js');
+  const GIFTS = [['gift-blue', { n: '민지', t: '너한테 주고 싶었어', a: 2, f: 'Q16236223.2027', to: '하루', d: '20270218', c: [3, 635, '20261227'] }], ['gift-mother', { n: '하루', t: '엄마도 이 사람만큼 빛나', a: 9, f: 'Q90872620.2027', to: '엄마', d: '20270616', w: 1, c: [45, 635, '20261227'] }]], { packGift } = await import('../star/letter.js');
   const flat = process.env.ONLY === 'look0', q = '?lang=ko' + (flat ? '' : '&wood=1');
   await Promise.all([['i', webkit, { ...devices['iPhone 14'] }], ['d', chromium, { viewport: { width: 1440, height: 900 } }]].map(async ([label, engine, opts]) => {
     const browser = await engine.launch(), errors = [], open = async (at, now) => { const c = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(BASE + q + (now ? '&now=' + encodeURIComponent(now) : '') + at); await p.evaluate(() => document.fonts.ready); return p; }, shot = (p, n) => p.screenshot({ path: path.join(OUT, `look-${label}-${n}.png`) });

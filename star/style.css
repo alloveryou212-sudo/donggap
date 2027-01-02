@@ -249,11 +249,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .gate.cut[data-f="bone"]::before, .gate.cut[data-f="yellow"]::before { opacity: .5; }
 .gate.cut b { filter: drop-shadow(0 2px 14px color-mix(in srgb, var(--g) 70%, transparent)); }
 .gate.cut[data-f="bone"] b, .gate.cut[data-f="yellow"] b { filter: none; }
-.gate i { background: color-mix(in srgb, currentColor 14%, transparent) !important; color: inherit !important; border: 1px solid color-mix(in srgb, currentColor 46%, transparent); width: 34px; height: 34px; }
+.gate i { background: color-mix(in srgb, var(--g) 46%, transparent) !important; color: inherit !important; border: 1px solid color-mix(in srgb, currentColor 46%, transparent); width: 34px; height: 34px; }
 /* type: the name is loud, so what stands round it is quiet and has air */
 .kicker, .sub { font-weight: 500; letter-spacing: -0.015em; } .kicker { font-size: 14.5px; } .sub { margin-top: 8px; font-size: 15px; } .when { margin-top: 14px; }
 #name { text-shadow: 0 2px 26px color-mix(in srgb, var(--night) 46%, transparent); }
-.pill { border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent); background: color-mix(in srgb, var(--fg) 9%, transparent); font-weight: 700; }
+.pill { border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent); background: color-mix(in srgb, var(--field) 62%, transparent); font-weight: 700; }
 .row { font-weight: 700; } .row.strong { font-weight: 900; }
 .panel { background: radial-gradient(140% 90% at 50% 0%, var(--field), color-mix(in srgb, var(--field) 55%, var(--night))); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 22%, transparent); }
 .keep .panel { box-shadow: none; }

@@ -399,9 +399,17 @@ const soonGrow = () => { if (!grown) (window.requestIdleCallback || ((f) => setT
 const grow = () => { if (grown) return; grown = true; setWood((o, px, lit) => { if (lit === 'here') return stood; const k = lit ? 'lit' + lit.kind + '.' + lit.ring.toFixed(3) : o.live ? '' : 'rest'; const got = shop({ id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, px }, lit ? { ...lit, A: [0.10, 0.06], t: lit.kind } : { A: o.live ? sun : [0, 0] }, k); stood = !!got; return got; }); if (atDoor) gateFit(); else if (A) { laid = ''; sunT = performance.now(); paint(true); sunny(); } };
 // where the light stands: it comes in from the left as a tree appears, and then follows what the visitor does
 const sunAt = () => { const s = reduced ? 1 : Math.min(1, (performance.now() - sunT) / 2600), e = 1 - (1 - s) ** 3; return [-0.62 * (1 - e) + 0.16 * Math.sin(scrollY / 260) + lean[0], -0.30 * (1 - e) + 0.10 * Math.cos(scrollY / 200) - 0.10 + lean[1]]; };
-let lean = [0, 0], sunRaf = 0; function sunny() { if (sunRaf || !grown || few) return; sunRaf = requestAnimationFrame(() => { sunRaf = 0; if (!A || atDoor || !['wait', 'count'].includes(phaseNow().p)) return; const [x, y] = sunAt(), k = x.toFixed(3) + y.toFixed(3); if (k !== sunKey) { sunKey = k; sun = [x, y]; laid = ''; paint(true); } if (!reduced && performance.now() - sunT < 2600) sunny(); }); }
+let lean = [0, 0], sunRaf = 0, heavy = 0;      // heavy: how many steps in a row took too long. After four the light goes straight to where it ends (5) and stays there (6)
+function sunny() {
+  if (sunRaf || !grown || few || heavy > 5) return;
+  sunRaf = requestAnimationFrame(() => {
+    sunRaf = 0; if (!A || atDoor || !['wait', 'count'].includes(phaseNow().p)) return; const [x, y] = sunAt(), k = x.toFixed(3) + y.toFixed(3);
+    if (k !== sunKey) { sunKey = k; sun = [x, y]; laid = ''; const t0 = performance.now(); paint(true); heavy = heavy === 5 ? 6 : performance.now() - t0 > 30 ? heavy + 1 : 0; }
+    if (heavy === 4) { heavy = 5; sunT = -1e9; lean = [0, 0]; } if (heavy === 5 || (!reduced && performance.now() - sunT < 2600)) sunny();
+  });
+}
 addEventListener('scroll', () => sunny(), { passive: true });
-addEventListener('pointermove', (e) => { if (reduced) return; lean = [(e.clientX / innerWidth - 0.5) * 0.44, (e.clientY / innerHeight - 0.5) * 0.30]; sunny(); }, { passive: true });
+addEventListener('pointermove', (e) => { if (reduced || heavy > 4) return; lean = [(e.clientX / innerWidth - 0.5) * 0.44, (e.clientY / innerHeight - 0.5) * 0.30]; sunny(); }, { passive: true });
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 // The piece stands in the heart of its tree. What draws it is fetched while the light is still on its way round, and nothing waits for it: without it the light alone is there.
 let maker = null, piece = null, tried = 0, held1 = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) $('piece').addEventListener(k, (e) => { if (k !== 'pointermove' || e.buttons) held1 = nowS(); });
@@ -588,7 +596,7 @@ function keepCard(G) {
   return { star: from, kind: k, fam: famOf(y || 1994), n: Y - y, lead: G.w ? 'word' : 'piece', head: to == null ? L.giftFrom(G.n) : L.giftHead(G.n, to), toLine: to == null ? L.giftFrom(G.n) : L.giftDear(to), by: to == null ? '' : G.n, word: G.t, md: ['es', 'pt', 'id'].includes(LANG) ? [d[2], d[1]] : [d[1], d[2]], date, call: L.cardCall(c ? c[0] : 0, G.n, from), ...(c ? { calls: c, src: L.cardSrc(c[0], c[1], +c[2].slice(0, 4), L.md(+c[2].slice(4, 6), +c[2].slice(6))) } : {}), from: L.cardFrom(from, L.auras[k], r ? Y - y : 0), brand: '동갑내기', key: [G.n, G.to, G.t, G.a, G.f, G.d].join('|') };
 }
 // the envelope is shut with a cut of the star's own tree, and lined with the same wood
-const sealOf = (f, fam) => { if (!grown) return {}; const { r, g, y } = giftTree(f), by = byYear(), ys = r ? [r[2]] : g ? g[11].map((i) => D.stars[i][2]) : [y || 1994], id = r ? r[11] : g ? g[0] : 'g', s = specOf({ kind: r ? 's' : 'g', star: r ? { y: r[2], label: '' } : null, members: r ? [] : ys.map((v) => ({ y: v, label: '' })), ny: +f.slice(-4) || 2027, evY: null, Y0: D.Y0, by }), sc = scaleOf({ ...s.scale, R: 200 }), o = { id, fam, sc, rings: s.rings.map((q) => ({ ...q, st: 'stand' })) }; return { seal: shop({ ...o, px: 260 }, { A: [0.05, 0] }, 'seal'), lining: shop({ ...o, px: 640, pxh: 460, half: 0.62, off: [0.05, -0.25] }, { A: [0.2, 0.1] }, 'lining') }; };
+const sealOf = (f, fam) => { grow(); const { r, g, y } = giftTree(f), by = byYear(), ys = r ? [r[2]] : g ? g[11].map((i) => D.stars[i][2]) : [y || 1994], id = r ? r[11] : g ? g[0] : 'g', s = specOf({ kind: r ? 's' : 'g', star: r ? { y: r[2], label: '' } : null, members: r ? [] : ys.map((v) => ({ y: v, label: '' })), ny: +f.slice(-4) || 2027, evY: null, Y0: D.Y0, by }), sc = scaleOf({ ...s.scale, R: 200 }), o = { id, fam, sc, rings: s.rings.map((q) => ({ ...q, st: 'stand' })) }; return { seal: shop({ ...o, px: 260 }, { A: [0.05, 0] }, 'seal'), lining: shop({ ...o, px: 640, pxh: 460, half: 0.62, off: [0.05, -0.25] }, { A: [0.2, 0.1] }, 'lining') }; };
 // what somebody was sent: an envelope first, and only their own finger opens it. first: the one who gives looks at it before it goes
 function openGift(G, seen = false, first = false) {      // seen: one that lies on the shelf stands open at once ('play': it was given with a letter, and its envelope is still shut)
   const L = t(), own = first || (!seen && sentAll().includes(packGift(G))), has = G.a != null && !onlySeen(G.a), k = has ? kindOf(G.a) : null;
