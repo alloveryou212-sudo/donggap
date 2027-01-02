@@ -7,6 +7,7 @@ const DIST = path.resolve(process.argv[2] || 'dist'), OUT = process.argv[3] || '
 const pages = []; const walk = (d, rel) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.isDirectory()) walk(path.join(d, f.name), rel + f.name + '/'); else if (f.name === 'index.html') pages.push(rel); } }; walk(DIST, '');
 // 링크가 도착하는 쪽 (to/, tie/): the small pages a tree's link opens. They are not in the sitemap (noindex), so they are counted on their own.
 const isLink = (at) => /^(to|tie)\//.test(at), linkPages = pages.filter(isLink); for (let i = pages.length - 1; i >= 0; i--) if (isLink(pages[i])) pages.splice(i, 1);
+const gifts = pages.filter((at) => at.startsWith('gift/')); for (let i = pages.length - 1; i >= 0; i--) if (gifts.includes(pages[i])) pages.splice(i, 1);      // the envelopes, one for each colour: not searched, not counted
 const un = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const rows = pages.map((at) => { const h = fs.readFileSync(path.join(DIST, at, 'index.html'), 'utf8').slice(0, 6000), g = (re) => un((re.exec(h) || [, ''])[1]); return { at, title: g(/<title>([^<]*)<\/title>/), desc: g(/<meta name="description" content="([^"]*)"/), og: g(/<meta property="og:image" content="([^"]*)"/), canonical: g(/<link rel="canonical" href="([^"]*)"/) }; });
 const ogFile = (r) => decodeURI(r.og.replace(/^https?:\/\/[^/]+\/(donggap\/)?/, '').replace(/^(\.\.\/)+|^\.\//, ''));
@@ -26,6 +27,7 @@ md += `- 쪽은 ${N(rows.length)}개이고, 쪽마다 \`index.html\` 파일이 �
 md += `- 제목(\`<title>\`)은 ${N(count(rows, (r) => r.title))}가지입니다.${sameTitle ? ` 제목이 같은 쪽이 ${N(sameTitle)}개 있습니다.` : ' 제목이 같은 쪽은 없습니다.'}\n`;
 md += `- 설명(\`meta description\`)은 ${N(count(rows, (r) => r.desc))}가지입니다.\n`;
 md += `- 공유 그림(\`og:image\`)은 ${N(count(rows, ogFile))}가지이고, 그림 파일이 없는 쪽은 ${N(missingPic)}개입니다. 그룹과 스타의 쪽은 저마다 제 나무를 그린 그림을, 이름 쪽은 그 이름이 선 해의 나이테 그림을 씁니다.\n`;
+if (gifts.length) md += `- 나눠 주는 별조각의 링크가 도착하는 봉투 쪽 ${gifts.length}개(/gift/빛깔/)는 검색에 올리지 않아(\`noindex\`) 위의 수와 \`sitemap.xml\`에 들어 있지 않습니다.\n`;
 if (SITE) md += `- \`link rel="canonical"\`이 없는 쪽은 ${N(noCanon)}개입니다.\n`;
 md += `\n| 쪽의 갈래 | 쪽 수 | 제목 가짓수 | 설명 가짓수 | 공유 그림 가짓수 |\n|---|---:|---:|---:|---:|\n`;
 for (const [k, xs] of groups) md += `| ${k} | ${N(xs.length)} | ${N(count(xs, (r) => r.title))} | ${N(count(xs, (r) => r.desc))} | ${N(count(xs, ogFile))} |\n`;
