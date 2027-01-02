@@ -416,14 +416,14 @@ if (want('shard')) for (const [label, engine, opts] of [['iphone', webkit, { ...
   await browser.close();
 }
 // how long one frame of the light takes to draw, on the two engines, without any graphics card (these machines have none)
-if (want('pace')) for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['android', chromium, { ...devices['Pixel 7'] }]]) {
+if (want('pace')) for (const [label, engine, opts, more = ''] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['iphone, flat tones', webkit, { ...devices['iPhone 14'] }, 'wood=0&'], ['android', chromium, { ...devices['Pixel 7'] }]]) {
   const browser = await engine.launch(), context = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage();
   try {
-    await page.goto(BASE + '?' + WAIT + BTS); await page.waitForFunction(() => document.querySelector('#name').textContent.length > 0); await sleep(1500);
+    await page.goto(BASE + '?' + more + WAIT + BTS); await page.waitForFunction(() => document.querySelector('#name').textContent.length > 0); await sleep(1500);
     await page.evaluate(() => { window.__f = []; let p = performance.now(); const go = (n) => { window.__f.push([n, n - p]); p = n; requestAnimationFrame(go); }; requestAnimationFrame(go); window.__t = performance.now(); document.querySelector('#bPrev').click(); });
     await sleep(5000 + 7000 + 400); const mark = (n) => page.evaluate((n) => { window['__' + n] = performance.now() - window.__t; }, n); await mark('p0'); await hold(page, 1500); await mark('p1'); await sleep(2600); await page.locator('#odds [data-kind="6"] button').evaluate((e) => e.click()); await mark('q0'); await sleep(2800); await page.locator('#odds [data-kind="3"] button').evaluate((e) => e.click()); await mark('r0'); await sleep(2800);
     const g = await page.evaluate(() => ({ t: window.__t, f: window.__f, w: document.querySelector('#aura').width, p0: window.__p0, p1: window.__p1, q0: window.__q0, r0: window.__r0 })), part = (a, b) => { const q = g.f.filter(([n]) => n - g.t > a && n - g.t < b).map(([, d]) => d).sort((x, y) => x - y); return q.length ? `${q[q.length >> 1].toFixed(0)} / ${q[Math.floor(q.length * 0.95)].toFixed(0)} ms` : 'none'; };
-    notes.push(`pace ${label}: a frame (middle / 95 of 100) while counting ${part(500, 2000)}, as the light goes round ${part(5200, 11800)}, while it is pressed ${part(g.p0 + 100, g.p1)}, in the first burst ${part(g.p1 + 50, g.p1 + 2500)}, in the northern light ${part(g.q0 + 50, g.q0 + 2700)}, in the two rainbows ${part(g.r0 + 50, g.r0 + 2700)}; soft light ${g.w} wide`); check(`pace ${label}: the burst is drawn in full`, g.f.filter(([n]) => n - g.t > g.r0 && n - g.t < g.r0 + 2500).length > 12, notes[notes.length - 1]);
+    notes.push(`pace ${label}: a frame (middle / 95 of 100) while counting ${part(500, 2000)}, as the light goes round ${part(5200, 11800)}, while it is pressed ${part(g.p0 + 100, g.p1)}, in the first burst ${part(g.p1 + 50, g.p1 + 2500)}, in the northern light ${part(g.q0 + 50, g.q0 + 2700)}, in the two rainbows ${part(g.r0 + 50, g.r0 + 2700)}; soft light ${g.w} wide; the wood: ${await page.evaluate(async () => JSON.stringify((await import('./plate.js').catch(() => import('./app/plate.js'))).tally))}`); check(`pace ${label}: the burst is drawn in full`, g.f.filter(([n]) => n - g.t > g.r0 && n - g.t < g.r0 + 2500).length > 12, notes[notes.length - 1]);
   } catch (e) { check(`pace ${label}`, false, e.stack || e); }
   await browser.close();
 }
