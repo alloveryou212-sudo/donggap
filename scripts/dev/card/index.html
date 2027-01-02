@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>동갑내기 간직하는 카드 시안</title>
+<title>별조각 카드 시안</title>
+<meta name="claude:search" content="봉투를 누르면 별조각의 빛이 쏟아져 나와 나무 결의 카드로 굳는 시안이에요. 손가락으로 기울이면 빛이 결을 따라 흐르고, 이름과 한마디, 별조각을 바꿔 볼 수 있어요. 생일 선물 카드, 디지털 포토카드와 비슷해요.">
 <meta name="theme-color" content="#1E3176">
 <style>
 @font-face { font-family: 'DG Gothic'; font-weight: 900; src: url(fonts/g900.woff2) format('woff2'); }
@@ -33,7 +34,7 @@ details { margin-top: 6px; border-top: 1px solid rgba(255,255,255,.18); } summar
 <div id="dusk"></div><canvas id="env" aria-hidden="true"></canvas><canvas id="cv" aria-hidden="true"></canvas>
 <div id="stage" tabindex="0" role="button" aria-label="봉투 열기"><p id="hint">봉투를 눌러 보세요</p></div>
 <div id="foot">
-  <div class="pills"><button class="pill on" id="pic" type="button">그림으로 보내기</button><button class="pill" id="mov" type="button">움직이는 카드 보내기</button></div>
+  <div class="pills"><button class="pill on" id="pic" type="button">그림 보내기</button><button class="pill" id="mov" type="button">영상 보내기</button></div>
   <p id="said" role="status"></p>
   <div class="dots" id="dots" role="group" aria-label="다른 카드 보기"></div>
   <details><summary>이름과 한마디 바꿔 보기</summary><form id="f"><div class="two"><label>보내는 사람<input id="a" maxlength="12" autocomplete="off"></label><label>받는 사람<input id="b" maxlength="12" autocomplete="off" placeholder="사랑하는 모든 이"></label></div><label>한마디<input id="w" maxlength="40" autocomplete="off"></label><div class="kinds" id="kinds" role="group" aria-label="별조각"></div><button class="pill" style="width:100%">이 이름으로 다시 열기</button></form></details>
@@ -52,7 +53,7 @@ const ALL = '사랑하는 모든 이'; const ga = (w) => { const c = w.charCodeA
 const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches; let K = null, now = 0, film = null, pick = 0;
 const say = (t) => { $('said').textContent = t; };
 async function show(i, own) {
-  const s = { ...SAMPLES[i], ...own }; now = i; film = null; say(''); $('mov').textContent = '움직이는 카드 보내기'; document.body.dataset.open = ''; if (K) K.destroy();
+  const s = { ...SAMPLES[i], ...own }; now = i; film = null; say(''); $('mov').textContent = '영상 보내기'; document.body.dataset.open = ''; if (K) K.destroy();
   const fam = famOf(s.y), card = { kind: s.kind, fam, n: s.n, lead: s.lead || 'piece', head: `${ga(s.a)} ${s.b || ALL}에게`, toLine: `${s.b || ALL}에게`, by: s.a, word: s.w, md: s.md, date: `2027. ${s.md[0]}. ${s.md[1]}.`, from: `${s.who} ${KINDS[s.kind]} 별조각`, brand: '동갑내기', seed: seedOf([s.a, s.b, s.w, s.md, s.kind].join('|')) };
   const root = document.documentElement.style, pale = fam.key === 'bone' || fam.key === 'yellow'; root.setProperty('--stage', STAGE[fam.key]); root.setProperty('--core', pale ? fam.tones[0] : fam.tones[0]); root.setProperty('--ink', fam.key === 'bone' || fam.key === 'yellow' ? '#17130C' : '#F3EFE6');
   await document.fonts.ready; await Promise.all(['900 40px ' + F.gothic, '700 30px ' + F.gothic, '900 40px ' + F.digits].map((f) => document.fonts.load(f, card.head + card.word + card.from + card.date)));
@@ -65,11 +66,11 @@ async function show(i, own) {
 }
 const give = async (blob, name) => { const f = new File([blob], name, { type: blob.type }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { const d = window.claude && await window.claude.use('downloads'); if (d) { await d.save({ filename: name, data: f }); return; } } catch { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); say('기기에 저장했어요.'); };
 $('pic').onclick = async () => give(await K.picture(), '별조각 카드.png');
-$('mov').onclick = async () => { if (film) return give(film, '별조각 카드.mp4'); say('빛이 한 바퀴 도는 동안 담고 있어요.'); $('mov').disabled = true; try { film = await K.moving((k) => { $('mov').textContent = `${Math.round(k * 100)}%`; }); } catch { film = null; } $('mov').disabled = false; if (film) { $('mov').textContent = '담은 카드 보내기'; say('다 담았어요. 한 번 더 누르면 보낼 수 있어요.'); } else { $('mov').textContent = '움직이는 카드 보내기'; say('이 브라우저는 움직이는 카드를 담지 못해요. 그림으로 보내 주세요.'); } };
+$('mov').onclick = async () => { if (film) return give(film, '별조각 카드.mp4'); say('빛이 한 바퀴 도는 동안 담고 있어요.'); $('mov').disabled = true; try { film = await K.moving((k) => { $('mov').textContent = `${Math.round(k * 100)}%`; }); } catch { film = null; } $('mov').disabled = false; if (film) { $('mov').textContent = '담은 영상 보내기'; say('다 담았어요. 한 번 더 누르면 보낼 수 있어요.'); } else { $('mov').textContent = '영상 보내기'; say('이 브라우저는 영상을 담지 못해요. 그림으로 보내 주세요.'); } };
 SAMPLES.forEach((s, i) => { const b = document.createElement('button'), d = document.createElement('i'); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-label', `${ga(s.a)} ${s.b || ALL}에게 보낸 카드`); d.style.setProperty('--c', famOf(s.y).field); b.append(d); b.onclick = () => show(i); $('dots').append(b); });
 KINDS.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { pick = i; mark(); }; $('kinds').append(b); }); const mark = () => [...$('kinds').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === pick)));
 $('f').onsubmit = (e) => { e.preventDefault(); const v = (i, d) => $(i).value.trim() || d; document.querySelector('details').open = false; show(now, { a: v('a', '나'), b: $('b').value.trim(), w: $('w').value.trim(), kind: pick }); scrollTo({ top: 0, behavior: 'smooth' }); };
-const q = new URLSearchParams(location.search); show(+(q.get('i') || 0));
+const q = new URLSearchParams(location.search), boot = (d) => { const g = d && d.v; show(g ? g.i : +(q.get('i') || 0), g ? { a: g.a, b: g.b, w: g.w, kind: g.kind } : undefined); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ v: { i: now, a: $('a').value, b: $('b').value, w: $('w').value, kind: pick } })); if (hot && hot.ready) hot.ready(boot); else boot(null);
 </script>
 </body>
 </html>
