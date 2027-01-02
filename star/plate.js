@@ -97,7 +97,7 @@ export function plateGL(gl) {
 // The shop: one graphics context for the whole page. Ask for a tree and a picture of it comes back, kept until it is asked for in another size or another light.
 // A telephone that would need long for it gets a smaller picture, and one that cannot draw it at all gets none (null), and draw.js lays its flat tones.
 export function woodshop({ canvas = () => document.createElement('canvas'), force = false, most = 1170, budget = 220 } = {}) {
-  let gl = null, P = null, cv = null, set = '', rate = 0, dead = false; const kept = new Map();
+  let gl = null, P = null, cv = null, set = '', rate = 0, dead = false, sure = false; const kept = new Map();
   const open = () => {
     if (P || dead) return !!P; try { cv = canvas(); cv.width = cv.height = 96; gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) { dead = true; return false; } cv.addEventListener('webglcontextlost', () => { P = null; dead = true; }); P = plateGL(gl); } catch { dead = true; P = null; } return !!P;
   };
@@ -108,7 +108,7 @@ export function woodshop({ canvas = () => document.createElement('canvas'), forc
     try {
       if (!rate) { const t = now(); P.set({ w: 96, h: 96, id: o.id, fam: o.fam, sc: o.sc, rings: o.rings }); P.draw({}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); const t1 = now(); P.set({ w: 96, h: 96, id: o.id, fam: o.fam, sc: o.sc, rings: o.rings }); P.draw({}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); rate = Math.max(1e-7, Math.min(now() - t1, t1 - t) / 9216); set = ''; }
       let w = Math.min(ask, most), h = Math.round(w * rat); if (!force && rate * w * h > budget) { const k = Math.sqrt(budget / (rate * w * h)); w = Math.round(w * k); h = Math.round(h * k); if (w < 240) return null; }
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; set = ''; } if (set !== sig) { P.set({ w, h, id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, half, off }); set = sig; } P.draw(light); if (!key) return cv;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; set = ''; } if (set !== sig) { P.set({ w, h, id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, half, off }); set = sig; } const t0 = now(); P.draw(light); if (!sure) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); sure = true; if (!force && now() - t0 > 3 * budget) { dead = true; P = null; return null; } } if (!key) return cv;      // the small trial promised more than the telephone keeps: then the flat tones stay
       const c = canvas(); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0); kept.set(name, c); if (kept.size > 10) kept.delete(kept.keys().next().value); return c;
     } catch { dead = true; P = null; return null; }
   };
