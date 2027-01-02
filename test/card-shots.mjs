@@ -1,10 +1,10 @@
 // Real browsers open the mock-up of the card: the envelope, the pour, the finished card under a finger, the picture and the moving picture it gives away,
-// and how fast all that is drawn. usage: node test/card-shots.mjs <page-dir> <out-dir>
+// and how fast all that is drawn. usage: node test/card-shots.mjs <page-dir> <out-dir> [device]
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { chromium, webkit, devices } from 'playwright';
 const ROOT = path.resolve(process.argv[2]), OUT = process.argv[3]; fs.mkdirSync(OUT, { recursive: true }); const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let f = path.join(ROOT, new URL(q.url, 'http://x').pathname); if (f.endsWith(path.sep)) f += 'index.html'; if (!fs.existsSync(f)) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(fs.readFileSync(f)); }); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const BASE = `http://127.0.0.1:${srv.address().port}/`;
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], report = {}, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-for (const [name, type, o, args] of [['iphone', webkit, devices['iPhone 14']], ['android', chromium, devices['Pixel 7'], GL], ['small', webkit, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['still', chromium, { ...devices['Pixel 7'], reducedMotion: 'reduce' }, GL], ['desktop', chromium, { viewport: { width: 1280, height: 800 } }, GL]]) {
+for (const [name, type, o, args] of [['iphone', webkit, devices['iPhone 14']], ['android', chromium, devices['Pixel 7'], GL], ['small', webkit, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['still', chromium, { ...devices['Pixel 7'], reducedMotion: 'reduce' }, GL], ['desktop', chromium, { viewport: { width: 1280, height: 800 } }, GL]].filter((d) => !process.argv[4] || d[0] === process.argv[4])) {
   const r = report[name] = { errors: [] }, b = await type.launch(args ? { args } : {}), c = await b.newContext(o), p = await c.newPage(); p.on('pageerror', (e) => r.errors.push(String(e))); p.on('console', (m) => m.type() === 'error' && r.errors.push(m.text()));
   try {
     await p.goto(BASE); await p.waitForFunction(() => window.K, null, { timeout: 30000 }); await wait(900); const shot = (n) => p.screenshot({ path: path.join(OUT, `${name}-${n}.png`) }); await shot('0');
@@ -20,4 +20,4 @@ for (const [name, type, o, args] of [['iphone', webkit, devices['iPhone 14']], [
     for (const k of [1, 2, 3]) { await p.evaluate((i) => document.querySelectorAll('#dots button')[i].click(), k); await wait(900); if (name !== 'still') { await p.locator('#stage').click(); await wait(2600); await shot(`card${k}-pour`); await p.waitForFunction(() => window.K.isOpen, null, { timeout: 60000 }); } await wait(1200); await shot(`card${k}`); }
   } catch (e) { r.errors.push('STOP ' + String(e).slice(0, 400)); } await b.close(); console.log(name, JSON.stringify(r));
 }
-fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); srv.close();
+fs.writeFileSync(path.join(OUT, `report-${process.argv[4] || 'all'}.json`), JSON.stringify(report, null, 1)); srv.close();

@@ -45,7 +45,7 @@ vec3 face(vec2 p,vec2 e,out float cover){
   // where words stand the light is quieter
   float low=smoothstep(-.36,-.62,p.y)*.8+smoothstep(.50,.66,p.y)*.55;c=mix(c,PALE>.5?mix(c,C3,.55):c*.62+C0*.10,low);
   // the light that runs out from the piece turns the dark blank into wood
-  float fr=GROW*1.9-.06,rw=r+(fb(q/max(r,1e-3)*1.5+SEED*9.+r*.8)-.5)*.26*smoothstep(.1,.5,r)+(fig)*.05,on=smoothstep(fr+.01,fr-.07,rw),front=(exp(-pow((rw-fr)/.018,2.))+.30*exp(-max(0.,fr-rw)/.10)*step(rw,fr)+.25*exp(-max(0.,rw-fr)/.05)*step(fr,rw))*step(.001,GROW)*(1.-smoothstep(.85,1.,GROW));
+  float fr=GROW*1.9-.06,rw=r+(fb(q/max(r,1e-3)*1.5+SEED*9.+r*.8)-.5)*.26*smoothstep(.1,.5,r)+(fig)*.05,on=smoothstep(fr+.01,fr-.07,rw),front=(exp(-pow((rw-fr)/.018,2.))+.30*exp(-max(0.,fr-rw)/.10)*step(rw,fr)+.10*exp(-max(0.,rw-fr)/.04)*step(fr,rw))*step(.001,GROW)*(1.-smoothstep(.85,1.,GROW));
   front=max(0.,front-.03);cover=clamp(on+front*.6,0.,1.);c=c*on+mix(pal(r*1.3+SEED),vec3(1.),.25)*front*(PALE>.5?.55:.80);
   // ink lies a hair above the varnish: first who, then the day, and the words last, written from the left with a little light at the point of the pen
   vec2 ui=vec2(p.x+e.x*.018+.5,.5-(p.y+e.y*.018)/H);vec4 t2=texture2D(TX,ui);float wr=step(.02,t2.b),pen=wr>.5?(SAY-.50)*2.3:ui.y<.3?SAY*3.6:(SAY-.34)*3.6,at=wr>.5?ui.x*.55+(ui.y-.6)*1.5:ui.x,show=1.-smoothstep(pen-.10,pen,at);
@@ -70,30 +70,30 @@ void main(){
 // (pearls roll out and hang; drops of dew fall and stretch; flakes of evening blow from violet to gold; ice stands in a ring round the piece; beads lay two bows;
 // curtains of aurora hang; the galaxy turns; the rarest is a thin ring of fire in the dark), then each goes to its own place on the card and lies down there,
 // and where they have lain down there is wood. Every path is worked out from the time alone, so the telephone has nothing to keep in mind.
-const POUR = [[640, 0.95, 2.7, 3.1, 1.1, 7.5], [700, 1.25, 2.7, 2.1, 1.5, 8.5], [460, 1.3, 2.6, 0.5, 1.9, 38], [1500, 0.9, 2.7, 1.6, 1.6, 5.2], [760, 0.85, 3.0, 4.6, 0.85, 9], [1000, 1.5, 2.3, 1.4, 1.8, 4.8], [2600, 1.45, 3.3, 3.6, 1.1, 5.2], [700, 1.6, 1.3, 0.1, 2.2, 3.8]];      // how many, how wide, how hard, weight, drag, size
+const POUR = [[900, 2.8, 2.7, 1.5, 1.55, 7.8], [1100, 2.8, 2.8, 1.5, 1.55, 9], [330, 1.3, 1.6, 0.3, 2.4, 42], [1300, 1.9, 2.5, 0.8, 1.8, 5.4], [1000, 2.7, 3.0, 2.2, 1.5, 9.5], [1000, 1.9, 2.3, 0.9, 1.8, 4.8], [2600, 1.45, 3.3, 3.6, 1.1, 5.2], [700, 1.6, 1.3, 0.1, 2.2, 3.8]];      // how many, how wide, how hard, weight, drag, size
 const PV = `precision highp float;attribute vec4 a;attribute vec2 b;uniform float T,KD,Z,AS,DP,SZ;uniform vec2 M,S,O,LAND;uniform vec4 P;varying vec4 K;varying vec3 Q;
-void main(){float tb=.98+a.x*(KD>6.5?.7:1.25),g0=T-tb,ag=max(g0,0.),D=mix(.55,1.7,a.w*a.w*a.w),an=(a.y-.5)*2.,sp=P.y*(.5+.8*fract(a.z*7.3)),th=0.;
-  vec2 v=vec2(sin(an*P.x),cos(an*P.x))*sp;float E=(1.-exp(-P.w*ag))/P.w;vec2 p=M+v*E*mix(1.,D,.45)-vec2(0.,P.z)*(ag-E)/P.w+.022*vec2(sin(T*1.7+a.x*40.),cos(T*1.3+a.z*40.))*min(ag,1.);
+void main(){float tb=.98+a.x*(KD>6.5?.7:1.25),g0=T-tb,ag=max(g0,0.),D=KD>4.5?mix(.55,1.7,a.w*a.w*a.w):mix(.46,1.65,pow(a.w,KD>1.5&&KD<2.5?1.5:5.)),an=(a.y-.5)*2.,sp=P.y*(.5+.8*fract(a.z*7.3)),th=0.;
+  vec2 v=vec2(sin(an*P.x),cos(an*P.x))*sp;float E=(1.-exp(-P.w*ag))/P.w;vec2 p=M+v*E*mix(1.,D,.45)-vec2(0.,P.z)*(ag-E)/P.w+(KD>1.5&&KD<2.5?.006:.022)*vec2(sin(T*1.7+a.x*40.),cos(T*1.3+a.z*40.))*min(ag,1.);
   vec2 q=p;float fm=smoothstep(.35,1.5,ag);
   if(KD>6.5){th=a.y*6.2832+T*.5;q=S+vec2(cos(th),sin(th))*(.285+.012*(a.x-.5)+pow(a.z,5.)*.26);}
   else if(KD>5.5){float rr=.16+pow(a.z,.7)*1.30;th=floor(a.y*2.)*3.1416+rr*4.6+(fract(a.y*2.)-.5)*(1.1+.9*fract(a.x*9.))*1.6-T*.22/(.35+rr);q=S+mat2(.94,-.34,.34,.94)*(vec2(cos(th)*.86,sin(th))*rr);fm=smoothstep(.75,2.1,ag)*.9;}
   else if(KD>4.5){float far=step(.74,a.z),u=fract(a.z*13.);th=a.y*6.2832+T*mix(.12,-.07,far);q=S+vec2(cos(th),sin(th))*(mix(.40,.66,far)+(u-.5)*(u-.5)*(u>.5?1.:-.35)*.30);}
   else if(KD>2.5&&KD<3.5){float two=step(.66,a.w);th=a.y*3.1416;q=S+vec2(0.,-.20)+vec2(-cos(th),sin(th)*1.08)*mix(.52+.15*a.z,.82+.11*(1.-a.z),two);}
-  else if(KD>1.5&&KD<2.5){float x=(a.y-.5)*2.3*Z;q=vec2(x,S.y+.02+.30*sin(x*3.1+a.z*.9+T*.45)+.10*sin(x*8.+T*.8)+(a.z-.5)*.24+(a.z>.66?.62:a.z>.33?.06:-.52));}
+  else if(KD>1.5&&KD<2.5){float x=(a.y-.5)*2.3*Z;q=vec2(x,S.y+.02+.30*sin(x*3.1+a.z*.9+T*.25)+.10*sin(x*8.+T*.4)+(a.z-.5)*.24+(a.z>.66?.62:a.z>.33?.06:-.52));}
   p=mix(p,q,fm);
   float r=length(b-S),tl=LAND.x+(r+.06)/1.9*LAND.y,g=smoothstep(tl-1.05-.35*a.z,tl,T);g=g*g*(1.8-.8*g);float w=g*(1.-g)*2.2;vec2 d=p-S;d=mat2(cos(w),sin(w),-sin(w),cos(w))*d;p=S+mix(d,b-S,g);
   float al=smoothstep(0.,.14,g0)*(1.-smoothstep(tl-.02,tl+.34,T)),tw=.5+.5*sin(T*(2.+3.*a.z)+a.x*50.);
-  float k=1.;if(KD>1.5&&KD<2.5)k=mix(1.,.16,smoothstep(.55,1.,g));else if(KD>5.5&&KD<6.5)k=a.x>.93?4.2:1.;else if(KD>4.5&&KD<5.5)k=a.x>.9?2.6:1.;
+  float k=1.;if(KD>1.5&&KD<2.5){al*=smoothstep(.1,.9,fm);k=mix(1.,.16,smoothstep(.55,1.,g));}else if(KD>5.5&&KD<6.5)k=a.x>.93?4.2:1.;else if(KD>4.5&&KD<5.5)k=a.x>.9?2.6:1.;
   gl_PointSize=max(1.5,SZ*D*k*mix(1.,.62,g)*DP);gl_Position=vec4(vec2(p.x/Z,p.y/(Z*AS))+O,0.,1.);
   float beh=fract(a.y*7.)<.55?1.:0.;al*=1.-beh*(1.-smoothstep(.13,.19,length((p-S)*vec2(1.,.85))))*(1.-g);
   Q=vec3(a.z,a.x,clamp((p.y-S.y)*.9+.5,0.,1.));K=vec4(al,tw,clamp((length(v)*exp(-P.w*ag)*.5+P.z*ag*.22)*(1.-fm*.8)*(1.-g),0.,1.),a.w);}`;
 const PF = `precision highp float;uniform float KD,T;uniform vec3 G0,G1,G2,G3;varying vec4 K;varying vec3 Q;
 vec3 pal(float t){t=fract(t)*4.;vec3 c=mix(G0,G1,smoothstep(0.,1.,t));c=mix(c,G2,smoothstep(1.,2.,t));c=mix(c,G3,smoothstep(2.,3.,t));return mix(c,G0,smoothstep(3.,4.,t));}
 vec3 run(float t){t=clamp(t,0.,1.)*3.;vec3 c=mix(G0,G1,clamp(t,0.,1.));c=mix(c,G2,clamp(t-1.,0.,1.));return mix(c,G3,clamp(t-2.,0.,1.));}
-void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=length(q),A=0.,G=0.;vec3 c=vec3(0.),l=vec3(0.);float near=smoothstep(.72,1.,K.w),sf=mix(.10,.60,near);
+void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=length(q),A=0.,G=0.;vec3 c=vec3(0.),l=vec3(0.);float near=smoothstep(.86,1.,K.w),sf=mix(.10,.60,near);
   if(KD<.5){float R=.72,d=1.-smoothstep(R-sf,R+.02,r);float z=sqrt(max(0.,1.-r*r/R/R));vec3 n=vec3(q/R,z);vec3 h=pal(n.x*.35+n.y*.5+Q.y*2.+z*.6);c=mix(vec3(1.,.97,.93),h,.52)*(.42+.58*clamp(dot(n,normalize(vec3(-.35,.6,.72))),0.,1.));c+=pow(max(0.,dot(n,normalize(vec3(-.3,.55,.78)))),26.)*.8;c+=h*pow(1.-z,2.)*.28;A=d;l=h;G=.16*exp(-r*r*2.6)*(1.-d);}
   else if(KD<1.5){float w=T*(1.4+2.*Q.x)+Q.y*40.,k=mix(.20,1.,abs(cos(w))),ca=cos(Q.y*6.+T*.5),sa=sin(Q.y*6.+T*.5);vec2 f=mat2(ca,-sa,sa,ca)*q;f.x/=k;float d=1.-smoothstep(.66-sf,.70,length(f*vec2(1.,.8)+vec2(0.,f.x*f.x*.25)));vec3 h=run(1.15-Q.z*1.15+(Q.x-.5)*.25);c=h*(.62+.55*abs(sin(w)));A=d*.92;l=h;G=.20*exp(-r*r*3.)*(1.-d);}
-  else if(KD<2.5){float x=q.x*9.,d=exp(-x*x)*smoothstep(-1.,-.35,q.y)*pow(max(0.,1.-max(0.,q.y+.35)/1.35),1.5);vec3 h=run(.05+(q.y+1.)*.42+(Q.x-.5)*.3);l=h;G=d*(.62+.25*K.y)+.05*exp(-r*r*5.);}
+  else if(KD<2.5){float x=q.x*9.,d=exp(-x*x)*smoothstep(-1.,-.35,q.y)*pow(max(0.,1.-max(0.,q.y+.35)/1.35),1.5);vec3 h=run(.05+(q.y+1.)*.42+(Q.x-.5)*.3);l=h;G=d*(.56+.10*K.y)+.05*exp(-r*r*5.);}
   else if(KD<3.5){float d=1.-smoothstep(.66-sf,.72,r),z=sqrt(max(0.,1.-r*r*1.9));vec3 h=run(Q.x);c=h*(.62+.5*z)+pow(max(0.,1.-length(q-vec2(-.22,.28))*2.4),3.)*.7;A=d;l=h;G=.18*exp(-r*r*3.)*(1.-d);}
   else if(KD<4.5){vec2 f=q*vec2(1.+.7*K.z,1.);f.x*=1.+.35*smoothstep(0.,.8,f.y)*K.z;float e=length(f),R=.74,d=1.-smoothstep(R-.10-near*.5,R+.02,e),rim=smoothstep(.35,R,e)*d;vec3 h=pal(Q.y+q.y*.3);float cau=pow(max(0.,1.-length(f-vec2(.20,-.30))*1.9),2.),hi=pow(max(0.,1.-length(f-vec2(-.24,.32))*3.6),1.5);c=h*(.34+.75*rim)+vec3(hi*1.2)+cau*.9*h;A=d*(.30+.55*rim+hi*.6+cau*.5);l=h;G=.05*exp(-r*r*3.);}
   else if(KD<5.5){float a=Q.y*6.+T*.6;vec2 f=abs(mat2(cos(a),-sin(a),sin(a),cos(a))*q);float hx=max(f.x*.866+f.y*.5,f.y),gl=pow(.5+.5*sin(T*(1.5+2.*Q.x)+Q.y*60.),5.),d=1.-smoothstep(.55-sf,.62,hx);vec3 h=mix(pal(Q.y),vec3(1.),.55);c=h*(.45+.8*gl);A=d*(.30+.6*gl);l=h;G=(.10+.25*gl)*exp(-r*r*4.);}
@@ -144,9 +144,9 @@ export function drawFace(ctx, c, F) {
   // the month on one side, the day on the other, and the piece between them stands where the point would
   ctx.fillStyle = '#00FF00'; const room = big ? 318 : 292, z = Math.min(...c.md.map((n) => fits(String(n), 900, big ? 400 : 640, F.digits, room, 200, -0.03))), ins = big ? 62 : 46; c.md.forEach((n, i) => { ctx.font = `900 ${z}px ${F.digits}`; ctx.letterSpacing = '-0.03em'; ctx.textAlign = 'center'; ctx.fillText(String(n), i ? W - ins - room / 2 : ins + room / 2, H * at[1] + z * 0.335); });
   // who, to whom
-  ctx.fillStyle = '#FF0000'; const hs = fits(c.head, 900, big ? 74 : 88, F.gothic, W - 2 * m, 40, -0.035); put(c.head, m - 2, 78 + hs * 0.86, 900, hs, F.gothic, -0.035);
+  ctx.fillStyle = '#FF0000'; const hs = fits(c.head, 900, big ? 86 : 88, F.gothic, W - 2 * m, 40, -0.035); put(c.head, m - 2, 78 + hs * 0.86, 900, hs, F.gothic, -0.035);
   // the foot: the day in full, where the piece came from, and over them the words. Where the words lead they are as large as the card lets them be
-  let y = H - m; put(c.date, m, y, 900, big ? 42 : 33, F.digits, 0.01, 0.92); put(c.brand, W - m, y, 900, big ? 30 : 27, F.gothic, -0.03, 0.92, true); y -= big ? 56 : 46; const fs = fits(c.from, 700, big ? 37 : 29, F.gothic, W - 2 * m, 20, -0.025); put(c.from, m, y, 700, fs, F.gothic, -0.025, big ? 0.94 : 0.86); y -= fs + (big ? 44 : 34);
+  let y = H - m; put(c.date, m, y, 900, big ? 50 : 33, F.digits, 0.01, 0.92); put(c.brand, W - m, y, 900, big ? 36 : 27, F.gothic, -0.03, 0.92, true); y -= big ? 66 : 46; const fs = fits(c.from, 700, big ? 46 : 29, F.gothic, W - 2 * m, 20, -0.025); put(c.from, m, y, 700, fs, F.gothic, -0.025, big ? 0.94 : 0.86); y -= fs + (big ? 44 : 34);
   const whole = (ls) => { const o = [...ls]; for (let i = 0; i < o.length - 1; i++) { const q = o[i].split(' '); if (q.length > 1 && /^(이|그|저|한|내|네|제|참|더|안|못|꼭|잘|다)$/.test(q[q.length - 1])) { o[i + 1] = `${q.pop()} ${o[i + 1]}`; o[i] = q.join(' '); } } return o; };
   if (c.word) { let s = big ? 172 : 82, ls; for (; s > 40; s -= 2) { ctx.font = `900 ${s}px ${F.gothic}`; ctx.letterSpacing = '-0.045em'; ls = whole(lines(c.word, W - 2 * m, (t) => ctx.measureText(t).width)); if (ls.every((l) => ctx.measureText(l).width <= W - 2 * m) && ls.length <= (big ? (s > 132 ? 2 : 3) : s > 62 ? 1 : 2)) break; } ls = ls.slice(0, 3); ctx.fillStyle = '#FF00FF'; ls.reverse().forEach((l, i) => put(l, m - 4, y - i * s * 1.17, 900, s, F.gothic, -0.045)); }
 }
