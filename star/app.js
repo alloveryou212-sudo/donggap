@@ -6,7 +6,8 @@
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
 import { MOST, ROOM, cleanWord, cleanName, fromOk, callsOk, lengthOf, tooLong, pack, unpack, packGift, unpackGift, join as weave, folkKey, folkOf } from './letter.js';
-import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt, duskOf } from './draw.js';
+import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt, duskOf, setWood } from './draw.js';
+import { woodshop } from './plate.js';
 import { AURAS, ORDER, rank, GRAND, HIDDEN, MARKS, markOf, kindOf, onlySeen, drawOne } from './aura.js';
 import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
 import { LANGS } from './lang.js';
@@ -87,8 +88,8 @@ function begin() {
 async function load() {
   const st = $('state'), say = (text, again) => { st.textContent = text; if (again) { st.append(' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = t().retry; b.onclick = load; st.append(b); } };
   say(''); rest = 'wait'; const s1 = setTimeout(() => { if (!D) say(t().loading); }, 500), s2 = setTimeout(() => { if (!D) say(t().slow); }, 4000);
-  const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); } }).catch(() => {}) : null;
-  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; say(''); arrived(); begin(); (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(ahead, { timeout: 3000 }); if (atDoor && param('day') == null) { doorRows(); gateFit(); } else route(true); tick(); if (span && span[1] - span[0] > 60e3) get(new URL('?t=' + Math.floor(Date.now() / 60e3), FIRST)).catch(() => {}); } catch { rest = 'fail'; if (first) await first; if (D && param('day') != null) route(true); if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
+  const first = !D && !param('s') ? get(FIRST).then((d) => { if (!D && (!param('g') || d.groups.some((g) => g[0] === param('g')))) { D = d; begin(); route(); tick(); soonGrow(); } }).catch(() => {}) : null;
+  try { const all = await get(ALL); if (first) await first; D = all; rest = 'done'; say(''); arrived(); begin(); (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(ahead, { timeout: 3000 }); soonGrow(); if (atDoor && param('day') == null) { doorRows(); gateFit(); } else route(true); tick(); if (span && span[1] - span[0] > 60e3) get(new URL('?t=' + Math.floor(Date.now() / 60e3), FIRST)).catch(() => {}); } catch { rest = 'fail'; if (first) await first; if (D && param('day') != null) route(true); if (A || atDoor) say(t().failRest, true); else { say(t().fail, true); $('app').dataset.phase = 'fail'; } }
   clearTimeout(s1); clearTimeout(s2);
 }
 
@@ -115,7 +116,7 @@ function door() {
   $('doorTag').textContent = L.doorTag; $('doorHint').textContent = L.doorHint; $('doorNote').textContent = L.unoff; setRow('doorFind', L.bFind); setRow('doorDay', L.dayRow); $('doorMore').hidden = !KO() || !$('doorMore').children.length; box.textContent = '';
   gs.forEach(({ T, e, name, href, solo }, k) => {
     const b = e.day || kst(e.at), f = fams[k], a = el('a', 'gate'), c = el('canvas'), span = el('span'), i = el('i', '', '▶');
-    a.href = href; a.style.background = f.field; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
+    a.href = href; a.style.background = f.field; a.style.setProperty('--g', f.tones[0]); a.dataset.f = f.key; a.style.color = f.fg; i.style.background = f.fg; i.style.color = f.field; c.setAttribute('aria-hidden', 'true'); i.setAttribute('aria-hidden', 'true');
     span.append(L.doorNext(e.who ? nm(e.who) : solo ? name : '', L.md(b.m, b.d)), i); a.append(c, el('b', '', name), span); a.onclick = () => { play = true; }; box.append(a); a._ = { T, e, f, c };
   });
   doorRows(); paintField(fams[0]); gateFit();
@@ -135,23 +136,27 @@ function doorClock() {
 }
 // each name on a field of its own: the colour of the year whose midnight it plays, and where two would have the same, the later one takes a colour that nobody has
 const doorFams = (own) => own.map((f, k) => (own.findIndex((x) => x.key === f.key) === k ? f : [1986, 1988, 1992, 1990, 1984].map(famOf).filter((x) => !own.some((o) => o.key === x.key))[own.slice(0, k).filter((x, i) => own.findIndex((y) => y.key === x.key) !== i).length] || f));
+const GATES = [[0.56, 0.24, -0.42], [0.60, 0.30, -0.10], [0.54, -0.06, -0.38]];      // which part of each tree the field shows, and how near
 function gateFit() {
   if (!atDoor) return;
   // the three fields take what the words leave of the first screen, so the line that says it is unofficial is always on it
   const gs = $('gates'); gs.classList.remove('low'); const room = document.documentElement.clientHeight - (gs.getBoundingClientRect().top + scrollY) - ($('doorNote').getBoundingClientRect().bottom - gs.getBoundingClientRect().bottom) - 8; gs.style.height = Math.round(Math.max(innerWidth >= 900 ? 380 : 264, Math.min(innerWidth >= 900 ? 760 : 640, room))) + 'px'; gs.classList.toggle('low', innerWidth < 900 && gs.clientHeight < 378);
-  for (const a of gs.children) {
+  let k2 = 0; for (const a of gs.children) {
     const w = a.clientWidth, h = a.clientHeight, cs = getComputedStyle(a), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), b = a.querySelector('b'); b.style.fontSize = '100px'; b.style.alignSelf = 'flex-start'; const k = b.getBoundingClientRect().width / 100;
     const size = Math.min(room / k, (h - (innerWidth >= 900 ? 110 : h < 126 ? 41 : 56)) / 0.98); b.style.fontSize = size.toFixed(1) + 'px'; b.style.marginLeft = (-size * 0.045).toFixed(1) + 'px';
     // the group's own tree behind the name, larger than the field, without words and in the field's own tones
     const { T, e, f, c } = a._, side = Math.round(Math.max(w, h) * 1.35), dpr = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px'; c.style.margin = `${-side / 2}px 0 0 ${-side / 2}px`;
     const s = specOf({ kind: T.kind, star: T.kind === 's' ? { y: T.r[2], label: '' } : null, members: T.ms.map((r) => ({ y: r[2], label: '' })), ny: kst(e.at).y, evY: e.y, Y0: D.Y0, by: byYear() }); for (const r of s.rings) r.st = 'plain'; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+const ring = scaleOf({ ...s.scale, R: 400 }), [half, ox, oy] = GATES[k2++ % 3], slab = grown && shop({ id: T.id, fam: f, sc: ring, rings: s.rings.map((q) => ({ ...q, st: 'stand' })), px: w * dpr, pxh: h * dpr, half, off: [ox, oy] }, { A: [0.06, 0] }, 'gate');
+    if (slab) { c.width = slab.width; c.height = slab.height; c.style.cssText = 'left:0;top:0;width:100%;height:100%'; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(slab, 0, 0); a.classList.add('cut'); continue; }
     drawTree(x, { cx: side / 2, cy: side / 2, id: T.id, fam: f, sc: scaleOf({ ...s.scale, R: side / 2 / REACH }), rings: s.rings, labels: false, fonts: F });
   }
 }
+const NIGHT = { blue: '#101A47', red: '#5C1A10', yellow: '#C08F27', bone: '#D3CBBA', ink: '#0F0D0B' };      // where the field goes at the edges of the room
 function paintField(f) {
   const ink = f.key === 'yellow' || f.key === 'bone' ? '#000' : '#fff'; if (ink !== shapeInk) { shapeInk = ink; for (const c of document.querySelectorAll('.none')) if (c.paint) c.paint(); }
   const root = document.documentElement.style;
-  for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]]]) root.setProperty(k, v);
+  for (const [k, v] of [['--field', f.field], ['--fg', f.fg], ['--dim', f.dim], ['--hi', f.hi], ['--hiText', f.hiText], ['--line', f.line], ['--deep', f.tones[0]], ['--night', NIGHT[f.key]]]) root.setProperty(k, v);
   document.querySelector('meta[name=theme-color]').setAttribute('content', f.field);
 }
 const known = (k) => k === 'g' || (/^g\./.test(k) && D.groups.some((x) => 'g.' + x[0] === k)) || !!folkOf(k) || D.stars.some((r) => r[11] === k);      // somebody a letter can be for
@@ -160,7 +165,7 @@ function route(keep) {
   if (old && (D.door || []).length) { const W = { na: '나', eomma: '엄마', appa: '아빠', jjak: '짝', ai: '아이', chingu: '친구' }, f = old[1].split('-').map((x) => /^(.+)\.(\d{4})$/.exec(x)).filter(Boolean).map((m) => { let n = m[1]; try { n = decodeURIComponent(n); } catch { /* as it is */ } return encodeURIComponent(n[0] === '_' ? W[n.slice(1)] || n.slice(1) : n) + '.' + m[2]; }); history.replaceState(null, '', '#g=' + D.groups[D.door[0]][0] + (f.length ? '&f=' + f.join(',') : '')); }
   let sid = param('s'), gid = param('g'); const go = play; play = false; if (!sid && !gid && param('day') == null && param('p') != null && (D.door || []).length) { const G = unpackGift(param('p')), k = G && G.f ? G.f.slice(0, -5) : ''; if (/^g\./.test(k)) gid = k.slice(2); else if (k) sid = k; else gid = D.groups[D.door[0]][0]; }      // a gift whose link lost the name of its tree
   if (!sid && !gid && param('day') == null && (D.door || []).length) { door(); return; } if (param('day') != null && D.partial) { if (rest === 'fail') { if ((D.door || []).length) door(); return; } play = go; $('state').textContent = t().loading; if (atDoor) setRow('doorDay', t().loading); return; }      // the people of a day are in the second file
-  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; if (param('day') == null && (sid || gid)) /* a day is not kept as the last tree: coming back leads to people */ store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
+  atDoor = false; $('door').hidden = true; $('app').dataset.view = 'tree'; sunT = performance.now(); setTimeout(sunny, 30); if (param('day') == null && (sid || gid)) /* a day is not kept as the last tree: coming back leads to people */ store.set('dg-last', gid ? 'g=' + gid : 's=' + sid);
   const r = sid && D.stars.find((x) => x[11] === sid), g = gid && D.groups.find((x) => x[0] === gid);
   const dq = param('day'), dm = dq != null ? readMd(dq) || (dq === '' || dq === 'me' ? store.get('dg-day') : null) : null, mine = dm && myDay(), bad = dq != null && dq !== '' && !dm; if ((bad || (dq != null && !dm)) && (D.door || []).length) { history.replaceState(null, '', location.pathname + location.search); play = false; door(); if (D.partial) return; openSheet(t().dayRow, (b) => daySheet(b)); return; }      // a day that does not exist, or none said: it is asked for
   const next = dm && D.stars.some((x) => x[3] === dm) ? dayTree(dm, mine && mine.d === dm ? mine.y : 0) : r ? { kind: 's', id: r[11], r, ms: [] } : g ? treeOf(g) : D.top >= 0 ? treeOf(D.groups[D.top]) : (() => { const b = nearest(realNow()); return { kind: 's', id: b.r[11], r: b.r, ms: [] }; })();
@@ -388,6 +393,16 @@ const byYear = () => { const by = {}; for (let y = D.Y0; y <= D.bark; y++) by[y]
 const spec = (fans, fanA) => specOf({ kind: A.md ? 'd' : A.kind, star: A.kind === 's' ? { y: A.r[2], label: nm(A.r) } : null, members: A.ms.map((r) => ({ y: r[2], label: nm(r) })), fans: fans.map((f) => ({ y: f.y, label: f.n })), ny: dayOf().y, evY: E.y, Y0: D.Y0, by: byYear(), fanA });
 const evWord = () => t().ringNth(E.n);
 const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
+// The wood (plate.js) is drawn by the telephone's graphics once the first screen stands; until it is there the flat tones hold its place. The light on it has a place of its own, `sun`,
+// that moves a little with the finger, with the scroll and, when a tree first stands, by itself
+const shop = Q.get('wood') === '0' ? () => null : woodshop({ force: Q.has('wood') }); let grown = false, sun = [0, 0], sunT = 0, sunKey = '';
+const soonGrow = () => { if (!grown) (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(grow, { timeout: 1200 }); };
+const grow = () => { if (grown) return; grown = true; setWood((o, px, lit) => { const k = lit ? 'lit' + lit.kind + '.' + lit.ring.toFixed(3) : o.live ? '' : 'rest'; return shop({ id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, px }, lit ? { ...lit, A: [0.10, 0.06], t: lit.kind } : { A: o.live ? sun : [0, 0] }, k); }); if (atDoor) gateFit(); else if (A) { laid = ''; sunT = performance.now(); paint(true); sunny(); } };
+// where the light stands: it comes in from the left as a tree appears, and then follows what the visitor does
+const sunAt = () => { const s = reduced ? 1 : Math.min(1, (performance.now() - sunT) / 2600), e = 1 - (1 - s) ** 3; return [-0.62 * (1 - e) + 0.16 * Math.sin(scrollY / 260) + lean[0], -0.30 * (1 - e) + 0.10 * Math.cos(scrollY / 200) - 0.10 + lean[1]]; };
+let lean = [0, 0], sunRaf = 0; function sunny() { if (sunRaf || !grown || few) return; sunRaf = requestAnimationFrame(() => { sunRaf = 0; if (!A || atDoor || !['wait', 'count'].includes(phaseNow().p)) return; const [x, y] = sunAt(), k = x.toFixed(3) + y.toFixed(3); if (k !== sunKey) { sunKey = k; sun = [x, y]; laid = ''; paint(true); } if (!reduced && performance.now() - sunT < 2600) sunny(); }); }
+addEventListener('scroll', () => sunny(), { passive: true });
+addEventListener('pointermove', (e) => { if (reduced) return; lean = [(e.clientX / innerWidth - 0.5) * 0.44, (e.clientY / innerHeight - 0.5) * 0.30]; sunny(); }, { passive: true });
 let few = false, raf = 0, painted = '', laid = '', sp = null, sc = null;
 // The piece stands in the heart of its tree. What draws it is fetched while the light is still on its way round, and nothing waits for it: without it the light alone is there.
 let maker = null, piece = null, tried = 0, held1 = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) $('piece').addEventListener(k, (e) => { if (k !== 'pointermove' || e.buttons) held1 = nowS(); });
@@ -411,7 +426,7 @@ function paint(force) {
   const call = saidOf(), o = { cx: w / 2, cy: w / 2, id: A.id, fam, fonts: F, fanA, said: call && { ...call, mine: q.kind != null ? 1 : reduced ? 0 : q.c } };
   // the still part of the tree is painted once and kept; while the light moves only the light, the names and the midnight's ring are drawn
   const ukey = [w, dpr, A.id, E.at, LANG, fontsReady].join('|');
-  if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base' }); }
+  if (force || ukey !== laid) { laid = ukey; sp = spec(fansNow(), fanA); sc = scaleOf({ ...sp.scale, R: (w / 2 - 2) / REACH }); if (under.width !== px) under.width = under.height = px; uctx.setTransform(dpr, 0, 0, dpr, 0, 0); uctx.clearRect(0, 0, w, w); drawTree(uctx, { ...o, sc, rings: sp.rings, layer: 'base', live: true }); }
   for (const k of sp.rings) if (k.st === 'fan') k.a = fanA;
   const L = lit ? lightOf({ wrap, t: since < 0 ? -1 : live && since < LASTS ? since : Infinity, before, still: reduced && wrap >= 1, kind: q.kind || 0, charge: reduced ? 0 : q.c, age: Math.min(age, LASTS), now: at % 1000, quick: q.quick }) : null, set0 = L && q.kind != null && !reduced ? (L.set = (since - setsOf(q)[0] + 0.9) / (setsOf(q)[1] + 0.3)) : 0, z = reduced || wrap < 1 ? 1 : giveOf(q.c, q.given ? since : -1), lay = L && L.halo > 0 ? aura(w, L, z, q.kind == null && age >= LASTS && !q.c ? ukey0([w, A.id, E.at]) : '') : null; if (!lay && au.width > 1) au.width = au.height = 1; { const d = reduced ? 0 : duskOf(L), v = d > 0.004 ? d.toFixed(3) : ''; if ($('dusk').dataset.v !== v) { $('dusk').dataset.v = v; $('dusk').style.opacity = v || 0; $('app').dataset.dusk = v ? '1' : ''; } }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, px, px); ctx.setTransform(z, 0, 0, z, px * (1 - z) / 2, px * (1 - z) / 2); ctx.drawImage(under, 0, 0); ctx.setTransform(dpr * z, 0, 0, dpr * z, px * (1 - z) / 2, px * (1 - z) / 2);      // z: the whole tree gives a little under the finger

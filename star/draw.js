@@ -120,14 +120,15 @@ export const roundOf = (w) => { const t = clamp(w); return t * t * (1.7 - 0.7 * 
 // slow: how much longer than the first each one stays. The ring itself keeps the colours of its light from then on.
 const KIND = [
   { slow: 1, waves: [[0, 1], [0.9, 0.34]], grand: 1 },
-  { slow: 1.35, waves: [[0, 1], [1, 0.5]], grand: 1.12, ring: ['#FFF1C9', '#FFD9A0', '#FFC3A6', '#FFB9C6', '#E8C2F2', '#FFC9B4', '#FFE3A8'] },
-  { slow: 2.05, waves: [[0, 1], [1, 0.45]], grand: 1.27, thin: 0.6, ring: ['#E4FFF0', '#A8F7D3', '#9CF0E4', '#B3E4FF', '#CFCBFF', '#B9F3F0', '#B6FADB'] },
+  { slow: 1.35, waves: [[0, 1], [1, 0.5]], grand: 1.12, silk: ['#8F6BFF', '#FF6FB0', '#FFA05E', '#FFDB8A'], ring: ['#FFF1C9', '#FFD9A0', '#FFC3A6', '#FFB9C6', '#E8C2F2', '#FFC9B4', '#FFE3A8'] },
+  { slow: 2.05, waves: [[0, 1], [1, 0.45]], grand: 1.27, thin: 0.6, silk: ['#3FE6B0', '#7FFFD0', '#4FB8F5', '#B07BFF'], ring: ['#E4FFF0', '#A8F7D3', '#9CF0E4', '#B3E4FF', '#CFCBFF', '#B9F3F0', '#B6FADB'] },
   { slow: 1.75, waves: [[0, 1], [0.95, 0.5]], grand: 1.22, thin: 0.74 },
-  { slow: 1.15, waves: [[0, 0.9], [0.42, 0.55], [0.9, 0.34]], grand: 1.05, ring: ['#F7FEFF', '#D5F2FB', '#FFFFFF', '#C6E9F7', '#EAFBF8', '#FFFFFF', '#CFE6F8'] },
-  { slow: 1.55, waves: [[0, 1], [1, 0.4]], grand: 1.16, thin: 0.8, ring: ['#FFF6DE', '#F4F0FF', '#DCE3FF', '#FFFFFF', '#E6ECFF', '#FFF3DA', '#E0E6FF'] },
-  { slow: 2.5, waves: [[0, 1], [0.95, 0.5]], grand: 1.36, thin: 0.66, ring: ['#DAD4FF', '#B9B4FF', '#E6BEFF', '#FFC9E6', '#C4C9FF', '#A9BCFF', '#F0D2FF'] },
-  { slow: 3.2, waves: [], grand: 1.3, ring: ['#FFF8E6', '#FFE2A8', '#FFFFFF', '#FFD58C', '#FFF1CF', '#FFFFFF', '#FFE0B0'] },
+  { slow: 1.15, waves: [[0, 0.9], [0.42, 0.55], [0.9, 0.34]], grand: 1.05, silk: ['#8FD8FF', '#E6FBFF', '#9CEBE0', '#B8C8FF'], ring: ['#F7FEFF', '#D5F2FB', '#FFFFFF', '#C6E9F7', '#EAFBF8', '#FFFFFF', '#CFE6F8'] },
+  { slow: 1.55, waves: [[0, 1], [1, 0.4]], grand: 1.16, thin: 0.8, silk: ['#AEBBF7', '#FFF2D0', '#DCE4FF', '#8E9CE6'], ring: ['#FFF6DE', '#F4F0FF', '#DCE3FF', '#FFFFFF', '#E6ECFF', '#FFF3DA', '#E0E6FF'] },
+  { slow: 2.5, waves: [[0, 1], [0.95, 0.5]], grand: 1.36, thin: 0.66, silk: ['#7C74FF', '#C07CFF', '#FF8FD6', '#7FA0FF'], ring: ['#DAD4FF', '#B9B4FF', '#E6BEFF', '#FFC9E6', '#C4C9FF', '#A9BCFF', '#F0D2FF'] },
+  { slow: 3.2, waves: [], grand: 1.3, silk: ['#FFC978', '#FFF3D6', '#C79BFF', '#FFE3AE'], ring: ['#FFF8E6', '#FFE2A8', '#FFFFFF', '#FFD58C', '#FFF1CF', '#FFFFFF', '#FFE0B0'] },
 ];
+const NACRE = ['#8C7BFF', '#FF9CCB', '#7FE0FF', '#FFE1A8'];
 const TINT = {
   dark: { sunset: ['#8F83FF', '#D77BEA', '#FF7DB0', '#FF9476', '#FFC062', '#FFEBA6'], aurora: ['#DFFFF0', '#8DFFD0', '#4FF0B8', '#49C9F2', '#8C8CFF', '#E07BF2'], dew: ['#FFFFFF', '#E3F8FF', '#B4E6FF', '#8FD0F5', '#A8F0E6', '#DDF7FF'], halo: ['#FFF3D2', '#FFFDF2', '#E2E6FF', '#AEBBF2', '#8E9CE6', '#C9CFFF'], galaxy: ['#7C86FF', '#8E74FF', '#B676FF', '#F08AE0', '#FFB4C8', '#8FA0FF'], eclipse: ['#FFFFFF', '#FFF0CC', '#FFC978', '#C79BFF', '#8C7BE8', '#FFE3AE'] },
   pale: { sunset: ['#A78CFF', '#E98AE0', '#FF7FA8', '#FF8B70', '#FFC27A', '#FFF6D6'], aurora: ['#FFFFFF', '#FAFFF6', '#D9FAE6', '#7FDDE8', '#8C97FF', '#D283F2'], dew: ['#FFFFFF', '#E6F8FF', '#A9DDF5', '#7FC4E8', '#9BE6DC', '#CFF0FA'], halo: ['#FFF8E2', '#FFFFFF', '#DCE0FA', '#A5B0E6', '#8C98DA', '#BEC6F5'], galaxy: ['#6C74F0', '#7D62EE', '#A262EE', '#E070CC', '#F79AB6', '#7F90F5'], eclipse: ['#FFFFFF', '#FFF0CC', '#FFC978', '#C79BFF', '#8C7BE8', '#FFE3AE'] },
@@ -265,10 +266,13 @@ function rays(ctx, g, fam, ro, said, front, al, rb) {
 //      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
 //      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight, without fans' rings and without names) |
 //      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); alone: nothing but the tree is on this canvas; aura: (ctx) => lays the soft light down; said: whose answers called the name (see above) }
+// What the tree is cut from. Set by the page once the telephone has shown that it can draw it (plate.js); until then, and wherever it cannot, the flat tones below stand in for it
+let wood = null; export const setWood = (f) => { wood = f; };
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
-  if (base) {
+  const H2 = sc.R * REACH, px = 2 * H2 * ((wood && ctx.getTransform && ctx.getTransform()) || { a: 1 }).a, slab = base && wood ? wood(o, px, null) : null; if (slab) ctx.drawImage(slab, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2);
+  if (base && !slab) {
     // the bark, then the heartwood by decades in two near tones, then a tone of the one family for each year, by its place in the ten-year round
     ring(ctx, g, sc.R * 0.99, sc.R * 1.04, fam.tones[0]);
     if (sc.from > sc.Y0) {
@@ -301,7 +305,7 @@ export function drawTree(ctx, o) {
   const pearl = (q) => { const [mx, my] = centre(g, (q.ri + q.ro) / 2); return L ? wheel(ctx, mx, my, L.rot, KIND[L.kind].ring || P.pearl || ((q.ri + q.ro) / 2 < sc.R * 0.3 ? SHELL : PEARL), sc.R) : fam.hi; }, edge = (q, a0, a1) => { if (!L) return; ctx.save(); ctx.globalAlpha *= 0.75; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, (q.ro - q.ri) * 0.05); ctx.beginPath(); const r = q.ro - (q.ro - q.ri) * 0.09; if (a1 - a0 >= TAU) loop(ctx, g, r); else trace(ctx, g, r, a0, a1); ctx.stroke(); ctx.restore(); };
   // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
   const rest = (k, q, body = true, said = true) => {
-    if (k.st === 'stand') { if (body) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
+    if (k.st === 'stand') { if (body && !slab) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
     else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha *= 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
     else if (k.st === 'lit' && said) light(k, q, 1, k.label);
   };
@@ -310,13 +314,16 @@ export function drawTree(ctx, o) {
   const evk = o.said && o.rings.find((k) => k.ev && k.y >= sc.from && k.y <= sc.Y1), evq = evk && geo(evk.y), bark = evq && evq.ro > sc.R * 0.9 ? evq.ri - sc.R * 0.035 : sc.R * 0.975, own = evq && evq.ro > sc.R * 0.9 && o.rings.find((k) => !k.ev && k.st !== 'fan' && k.st !== 'stand'), goal = evq && (evq.ro <= sc.R * 0.9 ? evq.ro : own ? geo(own.y).ro : sc.r0);
   if (base) each((k, q) => { if (!k.ev) rest(k, q, true, false); }); if (base && o.said && o.said.of) grains(ctx, g, fam, o.said.of, bark);
   // the rest of the tree is turned down, and the light lies over it
+  // the wood itself takes the light of the ring: the ridges beside it catch it, and the silk turns to its colours
+  const evr = evt && L && wood && o.rings.find((x) => x.ev && x.y >= sc.from && x.y <= sc.Y1), burn = evr ? wood(o, px, { lit: 1, dim: 0.66, ring: sc.mid(evr.y) / sc.R, cols: L.lit ? (KIND[L.kind].silk || P.silk || NACRE) : P.silk || NACRE, kind: L.lit ? L.kind : 0 }) : null;
+  if (burn) { ctx.save(); ctx.globalAlpha = L.wrap >= 1 ? 1 : Math.max(L.shade, L.wrap > 0 ? 1 : 0); ctx.drawImage(burn, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2); ctx.restore(); }
   if (evt && L && (L.halo > 0 || L.shade > 0)) {
-    ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade; ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); if (L.dark > 0) { ctx.globalAlpha = 0.8 * L.dark; ctx.fillStyle = DUSK; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); } ctx.globalAlpha = 1;
+    ctx.save(); if (o.alone) ctx.globalCompositeOperation = 'source-atop'; else { ctx.beginPath(); loop(ctx, g, sc.R * 1.04); ctx.clip(); } ctx.globalAlpha = (wrap >= 1 ? P.rest + (1 - P.rest) * L.shade : L.shade) * (burn ? 0.16 : 1); ctx.fillStyle = P.shade; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); if (L.dark > 0) { ctx.globalAlpha = 0.8 * L.dark; ctx.fillStyle = DUSK; ctx.fillRect(o.cx - sc.R * 1.2, o.cy - sc.R * 1.2, sc.R * 2.4, sc.R * 2.4); } ctx.globalAlpha = 1;
     // where a wave passes, the fine lines between the years catch it; they lie under the colours and take them on
     const k = o.rings.find((x) => x.ev);
     if (k && !o.few && L.lit && L.u < RUN) { const mid = sc.mid(k.y); ctx.save(); ctx.strokeStyle = '#FFFFFF'; const lots = Array.from({ length: 7 }, () => []); for (const [d, s] of KIND[L.kind].waves) { const t = (L.u - d) / RUN; if (t <= 0 || t >= 1) continue; const at = mid + (sc.R * AURA * 0.9 - mid) * go(t), W = sc.R * 0.13; for (let y = Math.max(sc.from, k.y + 1); y <= sc.Y1 + 1; y++) { const r = y > sc.Y1 ? sc.R * 1.015 : sc.inner(y), al = s * (1 - t) * Math.exp(-(((r - at) / W) ** 2)) * 0.8; if (al >= 0.06) lots[Math.min(6, Math.floor(al * 7))].push(r); } }
       ctx.lineWidth = Math.max(1, sc.R * 0.0075); lots.forEach((rs, i) => { if (!rs.length) return; ctx.globalAlpha = (i + 0.5) / 7; ctx.beginPath(); for (const r of rs) loop(ctx, g, r); ctx.stroke(); }); ctx.restore(); }
-    if (o.aura && L.halo > 0) o.aura(ctx); ctx.restore();
+    if (o.aura && L.halo > 0) { if (burn) ctx.globalAlpha = DARK(fam) ? 0.62 : 0.7; o.aura(ctx); } ctx.restore();
   }
   if (named) each((k, q) => { if (!k.ev) rest(k, q, false, true); });
   if (evt) for (const k of o.rings) {

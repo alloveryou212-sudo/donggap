@@ -476,6 +476,25 @@ if (want('old')) {
     check(`old ${label}: no script error`, !errors.length, errors.join(' | ')); await browser.close();
   }
 }
+// 13. a look, and nothing but a look: the scenes of the page one after the other as a telephone shows them, with the wood drawn whatever it costs (?wood=1)
+if (only && only.some((x) => /^look/.test(x))) {
+  const GIFTS = [['gift-blue', { n: '민지', t: '너한테 주고 싶었어', a: 2, f: 'Q16236223.2027', to: '하루', d: '20270218', c: [3, 635, '20261227'] }], ['gift-mother', { n: '하루', t: '엄마도 이 사람만큼 빛나', a: 5, f: 'Q90872620.2027', to: '엄마', d: '20270616', w: 1, c: [45, 635, '20261227'] }]], { packGift } = await import('../star/letter.js');
+  const flat = process.env.ONLY === 'look0', q = '?lang=ko' + (flat ? '' : '&wood=1');
+  await Promise.all([['i', webkit, { ...devices['iPhone 14'] }], ['d', chromium, { viewport: { width: 1440, height: 900 } }]].map(async ([label, engine, opts]) => {
+    const browser = await engine.launch(), errors = [], open = async (at, now) => { const c = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(BASE + q + (now ? '&now=' + encodeURIComponent(now) : '') + at); await p.evaluate(() => document.fonts.ready); return p; }, shot = (p, n) => p.screenshot({ path: path.join(OUT, `look-${label}-${n}.png`) });
+    try {
+      const d = await open(''); await sleep(6000); await shot(d, '0-door'); await d.close();
+      for (const [who, at, kind, kind2] of [['bts', BTS, 0, 2], ['hero', '#s=Q90872620', 5, 6], ['rescene', '#g=' + "Q124856415", 1, 3]]) {
+        const p = await open(at); await sleep(5000); await shot(p, who + '-1-wait'); if (label === 'd' && who !== 'bts') { await p.close(); continue; } await p.locator('#bPrev').click(); await sleep(15000); await shot(p, who + '-2-ready');
+        await p.locator('#odds [data-kind="' + kind + '"] button').evaluate((e) => e.click()).catch(() => {}); await sleep(900); await shot(p, who + '-3-burst'); await sleep(6000); await shot(p, who + '-4-rest'); await p.locator('#odds [data-kind="' + kind2 + '"] button').evaluate((e) => e.click()).catch(() => {}); await sleep(7000); await shot(p, who + '-5-rest2');
+        if (who === 'bts') { await p.locator('#bSay').click().catch(() => {}); await sleep(900); await shot(p, who + '-6-sheet'); }
+        await p.close();
+      }
+      if (label === 'i') for (const [n, G] of GIFTS) { const p = await open('#s=' + G.f.split('.')[0] + '&p=' + packGift(G)); await p.waitForSelector('.wrap', { timeout: 20000 }); await sleep(2500); await shot(p, n + '-1-shut'); await p.locator('.wrap').click(); for (let i = 2; i < 6; i++) { await sleep(500); await shot(p, n + `-${i}-pour`); } await sleep(9000); await shot(p, n + '-6-card'); await p.close(); }
+    } catch (e) { check('look ' + label, false, e.stack || e); }
+    check(`look ${label}: no script error`, !errors.length, errors.join(' | ')); await browser.close();
+  }));
+}
 server.close();
 const ok = checks.filter((c) => c.ok).length;
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ summary: `${ok} of ${checks.length} checks passed`, checks, notes }, null, 1));
