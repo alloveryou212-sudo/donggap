@@ -145,7 +145,7 @@ jobs:
         run: |
           npm i --no-save playwright@1
           for i in 1 2 3; do timeout 240 npx playwright install-deps chromium webkit && break; sleep 10; done
-          for i in 1 2 3 4 5 6; do timeout 120 npx playwright install chromium webkit && break; sleep 15; done      # now and then a machine hangs here
+          for i in 1 2 3 4 5 6; do timeout 240 npx playwright install chromium webkit && break; sleep 15; done      # now and then a machine hangs here
           for b in chromium webkit; do ls ~/.cache/ms-playwright | grep -q "^$b" || { echo "::error::$b did not arrive"; exit 1; }; done
       - name: Is every Korean letter of the pages in the pages' own fonts?
         run: |
@@ -207,7 +207,7 @@ jobs:
         run: |
           npm i --no-save playwright@1
           for i in 1 2 3; do timeout 240 npx playwright install-deps chromium webkit && break; sleep 10; done
-          for i in 1 2 3 4 5 6; do timeout 120 npx playwright install chromium webkit && break; sleep 15; done
+          for i in 1 2 3 4 5 6; do timeout 240 npx playwright install chromium webkit && break; sleep 15; done
       - run: node test/card-shots.mjs out/card out/card-shots ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()

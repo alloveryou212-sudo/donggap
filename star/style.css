@@ -234,6 +234,6 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 .tilt { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; text-align: center; opacity: 0; transition: opacity .6s; pointer-events: none; } .keep .panel .tilt { color: var(--fg); font-size: 15px; } .open .tilt { animation: hint 4.5s .3s both; } @keyframes hint { 0%, 100% { opacity: 0; } 12%, 80% { opacity: .8; } }
 .keep .unwrapped { position: relative; z-index: 1; } .keep .unwrapped > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .keep .pills { justify-content: center; margin: 10px 0 12px; } .keep .pills .pill.strong { background: var(--fg); color: var(--field); } .pills .pill:disabled { opacity: .7; }
 .keep .unwrapped, .keep .panel > .row { transition: opacity .6s; } .busy .panel h2, .busy .unwrapped, .busy .panel > .row { opacity: 0 !important; pointer-events: none; } .busy .panel { overflow: hidden; }
-.letter .has .pill { grid-column: 1 / -1; justify-self: start; margin: 10px 0 2px; }
+.letter .has:has(.pill) .x { grid-column: 3; grid-row: 2; } .letter .has .pill { grid-column: 1 / -1; justify-self: start; margin: 10px 0 2px; }
 @media (min-width: 900px) { .keep .seat { min-height: clamp(420px, calc(100dvh - 250px), 720px); } }
 @media (prefers-reduced-motion: reduce) { .open .tilt { animation: none; opacity: .8; } }
