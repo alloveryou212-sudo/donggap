@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>동갑내기 간직하는 카드 시안</title>
+<meta name="theme-color" content="#1E3176">
+<style>
+@font-face { font-family: 'DG Gothic'; font-weight: 900; src: url(fonts/g900.woff2) format('woff2'); }
+@font-face { font-family: 'DG Gothic'; font-weight: 700; src: url(fonts/g700.woff2) format('woff2'); }
+@font-face { font-family: 'DG More'; font-weight: 900; src: url(fonts/g900m.woff2) format('woff2'); }
+@font-face { font-family: 'DG More'; font-weight: 700; src: url(fonts/g700m.woff2) format('woff2'); }
+@font-face { font-family: 'DG Digits'; font-weight: 900; src: url(fonts/d900.woff2) format('woff2'); }
+:root { --stage: #131F4E; --core: #1E3176; --ink: #F3EFE6; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--stage); color: var(--ink); font: 700 16px/1.45 'DG Gothic', 'DG More', sans-serif; letter-spacing: -0.02em; word-break: keep-all; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; min-height: 100svh; background: radial-gradient(90% 62% at 50% 42%, var(--core), var(--stage)); transition: background-color .6s; }
+#stage { position: relative; flex: 1 1 auto; min-height: 470px; touch-action: pan-y; outline: 0; cursor: grab; } #stage:active { cursor: grabbing; } #stage:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+#dusk, #env, #cv { position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100lvh; pointer-events: none; } #dusk { background: #07070F; opacity: 0; } #cv { z-index: 2; } #foot { position: relative; z-index: 1; transition: opacity .5s; } body[data-busy="1"] #foot { opacity: 0; pointer-events: none; } #hint { z-index: 3; }
+#hint { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-size: 15px; opacity: .78; transition: opacity .5s; pointer-events: none; }
+#foot { flex: none; width: 100%; max-width: 440px; margin: 0 auto; padding: 4px 22px calc(20px + env(safe-area-inset-bottom)); }
+.pills { display: flex; gap: 8px; opacity: 0; transform: translateY(8px); transition: opacity .6s .1s, transform .6s .1s; pointer-events: none; } body[data-open="1"] .pills { opacity: 1; transform: none; pointer-events: auto; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+.pill { flex: 1; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 999px; background: none; font-weight: 900; cursor: pointer; } .pill.on { background: var(--ink); color: var(--core); } .pill:focus-visible, .dots button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+#said { min-height: 1.45em; margin: 10px 0 0; font-size: 14px; text-align: center; opacity: .8; }
+.dots { display: flex; justify-content: center; gap: 4px; margin: 2px 0 0; } .dots button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; } .dots i { width: 22px; height: 30px; border-radius: 4px; background: var(--c); box-shadow: 0 0 0 1px rgba(255,255,255,.28); transition: transform .25s; } .dots [aria-pressed="true"] i { transform: scale(1.22); box-shadow: 0 0 0 2px var(--ink); }
+details { margin-top: 6px; border-top: 1px solid rgba(255,255,255,.18); } summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 900; } summary::marker { content: ''; } summary::after { content: '＋'; margin-left: auto; font-weight: 700; } details[open] summary::after { content: '－'; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } label { display: block; margin-bottom: 14px; font-size: 14px; } label input { display: block; width: 100%; min-height: 46px; margin-top: 2px; padding: 4px 0; background: none; border: 0; border-bottom: 2px solid currentColor; border-radius: 0; font-weight: 900; font-size: 20px; outline-offset: 4px; } label input::placeholder { color: inherit; opacity: .6; font-weight: 700; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; } .kinds button { min-height: 44px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 999px; background: none; cursor: pointer; font-size: 15px; } .kinds [aria-pressed="true"] { background: var(--ink); color: var(--core); font-weight: 900; }
+</style>
+</head>
+<body>
+<div id="dusk"></div><canvas id="env" aria-hidden="true"></canvas><canvas id="cv" aria-hidden="true"></canvas>
+<div id="stage" tabindex="0" role="button" aria-label="봉투 열기"><p id="hint">봉투를 눌러 보세요</p></div>
+<div id="foot">
+  <div class="pills"><button class="pill on" id="pic" type="button">그림으로 보내기</button><button class="pill" id="mov" type="button">움직이는 카드 보내기</button></div>
+  <p id="said" role="status"></p>
+  <div class="dots" id="dots" role="group" aria-label="다른 카드 보기"></div>
+  <details><summary>이름과 한마디 바꿔 보기</summary><form id="f"><div class="two"><label>보내는 사람<input id="a" maxlength="12" autocomplete="off"></label><label>받는 사람<input id="b" maxlength="12" autocomplete="off" placeholder="사랑하는 모든 이"></label></div><label>한마디<input id="w" maxlength="40" autocomplete="off"></label><div class="kinds" id="kinds" role="group" aria-label="별조각"></div><button class="pill" style="width:100%">이 이름으로 다시 열기</button></form></details>
+</div>
+<script type="module">
+import { mountKeep, seedOf } from './keep.js'; import { shardGL } from './shard.js'; import { famOf } from './draw.js';
+const $ = (i) => document.getElementById(i), F = { gothic: "'DG Gothic', 'DG More'", digits: "'DG Digits'" }, STAGE = { blue: '#131F4E', red: '#5A1F14', yellow: '#8A6114', bone: '#A39B8A', ink: '#0C0B09' };
+const KINDS = ['진주', '노을', '오로라', '쌍무지개', '이슬', '달무리', '은하수', '???'];
+const SAMPLES = [
+  { a: '포동', b: '하루', w: '태어나 줘서 고마워', kind: 6, y: 1994, n: 33, md: [2, 18], who: '제이홉 서른세 번째 생일에 온' },
+  { a: '딸', b: '엄마', w: '엄마도 이 사람만큼 빛나', kind: 5, y: 1991, n: 36, md: [6, 16], who: '임영웅 서른여섯 번째 생일에 온', lead: 'word' },
+  { a: '하루', b: '민지', w: '우리 오래오래 덕질하자', kind: 0, y: 1997, n: 30, md: [9, 1], who: '정국 서른 번째 생일에 온' },
+  { a: '보라', b: '', w: '오늘 같이 있어서 좋았어', kind: 2, y: 1989, n: 38, md: [3, 9], who: '태연 서른여덟 번째 생일에 온' },
+];
+const ALL = '사랑하는 모든 이'; const ga = (w) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c < 0 || c > 11171 ? w + '님이' : w + (c % 28 ? '이' : '가'); };
+const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches; let K = null, now = 0, film = null, pick = 0;
+const say = (t) => { $('said').textContent = t; };
+async function show(i, own) {
+  const s = { ...SAMPLES[i], ...own }; now = i; film = null; say(''); $('mov').textContent = '움직이는 카드 보내기'; document.body.dataset.open = ''; if (K) K.destroy();
+  const fam = famOf(s.y), card = { kind: s.kind, fam, n: s.n, lead: s.lead || 'piece', head: `${ga(s.a)} ${s.b || ALL}에게`, toLine: `${s.b || ALL}에게`, by: s.a, word: s.w, md: s.md, date: `2027. ${s.md[0]}. ${s.md[1]}.`, from: `${s.who} ${KINDS[s.kind]} 별조각`, brand: '동갑내기', seed: seedOf([s.a, s.b, s.w, s.md, s.kind].join('|')) };
+  const root = document.documentElement.style, pale = fam.key === 'bone' || fam.key === 'yellow'; root.setProperty('--stage', STAGE[fam.key]); root.setProperty('--core', pale ? fam.tones[0] : fam.tones[0]); root.setProperty('--ink', fam.key === 'bone' || fam.key === 'yellow' ? '#17130C' : '#F3EFE6');
+  await document.fonts.ready; await Promise.all(['900 40px ' + F.gothic, '700 30px ' + F.gothic, '900 40px ' + F.digits].map((f) => document.fonts.load(f, card.head + card.word + card.from + card.date)));
+  const old = $('cv'), cv = old.cloneNode(); old.replaceWith(cv); $('env').width = 1; $('dusk').style.opacity = 0; $('dusk').style.background = s.kind === 7 ? '#03040C' : '#07070F'; const st = $('stage'), fresh = st.cloneNode(false); while (st.firstChild) fresh.append(st.firstChild); st.replaceWith(fresh);
+  $('hint').textContent = quiet ? '' : '봉투를 눌러 보세요'; $('hint').style.opacity = ''; fresh.setAttribute('aria-label', `${card.toLine} 온 카드. 눌러서 열기`);
+  K = mountKeep({ cv, env: $('env'), dusk: $('dusk'), stage: fresh, card, F, shardGL, quiet, onOpen: opened, onLast: () => { document.body.dataset.busy = ''; } }); if (!K) { say('이 브라우저에서는 카드를 그릴 수 없어요.'); return; } window.K = K;
+  function opened() { document.body.dataset.open = '1'; $('hint').textContent = '손가락으로 기울여 보세요'; $('hint').style.opacity = ''; setTimeout(() => { $('hint').style.opacity = 0; }, 3600); fresh.setAttribute('aria-label', `${card.head}. ${card.word}. ${card.from}. ${card.date} 화살표 키로 기울일 수 있어요`); fresh.setAttribute('role', 'img'); }
+  const open = () => { if (!K.isOpen) { const again = K.begun; K.open(); $('hint').style.opacity = 0; if (!again) { document.body.dataset.busy = '1'; if (navigator.vibrate && !quiet) navigator.vibrate([12, 880, 8, 60, 8, 50, 8, 40, 8]); } } }; fresh.addEventListener('click', open); fresh.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); if (quiet) opened();
+  for (const b of $('dots').children) b.setAttribute('aria-pressed', String(+b.dataset.i === i)); $('a').value = s.a; $('b').value = s.b; $('w').value = s.w; pick = s.kind; mark();
+}
+const give = async (blob, name) => { const f = new File([blob], name, { type: blob.type }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { const d = window.claude && await window.claude.use('downloads'); if (d) { await d.save({ filename: name, data: f }); return; } } catch { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); say('기기에 저장했어요.'); };
+$('pic').onclick = async () => give(await K.picture(), '별조각 카드.png');
+$('mov').onclick = async () => { if (film) return give(film, '별조각 카드.mp4'); say('빛이 한 바퀴 도는 동안 담고 있어요.'); $('mov').disabled = true; try { film = await K.moving((k) => { $('mov').textContent = `${Math.round(k * 100)}%`; }); } catch { film = null; } $('mov').disabled = false; if (film) { $('mov').textContent = '담은 카드 보내기'; say('다 담았어요. 한 번 더 누르면 보낼 수 있어요.'); } else { $('mov').textContent = '움직이는 카드 보내기'; say('이 브라우저는 움직이는 카드를 담지 못해요. 그림으로 보내 주세요.'); } };
+SAMPLES.forEach((s, i) => { const b = document.createElement('button'), d = document.createElement('i'); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-label', `${ga(s.a)} ${s.b || ALL}에게 보낸 카드`); d.style.setProperty('--c', famOf(s.y).field); b.append(d); b.onclick = () => show(i); $('dots').append(b); });
+KINDS.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { pick = i; mark(); }; $('kinds').append(b); }); const mark = () => [...$('kinds').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === pick)));
+$('f').onsubmit = (e) => { e.preventDefault(); const v = (i, d) => $(i).value.trim() || d; document.querySelector('details').open = false; show(now, { a: v('a', '나'), b: $('b').value.trim(), w: $('w').value.trim(), kind: pick }); scrollTo({ top: 0, behavior: 'smooth' }); };
+const q = new URLSearchParams(location.search); show(+(q.get('i') || 0));
+</script>
+</body>
+</html>

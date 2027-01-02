@@ -184,6 +184,40 @@ jobs:
           git commit -q -m "pictures of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-shots
 
+  # The mock-up of the card to keep, in real browsers: pictures and report.json go to the branch `card-shots`.
+  card-shots:
+    if: inputs.what == 'cardshots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install fonttools brotli
+      - run: npm ci && node scripts/build.mjs --no-images && node scripts/star/build.mjs && node scripts/star/fonts.mjs && node scripts/dev/card/build.mjs out/card
+      - name: Get the browsers
+        run: |
+          npm i --no-save playwright@1
+          for i in 1 2 3; do timeout 240 npx playwright install-deps chromium webkit && break; sleep 10; done
+          for i in 1 2 3 4 5 6; do timeout 120 npx playwright install chromium webkit && break; sleep 15; done
+      - run: node test/card-shots.mjs out/card out/card-shots
+      - name: Keep them on the branch `card-shots`
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out/card-shots
+          git init -q -b card-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "pictures of the card from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" card-shots
+
   star-video:
     if: inputs.what == 'starvideo'
     runs-on: ubuntu-latest
