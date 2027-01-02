@@ -36,7 +36,7 @@ const tools = (page, label) => {
   const txt = (sel) => page.locator(sel).first().textContent(), phase = () => page.locator('#app').getAttribute('data-phase');
   const ready = () => page.waitForFunction(() => document.querySelector('#name') && document.querySelector('#name').textContent.length > 0, null, { timeout: 20000 });
   const open = async (q, h = '') => { await page.goto(BASE + '?' + q + h); await ready(); await page.evaluate(() => document.fonts.ready); await page.waitForLoadState('networkidle'); await sleep(350); };
-  return { txt, phase, ready, open, shot: (name) => page.screenshot({ path: path.join(OUT, `${label}-${name}.png`), timeout: 90000 }), top: () => page.evaluate(() => scrollTo(0, 0)) };
+  return { txt, phase, ready, open, shot: async (name) => { const o = { path: path.join(OUT, `${label}-${name}.png`), timeout: 90000 }; try { await page.screenshot(o); } catch (e) { notes.push(`${label}-${name}: no picture within 90 s, tried once more`); await sleep(3000); await page.screenshot(o); } },      // (a machine without a graphics card now and then gets no frame out while the card's light pours) top: () => page.evaluate(() => scrollTo(0, 0)) };
 };
 // a finger (or the mouse) rests on the lit ring for a while and lets go
 const hold = async (page, ms, wait = sleep) => { const b = await page.locator('#cv').boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.6); await page.mouse.down(); await wait(ms); await page.mouse.up(); };
