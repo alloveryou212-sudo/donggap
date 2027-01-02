@@ -294,7 +294,8 @@ export function drawTree(ctx, o) {
   // while waiting, light once the midnight has passed
   const words = (k, q, color, label = k.label, under = null) => {
     if (!q.show || !label) return;
-    if (cut && color === fam.fg) { ctx.save(); ctx.shadowColor = DARK(fam) ? 'rgba(4,8,36,.78)' : 'rgba(255,250,238,.9)'; ctx.shadowBlur = q.size * 0.55 * px / (2 * H2); arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02); ctx.restore(); }
+    if (cut && color === fam.fg && o.few) arcText(ctx, label, g, q.r - 1.2, 0, `900 ${q.size}px ${F.gothic}`, DARK(fam) ? 'rgba(4,8,36,.7)' : 'rgba(255,250,238,.8)', q.size * 0.02);      // a soft shadow is dear to draw: a slow telephone gets a hard one
+    else if (cut && color === fam.fg) { ctx.save(); ctx.shadowColor = DARK(fam) ? 'rgba(4,8,36,.78)' : 'rgba(255,250,238,.9)'; ctx.shadowBlur = q.size * 0.55 * px / (2 * H2); arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02); ctx.restore(); }
     const used = arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02), sub = k.subs && k.subs.join(' · ');
     if (!sub) return;
     const s2 = Math.max(10, q.size * 0.84), pad = s2 * 0.6, gap = q.size * 0.55; ctx.font = `900 ${s2}px ${F.gothic}`; const w2 = ctx.measureText(sub).width; if ((used + w2 + (gap + pad) * 2) / q.r > 5.6) return;
@@ -311,7 +312,7 @@ export function drawTree(ctx, o) {
   const pearl = (q) => { const [mx, my] = centre(g, (q.ri + q.ro) / 2); return L ? wheel(ctx, mx, my, L.rot, KIND[L.kind].ring || P.pearl || ((q.ri + q.ro) / 2 < sc.R * 0.3 ? SHELL : PEARL), sc.R) : fam.hi; }, edge = (q, a0, a1) => { if (!L) return; ctx.save(); ctx.globalAlpha *= 0.75; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, (q.ro - q.ri) * 0.05); ctx.beginPath(); const r = q.ro - (q.ro - q.ri) * 0.09; if (a1 - a0 >= TAU) loop(ctx, g, r); else trace(ctx, g, r, a0, a1); ctx.stroke(); ctx.restore(); };
   // and it is round, like a tube of glass: dark where it turns away at both sides, clear along the top
   const tube = (q, a0, a1) => { if (!cut || !L) return; const w = q.ro - q.ri, full = a1 - a0 >= TAU, go = (r, lw, c, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); if (full) loop(ctx, g, r); else trace(ctx, g, r, a0, a1); ctx.stroke(); ctx.restore(); }; const d = DARK(fam) ? '#3A2C86' : '#9A6A4A';
-    go(q.ri + w * 0.05, w * 0.10, d, 0.34); go(q.ri + w * 0.13, w * 0.12, d, 0.14); go(q.ro - w * 0.04, w * 0.08, d, 0.22); go(q.ri + w * 0.70, w * 0.20, '#FFFFFF', 0.30); go(q.ri + w * 0.72, w * 0.07, '#FFFFFF', 0.55); };
+    go(q.ri + w * 0.05, w * 0.10, d, 0.34); if (o.few) { go(q.ri + w * 0.72, w * 0.12, '#FFFFFF', 0.5); return; } go(q.ri + w * 0.13, w * 0.12, d, 0.14); go(q.ro - w * 0.04, w * 0.08, d, 0.22); go(q.ri + w * 0.70, w * 0.20, '#FFFFFF', 0.30); go(q.ri + w * 0.72, w * 0.07, '#FFFFFF', 0.55); };
   // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
   const rest = (k, q, body = true, said = true) => {
     if (k.st === 'stand') { if (body && !cut) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
