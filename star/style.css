@@ -246,3 +246,4 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .gate.cut::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--g) 62%, transparent), transparent 74%), linear-gradient(0deg, color-mix(in srgb, var(--g) 46%, transparent), transparent 46%); }
 .gate.cut[data-f="bone"]::before, .gate.cut[data-f="yellow"]::before { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .gate.cut canvas { animation: none; } }
+.keep .dusk { z-index: 0; } .keep .env { z-index: 1; }      /* the room darkens, the paper does not */
