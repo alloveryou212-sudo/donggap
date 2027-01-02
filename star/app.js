@@ -6,7 +6,7 @@
 // (or travel in the link a fan chooses to send), and the moment is told by the clock. Nothing is asked of a server at midnight, so it does
 // not matter how many people are watching.
 import { MOST, ROOM, cleanWord, cleanName, fromOk, callsOk, lengthOf, tooLong, pack, unpack, packGift, unpackGift, join as weave, folkKey, folkOf } from './letter.js';
-import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt, duskOf, setWood } from './draw.js';
+import { famOf, scaleOf, specOf, drawTree, drawAura, drawCard, lightOf, longOf, AURA, LASTS, REACH, GATHER, LETGO, ENOUGH, drawCall, giveOf, footAt, duskOf, setWood, NIGHT } from './draw.js';
 import { woodshop } from './plate.js';
 import { AURAS, ORDER, rank, GRAND, HIDDEN, MARKS, markOf, kindOf, onlySeen, drawOne } from './aura.js';
 import { DAY, COUNT, kst, nextOf, eventsOf, choose, besides, idOf, folkEvent } from './night.js';
@@ -152,7 +152,6 @@ const ring = scaleOf({ ...s.scale, R: 400 }), [half, ox, oy] = GATES[k2++ % 3], 
     drawTree(x, { cx: side / 2, cy: side / 2, id: T.id, fam: f, sc: scaleOf({ ...s.scale, R: side / 2 / REACH }), rings: s.rings, labels: false, fonts: F });
   }
 }
-const NIGHT = { blue: '#101A47', red: '#5C1A10', yellow: '#C08F27', bone: '#D3CBBA', ink: '#0F0D0B' };      // where the field goes at the edges of the room
 function paintField(f) {
   const ink = f.key === 'yellow' || f.key === 'bone' ? '#000' : '#fff'; if (ink !== shapeInk) { shapeInk = ink; for (const c of document.querySelectorAll('.none')) if (c.paint) c.paint(); }
   const root = document.documentElement.style;
@@ -395,9 +394,9 @@ const evWord = () => t().ringNth(E.n);
 const cv = $('cv'), ctx = cv.getContext('2d'), au = $('aura'), actx = au.getContext('2d'), under = document.createElement('canvas'), uctx = under.getContext('2d');
 // The wood (plate.js) is drawn by the telephone's graphics once the first screen stands; until it is there the flat tones hold its place. The light on it has a place of its own, `sun`,
 // that moves a little with the finger, with the scroll and, when a tree first stands, by itself
-const shop = Q.get('wood') === '0' ? () => null : woodshop({ force: Q.has('wood') }); let grown = false, sun = [0, 0], sunT = 0, sunKey = '';
+const shop = Q.get('wood') === '0' ? () => null : woodshop({ force: Q.has('wood') }); let grown = false, stood = false, sun = [0, 0], sunT = 0, sunKey = '';
 const soonGrow = () => { if (!grown) (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(grow, { timeout: 1200 }); };
-const grow = () => { if (grown) return; grown = true; setWood((o, px, lit) => { const k = lit ? 'lit' + lit.kind + '.' + lit.ring.toFixed(3) : o.live ? '' : 'rest'; return shop({ id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, px }, lit ? { ...lit, A: [0.10, 0.06], t: lit.kind } : { A: o.live ? sun : [0, 0] }, k); }); if (atDoor) gateFit(); else if (A) { laid = ''; sunT = performance.now(); paint(true); sunny(); } };
+const grow = () => { if (grown) return; grown = true; setWood((o, px, lit) => { if (lit === 'here') return stood; const k = lit ? 'lit' + lit.kind + '.' + lit.ring.toFixed(3) : o.live ? '' : 'rest'; const got = shop({ id: o.id, fam: o.fam, sc: o.sc, rings: o.rings, px }, lit ? { ...lit, A: [0.10, 0.06], t: lit.kind } : { A: o.live ? sun : [0, 0] }, k); stood = !!got; return got; }); if (atDoor) gateFit(); else if (A) { laid = ''; sunT = performance.now(); paint(true); sunny(); } };
 // where the light stands: it comes in from the left as a tree appears, and then follows what the visitor does
 const sunAt = () => { const s = reduced ? 1 : Math.min(1, (performance.now() - sunT) / 2600), e = 1 - (1 - s) ** 3; return [-0.62 * (1 - e) + 0.16 * Math.sin(scrollY / 260) + lean[0], -0.30 * (1 - e) + 0.10 * Math.cos(scrollY / 200) - 0.10 + lean[1]]; };
 let lean = [0, 0], sunRaf = 0; function sunny() { if (sunRaf || !grown || few) return; sunRaf = requestAnimationFrame(() => { sunRaf = 0; if (!A || atDoor || !['wait', 'count'].includes(phaseNow().p)) return; const [x, y] = sunAt(), k = x.toFixed(3) + y.toFixed(3); if (k !== sunKey) { sunKey = k; sun = [x, y]; laid = ''; paint(true); } if (!reduced && performance.now() - sunT < 2600) sunny(); }); }

@@ -21,17 +21,17 @@ float around(float a,float k,float y,float s){return ns(vec2(sin(a)*k+s,cos(a)*k
 vec3 tone(float t){return t<1.?mix(C0,C1,t):t<2.?mix(C1,C2,t-1.):t<3.?mix(C2,C3,t-2.):mix(C3,C4,min(1.,t-3.));}
 void main(){
   vec2 p=vec2(v.x,-v.y*RT)*Z+OFF,q=at(p);float r=q.x,a=q.y,S=SEED*37.;
-  float lean=(fb(p*2.3+S)-.5)*.022+(ns(p*13.+S)-.5)*.0032,rr=r+lean*smoothstep(.03,.2,r)*(1.-smoothstep(.93,1.,r));
+  float lean=(fb(p*1.9+S)-.5)*.040+(ns(p*13.+S)-.5)*.0032,rr=r+lean*smoothstep(.03,.2,r)*(1.-smoothstep(.93,1.,r));
   vec4 k=texture2D(TX,vec2(clamp(rr/1.05,0.,1.),.5));float t=k.r*4.,f=k.g,w=k.b*.25,stand=k.a>.45?1.:0.,wpx=w/PX;
   float aa=min(.45,1.2/max(wpx,1.)),late=smoothstep(.40,1.-aa*.6,f)*(1.-smoothstep(1.-aa,1.,f)),n1=r*150.+fb(p*4.+S)*6.,fine=((.5+.5*sin(n1*2.094))*.55+(.5+.5*sin(n1*4.83+2.))*.35)*smoothstep(.9,2.6,.012/PX);
   float ar=a*max(r,.16)/.5,sa=sin(a),ca0=cos(a),fib=ns(vec2(rr*190.+sa*1.3,ca0*2.3+S))*.55+ns(vec2(rr*410.+ca0*1.7,sa*3.1+S*2.))*.45,ray=smoothstep(.78,.97,ns(vec2(a*64.,r*2.2+S)))*smoothstep(.16,.5,r);
   // the curl: how far the fibres lean in and out of the cut. It runs in flames from the heart to the bark and breaks where a branch once stood
-  float year=h1(vec2(floor(rr*58.),SEED*91.)),cr=fb(p*1.55+S*1.7),far=smoothstep(.06,.62,r),wv=sin(cr*15.+sin(a*2.+S)*1.2*far+a*3.*1.0+r*(3.+4.*SEED)+S);
-  float fig=(cr-.5)*1.3+wv*.46*(.45+1.0*ns(p*2.2+S))*(.25+.75*far)+(fib-.5)*.50+(year-.5)*.10+(fine-.4)*.08;
+  // fig: how far a place is ahead of or behind the fold of silk that crosses it. Broad and slow over the slab, and frayed along the lines of the years, where every thread catches the light a little later than the next
+  float year=h1(vec2(floor(rr*58.),SEED*91.)),warp=(ns(p*1.25+S*1.7)-.5)*1.9+(ns(p*2.8+S)-.5)*.6,thread=(fib-.5)*.72+(year-.5)*.16+(fine-.4)*.10,fig=warp+thread*(.55+.9*ns(p*1.9+S*2.));
   float rough=around(a,7.,S,S)*.020+around(a,21.,S*2.,S)*.012+around(a,60.,S,S*3.)*.005,edge=1.008+rough,b=smoothstep(.984,.992,r+lean*.6),bt=clamp((r-.988)/(edge-.988),0.,1.),crk=around(a,34.,r*40.,S)*.6+around(a,88.,r*60.,S)*.4,al=1.-smoothstep(edge-PX,edge+PX,r);
   float ck=0.;for(int i=0;i<4;i++){float fi=float(i),ca=2.1+fi*.62+h1(vec2(fi,SEED))*.5,len=.15+.26*h1(vec2(fi+3.,SEED)),da=abs(mod(a-ca+3.14159,6.28318)-3.14159+(ns(vec2(r*16.,fi+S))-.5)*.08),wd=.0050*(1.-r/len);ck=max(ck,(1.-smoothstep(wd*.4,wd+PX*1.2,da*r))*step(r,len)*smoothstep(.02,.07,r));}
   float slope=(smoothstep(.35,.9,f)-smoothstep(.9,1.,f)*1.9)*.5+(fine-.4)*.35;
-  if(BAKE>1.5){gl_FragColor=vec4(clamp(slope*.4+.5,0.,1.),clamp(late*.6+fib*.25+ray*.3,0.,1.),b>0.?.5+.5*bt*(.3+.7*crk):0.,al);return;}
+  if(BAKE>1.5){gl_FragColor=vec4(clamp(slope*.4+.5,0.,1.),clamp(late*.34+fib*.52+ray*.3,0.,1.)*smoothstep(.02,.20,r),b>0.?.5+.5*bt*(.3+.7*crk):0.,al);return;}
   vec3 c=tone(t);float body=(fib-.5)*.26+(fine-.4)*.13-late*(.34-.14*stand);c*=1.+body*(PALE>.5?.50:1.);
   c*=1.-smoothstep(.34,.04,r)*(PALE>.5?.12:.30);c*=1.-ck*.6;c=mix(c,C0*(.40+.55*crk)*mix(1.2,.7,bt),b);
   gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),clamp(fig/2.6+.5,0.,1.));
@@ -42,20 +42,19 @@ vec3 pal(float t){t=fract(t)*4.;vec3 c=mix(G0,G1,smoothstep(0.,1.,t));c=mix(c,G2
 void main(){
   vec2 uv=v*.5+.5,p=vec2(v.x,-v.y*RT)*Z+OFF,q=at(p);vec4 a=texture2D(T1,uv),b=texture2D(T2,uv);float r=q.x,an=q.y,fig=(a.a-.5)*2.6,slope=(b.r-.5)*2.5,bark=b.b>.25?1.:0.,bt=(b.b-.5)*2.;vec3 c=pow(a.rgb,vec3(2.2));
   vec2 o=normalize(p-E*(1.-r)+1e-5),tn=vec2(-o.y,o.x),L=normalize(vec2(-.62,-.78)+A*.8);
-  // the eye is near, so the light falls a little differently on every place
-  vec3 h=normalize(vec3(A.x*1.2-.30+p.x*.62,A.y*1.2-.34+p.y*.62,1.));
-  float aa=fig*.60,al=abs(dot(h.xy,tn)*cos(aa)+h.z*sin(aa)),s=pow(max(0.,1.-al*al),64.)+.26*pow(max(0.,1.-al*al),10.);s*=smoothstep(.02,.30,r);
+  // the silk lies in two or three folds across the slab, and the light goes from fold to fold as it moves
+  float u=(dot(p,vec2(-.72,.86))+.10)*3.5+fig*3.1+(SEED-.5)*1.2+A.x*4.2-A.y*3.,w0=.5+.5*cos(u),s=1.05*pow(w0,9.)+.42*pow(w0,2.6);s*=smoothstep(.0,.16,r);
   float reach=smoothstep(1.25,.15,length(p-vec2(-.36,-.44)-A*.9)),low=1.-smoothstep(.94,1.,r);
   vec3 hue=pal(dot(p,vec2(.34,.26))+fig*.10+A.x*.45+SEED+T*.010);
-  c*=PALE>.5?.86:.72;c*=1.-dot(o,L)*slope*-1.*(PALE>.5?.13:.34);
-  c+=(PALE>.5?(hue*1.08-c)*.80:hue*.62)*s*(.10+1.05*reach)*(.66+.60*b.g)*low;
+  c*=PALE>.5?vec3(.97,.93,.875):vec3(.70);c*=1.-dot(o,L)*slope*-1.*(PALE>.5?.13:.34);
+  c+=(PALE>.5?(hue*1.06-c)*.66:hue*.74)*s*(.30+.95*reach)*(.66+.60*b.g)*low;
   // varnish: one broad soft window across the slab
   float win=dot(p,normalize(vec2(.55,-.83)))-(A.x*.9-A.y*1.1+.10);c+=(PALE>.5?.09:.045)*smoothstep(.30,.0,abs(win))*low;
-  c*=mix(1.12,.60,smoothstep(-.8,1.1,dot(p,-L)));
+  c*=PALE>.5?mix(vec3(1.10),vec3(.86,.82,.77),smoothstep(-.8,1.1,dot(p,-L))):vec3(mix(1.14,.56,smoothstep(-.8,1.1,dot(p,-L))));
   // the bark and the lip of the slab: a rim of light towards the sun, colour on the far side
   float fc=dot(o,L);c+=bark*(mix(C4,hue,.35)*pow(clamp(fc,0.,1.),1.4)*bt*.55+hue*pow(clamp(-fc,0.,1.),3.)*bt*.20);
   c+=exp(-pow((r-.982)/.0042,2.))*(hue*.30+.10)*(.30+.70*clamp(fc,0.,1.))*(PALE>.5?.5:1.);
-  c*=mix(vec3(1.),PALE>.5?vec3(.40,.31,.24):vec3(.34,.32,.42),DIM);
+  c*=mix(vec3(1.),PALE>.5?vec3(.70,.60,.50):vec3(.34,.32,.42),DIM);
   // a ring that burns lights its neighbours: the ridges that face it, the fibres, the silk
   if(LIT>0.){float d=abs(r-RL),g=exp(-d*3.2)*.55+exp(-d*12.)*.9,ca=b.g*.75+.25*max(0.,(r>RL?-slope:slope))+s*.55;vec3 gl=pal(an*.318+T*.02+r*.3);c+=gl*g*ca*LIT*(1.-bark*.4);}
   c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(gl_FragCoord.xy*.37+SEED)-.5)/255.;gl_FragColor=vec4(c,1.)*b.a;
@@ -63,7 +62,7 @@ void main(){
 // every radius of the tree, told to the shader: which tone, how far across its year, how wide that year is
 const N = 2048;
 function table(fam, sc, rings) {
-  const d = new Uint8Array(N * 4), stand = new Set(rings.filter((k) => !k.ev && k.st === 'stand').map((k) => k.y)), put = (r0, r1, tone, st) => { const i0 = Math.max(0, Math.floor(r0 / sc.R / 1.05 * N)), i1 = Math.min(N, Math.ceil(r1 / sc.R / 1.05 * N)); for (let i = i0; i < i1; i++) { const r = (i + 0.5) / N * 1.05 * sc.R; if (r < r0 || r >= r1) continue; d.set([tone / 4 * 255, (r - r0) / (r1 - r0) * 255, Math.min(255, (r1 - r0) / sc.R / 0.25 * 255), st ? 255 : 0], i * 4); } };
+  const d = new Uint8Array(N * 4), stand = new Set(rings.filter((k) => k.st === 'stand' || (k.ev && k.st !== 'fan')).map((k) => k.y)), put = (r0, r1, tone, st) => { const i0 = Math.max(0, Math.floor(r0 / sc.R / 1.05 * N)), i1 = Math.min(N, Math.ceil(r1 / sc.R / 1.05 * N)); for (let i = i0; i < i1; i++) { const r = (i + 0.5) / N * 1.05 * sc.R; if (r < r0 || r >= r1) continue; d.set([tone / 4 * 255, (r - r0) / (r1 - r0) * 255, Math.min(255, (r1 - r0) / sc.R / 0.25 * 255), st ? 255 : 0], i * 4); } };
   put(0, sc.r0, 0, 0); put(sc.R, sc.R * 1.06, 0, 0);
   for (let y = sc.Y0; y < sc.from; y++) put(sc.inner(y), sc.outer(y), Math.floor(y / 10) % 2 ? 1 : 0.35, 0);
   for (let y = sc.from; y <= sc.Y1; y++) put(sc.inner(y), sc.outer(y), stand.has(y) ? 3.7 : fam.tones.indexOf(toneOf(fam, y)), stand.has(y)); return d;

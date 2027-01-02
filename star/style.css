@@ -240,10 +240,22 @@ button:focus-visible, .row:focus-visible, .lang select:focus-visible, a:focus-vi
 @media (prefers-reduced-motion: reduce) { .open .tilt { animation: none; opacity: .8; } }
 
 /* 결: the page is a room with the light in the middle of it, and everything in it is cut from the same wood (plate.js) */
-body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(120% 74% at 50% 60%, var(--field) 0%, color-mix(in srgb, var(--field) 62%, var(--night)) 52%, var(--night) 100%); }
-#app[data-view="tree"] .tree::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translate(-50%, 6.5%) scale(.98, .96); border-radius: 50%; background: radial-gradient(closest-side, rgba(4,6,24,.62) 70%, rgba(4,6,24,.30) 86%, transparent 100%); pointer-events: none; }
-.gate.cut canvas { z-index: -2; animation: wake 1.1s cubic-bezier(.2,.7,.2,1) both; } @keyframes wake { from { opacity: 0; transform: scale(1.06); } }
-.gate.cut::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--g) 62%, transparent), transparent 74%), linear-gradient(0deg, color-mix(in srgb, var(--g) 46%, transparent), transparent 46%); }
-.gate.cut[data-f="bone"]::before, .gate.cut[data-f="yellow"]::before { opacity: .55; }
+body { background: none; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(130% 78% at 50% 62%, var(--field) 0%, color-mix(in srgb, var(--field) 58%, var(--night)) 50%, var(--night) 100%); }
+#app[data-view="tree"] .tree::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 0; height: 100%; aspect-ratio: 1; transform: translate(-50%, 7%) scale(.99, .97); border-radius: 50%; background: radial-gradient(closest-side, rgba(4,6,24,.66) 72%, rgba(4,6,24,.28) 88%, transparent 100%); pointer-events: none; }
+.gate { box-shadow: inset 0 1px 0 rgba(255,255,255,.20), inset 0 -1px 0 rgba(0,0,0,.22); }
+.gate.cut canvas { z-index: -2; animation: wake 1.2s cubic-bezier(.2,.7,.2,1) both; } @keyframes wake { from { opacity: 0; transform: scale(1.07); } }
+.gate.cut::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, color-mix(in srgb, var(--g) 66%, transparent), transparent 52%), linear-gradient(90deg, color-mix(in srgb, var(--g) 40%, transparent), transparent 70%); }
+.gate.cut[data-f="bone"]::before, .gate.cut[data-f="yellow"]::before { opacity: .5; }
+.gate.cut b { filter: drop-shadow(0 2px 14px color-mix(in srgb, var(--g) 70%, transparent)); }
+.gate.cut[data-f="bone"] b, .gate.cut[data-f="yellow"] b { filter: none; }
+.gate i { background: color-mix(in srgb, currentColor 14%, transparent) !important; color: inherit !important; border: 1px solid color-mix(in srgb, currentColor 46%, transparent); width: 34px; height: 34px; }
+/* type: the name is loud, so what stands round it is quiet and has air */
+.kicker, .sub { font-weight: 500; letter-spacing: -0.015em; } .kicker { font-size: 14.5px; } .sub { margin-top: 8px; font-size: 15px; } .when { margin-top: 14px; }
+#name { text-shadow: 0 2px 26px color-mix(in srgb, var(--night) 46%, transparent); }
+.pill { border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent); background: color-mix(in srgb, var(--fg) 9%, transparent); font-weight: 700; }
+.row { font-weight: 700; } .row.strong { font-weight: 900; }
+.panel { background: radial-gradient(140% 90% at 50% 0%, var(--field), color-mix(in srgb, var(--field) 55%, var(--night))); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 22%, transparent); }
+.keep .panel { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .gate.cut canvas { animation: none; } }
 .keep .dusk { z-index: 0; } .keep .env { z-index: 1; }      /* the room darkens, the paper does not */

@@ -16,6 +16,9 @@ export const FAM = [
   { key: 'bone', ko: '흰', en: 'White', field: '#E9E4D8', tones: ['#CFC8B7', '#D9D3C4', '#E2DCCF', '#E9E4D8', '#F1EDE4'], fg: '#17140F', dim: 'rgba(23,20,15,.62)', hi: '#17140F', hiText: '#F1EDE4', line: 'rgba(23,20,15,.14)' },
   { key: 'ink', ko: '검은', en: 'Black', field: '#26231F', tones: ['#171512', '#1E1C18', '#26231F', '#302C27', '#3D3832'], fg: '#F1EDE4', dim: 'rgba(241,237,228,.62)', hi: '#F1EDE4', hiText: '#1E1C18', line: 'rgba(241,237,228,.14)' },
 ];
+// where a field goes at the edges of the room, away from the light
+export const NIGHT = { blue: '#101A47', red: '#5C1A10', yellow: '#C08F27', bone: '#D3CBBA', ink: '#0F0D0B' };
+export const roomy = (ctx, fam, W, H, cy, al = 0.9) => { const r = Math.hypot(W, H) * 0.62, q = ctx.createRadialGradient(W / 2, cy, r * 0.30, W / 2, cy, r); q.addColorStop(0, NIGHT[fam.key] + '00'); q.addColorStop(1, NIGHT[fam.key]); ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = q; ctx.fillRect(0, 0, W, H); ctx.restore(); };
 export const famOf = (year) => FAM[gz(year).e];
 // the grain: a year's tone within the one family. The five pairs of the ten-year round rise and fall (1 2 3 2 1), so no ring meets a much darker one.
 const WAVE = [1, 2, 3, 2, 1];
@@ -102,10 +105,10 @@ const PEARL = ['#FFF8EA', '#FFD9E6', '#FFF6E6', '#DCCDFF', '#BFE3FF', '#FFF8EA',
 const SHELL = ['#FFFDF6', '#FFF3DC', '#FFFFFF', '#FFE9EC', '#FFFCF0', '#F5EFFF', '#FFFFFF', '#FFF2CC'];
 const LIGHTS = {
   blue: { glow: ['#FFE3BE', '#FF9DC6', '#B893FF', '#74CCFF', '#8CFAD6', '#FFE3BE', '#FF9DC6', '#9FA8FF', '#74E4FF'], shade: 'rgba(7,11,46,.52)', rest: 0.5 },
-  red: { glow: ['#FFE7B8', '#FFA9C4', '#FFC48F', '#D9B3FF', '#FFE7B8', '#FFB09A', '#A9E9FF', '#FFD58C'], shade: 'rgba(66,10,2,.5)', rest: 0.5 },
+  red: { glow: ['#FFE7B8', '#FFA9C4', '#FFC48F', '#D9B3FF', '#FFE7B8', '#FFB09A', '#A9E9FF', '#FFD58C'], shade: 'rgba(66,10,2,.5)', rest: 0.5, silk: ['#FF8FB8', '#FFD08A', '#C79CFF', '#FF9A6A'] },
   ink: { glow: ['#FFE3BE', '#FF9DC6', '#B893FF', '#74CCFF', '#8CFAD6', '#FFE3BE', '#FF9DC6', '#9FA8FF', '#74E4FF'], shade: 'rgba(0,0,0,.52)', rest: 0.5 },
-  yellow: { glow: ['#FFFBEA', '#FFD0DC', '#FFF4CF', '#E9D2FF', '#D3F1FF', '#FFFBEA', '#DDFFE6', '#FFF0A6'], shade: 'rgba(186,98,0,.46)', rest: 0.6, pearl: SHELL },
-  bone: { glow: ['#FFF6EA', '#FFC2DA', '#D3BCFF', '#A4DEFF', '#B6F6DC', '#FFE7AE', '#FFC2DA', '#BDB6FF'], shade: 'rgba(112,92,66,.56)', rest: 0.85, pearl: SHELL },
+  yellow: { glow: ['#FFFBEA', '#FFD0DC', '#FFF4CF', '#E9D2FF', '#D3F1FF', '#FFFBEA', '#DDFFE6', '#FFF0A6'], shade: 'rgba(186,98,0,.46)', rest: 0.6, pearl: SHELL, silk: ['#FFB0CE', '#FFF6D8', '#BFE4FF', '#FFD27A'] },
+  bone: { glow: ['#FFF6EA', '#FFC2DA', '#D3BCFF', '#A4DEFF', '#B6F6DC', '#FFE7AE', '#FFC2DA', '#BDB6FF'], shade: 'rgba(112,92,66,.56)', rest: 0.85, pearl: SHELL, silk: ['#C6B4FF', '#FFC2D6', '#B8E2FF', '#FFEBC2'] },
 };
 const DARK = (fam) => fam.hi !== fam.fg ? true : fam.key !== 'yellow' && fam.key !== 'bone';
 const wheel = (ctx, x, y, rot, cols, R) => { const g = ctx.createConicGradient ? ctx.createConicGradient(rot, x, y) : ctx.createLinearGradient(x - R * Math.cos(rot), y - R * Math.sin(rot), x + R * Math.cos(rot), y + R * Math.sin(rot)); cols.forEach((c, i) => g.addColorStop(i / cols.length, c)); g.addColorStop(1, cols[0]); return g; };
@@ -271,7 +274,7 @@ let wood = null; export const setWood = (f) => { wood = f; };
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
-  const H2 = sc.R * REACH, px = 2 * H2 * ((wood && ctx.getTransform && ctx.getTransform()) || { a: 1 }).a, slab = base && wood ? wood(o, px, null) : null; if (slab) ctx.drawImage(slab, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2);
+  const H2 = sc.R * REACH, px = 2 * H2 * ((wood && ctx.getTransform && ctx.getTransform()) || { a: 1 }).a, slab = base && wood ? wood(o, px, null) : null, cut = base ? !!slab : !!(wood && wood(o, px, 'here'));      // cut: the years are there in the wood, and nothing flat is laid over them if (slab) ctx.drawImage(slab, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2);
   if (base && !slab) {
     // the bark, then the heartwood by decades in two near tones, then a tone of the one family for each year, by its place in the ten-year round
     ring(ctx, g, sc.R * 0.99, sc.R * 1.04, fam.tones[0]);
@@ -289,6 +292,7 @@ export function drawTree(ctx, o) {
   // while waiting, light once the midnight has passed
   const words = (k, q, color, label = k.label, under = null) => {
     if (!q.show || !label) return;
+    if (cut && color === fam.fg) { ctx.save(); ctx.shadowColor = DARK(fam) ? 'rgba(4,8,36,.78)' : 'rgba(255,250,238,.9)'; ctx.shadowBlur = q.size * 0.55 * px / (2 * H2); arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02); ctx.restore(); }
     const used = arcText(ctx, label, g, q.r, 0, `900 ${q.size}px ${F.gothic}`, color, q.size * 0.02), sub = k.subs && k.subs.join(' · ');
     if (!sub) return;
     const s2 = Math.max(10, q.size * 0.84), pad = s2 * 0.6, gap = q.size * 0.55; ctx.font = `900 ${s2}px ${F.gothic}`; const w2 = ctx.measureText(sub).width; if ((used + w2 + (gap + pad) * 2) / q.r > 5.6) return;
@@ -303,9 +307,12 @@ export function drawTree(ctx, o) {
   const light = (k, q, a, label, body = true, said = true, fill = fam.hi) => { ctx.save(); ctx.globalAlpha = a; if (body) ring(ctx, g, q.ri, q.ro, fill); if (said) words(k, q, fam.hiText, label); ctx.restore(); };
   // mother-of-pearl: the colours go round the heart of the tree, with a thin bright edge where the light falls
   const pearl = (q) => { const [mx, my] = centre(g, (q.ri + q.ro) / 2); return L ? wheel(ctx, mx, my, L.rot, KIND[L.kind].ring || P.pearl || ((q.ri + q.ro) / 2 < sc.R * 0.3 ? SHELL : PEARL), sc.R) : fam.hi; }, edge = (q, a0, a1) => { if (!L) return; ctx.save(); ctx.globalAlpha *= 0.75; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, (q.ro - q.ri) * 0.05); ctx.beginPath(); const r = q.ro - (q.ro - q.ri) * 0.09; if (a1 - a0 >= TAU) loop(ctx, g, r); else trace(ctx, g, r, a0, a1); ctx.stroke(); ctx.restore(); };
+  // and it is round, like a tube of glass: dark where it turns away at both sides, clear along the top
+  const tube = (q, a0, a1) => { if (!cut || !L) return; const w = q.ro - q.ri, full = a1 - a0 >= TAU, go = (r, lw, c, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); if (full) loop(ctx, g, r); else trace(ctx, g, r, a0, a1); ctx.stroke(); ctx.restore(); }; const d = DARK(fam) ? '#3A2C86' : '#9A6A4A';
+    go(q.ri + w * 0.05, w * 0.10, d, 0.34); go(q.ri + w * 0.13, w * 0.12, d, 0.14); go(q.ro - w * 0.04, w * 0.08, d, 0.22); go(q.ri + w * 0.70, w * 0.20, '#FFFFFF', 0.30); go(q.ri + w * 0.72, w * 0.07, '#FFFFFF', 0.55); };
   // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
   const rest = (k, q, body = true, said = true) => {
-    if (k.st === 'stand') { if (body && !slab) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
+    if (k.st === 'stand') { if (body && !cut) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
     else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha *= 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
     else if (k.st === 'lit' && said) light(k, q, 1, k.label);
   };
@@ -330,11 +337,11 @@ export function drawTree(ctx, o) {
     if (k.y < sc.from || k.y > sc.Y1 || !k.ev) continue; const q = geo(k.y);
     // the ring of the midnight: waiting (dotted), the light on its way round from twelve o'clock both ways, or closed
     const label = k.label || o.evLabel; if (o.said && wrap > 0) rays(ctx, g, fam, goal, o.said, wrap >= 1 ? 9 : roundOf(wrap) * Math.PI, 1 - (L ? L.dark : 0), bark);
-    if (wrap >= 1) { light(k, q, 1, label, true, false, pearl(q)); edge(q, 0, TAU); if (L && L.ember > 0) { ctx.save(); ctx.globalAlpha = 0.9 * L.ember; ring(ctx, g, q.ri - 1, q.ro + 1, DUSK); ctx.restore(); } words(k, q, L ? onPearl : fam.hiText, label); continue; }
+    if (wrap >= 1) { light(k, q, 1, label, true, false, pearl(q)); tube(q, 0, TAU); edge(q, 0, TAU); if (L && L.ember > 0) { ctx.save(); ctx.globalAlpha = 0.9 * L.ember; ring(ctx, g, q.ri - 1, q.ro + 1, DUSK); ctx.restore(); } words(k, q, L ? onPearl : fam.hiText, label); continue; }
     if (k.st === 'fan' && o.ghost) words(k, q, fam.fg); else if (k.st === 'fan' && wrap > 0) { ctx.save(); ctx.globalAlpha = 1 - clamp(wrap * 1.6); rest(k, q); ctx.restore(); } else rest(k, q);
     if (wrap > 0) {
       const a = Math.max(0.004, roundOf(wrap) * Math.PI);
-      ctx.save(); ctx.fillStyle = pearl(q); band(ctx, g, q.ri, q.ro, -a, a); edge(q, -a, a);
+      ctx.save(); ctx.fillStyle = pearl(q); band(ctx, g, q.ri, q.ro, -a, a); tube(q, -a, a); edge(q, -a, a);
       if (k.label) { ctx.beginPath(); trace(ctx, g, q.ro + 1, -a, a); trace(ctx, g, Math.max(0, q.ri - 1), a, -a, true); ctx.closePath(); ctx.clip(); words(k, q, L ? onPearl : fam.hiText); }      // where the light has passed, the names turn dark
       ctx.restore();
     } else if (o.ghost) { if (k.label) { dots(q.ri); dots(q.ro); } else dots((q.ri + q.ro) / 2); }
@@ -354,6 +361,7 @@ export function drawCard(ctx, c) {
 function layCard(ctx, c, at) {
   const W = 1080, H = 1350, fam = c.fam, F = c.fonts, m = 72;
   ctx.fillStyle = fam.field; ctx.fillRect(0, 0, W, H); if (at.lay) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, at.horizon); ctx.clip(); at.lay(ctx, 0.85); if (!c.word) { const f = ctx.createLinearGradient(0, at.horizon - 130, 0, at.horizon); f.addColorStop(0, fam.field + '00'); f.addColorStop(1, fam.field); ctx.fillStyle = f; ctx.fillRect(0, at.horizon - 130, W, 131); } ctx.restore(); }      // the light ends where the small print begins
+  roomy(ctx, fam, W, H, H * 0.62);
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fam.fg;
   ctx.font = `900 34px ${F.gothic}`; ctx.textAlign = 'left'; ctx.fillText(c.lines.brand, m, 104);
   const bw = ctx.measureText(c.lines.brand).width; ctx.font = `900 32px ${F.serif}`; ctx.fillText('同甲', m + bw + 14, 103); if (c.lines.at) { ctx.font = `700 22px ${F.gothic}`; ctx.fillStyle = fam.dim; ctx.fillText(c.lines.at, m, 138); ctx.fillStyle = fam.fg; }      // where the picture comes from, for whoever gets only the picture
