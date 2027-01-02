@@ -1,0 +1,16 @@
+{
+ "summary": "2 of 2 checks passed, in 1 parts",
+ "checks": [
+  {
+   "name": "look d: no script error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "look i: no script error",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "notes": []
+}
