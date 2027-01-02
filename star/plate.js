@@ -64,7 +64,7 @@ void main(){
 // every radius of the tree, told to the shader: which tone, how far across its year, how wide that year is
 const N = 2048;
 function table(fam, sc, rings) {
-  const d = new Uint8Array(N * 4), stand = new Set(rings.filter((k) => k.st === 'stand' || (k.ev && k.st !== 'fan')).map((k) => k.y)), put = (r0, r1, tone, st) => { const i0 = Math.max(0, Math.floor(r0 / sc.R / 1.05 * N)), i1 = Math.min(N, Math.ceil(r1 / sc.R / 1.05 * N)); for (let i = i0; i < i1; i++) { const r = (i + 0.5) / N * 1.05 * sc.R; if (r < r0 || r >= r1) continue; d.set([tone / 4 * 255, (r - r0) / (r1 - r0) * 255, Math.min(255, (r1 - r0) / sc.R / 0.25 * 255), st ? 255 : 0], i * 4); } };
+  const d = new Uint8Array(N * 4), stand = new Set(rings.filter((k) => k.st === 'stand' || k.day || (k.ev && k.st !== 'fan')).map((k) => k.y)), put = (r0, r1, tone, st) => { const i0 = Math.max(0, Math.floor(r0 / sc.R / 1.05 * N)), i1 = Math.min(N, Math.ceil(r1 / sc.R / 1.05 * N)); for (let i = i0; i < i1; i++) { const r = (i + 0.5) / N * 1.05 * sc.R; if (r < r0 || r >= r1) continue; d.set([tone / 4 * 255, (r - r0) / (r1 - r0) * 255, Math.min(255, (r1 - r0) / sc.R / 0.25 * 255), st ? 255 : 0], i * 4); } };
   put(0, sc.r0, 0, 0); put(sc.R, sc.R * 1.06, 0, 0);
   for (let y = sc.Y0; y < sc.from; y++) put(sc.inner(y), sc.outer(y), Math.floor(y / 10) % 2 ? 1 : 0.35, 0);
   for (let y = sc.from; y <= sc.Y1; y++) put(sc.inner(y), sc.outer(y), stand.has(y) ? 3.7 : fam.tones.indexOf(toneOf(fam, y)), stand.has(y)); return d;
@@ -104,7 +104,7 @@ export function woodshop({ canvas = () => document.createElement('canvas'), forc
   };
   const px1 = new Uint8Array(4), now = () => performance.now();
   return function wood(o, light = {}, key = '') {
-    if (!open()) return null; const half = o.half || 1.085, off = o.off || [0, 0], ask = Math.round(o.px), rat = (o.pxh || o.px) / o.px, sig = [o.id, o.fam.key, o.sc.R.toFixed(1), o.sc.from, o.rings.map((k) => k.y + k.st + (k.ev ? '*' : '')).join(','), half, off, rat.toFixed(3)].join('|'), name = sig + '/' + key;
+    if (!open()) return null; const half = o.half || 1.085, off = o.off || [0, 0], ask = Math.round(o.px), rat = (o.pxh || o.px) / o.px, sig = [o.id, o.fam.key, o.sc.R.toFixed(1), o.sc.from, o.rings.map((k) => k.y + k.st + (k.day ? 'd' : '') + (k.ev ? '*' : '')).join(','), half, off, rat.toFixed(3)].join('|'), name = sig + '/' + key;
     if (key && kept.has(name)) { const k = kept.get(name); if (Math.abs(ask / k.ask - 1) < 0.1) { kept.delete(name); kept.set(name, k); return k.c; } }      // a tree that shrinks a little under the finger is not cut again for every frame of it
     try {
       if (!rate) { const trial = (n) => { cv.width = cv.height = n; const t = now(); P.set({ w: n, h: n, id: o.id, fam: o.fam, sc: o.sc, rings: o.rings }); P.draw({}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); return now() - t; }; trial(96); const a = Math.min(trial(96), trial(96)), b = trial(320); rate = Math.max(1e-7, (b - a) / (320 * 320 - 96 * 96)); set = ''; Object.assign(tally, { small: a, mid: b, ask, guess: rate * ask * ask * rat, cuts: [] }); }      // two sizes, so that what every question to the graphics costs, however small, is not taken for the work itself

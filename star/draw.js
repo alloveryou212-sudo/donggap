@@ -315,6 +315,8 @@ export function drawTree(ctx, o) {
   // how a ring stands when nothing is happening on it: a member's ring is a lighter band with the name, a fan's an outline, the star's is light
   const rest = (k, q, body = true, said = true) => {
     if (k.st === 'stand') { if (body && !cut) ring(ctx, g, q.ri, q.ro, fam.tones[4]); if (said) words(k, q, fam.fg, k.label, fam.tones[4]); }
+    // on the tree of one day every star's ring is lit, but as clear glass over the silk: solid bands one inside the other would hide the wood
+    else if (k.day && cut) { if (said) { const a = k.a || 0; ctx.save(); ctx.globalAlpha *= 0.08 + 0.12 * a; ring(ctx, g, q.ri, q.ro, fam.hi); ctx.restore(); ctx.save(); ctx.globalAlpha *= 0.34 + 0.3 * a; ctx.lineWidth = 1.2; ctx.strokeStyle = fam.fg; line(ctx, g, q.ri); line(ctx, g, q.ro); ctx.restore(); words(k, q, fam.fg, k.label, fam.tones[4]); } }
     else if (k.st === 'fan') { const a = k.a == null ? 0 : k.a; if (a < 1) { ctx.save(); ctx.globalAlpha *= 1 - a; ctx.lineWidth = 1.3; ctx.strokeStyle = fam.fg; if (said) { line(ctx, g, q.ri); line(ctx, g, q.ro); words(k, q, fam.fg); } ctx.restore(); } if (a > 0 && said) light(k, q, a, k.label); }
     else if (k.st === 'lit' && said) light(k, q, 1, k.label);
   };
