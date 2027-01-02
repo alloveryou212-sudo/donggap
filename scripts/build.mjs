@@ -286,7 +286,7 @@ const FOUND_SAYS = [teenOn ? `AI가 추천한 사람 ${N(FOUND.people.length)}�
   `${ageCount(Y1 - FOUND.halfY)} 살이면 이미 AI가 추천하는 이름 절반보다 어른`,
   FOUND.grown.length && !FOUND.grown20.length ? `정치인, 과학자, 예술가, 기업인 ${N(FOUND.grown.length)}명 가운데 이십 대는 0명` : null].filter(Boolean);
 const nb = (t) => t.replace(/십 대/g, '십\u00a0대').replace(/([가-힣\d,]+) 명/g, '$1\u00a0명').replace(/트로트 가수/g, '트로트\u00a0가수').replace(/백 년/g, '백\u00a0년');      // on the page a count stays on one line with what it counts (the title and the link card keep plain spaces)
-const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `짙은 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 큰 점 ${numCount(FOUND.teens.length)} 명이 십 대예요. ${FOUND.teenTop === FOUND.teens.length ? '모두' : `그 가운데 흰 ${numCount(FOUND.teenTop)} 명이`} ${teenWho}예요.`;
+const fieldSay = () => `나이순으로 세운 ${N(FOUND.people.length)}명. ${FOUND.old100.length ? `또렷한 점 ${N(FOUND.old100.length)}명은 태어난 지 백 년이 넘었고, ` : ''}맨 끝의 큰 점 ${numCount(FOUND.teens.length)} 명이 십 대예요. ${FOUND.teenTop === FOUND.teens.length ? '모두' : `그 가운데 흰 ${numCount(FOUND.teenTop)} 명이`} ${teenWho}예요.`;
 const digits = (t) => esc(t).replace(/(\d[\d,]*)/g, '<span class="n">$1</span>');
 // who the teens are, and what stands beside them in K-Pop; what the count leaves out is said with it
 const teenText = () => { const F = FOUND, y0 = F.teens[0], i0 = F.idols[0]; return digits(nb(`${F.teens[0].y}년생 ${F.teens[0].n}${/[가-힣]$/.test(y0.n) ? ga(y0.n).slice(y0.n.length) : '이(가)'} 가장 어려요.${F.teenCat !== 'K-Pop' && i0 ? ` K-Pop 분야에 사람으로 오른 ${numCount(F.idols.length)} 명 가운데 가장 어린 사람은 ${i0.y}년생이에요(그룹은 결성한 해의 나이테에 서요).` : ''}`)); };
