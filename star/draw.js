@@ -139,11 +139,12 @@ const TINT = {
 const BOW = ['#FF7272', '#FF8F5E', '#FFB054', '#FFD65C', '#DDEB6A', '#93EC86', '#5FE6BE', '#5CD3EE', '#6DB2FF', '#8C98FF', '#AE8BFF', '#CC90FF'];
 // what the light is doing. wrap: 0..1 on its way round; t: seconds since it burst (Infinity = long ago, under 0 = the ring has closed and waits to be
 // pressed); age: seconds since it closed; now: any clock in seconds; charge: 0..1 how much light a pressing finger has gathered; kind: which of the eight; still: nothing moves
-export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0, charge = 0, age = 99, now = age, quick = false }) {
+export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0, charge = 0, age = 99, now = age, quick = false, again = false }) {
   if (quick && t >= 0 && t !== Infinity) { const L = lightOf({ wrap, t: t + 9, still, kind, charge, age, now }), up = 0.4 * ease(t / 0.22) * Math.exp(-Math.max(0, t - 0.22) / 0.45); return { ...L, dark: 0, ember: 0, bloom: Math.max(L.bloom, up), halo: L.halo + (1 - L.halo) * up * 0.7 }; }      // the second and every further draw of a day: a short swell in a light that is already there
   const shut = wrap >= 1, c = ease(charge), K = KIND[kind], T = still && t >= 0 ? Infinity : t, far = T === Infinity, lit = shut && T >= 0;
   const sun = lit && kind === 7, dark = sun && !far ? ease(T / 1.9) * (1 - ease((T - 6.2) / 4.6)) : 0;      // the rarest: how dark it is
-  const up = sun ? (far ? 0 : ease((T - 2.9) / 1.8) * Math.exp(-Math.max(0, T - 5.2) / 3.4)) : !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
+  let up = sun ? (far ? 0 : ease((T - 2.9) / 1.8) * Math.exp(-Math.max(0, T - 5.2) / 3.4)) : !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
+  if (again && lit && !sun) up *= 0.72;      // draw after draw the light swells less, so that the eye can rest
   const rest = lit ? 0.58 + 0.42 * up : 0.6 + 0.4 * up;
   return { dark, ember: sun && !far ? ease(T / 1.9) * (1 - ease((T - 3.1) / 2.2)) : 0, wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) : 0, now, bloom: up, halo: sun && !far && T < 2.9 ? Math.max(0.02, (1 - ease(T / 1.5)) * 0.8) : shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : sun ? 1 - ease((T - 6.2) / 5) : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
     rot: (shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-(lit ? T : age) / 11)) : 1.2 - 0.9 * (1 - wrap)) + 0.9 * c };
@@ -333,6 +334,7 @@ export function drawTree(ctx, o) {
       ctx.lineWidth = Math.max(1, sc.R * 0.0075); lots.forEach((rs, i) => { if (!rs.length) return; ctx.globalAlpha = (i + 0.5) / 7; ctx.beginPath(); for (const r of rs) loop(ctx, g, r); ctx.stroke(); }); ctx.restore(); }
     if (o.aura && L.halo > 0) { if (burn) ctx.globalAlpha = DARK(fam) ? 0.62 : 0.7; o.aura(ctx); } ctx.restore();
   }
+  if (evt && L && L.cross) cross(ctx, g, o, L.cross);
   if (named) each((k, q) => { if (!k.ev) rest(k, q, false, true); });
   if (evt) for (const k of o.rings) {
     if (k.y < sc.from || k.y > sc.Y1 || !k.ev) continue; const q = geo(k.y);
@@ -394,6 +396,22 @@ export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
   if (t > 0.34) { ctx.lineWidth = f * 0.2; ctx.globalAlpha = L.calls * 0.24 * clamp((t - 0.34) / 0.2) * (1 - up); ctx.beginPath(); ctx.arc(x, y, f * 1.62, 0, tau); ctx.stroke(); ctx.globalAlpha = L.calls * (1 - up) ** 1.4; ctx.beginPath(); ctx.arc(x, y, f * (1.62 + Math.min(2.1, Math.max(0.2, (cy + sc.R * 1.075 - y) / f - 1.75)) * out3(up)), -Math.PI / 2, -Math.PI / 2 + tau * held); ctx.stroke(); }
   ctx.restore();
 }
+// From the second draw on: the light goes from the lit ring towards the bark and crosses one line for every step in how rare the piece is (x: how many it has crossed so far, n: how many it will).
+// Where the lit ring is itself the bark it goes inwards, to the heart. The last line it reaches already has the colour of what comes.
+function cross(ctx, g, o, { at, n, kind }) {
+  const sc = o.sc, R = sc.R, k = o.rings.find((r) => r.ev); if (!k) return; const ri = sc.inner(k.y), ro = sc.outer(k.y), inward = ro > R * 0.8, r0 = inward ? ri : ro, r1 = inward ? sc.r0 + R * 0.05 : R * 0.985;
+  ctx.save(); ctx.lineJoin = 'round'; if (o.alone) ctx.globalCompositeOperation = 'source-atop';
+  for (let i = 1; i <= n; i++) { const age = at - (i - 1); if (age < 0) break; const last = i === n, r = r0 + (r1 - r0) * (i / 7) ** 0.92, al = Math.min(1, age * 4) * (last ? 1 : Math.exp(-age * 0.42)), c = last && kind !== 7 ? (KIND[kind].silk || NACRE)[1] : '#FFFFFF'; ctx.strokeStyle = c; ctx.beginPath(); loop(ctx, g, r); if (!o.few) { ctx.globalAlpha = al * 0.22; ctx.lineWidth = R * 0.085; ctx.stroke(); ctx.globalAlpha = al * 0.30; ctx.lineWidth = R * 0.04; ctx.stroke(); } ctx.globalAlpha = al * 0.95; ctx.lineWidth = R * 0.013; ctx.stroke(); }
+  ctx.restore();
+}
+// how much of the tree lies free of names: [the lowest place where something is written near the middle, the foot of the tree]. There the piece shows itself, so that it never covers whose birthday it is
+export function freeOf({ id, cx, cy, sc, rings }, wide = 0.27) {
+  const g = { ...shapeOf(id), cx, cy, R: sc.R }, units = (s) => Array.from(s || '').reduce((a, c) => a + (/[\u1100-\uD7A3\u3040-\u30ff\u4e00-\u9fff]/.test(c) ? 1 : 0.6), 0); let low = cy - sc.R * 0.5;
+  for (const k of rings) { if (!k.label || k.y < sc.from || k.y > sc.Y1) continue; const ri = sc.inner(k.y), ro = sc.outer(k.y), w = (ro - ri) * (1 + g.ey), size = Math.min(sc.R * 0.118, Math.max(10.5, w * 0.62)); if (w < 12) continue; const r = (ri + ro) / 2, half = Math.min(1.5, units(k.label) * size / 2 / r); for (let i = 0; i <= 8; i++) { const [x, y] = spot(g, Math.max(0, r - size * 0.5), half * i / 8); if (Math.abs(x - cx) < sc.R * 2 * wide) low = Math.max(low, y); } }
+  return [low, cy + sc.R];
+}
+// how wide the piece is shown and where its middle stands on a tree w wide: [wide, mid]
+export function showAt({ id, w, sc, rings }) { const [low, foot] = freeOf({ id, cx: w / 2, cy: w / 2, sc, rings }), wide = Math.round(Math.max(w * 0.36, Math.min(w * 0.56, (foot - low) * 1.14))); return [wide, Math.round(Math.max(w * 0.55, low + w * 0.02 + wide * 0.43))]; }
 // where a finger has pressed, at the foot of the lit ring: there the piece is set in the end, like a stone in a ring. On a ring that runs near the bark it keeps inside the picture
 export function footAt({ id, cx, cy, sc, rings }) { const k = rings.find((r) => r.ev); if (!k) return [cx, cy]; const [x, y] = spot({ ...shapeOf(id), cx, cy, R: sc.R }, (sc.inner(k.y) + sc.outer(k.y)) / 2, Math.PI); return [x, Math.min(y, cy + sc.R * 0.8)]; }
 // how the tree gives under the finger and springs back when the light goes: c 0..1 gathered, t seconds since the burst

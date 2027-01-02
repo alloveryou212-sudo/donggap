@@ -127,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","rules","day","shard","plain,clock","solo","slow","pace","words-iphone","words-android","words-se","words-desktop","preview","cost","draw-iphone","draw-android","draw-se","draw-desktop","draw-still","flash","light-iphone","light-android","light-desktop","light-still","old"]' || format('["{0}"]', inputs.only)) }}
+        part: ${{ fromJSON(inputs.only == '' && '["iphone","android","se","desktop","still","rules","day","shard","plain,clock","solo","slow","pace","words-iphone","words-android","words-se","words-desktop","preview","cost","draw-iphone","draw-android","draw-se","draw-desktop","draw-still","flash","light-iphone","light-android","light-desktop","light-still","old","sound"]' || format('["{0}"]', inputs.only)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -149,7 +149,7 @@ jobs:
           for b in chromium webkit; do ls ~/.cache/ms-playwright | grep -q "^$b" || { echo "::error::$b did not arrive"; exit 1; }; done
       - name: Is every Korean letter of the pages in the pages' own fonts?
         run: |
-          for t in "letters.mjs dist" letter.test.mjs aura.test.mjs lang.test.mjs page.test.mjs; do
+          for t in "letters.mjs dist" letter.test.mjs aura.test.mjs lang.test.mjs sound.test.mjs place.test.mjs page.test.mjs; do
             node test/$t > said.txt 2>&1 && tail -2 said.txt || { cat said.txt; echo "::error::$t: $(grep -A4 '✗' said.txt | head -12 | tr '\n' ' ')$(tail -2 said.txt | tr '\n' ' ')"; exit 1; }
           done
       - name: Walk the page
@@ -174,7 +174,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out && cp parts/*/*.png out/ 2>/dev/null || true
+          mkdir -p out && cp parts/*/*.png out/ 2>/dev/null || true; cp parts/*/*.wav out/ 2>/dev/null || true
           node -e "const fs=require('fs');const order=(a,b)=>+a.split('-')[1]-+b.split('-')[1];const R=fs.readdirSync('parts').sort(order).filter(d=>fs.existsSync('parts/'+d+'/report.json')).map(d=>JSON.parse(fs.readFileSync('parts/'+d+'/report.json','utf8')));const checks=R.flatMap(r=>r.checks),notes=R.flatMap(r=>r.notes),ok=checks.filter(c=>c.ok).length;fs.writeFileSync('out/report.json',JSON.stringify({summary:ok+' of '+checks.length+' checks passed, in '+R.length+' parts',checks,notes},null,1))"
           cd out
           git init -q -b star-shots

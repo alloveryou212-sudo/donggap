@@ -77,7 +77,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .tree { position: relative; margin: 10px -6px 0; }
 #aura, #cv { will-change: transform; }
 /* 별조각: large in the heart of the tree while it is new, then set into the lit ring where the finger had pressed, like a stone in a ring */
-.shard { position: absolute; left: 50%; transform: translate(-50%, -50%); transition: transform 1.4s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .shard.rest { transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px)) scale(.555); }
+.shard { position: absolute; left: 50%; transform: translate(-50%, -50%); transition: transform 1.4s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .shard.rest { transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, .555)); }
 .shard::before { content: ''; position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(closest-side, var(--under, rgba(10,13,46,.62)) 20%, transparent); opacity: var(--f, 1); }
 .shard canvas, .shard img { position: absolute; inset: 0; width: 100%; height: 100%; } .shard img { font-size: 0; color: transparent; }      /* its name is for those who listen, not to be seen while the picture is on its way */ .shard[data-show="live"] img, .shard:not([data-show="live"]) canvas, .shard[data-show=""] img { display: none; }
 #piece { pointer-events: auto; touch-action: pan-y; cursor: grab; border-radius: 50%; } #piece:active { cursor: grabbing; }
@@ -259,3 +259,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .keep .panel { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .gate.cut canvas { animation: none; } }
 .keep .dusk { z-index: 0; } .keep .env { z-index: 1; }      /* the room darkens, the paper does not */
+/* the switch for the sound, beside the language */
+.ear { width: 44px; height: 44px; margin: 0 -4px 0 auto; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; } .ear[hidden] { display: none; }
+.ear svg { width: 23px; height: 23px; fill: currentColor; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .ear svg .on, .ear svg .off { fill: none; } .ear[aria-pressed="true"] .off, .ear[aria-pressed="false"] .on { display: none; } .ear[aria-pressed="false"] { opacity: .62; }
+.panel .ear { display: none; } .keep .panel .ear { display: grid; position: absolute; right: 12px; top: max(7px, calc(env(safe-area-inset-top) - 11px)); z-index: 4; margin: 0; color: var(--fg); } .keep .panel .ear[hidden] { display: none; }

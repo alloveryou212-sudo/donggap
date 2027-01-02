@@ -7,3 +7,8 @@ const any32 = () => crypto.getRandomValues(new Uint32Array(1))[0], EVEN = 429496
 export function drawOne(next = any32) { let u; do u = next(); while (u >= EVEN); u %= 1000; for (const k of ORDER) { const n = Math.round(AURAS[k].pct * 10); if (u < n) return k; u -= n; } return ORDER[0]; }
 // How a letter carries it: 0..3 the first four, 4..7 the same four when they were only a preview, 8..10 the three that came later, 11..13 those as a preview, 14 and 15 the eighth. Links sent when there were fewer read as they always did.
 export const MARKS = 16, markOf = (kind, pre = false) => (kind < 4 ? kind + (pre ? 4 : 0) : kind < 7 ? kind + (pre ? 7 : 4) : 14 + (pre ? 1 : 0)), kindOf = (a) => (a < 8 ? a % 4 : a < 14 ? 4 + (a - 8) % 3 : 7), onlySeen = (a) => (a < 8 ? a > 3 : a < 14 ? a > 10 : a === 15);
+
+// how a draw goes, in seconds. SETS: after the burst, when the piece begins to set and how long that takes. From the second draw on the light first crosses the years towards the bark: one for the
+// commonest piece, seven for the rarest but one, each in STEP. What comes was settled before it set out, and no other way of it is ever shown. Then the scene plays, AGAIN times as fast as the first time
+export const SETS = [[0.95, 1.3], [1.15, 1.5], [1.75, 2], [1.5, 1.8], [1.05, 1.35], [1.35, 1.6], [2, 2.4], [4.3, 2.3]], STEP = 0.15, AGAIN = 1.6;
+export const stepsOf = (k) => (k === HIDDEN ? 3 : rank(k) + 1), restOf = (n) => (n ? n * STEP + (n > 4 ? 0.3 : 0.07) : 0);      // (the very rarest stops after three, and then everything goes dark)

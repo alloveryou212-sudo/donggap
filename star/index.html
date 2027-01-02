@@ -7,13 +7,14 @@
 <meta name="description" content="가족, 연인, 친구, 좋아하는 스타까지 사랑하는 모든 사람이 한 나무에 섭니다. 누구든 생일 0시가 되면 그 사람의 나이테가 밝아집니다. 이름이 AI 답에 나온 횟수의 출처: GenRank.com">
 <meta name="theme-color" content="#2A4496">
 <link rel="preload" href="fonts/dg-gothic-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js"><link rel="modulepreload" href="aura.js"><link rel="modulepreload" href="night.js">
+<link rel="modulepreload" href="draw.js"><link rel="modulepreload" href="lang.js"><link rel="modulepreload" href="letter.js"><link rel="modulepreload" href="aura.js"><link rel="modulepreload" href="night.js"><link rel="modulepreload" href="plate.js"><link rel="modulepreload" href="sound.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app" data-phase="load">
   <header class="top">
     <a class="brand" href="./" aria-label="동갑내기 同甲, 처음으로"><b>동갑내기</b><span class="hj" aria-hidden="true">同甲</span></a>
+    <button id="bEar" class="ear" type="button" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="on" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.9 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg></button>
     <label class="lang"><select id="lang" aria-label="언어 / Language"></select></label>
   </header>
 
@@ -90,6 +91,7 @@
 <div id="sheet" class="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT">
     <h2 id="shT"></h2>
+    <button class="ear" type="button" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="on" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.9 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg></button>
     <div id="shB"></div>
     <button id="shX" class="row quiet" type="button"><span></span><i aria-hidden="true">×</i></button>
   </div>
