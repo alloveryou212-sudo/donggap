@@ -203,12 +203,12 @@ export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = fals
   };
   const paint = (now) => {
     raf = 0; if (stop) return; const gap = last ? now - last : 16, dt = Math.min(0.05, gap / 1000); last = now; if (at != null && !first) { first = 1; at = now; }
-    if (at != null && gap < 400) { spans.push(gap); if (spans.length >= 12) { const m = [...spans].sort((a, b) => a - b)[6]; spans.length = 0; if (m > 26 && slow < 3) { slow++; scale = Math.max(1, scale * 0.78); few = Math.max(0.4, few * 0.72); } } }
+    if (at != null && gap < 2500) { spans.push(gap); if (spans.length >= 8) { const m = [...spans].sort((a, b) => a - b)[4]; spans.length = 0; if (m > 26 && slow < 4) { slow++; scale = Math.max(m > 60 ? 0.75 : 1, scale * (m > 60 ? 0.6 : 0.78)); few = Math.max(0.4, few * 0.72); } } }
     const b = box(), w = Math.round(b.W * scale), h = Math.round(b.H * scale); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const t = done ? 99 : at == null ? 0 : (now - at) / 1000, o = openAt(t), eh = quiet ? 0 : paper(b, t, o, now); dusk.style.opacity = quiet ? 0 : (o.dusk * (card.kind === 7 ? 0.95 : 0.76)).toFixed(3); if (!done && at != null && t > OPENS) { done = true; onOpen(); } if (!done && at != null && t > OPENS - 2.4) onLast();
     if (at != null || done) {
       if (held == null) idle += dt * (o.say > 0.5 || done ? 1 : 0); const a = Math.min(1, idle / 2), sway = quiet ? [0.05, 0.02] : [0.20 * Math.sin(idle * 0.95) * a, 0.12 * Math.sin(idle * 0.67) * a], go = held != null ? want : [want[0] + (lean || sway)[0], want[1] + (lean || sway)[1]]; if (held == null) want = want.map((v) => v * Math.exp(-dt * 1.6)); const f = 1 - Math.exp(-dt * (held != null ? 16 : 5)); tilt = [tilt[0] + (go[0] - tilt[0]) * f, tilt[1] + (go[1] - tilt[1]) * f];
-      paintAt(C, card, t, { w, h, zoom: b.W / b.cw / 2, off: [2 * b.cx / b.W - 1, 1 - 2 * b.cy / b.H], m: [0, (eh * 0.5 - eh * 0.13) / b.cw], tilt, dp: scale, few, clock: now / 1000, gemSize: 512 });
+      paintAt(C, card, t, { w, h, zoom: b.W / b.cw / 2, off: [2 * b.cx / b.W - 1, 1 - 2 * b.cy / b.H], m: [0, (eh * 0.5 - eh * 0.13) / b.cw], tilt, dp: scale, few, clock: now / 1000, gemSize: slow > 2 ? 256 : slow > 1 ? 384 : 512 });
     }
     if (!(quiet && done && held == null && Math.hypot(...want) < 0.002 && Math.hypot(tilt[0] - 0.05, tilt[1] - 0.02) < 0.004)) raf = requestAnimationFrame(paint);
   };
@@ -223,9 +223,9 @@ export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = fals
     open() { if (at == null && !done) { at = performance.now(); go(); } else if (!done) at = -1e9; }, get isOpen() { return done; }, get begun() { return at != null; }, state: () => ({ scale, few, slow }), destroy() { stop = true; if (raf) cancelAnimationFrame(raf); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     // the face alone, edge to edge, as a picture of 1080 by 1512
     async picture() { const o = document.createElement('canvas'); o.width = KW; o.height = KH; cv.width = KW; cv.height = KH; flat(KW, KH, [0.08, -0.05], 0); o.getContext('2d').drawImage(cv, 0, 0); go(); return new Promise((ok) => o.toBlob(ok, 'image/png')); },
-    // the same face with the light going once along the grain and back to where it began: four seconds as an mp4, where the browser can write one; null where it cannot
+    // the same face with the light going once along the grain and back to where it began: four seconds as an mp4, where the browser can write one that every messenger plays (H.264); null where it cannot
     async moving(say = () => {}) {
-      const type = typeof MediaRecorder === 'undefined' ? '' : ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1.4D401F', 'video/mp4;codecs=avc1', 'video/mp4'].find((x) => MediaRecorder.isTypeSupported(x)); if (!type || !HTMLCanvasElement.prototype.captureStream) return null;
+      const type = typeof MediaRecorder === 'undefined' ? '' : ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1.4D401F', 'video/mp4;codecs=avc1', ...(MediaRecorder.isTypeSupported('video/webm') ? [] : ['video/mp4'])].find((x) => MediaRecorder.isTypeSupported(x)); if (!type || !HTMLCanvasElement.prototype.captureStream) return null;
       const o = document.createElement('canvas'), x = o.getContext('2d'); o.width = 720; o.height = 1008; stop = true; cv.width = 720; cv.height = 1008; const one = (k) => { const a = k * Math.PI * 2; flat(720, 1008, [0.20 * Math.sin(a), 0.15 * Math.cos(a) - 0.05], 0.30 * Math.sin(a)); x.drawImage(cv, 0, 0); };
       try { one(0); const rec = new MediaRecorder(o.captureStream(30), { mimeType: type, videoBitsPerSecond: 6e6 }), parts = []; rec.ondataavailable = (e) => e.data.size && parts.push(e.data); const end = new Promise((ok) => { rec.onstop = ok; }); rec.start(); const t0 = performance.now(); await new Promise((ok) => { const f = (n) => { const k = Math.min(1, Math.max(0, (n - t0) / 4000)); one(k); say(k); if (k < 1) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); }); rec.stop(); await end; return parts.length ? new Blob(parts, { type: 'video/mp4' }) : null; } finally { stop = false; go(); }
     },
