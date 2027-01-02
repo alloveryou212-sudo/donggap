@@ -1,0 +1,31 @@
+{
+ "iphone": {
+  "errors": [],
+  "frames": {
+   "n": 38,
+   "middle": 72,
+   "slow": 603
+  },
+  "state": {
+   "scale": 1,
+   "few": 0.4,
+   "slow": 4
+  },
+  "picture": [
+   "image/png",
+   1621581
+  ],
+  "can": {
+   "share": false,
+   "files": false,
+   "recorder": "undefined",
+   "mp4": false,
+   "webm": false
+  },
+  "moving": null,
+  "wide": [
+   390,
+   390
+  ]
+ }
+}

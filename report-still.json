@@ -1,0 +1,21 @@
+{
+ "still": {
+  "errors": [],
+  "picture": [
+   "image/png",
+   2231433
+  ],
+  "can": {
+   "share": false,
+   "files": false,
+   "recorder": "function",
+   "mp4": true,
+   "webm": true
+  },
+  "moving": null,
+  "wide": [
+   412,
+   412
+  ]
+ }
+}

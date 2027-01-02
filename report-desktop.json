@@ -1,0 +1,31 @@
+{
+ "desktop": {
+  "errors": [],
+  "frames": {
+   "n": 202,
+   "middle": 17,
+   "slow": 683
+  },
+  "state": {
+   "scale": 0.75,
+   "few": 0.4,
+   "slow": 4
+  },
+  "picture": [
+   "image/png",
+   2231433
+  ],
+  "can": {
+   "share": false,
+   "files": false,
+   "recorder": "function",
+   "mp4": true,
+   "webm": true
+  },
+  "moving": null,
+  "wide": [
+   1280,
+   1280
+  ]
+ }
+}
