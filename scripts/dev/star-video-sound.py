@@ -44,4 +44,6 @@ for k,chord in ((1,[(523.25,1),(659.25,.6),(783.99,.45)]),(2,[(587.33,1),(880,.6
     if k!=7: burst(at,.55+.18*rich)
     x=np.arange(int(5*sr))/sr
     for i,(f,a) in enumerate(chord): add(at+i*.07,np.sin(2*np.pi*f*x)*np.exp(-x*(.8+.2*i))*np.minimum(1,x/.006)*a*.06*(1+.25*rich),.35+.1*i)
+# the envelope: a breath of air as the light leaves it, and a small bell when the card stands
+if 'pour' in M: burst(M['pour']+1.3,.95); bell(M['card']+.4,.09)
 out=np.stack([L,R],1); f=int(1.8*sr); out[-f:]*=np.linspace(1,0,f)[:,None]; out/=max(1,np.abs(out).max()/.8); w=wave.open(sys.argv[2],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out*32767).astype('<i2').tobytes())

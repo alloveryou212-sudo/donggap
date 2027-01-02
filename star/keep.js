@@ -195,7 +195,7 @@ export function paintAt(C, c, t, { w, h, zoom, off = [0, 0], m = [0, 0.3], tilt 
 // The card on the page. `cv` lies over the whole screen and draws the card, its piece and the grains; `env` under it draws the envelope; `dusk` is a dark sheet
 // under both. Nothing asks for leave to read how the telephone is held: a finger turns the card, and left alone it sways by itself. Where the device tells its
 // tilt without being asked (most Android telephones), that is taken too. Where the telephone is slow there are fewer grains and fewer pixels.
-export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = false, opened = false, onOpen = () => {}, onLast = () => {}, ratio = 2 }) {
+export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = false, opened = false, steady = false, onOpen = () => {}, onLast = () => {}, ratio = 2 }) {
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true }); if (!gl) return null; const S = shardGL(gl, true); if (!S.ready(true)) return null; const C = cardGL(gl, S);
   const pen = document.createElement('canvas'); pen.width = KW; pen.height = KH; drawFace(pen.getContext('2d', { willReadFrequently: true }), card, F); C.set(card, pen);
   let at = opened ? -1e9 : null, raf = 0, tilt = [0, 0], want = [0, 0], held = null, lean = null, idle = 0, last = 0, stop = false, done = opened, scale = Math.min(ratio, devicePixelRatio || 1), few = 1, slow = 0, shut = null, drawn = '', first = 0; const spans = [];
@@ -207,7 +207,7 @@ export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = fals
   };
   const paint = (now) => {
     raf = 0; if (stop) return; const gap = last ? now - last : 16, dt = Math.min(0.05, gap / 1000); last = now; if (at != null && !first) { first = 1; at = now; }
-    if (at != null && gap < 2500) { spans.push(gap); if (spans.length >= 8) { const m = [...spans].sort((a, b) => a - b)[4]; spans.length = 0; if (m > 26 && slow < 4) { slow++; scale = Math.max(m > 60 ? 0.75 : 1, scale * (m > 60 ? 0.6 : 0.78)); few = Math.max(0.4, few * 0.72); } } }
+    if (at != null && gap < 2500 && !steady) { spans.push(gap); if (spans.length >= 8) { const m = [...spans].sort((a, b) => a - b)[4]; spans.length = 0; if (m > 26 && slow < 4) { slow++; scale = Math.max(m > 60 ? 0.75 : 1, scale * (m > 60 ? 0.6 : 0.78)); few = Math.max(0.4, few * 0.72); } } }
     const b = box(), w = Math.round(b.W * scale), h = Math.round(b.H * scale); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     if (quiet && at != null && !done) { done = true; onOpen(); } const t = done ? 99 : at == null ? 0 : (now - at) / 1000, o = openAt(t), eh = paper(b, t, o, now); dusk.style.opacity = quiet ? 0 : (o.dusk * (card.kind === 7 ? 0.95 : 0.76)).toFixed(3); if (!done && at != null && t > OPENS) { done = true; onOpen(); } if (!done && at != null && t > OPENS - 2.4) onLast();
     if (at != null || done) {
