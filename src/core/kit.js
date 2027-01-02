@@ -252,7 +252,7 @@ export function createKit(model) {
   const weekSegs = () => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(model.week.start || ''); return m ? [NUM(+m[1]), TX('월 '), NUM(+m[2]), TX('일 주')] : [NUM(model.week.y), TX('년 '), NUM(model.week.w), TX('주')]; };
   function brandRow(ctx, G, fg, yApex, o = {}) {
     const t = T(ctx, G, fg);
-    link(ctx, o.home, { label: '동갑내기 첫 화면' }, () => t([['同甲', '20px SerifBlack', -0.4], ['  동갑내기', '14px PreBold', -0.3]], yApex, o.M ?? M, { free: true }));
+    link(ctx, o.home, { label: '동갑내기 첫 화면' }, () => t([['동갑내기', '16px PreBlack', -0.5], ['  ', '8px PreBlack'], ['同甲', '15.5px SerifBlack', -0.2]], yApex, o.M ?? M, { free: true }));
     link(ctx, o.source, { label: '출처: GenRank.com', ext: true }, () => t([...(o.short ? [] : [TX('출처: GenRank.com  ·  ')]), ...weekSegs()], yApex, (G.W || W) - (o.M ?? M), { align: 'right', free: true }));
   }
   const best = (y) => (model.namesOf[y] || []).slice().sort((a, b) => a.r - b.r)[0];

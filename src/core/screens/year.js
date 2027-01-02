@@ -22,7 +22,7 @@ export function createYear(L) {
     ctx.fillStyle = g.pal.bg; ctx.fillRect(-SIDE, 0, W + 2 * SIDE, YT + hb + BELOW);
     L.paintRings(ctx, G, { bark: true, cut: YT + hb + BELOW });
     if (year + 1 > Y1) {
-      const rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, n = gz(year + 1), INK = '#0E0D0B';
+      const rm = (G.rOf(year + 1.5) + G.rOf(year + 0.5)) / 2 - 2.6, n = gz(year + 1), INK = '#17140F';
       put(ctx, G, [NUM(year + 1), ['  ', '8px PreSemiBold'], HJ(n.stem + n.branch), TX('  ' + n.ko)], rm, M, INK); put(ctx, G, [TX('아직 자라지 않은 나이테')], rm, W - M, INK, { align: 'right' });
     } else L.ringLabel(ctx, G, year + 1, { chev: 'up', href: U.year?.(year + 1) });
     if (year - 1 >= L.Y0) L.ringLabel(ctx, G, year - 1, { chev: 'down', href: U.year?.(year - 1) });

@@ -5,8 +5,8 @@
 import { gz, BONE, INK } from './ganzhi.js';
 import { arcRun, runWidth } from './kit.js';
 
-export const NIGHT = '#0B0A09', WOOD = '#171512';
-const TAU = Math.PI * 2, dim = (a) => `rgba(242,238,228,${a})`;
+export const NIGHT = '#171512', WOOD = '#1E1C18';
+const TAU = Math.PI * 2, dim = (a) => `rgba(241,237,228,${a})`;
 // 壬癸 is black: on the dark wood its band is pure black between two pale rims
 export const swatch = (y) => { const g = gz(y); return g.e === 4 ? { bg: '#000000', fg: BONE, rim: dim(0.9) } : { bg: g.pal.bg, fg: g.pal.fg, rim: null }; };
 

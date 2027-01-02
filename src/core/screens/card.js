@@ -20,7 +20,7 @@ export function createCard(L) {
     const setC = (segs, y) => { if (mode === 'flat') flat(ctx, segs, CW / 2, y, fg); else t(segs, y, CW / 2, { align: 'center' }); };
     const setL = (segs, y) => { if (mode === 'left') t(segs, y, CM, { free: true }); else setC(segs, y); };
     const t = T(ctx, G, fg), list = model.namesOf[year] || [], shown = (model.showOf && model.showOf[year]) || list;      // shown: the twelve the year's page draws, 가나다순
-    t([['同甲', '19px SerifBlack', -0.4], ['  동갑내기', '13.5px PreBold', -0.3]], 102, CM, { free: true });
+    t([['동갑내기', '15.5px PreBlack', -0.5], ['  ', '8px PreBlack'], ['同甲', '15px SerifBlack', -0.2]], 102, CM, { free: true });
     t([...L.weekSegs(), TX('에 AI가 추천한 이름')], 102, CW - CM, { align: 'right', free: true });
     L.bigPair(ctx, G, g, fg, 224, 122, 65, { margin: 14 });      // the same pair as on the year's page: equal side margins from its true ink
     arcLine(ctx, G, 243, 0, CW, fg, 1.1);

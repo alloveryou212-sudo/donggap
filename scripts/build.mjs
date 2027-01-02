@@ -213,7 +213,7 @@ const SITE_NAV = [['home', '첫 화면', ''], ['read', '모든 이름의 나무'
 function footer(root, o = {}) {
   const rings = (o.rings || []).map(([words, y, href]) => `<a class="cap" href="${href}">${words}${y != null ? ` <span class="n">${y}</span>` : ''}</a>`).join('');
   const site = SITE_NAV.map(([key, words, to]) => (key === o.cur ? `<span aria-current="page">${words}</span>` : `<a href="${root}${to}">${words}</a>`)).join('');
-  const html = `<footer class="foot"><div class="doc"><div class="w"><div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a></div>
+  const html = `<footer class="foot"><div class="doc"><div class="w"><div class="bar"><a href="${root}">${MARK}<b>동갑내기 <span class="hj">同甲</span></b></a></div>
 ${rings ? `<nav class="rn" aria-label="곁의 나이테">${rings}</nav>\n` : ''}<nav class="sn" aria-label="사이트">${site}</nav>
 ${o.index ? `<details class="fold"><summary>다른 해 보기</summary>${yearIndex(root, o.year)}</details>\n` : ''}${STALE ? `<p><b>새 주의 측정을 아직 받지 못했어요.</b> ${WEEK} 자료를 그대로 보여 드려요.</p>\n` : ''}<p>출처: <a href="${SRC}" target="_blank" rel="noopener">GenRank.com</a> · ${WEEK} 측정. AI가 답에서 추천한 이름이에요. 곁의 순위는 AI 추천 순위이며 품질이나 판매 순위가 아니에요.</p>
 <p>태어난 해의 근거는 이름마다 달아 둔 링크에서 볼 수 있어요(Wikidata, 위키백과, 공식 사이트 등). 간지는 양력 해를 따랐어요.${model.sample ? ' 지금은 견본 자료로 지은 미리보기예요.' : ''}</p></div></div></footer>`;
@@ -310,7 +310,7 @@ function foundPage() {
   const root = '../', g0 = gz(Y1), F = FOUND, top = (list, n = 10) => list.slice(0, n);
   const decade = (y) => (y < 1900 ? '1900년 전' : `${Math.floor(y / 10) * 10}년대`), byDec = new Map(); for (const x of F.fresh.slice().sort((p, q) => p.y - q.y)) byDec.set(decade(x.y), (byDec.get(decade(x.y)) || 0) + 1);
   const lowest = F.lowest, highest = F.share[0];
-  const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
+  const inner = `<div class="bar"><a href="${root}">${MARK}<b>동갑내기 <span class="hj">同甲</span></b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
 <h1>이 나무에서만 보이는 것</h1><p class="lead">GenRank의 AI 추천 순위에 이름마다 태어난 해를 붙이면 순위만으로는 보이지 않던 것이 보여요. ${WEEK}에 나무에 선 이름 <span class="n">${N(model.total)}</span>개로 센 것과, 그 숫자를 이루는 이름들이에요. 주마다 다시 세어요.</p>
 ${teenOn ? `<h2 id="teens">${digits(nb(FOUND_SAYS[0]))}</h2>${peopleField()}
 <p>${teenText()} <span class="n">${Y1 - 19}</span>년 이후에 태어난 사람을 십 대로 셌어요. 사람은 태어난 해를 찾은 가수, 배우, 운동선수, 학자, 정치인, 기업인을 모두 더한 수예요. 태어난 해를 찾지 못한 이름 가운데 십 대가 더 있을 수 있어요.</p>${rows(root, F.teens)}` : ''}
@@ -716,7 +716,7 @@ function findPage() {
   // what the script says while someone types: kept in the page so the words are set in the page's own letters
   const say = { none: '찾는 이름이 나무에 없어요. 태어난 해를 찾지 못했거나 이번 주에 추천되지 않은 이름이에요.', some: '개를 찾았어요.', more: '개를 찾았어요. 앞선 서른 개만 적었어요.', wait: '이름을 불러오는 중이에요.', slow: '이름이 느리게 오고 있어요. 조금만 기다려 주세요.', fail: '이름을 불러오지 못했어요.', again: '다시 불러오기', ring: '년 나이테 열기', pith: '고갱이 열기', born: '년', bce: '기원전 ', rec: 'AI 추천 ', rank: '위', cat: 'GenRank에서 {c} 분야 순위 보기', name: 'GenRank에서 {n} 보기' };
   for (const v of Object.values(say)) use('ps', v); for (const k of kinds) use('ps', k); for (const c of cats) use('ps', catName[c]); use('pk', `예: ${eg}${say.again}`);
-  const inner = `<div class="bar"><a href="${root}">${MARK}<b><span class="hj">同甲</span> 동갑내기</b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
+  const inner = `<div class="bar"><a href="${root}">${MARK}<b>동갑내기 <span class="hj">同甲</span></b></a><span>출처: GenRank.com · ${WM}월 ${WD}일 주</span></div>
 <h1>이름 찾기</h1><p class="lead">이번 주에 AI가 추천한 영화, 책, 사람, 앱 가운데 태어난 해를 찾은 이름 <span class="n">${N(model.total)}</span>개가 나무에 서 있어요. 이름을 넣으면 그 이름이 선 나이테를 찾아 줘요.</p>
 <form id="fq" role="search" action="./" data-ix="names.js" data-src="${SRC}" data-kinds="${esc(kinds.join('|'))}" data-say="${esc(JSON.stringify(say))}" data-y0="${model.Y0}" data-y1="${Y1}"><label for="fi">이름 또는 태어난 해</label><input id="fi" type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="예: ${esc(eg)}"><output id="fs" for="fi" aria-live="polite"></output></form>
 <p class="st" id="fl" role="status" aria-live="polite" hidden></p>

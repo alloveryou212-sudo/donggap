@@ -8,7 +8,7 @@ import { css } from './kit.js';
 import { drawWe, WE_WIDE, NIGHT, WOOD } from './we-draw.js';
 
 export const CARD_W = 1200, CARD_H = 630;
-const TAU = Math.PI * 2, dim = (a) => `rgba(242,238,228,${a})`;
+const TAU = Math.PI * 2, dim = (a) => `rgba(241,237,228,${a})`;
 // where the tree lies in the picture: whole, on the right half, so that a ring at the bark (a child's year) and the words on it are never cut off
 const K = 1.27, TX = 878, TY = 315;
 

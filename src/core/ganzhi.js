@@ -12,13 +12,13 @@ export const ELEMENTS = [
   { han: '金', ko: '금', adj: '흰', why: '쇠라 하양', color: '하양' },
   { han: '水', ko: '수', adj: '검은', why: '물이라 검정', color: '검정' },
 ];
-// 군청, 주홍, 황, 뼈, 먹: nearer to pigment than to screen primaries
+// 군청, 주홍, 황, 뼈, 먹: the five colours of the birthday tree (FAM in star/draw.js), so that every page of the site is one tree
 export const PAL = [
-  { bg: '#1F3FCB', fg: '#F4F1E8', name: 'blue' },
-  { bg: '#F0431E', fg: '#0D0C0A', name: 'red' },
-  { bg: '#FBBE12', fg: '#0D0C0A', name: 'yellow' },
-  { bg: '#F2EEE4', fg: '#0D0C0A', name: 'bone' },
-  { bg: '#0E0D0B', fg: '#F2EEE4', name: 'ink' },
+  { bg: '#2A4496', fg: '#F3EFE6', name: 'blue' },
+  { bg: '#B6432C', fg: '#FBF3EA', name: 'red' },
+  { bg: '#DDAE3D', fg: '#17130C', name: 'yellow' },
+  { bg: '#E9E4D8', fg: '#17140F', name: 'bone' },
+  { bg: '#26231F', fg: '#F1EDE4', name: 'ink' },
 ];
 export const INK = PAL[4].bg, BONE = PAL[3].bg;
 const mod = (n, m) => ((n % m) + m) % m;
