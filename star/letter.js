@@ -16,6 +16,12 @@ export const tooLong = (s) => (lengthOf(plain(s)) > ROOM || plain(s).length > RO
 export const fromOk = (f) => typeof f === 'string' && /^(g\.)?Q\d{1,12}\.(19|20)\d\d$/.test(f);      // at whose birthday, and of which year, a piece was drawn that is now given to somebody else
 export const cleanName = (s) => letters(plain(String(s == null ? '' : s).replace(/[<>&"'#=,]+/g, ' ').replace(/\.(?=\d)/g, ' '))).slice(0, 12).join('').slice(0, 48).trim();
 
+// what AI had said of a star in the week a piece was given: [answers that called the name, answers in all, the week]. It goes with the piece, so that a card kept for years
+// keeps the numbers of its own week. Written as 45.635.20261227, and left out where nothing can be said
+const dayOk = (d) => { const m = /^(20\d\d)(\d\d)(\d\d)$/.exec(d || ''); return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate(); };
+export const callsOk = (c) => (Array.isArray(c) && c.length === 3 && Number.isInteger(c[0]) && Number.isInteger(c[1]) && c[0] >= 1 && c[0] <= c[1] && c[1] < 1e5 && dayOk(c[2]) ? [c[0], c[1], c[2]] : null);
+const callsIn = (s) => { const m = /^(\d{1,5})\.(\d{1,5})\.(\d{8})$/.exec(s || ''); return m ? callsOk([+m[1], +m[2], m[3]]) : null; }, callsOut = (c) => (callsOk(c) || []).join('.');
+
 // ---------- in the link
 // A letter: { k: who it is to (a star's Wikidata item, 'g' for the group itself, 'f.1969.엄마' for someone a person planted), Y: which year's birthday,
 // list: [{ n, y, t, a, r, f }] }, where f is the birthday a given piece came from, and r counts how often they changed their words (the higher one is the newer), a is the light that person drew (0..15, star/aura.js says how) and t may then be empty. Written as lines, in whichever of UTF-8 and UTF-16 comes out shorter, in the base64 that an address can hold.
@@ -28,20 +34,19 @@ const sum = (t) => t + tail(t), code = (s) => { const u8 = new TextEncoder().enc
 function decode(t) {
   if (!/^[cd][\w-]{4,8000}$/.test(t || '')) return null; const all = t.slice(0, -3); if (tail(all) !== t.slice(-3)) return null; const b = unb64(all.slice(1)); if (t[0] === 'c') return new TextDecoder('utf-8', { fatal: true }).decode(b); let s = ''; for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] * 256 + b[i + 1]); return s;
 }
-export const pack = (L) => code([L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefghijklmnop'[p.a]) + (p.r > 0 ? Math.min(99, p.r) : ''), p.t + (p.a != null && p.f ? '\t\t' + p.f : '')])].join('\n'));
+export const pack = (L) => code([L.k, L.Y, ...L.list.slice(-MOST).flatMap((p) => [p.n, p.y + (p.a == null ? '' : 'abcdefghijklmnop'[p.a]) + (p.r > 0 ? Math.min(99, p.r) : ''), p.t + (p.a != null && p.f ? `\t${callsOut(p.c)}\t${p.f}` : '')])].join('\n'));
 export function unpack(t) {
   try {
     const s = decode(t); if (s == null) return null;
     const r = s.split('\n'), f = /^f\.(\d{4})\.(.+)$/.exec(r[0]), Y = +r[1], k = f ? folkKey(cleanName(f[2]), +f[1]) : r[0]; if (!(f ? yearOk(+f[1]) && cleanName(f[2]) : /^(g|Q\d{1,12})$/.test(k)) || !yearOk(Y)) return null;
-    const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-p]?)(\d{0,2})$/.exec(r[i + 1]) || [], [w, , from] = r[i + 2].split('\t'), p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(w), ...(m[2] && fromOk(from) ? { f: from } : {}), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}), ...(+m[3] ? { r: +m[3] } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }
+    const list = []; for (let i = 2; i + 2 < r.length && list.length < MOST; i += 3) { const m = /^(\d{4})([a-p]?)(\d{0,2})$/.exec(r[i + 1]) || [], [w, said, from] = r[i + 2].split('\t'), c = callsIn(said), p = { n: cleanName(r[i]), y: +m[1], t: cleanWord(w), ...(m[2] && fromOk(from) ? { f: from, ...(c ? { c } : {}) } : {}), ...(m[2] ? { a: m[2].charCodeAt(0) - 97 } : {}), ...(+m[3] ? { r: +m[3] } : {}) }; if (p.n && (p.t || m[2]) && yearOk(p.y)) list.push(p); }
     return list.length ? { k, Y, list } : null;
   } catch { return null; }
 }
 // A piece and a few words for somebody: who sends it, to whom (to; empty: to everybody they love), on which day (d, as 20270218), which piece (a) and at whose birthday it came (f);
-// w: on the card the words are the large thing. Nothing else is in it: no year of birth, no birthday, no count. The first links had neither to nor d, and open all the same.
-export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t), ...(G.to == null ? [] : [cleanName(G.to), (dayOk(G.d) ? G.d : '') + (G.w ? 'w' : '')])].join('\n'));
-const dayOk = (d) => { const m = /^(20\d\d)(\d\d)(\d\d)$/.exec(d || ''); return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate(); };
-export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || (r.length !== 4 && r.length !== 6) || !n) return null; const d = r.length === 6 ? /^(\d{8})?(w?)$/.exec(r[5]) || [] : [], G = { n, t: w, ...(r.length === 6 ? { to: cleanName(r[4]), ...(dayOk(d[1]) ? { d: d[1] } : {}), ...(d[2] ? { w: 1 } : {}) } : {}), ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || (G.a != null && !onlySeen(G.a)) ? G : null; } catch { return null; } }
+// w: on the card the words are the large thing; c: what AI had said of the star that week. Nothing else is in it: no year of birth, no birthday, no count of draws. The first links had neither to nor d, and open all the same.
+export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t), ...(G.to == null ? [] : [cleanName(G.to), (dayOk(G.d) ? G.d : '') + (G.w ? 'w' : '') + (callsOk(G.c) ? '.' + callsOut(G.c) : '')])].join('\n'));
+export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || (r.length !== 4 && r.length !== 6) || !n) return null; const d = r.length === 6 ? /^(\d{8})?(w?)(?:\.([\d.]+))?$/.exec(r[5]) || [] : [], G = { n, t: w, ...(r.length === 6 ? { to: cleanName(r[4]), ...(dayOk(d[1]) ? { d: d[1] } : {}), ...(d[2] ? { w: 1 } : {}), ...(callsIn(d[3]) ? { c: callsIn(d[3]) } : {}) } : {}), ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || (G.a != null && !onlySeen(G.a)) ? G : null; } catch { return null; } }
 const yearOk = (y) => Number.isInteger(y) && y >= 1900 && y <= 2100;
 export const folkKey = (n, y) => `f.${y}.${n}`;
 export const folkOf = (k) => { const m = /^f\.(\d{4})\.(.+)$/.exec(k || ''); return m ? { y: +m[1], n: m[2] } : null; };
