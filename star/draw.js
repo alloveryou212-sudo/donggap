@@ -269,12 +269,13 @@ function rays(ctx, g, fam, ro, said, front, al, rb) {
 //      ghost: that ring is still waiting (dotted), evLabel: what a ring that closed round the tree says, fanA: how far fans' rings have taken
 //      the light, fonts: { gothic }, labels: bool, layer: 'base' (all but the ring of the midnight, without fans' rings and without names) |
 //      'names' (those, and the star's own ring: they lie over the light) | 'ev' (the midnight's ring and its light) | nothing = all in that order; L: lightOf(...); alone: nothing but the tree is on this canvas; aura: (ctx) => lays the soft light down; said: whose answers called the name (see above) }
+// cut: the years are there in the wood, and nothing flat is laid over them
 // What the tree is cut from. Set by the page once the telephone has shown that it can draw it (plate.js); until then, and wherever it cannot, the flat tones below stand in for it
 let wood = null; export const setWood = (f) => { wood = f; };
 export function drawTree(ctx, o) {
   const { fam, sc } = o, F = o.fonts || { gothic: 'sans-serif' }, wrap = o.wrap || 0, g = { ...shapeOf(o.id), cx: o.cx, cy: o.cy, R: sc.R }, base = !o.layer || o.layer === 'base', named = !o.layer || o.layer === 'names' || o.over, evt = !o.layer || o.layer === 'ev', L = o.L, P = LIGHTS[fam.key];
   ctx.save(); ctx.lineJoin = 'round';
-  const H2 = sc.R * REACH, px = 2 * H2 * ((wood && ctx.getTransform && ctx.getTransform()) || { a: 1 }).a, slab = base && wood ? wood(o, px, null) : null, cut = base ? !!slab : !!(wood && wood(o, px, 'here'));      // cut: the years are there in the wood, and nothing flat is laid over them if (slab) ctx.drawImage(slab, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2);
+  const H2 = sc.R * REACH, px = 2 * H2 * ((wood && ctx.getTransform && ctx.getTransform()) || { a: 1 }).a, slab = base && wood ? wood(o, px, null) : null, cut = base ? !!slab : !!(wood && wood(o, px, 'here')); if (slab) ctx.drawImage(slab, o.cx - H2, o.cy - H2, H2 * 2, H2 * 2);
   if (base && !slab) {
     // the bark, then the heartwood by decades in two near tones, then a tone of the one family for each year, by its place in the ten-year round
     ring(ctx, g, sc.R * 0.99, sc.R * 1.04, fam.tones[0]);

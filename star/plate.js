@@ -7,7 +7,7 @@ const lin = (c) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) 
 const seedOf = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 9973) / 9973; };
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
 const HEAD = `precision highp float;varying vec2 v;
-uniform vec2 E,OFF;uniform vec3 W1,W2;uniform vec3 C0,C1,C2,C3,C4;uniform float Z,PX,SEED,PALE,RT;
+uniform vec2 E,OFF;uniform vec3 W1,W2;uniform vec3 C0,C1,C2,C3,C4;uniform float Z,PX,SEED,PALE,RT,NEAR;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return ns(p)*.55+ns(p*2.03+7.1)*.28+ns(p*4.1+3.7)*.17;}
@@ -21,18 +21,20 @@ float around(float a,float k,float y,float s){return ns(vec2(sin(a)*k+s,cos(a)*k
 vec3 tone(float t){return t<1.?mix(C0,C1,t):t<2.?mix(C1,C2,t-1.):t<3.?mix(C2,C3,t-2.):mix(C3,C4,min(1.,t-3.));}
 void main(){
   vec2 p=vec2(v.x,-v.y*RT)*Z+OFF,q=at(p);float r=q.x,a=q.y,S=SEED*37.;
-  float lean=(fb(p*1.9+S)-.5)*.040+(ns(p*13.+S)-.5)*.0032,rr=r+lean*smoothstep(.03,.2,r)*(1.-smoothstep(.93,1.,r));
+  float lean=(fb(p*1.7+S)-.5)*mix(.105,.05,NEAR)+(ns(p*9.+S)-.5)*.0075,rr=r+lean*smoothstep(.03,.2,r)*(1.-smoothstep(.93,1.,r));
   vec4 k=texture2D(TX,vec2(clamp(rr/1.05,0.,1.),.5));float t=k.r*4.,f=k.g,w=k.b*.25,stand=k.a>.45?1.:0.,wpx=w/PX;
-  float aa=min(.45,1.2/max(wpx,1.)),late=smoothstep(.40,1.-aa*.6,f)*(1.-smoothstep(1.-aa,1.,f)),n1=r*150.+fb(p*4.+S)*6.,fine=((.5+.5*sin(n1*2.094))*.55+(.5+.5*sin(n1*4.83+2.))*.35)*smoothstep(.9,2.6,.012/PX);
+  float aa=min(.45,1.2/max(wpx,1.)),late=smoothstep(.40,1.-aa*.6,f)*(1.-smoothstep(1.-aa,1.,f)),n1=r*150.+fb(p*4.+S)*6.,fine=((.5+.5*sin(n1*2.094))*.55+(.5+.5*sin(n1*4.83+2.))*.35)*smoothstep(.9,2.6,.012/PX)*.45;
   float ar=a*max(r,.16)/.5,sa=sin(a),ca0=cos(a),fib=ns(vec2(rr*190.+sa*1.3,ca0*2.3+S))*.55+ns(vec2(rr*410.+ca0*1.7,sa*3.1+S*2.))*.45,ray=smoothstep(.78,.97,ns(vec2(a*64.,r*2.2+S)))*smoothstep(.16,.5,r);
+  float ra=a+(fb(p*2.1+S*3.)-.5)*.30,rad=ns(vec2(ra*26.,r*2.6+S))*.45+ns(vec2(ra*71.,r*4.1+S*2.))*.35+ns(vec2(ra*170.,r*6.+S))*.20;
+  // seen whole, the threads run out from the heart; seen from very near (a door), they flow along the years
   // the curl: how far the fibres lean in and out of the cut. It runs in flames from the heart to the bark and breaks where a branch once stood
   // fig: how far a place is ahead of or behind the fold of silk that crosses it. Broad and slow over the slab, and frayed along the lines of the years, where every thread catches the light a little later than the next
-  float year=h1(vec2(floor(rr*58.),SEED*91.)),warp=(ns(p*1.25+S*1.7)-.5)*1.9+(ns(p*2.8+S)-.5)*.6,thread=(fib-.5)*.72+(year-.5)*.16+(fine-.4)*.10,fig=warp+thread*(.55+.9*ns(p*1.9+S*2.));
+  float year=h1(vec2(floor(rr*58.),SEED*91.)),warp=(ns(p*1.25+S*1.7)-.5)*1.9+(ns(p*2.8+S)-.5)*.6,thread=mix((rad-.5)*1.0+(fib-.5)*.05,(fib-.5)*.72+(year-.5)*.16+(fine-.4)*.22,NEAR),fig=warp+thread*(.55+.9*ns(p*1.9+S*2.));
   float rough=around(a,7.,S,S)*.020+around(a,21.,S*2.,S)*.012+around(a,60.,S,S*3.)*.005,edge=1.008+rough,b=smoothstep(.984,.992,r+lean*.6),bt=clamp((r-.988)/(edge-.988),0.,1.),crk=around(a,34.,r*40.,S)*.6+around(a,88.,r*60.,S)*.4,al=1.-smoothstep(edge-PX,edge+PX,r);
   float ck=0.;for(int i=0;i<4;i++){float fi=float(i),ca=2.1+fi*.62+h1(vec2(fi,SEED))*.5,len=.15+.26*h1(vec2(fi+3.,SEED)),da=abs(mod(a-ca+3.14159,6.28318)-3.14159+(ns(vec2(r*16.,fi+S))-.5)*.08),wd=.0050*(1.-r/len);ck=max(ck,(1.-smoothstep(wd*.4,wd+PX*1.2,da*r))*step(r,len)*smoothstep(.02,.07,r));}
   float slope=(smoothstep(.35,.9,f)-smoothstep(.9,1.,f)*1.9)*.5+(fine-.4)*.35;
-  if(BAKE>1.5){gl_FragColor=vec4(clamp(slope*.4+.5,0.,1.),clamp(late*.34+fib*.52+ray*.3,0.,1.)*smoothstep(.02,.20,r),b>0.?.5+.5*bt*(.3+.7*crk):0.,al);return;}
-  vec3 c=tone(t);float body=(fib-.5)*.26+(fine-.4)*.13-late*(.34-.14*stand);c*=1.+body*(PALE>.5?.50:1.);
+  if(BAKE>1.5){gl_FragColor=vec4(clamp(slope*.4+.5,0.,1.),clamp(late*.28+mix(rad*.62+fib*.08,fib*.56,NEAR)+ray*.2,0.,1.)*smoothstep(.02,.20,r),b>0.?.5+.5*bt*(.3+.7*crk):0.,al);return;}
+  vec3 c=tone(t);float body=mix((rad-.5)*.24,(fib-.5)*.26,NEAR)+(fine-.4)*.13-late*(.34-.14*stand);c*=1.+body*(PALE>.5?.50:1.);
   c*=1.-smoothstep(.34,.04,r)*(PALE>.5?.12:.30);c*=1.-ck*.6;c=mix(c,C0*(.40+.55*crk)*mix(1.2,.7,bt),b);
   gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),clamp(fig/2.6+.5,0.,1.));
 }`;
@@ -45,7 +47,7 @@ void main(){
   // the silk lies in two or three folds across the slab, and the light goes from fold to fold as it moves
   float u=(dot(p,vec2(-.72,.86))+.10)*3.5+fig*3.1+(SEED-.5)*1.2+A.x*4.2-A.y*3.,w0=.5+.5*cos(u),s=1.05*pow(w0,9.)+.42*pow(w0,2.6);s*=smoothstep(.0,.16,r);
   float reach=smoothstep(1.25,.15,length(p-vec2(-.36,-.44)-A*.9)),low=1.-smoothstep(.94,1.,r);
-  vec3 hue=pal(dot(p,vec2(.34,.26))+fig*.10+A.x*.45+SEED+T*.010);
+  vec3 hue=pal(dot(p,vec2(.34,.26))+fig*.10+A.x*.45+SEED+T*.010);if(PALE>.5)hue=mix(hue,vec3(1.),LIT*.34);
   c*=PALE>.5?vec3(.97,.93,.875):vec3(.70);c*=1.-dot(o,L)*slope*-1.*(PALE>.5?.13:.34);
   c+=(PALE>.5?(hue*1.06-c)*.66:hue*.74)*s*(.30+.95*reach)*(.66+.60*b.g)*low;
   // varnish: one broad soft window across the slab
@@ -56,7 +58,7 @@ void main(){
   c+=exp(-pow((r-.982)/.0042,2.))*(hue*.30+.10)*(.30+.70*clamp(fc,0.,1.))*(PALE>.5?.5:1.);
   c*=mix(vec3(1.),PALE>.5?vec3(.70,.60,.50):vec3(.34,.32,.42),DIM);
   // a ring that burns lights its neighbours: the ridges that face it, the fibres, the silk
-  if(LIT>0.){float d=abs(r-RL),g=exp(-d*3.2)*.55+exp(-d*12.)*.9,ca=b.g*.75+.25*max(0.,(r>RL?-slope:slope))+s*.55;vec3 gl=pal(an*.318+T*.02+r*.3);c+=gl*g*ca*LIT*(1.-bark*.4);}
+  if(LIT>0.){float d=abs(r-RL),g=exp(-d*3.2)*.55+exp(-d*12.)*.9,ca=b.g*.75+.25*max(0.,(r>RL?-slope:slope))+s*.55;vec3 gl=pal(an*.318+T*.02+r*.3);if(PALE>.5)gl=mix(gl,vec3(1.),.30)*.55;c+=gl*g*ca*LIT*(1.-bark*.4);}
   c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(gl_FragCoord.xy*.37+SEED)-.5)/255.;gl_FragColor=vec4(c,1.)*b.a;
 }`;
 // every radius of the tree, told to the shader: which tone, how far across its year, how wide that year is
@@ -76,7 +78,7 @@ export function plateGL(gl) {
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND);
   const tex = (m) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, m], [gl.TEXTURE_MAG_FILTER, m], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; };
   const tx = tex(gl.NEAREST), t1 = tex(gl.LINEAR), t2 = tex(gl.LINEAR), fb = gl.createFramebuffer(); let S = null;
-  const shape = (o) => { const g = shapeOf(o.id); f('E', g.ex, g.ey); f('W1', g.a2, g.a3, g.a5); f('W2', g.p2, g.p3, g.p5); o.fam.tones.forEach((c, i) => f('C' + i, ...lin(c))); f('Z', o.half); f('OFF', ...o.off); f('PX', 2 * o.half / o.w); f("SEED", seedOf(o.id)); f("RT", o.h / o.w); f('PALE', o.fam.key === 'bone' || o.fam.key === 'yellow' ? 1 : 0); };
+  const shape = (o) => { const g = shapeOf(o.id); f('E', g.ex, g.ey); f('W1', g.a2, g.a3, g.a5); f('W2', g.p2, g.p3, g.p5); o.fam.tones.forEach((c, i) => f('C' + i, ...lin(c))); f('Z', o.half); f('OFF', ...o.off); f('PX', 2 * o.half / o.w); f("SEED", seedOf(o.id)); f("RT", o.h / o.w); f('NEAR', o.half < 0.8 ? 1 : 0); f('PALE', o.fam.key === 'bone' || o.fam.key === 'yellow' ? 1 : 0); };
   return {
     // half: how many radii from the middle of the picture to its edge; off: where that middle lies, in radii from the middle of the tree
     set({ w, h = w, id, fam, sc, rings = [], half = 1.085, off = [0, 0] }) {
