@@ -24,4 +24,5 @@ md += `\n## 따로 확인한 것\n\n`; const OT = [[/plain: (\S+) reads/, (m) =>
 for (const c of other.filter((c) => !/^(words|light) /.test(c.name))) { const f = /^pace (\w+)/.test(c.name) ? `${/iphone/.test(c.name) ? 'WebKit' : 'Chromium'}: 그래픽 장치가 없는 컴퓨터에서도 터지는 빛이 끊어지지 않고 그려진다` : OT.map(([re, g]) => { const m = re.exec(c.name); return m && g(m); }).find(Boolean); md += `- ${c.ok ? '통과' : '**실패**'}: ${f || c.name}\n`; }
 md += `\n## 이 점검이 보지 못하는 것\n\n- 점검에 쓰는 WebKit은 휴대폰 크기의 창과 터치를 쓰는 리눅스판입니다. 아이폰 사파리에 가깝지만 화면 자판과 iOS 공유 창은 없습니다.\n- 카카오톡과 X가 링크를 실제로 어떻게 보여 주는지는 공개 사이트에서만 볼 수 있습니다.\n`;
 for (const [a, b] of Object.entries(MORE)) md = md.split(a).join(b);
+for (const [a, b] of [['old iphone', '영화와 책의 나무, 아이폰 크기'], ['old se', '영화와 책의 나무, 작은 휴대폰'], ['old desktop', '영화와 책의 나무, PC'], ['nothing stands wider than the screen and every letter can be read', '화면 밖으로 나가는 것이 없고 글자가 모두 읽을 만한 크기다'], ['solo iphone', '임영웅의 나무, 아이폰 크기'], ['solo se', '임영웅의 나무, 작은 휴대폰'], ['solo android', '임영웅의 나무, 안드로이드 크기'], ['solo desktop', '임영웅의 나무, PC'], [': no script error', ': 스크립트 오류가 없다']]) md = md.split(a).join(b);
 fs.writeFileSync(OUT, md); console.log(`${OUT}: ${ok}/${R.checks.length}`);
