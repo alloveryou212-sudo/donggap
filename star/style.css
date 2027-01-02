@@ -260,6 +260,6 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 @media (prefers-reduced-motion: reduce) { .gate.cut canvas { animation: none; } }
 .keep .dusk { z-index: 0; } .keep .env { z-index: 1; }      /* the room darkens, the paper does not */
 /* the switch for the sound, beside the language */
-.ear { width: 44px; height: 44px; margin: 0 -4px 0 auto; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; } .ear[hidden] { display: none; }
+.top .ear { order: 2; } .ear { width: 44px; height: 44px; margin: 0 -11px 0 4px; flex: none; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; } .ear[hidden] { display: none; }
 .ear svg { width: 23px; height: 23px; fill: currentColor; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .ear svg .on, .ear svg .off { fill: none; } .ear[aria-pressed="true"] .off, .ear[aria-pressed="false"] .on { display: none; } .ear[aria-pressed="false"] { opacity: .62; }
 .panel .ear { display: none; } .keep .panel .ear { display: grid; position: absolute; right: 12px; top: max(7px, calc(env(safe-area-inset-top) - 11px)); z-index: 4; margin: 0; color: var(--fg); } .keep .panel .ear[hidden] { display: none; }
