@@ -22,7 +22,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: check-${{ github.ref_name }}-${{ inputs.what }}
+  group: check-${{ github.ref_name }}-${{ inputs.what }}-${{ inputs.only != '' }}
   cancel-in-progress: true
 jobs:
   browsers:
@@ -182,7 +182,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "pictures of the star page from run ${GITHUB_RUN_ID} of ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-shots
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" star-shots:${{ inputs.only == '' && 'star-shots' || 'star-look' }}
 
   # The mock-up of the card to keep, in real browsers: pictures and report.json go to the branch `card-shots`.
   card-shots:
