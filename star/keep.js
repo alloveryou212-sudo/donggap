@@ -207,14 +207,15 @@ export function mountKeep({ cv, env, dusk, stage, card, F, shardGL, quiet = fals
   };
   const paint = (now) => {
     raf = 0; if (stop) return; const gap = last ? now - last : 16, dt = Math.min(0.05, gap / 1000); last = now; if (at != null && !first) { first = 1; at = now; }
-    if (at != null && gap < 2500 && !steady) { spans.push(gap); if (spans.length >= 8) { const m = [...spans].sort((a, b) => a - b)[4]; spans.length = 0; if (m > 26 && slow < 4) { slow++; scale = Math.max(m > 60 ? 0.75 : 1, scale * (m > 60 ? 0.6 : 0.78)); few = Math.max(0.4, few * 0.72); } } }
+    if (at != null && gap < 2500 && !steady) { spans.push(gap); if (spans.length >= 8 || (spans.length === 3 && Math.min(...spans) > 220)) { const m = [...spans].sort((a, b) => a - b)[spans.length >> 1]; spans.length = 0; if (m > 220) { slow = 4; scale = Math.min(scale, 0.75); few = 0.4; } else if (m > 26 && slow < 4) { slow++; scale = Math.max(m > 60 ? 0.75 : 1, scale * (m > 60 ? 0.6 : 0.78)); few = Math.max(0.4, few * 0.72); } } }
+    const calm = quiet || slow > 3;      // a telephone that cannot keep up is not asked to draw a card that lies still
     const b = box(), w = Math.round(b.W * scale), h = Math.round(b.H * scale); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     if (quiet && at != null && !done) { done = true; onOpen(); } const t = done ? 99 : at == null ? 0 : (now - at) / 1000, o = openAt(t), eh = paper(b, t, o, now); dusk.style.opacity = quiet ? 0 : (o.dusk * (card.kind === 7 ? 0.95 : 0.76)).toFixed(3); if (!done && at != null && t > OPENS) { done = true; onOpen(); } if (!done && at != null && t > OPENS - 2.4) onLast();
     if (at != null || done) {
-      if (held == null) idle += dt * (o.say > 0.5 || done ? 1 : 0); const a = Math.min(1, idle / 2), sway = quiet ? [0.05, 0.02] : [0.20 * Math.sin(idle * 0.95) * a, 0.12 * Math.sin(idle * 0.67) * a], go = held != null ? want : [want[0] + (lean || sway)[0], want[1] + (lean || sway)[1]]; if (held == null) want = want.map((v) => v * Math.exp(-dt * 1.6)); const f = 1 - Math.exp(-dt * (held != null ? 16 : 5)); tilt = [tilt[0] + (go[0] - tilt[0]) * f, tilt[1] + (go[1] - tilt[1]) * f];
+      if (held == null) idle += dt * (o.say > 0.5 || done ? 1 : 0); const a = Math.min(1, idle / 2), sway = calm ? [0.05, 0.02] : [0.20 * Math.sin(idle * 0.95) * a, 0.12 * Math.sin(idle * 0.67) * a], go = held != null ? want : [want[0] + (lean || sway)[0], want[1] + (lean || sway)[1]]; if (held == null) want = want.map((v) => v * Math.exp(-dt * 1.6)); const f = 1 - Math.exp(-dt * (held != null ? 16 : 5)); tilt = [tilt[0] + (go[0] - tilt[0]) * f, tilt[1] + (go[1] - tilt[1]) * f];
       paintAt(C, card, t, { w, h, zoom: b.W / b.cw / 2, off: [2 * b.cx / b.W - 1, 1 - 2 * b.cy / b.H], m: [0, (eh * 0.5 - eh * 0.13) / b.cw], tilt, dp: scale, few, clock: now / 1000, gemSize: slow > 2 ? 256 : slow > 1 ? 384 : 512 });
     }
-    if (!(quiet && (at == null || (done && held == null && Math.hypot(...want) < 0.002 && Math.hypot(tilt[0] - 0.05, tilt[1] - 0.02) < 0.004)))) raf = requestAnimationFrame(paint);
+    if (!((calm && done || quiet) && (at == null || (done && held == null && Math.hypot(...want) < 0.002 && Math.hypot(tilt[0] - 0.05, tilt[1] - 0.02) < 0.004)))) raf = requestAnimationFrame(paint);
   };
   const go = () => { if (!raf && !stop) { last = 0; raf = requestAnimationFrame(paint); } }; go(); addEventListener('resize', go); const away = [() => removeEventListener('resize', go)];
   let p0 = null; stage.addEventListener('pointerdown', (e) => { if (!e.isPrimary || !done) return; held = e.pointerId; p0 = [e.clientX, e.clientY, tilt[0], tilt[1]]; want = [...tilt]; try { stage.setPointerCapture(held); } catch { /* fine without */ } go(); });
