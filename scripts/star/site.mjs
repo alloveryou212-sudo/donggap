@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { famOf, scaleOf, specOf, drawTree, drawAura, lightOf, AURA, REACH, FAM } from '../../star/draw.js';
-import { LANGS } from '../../star/lang.js';
+import { LANGS } from '../../star/lang.js'; import { drawEnvelope, STAGE } from '../../star/keep.js';
 const OUT = process.argv[2] || 'dist', SITE = (process.env.SITE_URL || '').replace(/\/?$/, '/').replace(/^\/$/, ''), L = LANGS.ko;
 const D = JSON.parse(fs.readFileSync('star/data.json', 'utf8')), S = D.stars, tpl = fs.readFileSync('star/index.html', 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), N = (n) => n.toLocaleString('ko-KR');
@@ -18,7 +18,7 @@ const wk = /^\d{4}-(\d\d)-(\d\d)/, wa = wk.exec((D.answers && D.answers.week) ||
 // ---------- the files the pages share
 // the notes in the code stay in the repository: a phone is not made to fetch them. Only whole lines of notes, and those set off by six spaces, as they are written everywhere in star/
 const said = (s) => s.replace(/^[ \t]*\/\/.*\n/gm, '').replace(/ {6}\/\/ .*$/gm, '');
-for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'boast.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, f.endsWith('.js') ? said(fs.readFileSync('star/' + f, 'utf8')) : fs.readFileSync('star/' + f));
+for (const f of ['app.js', 'draw.js', 'aura.js', 'night.js', 'shard.js', 'keep.js', 'boast.js', 'lang.js', 'letter.js', 'style.css', 'data.json', 'first.json']) put('app/' + f, f.endsWith('.js') ? said(fs.readFileSync('star/' + f, 'utf8')) : fs.readFileSync('star/' + f));
 for (const f of fs.readdirSync('star/shard')) put('app/shard/' + f, fs.readFileSync('star/shard/' + f));
 for (const f of fs.readdirSync('star/fonts')) put('app/fonts/' + f, fs.readFileSync('star/fonts/' + f));
 
@@ -88,6 +88,8 @@ page('', { title: '동갑내기: 스타도 엄마도, 생일 0시에 켜지는 �
   ld: { '@context': 'https://schema.org', '@type': 'WebApplication', name: '동갑내기 同甲', applicationCategory: 'EntertainmentApplication', operatingSystem: 'Any', inLanguage: Object.keys(LANGS), description: L.tag, ...(SITE ? { url: SITE } : {}), isBasedOn: D.src },
   body: (h, root) => { for (const [id, t] of [['doorTag', L.tag], ['doorHint', L.doorHint], ['doorNote', L.unoff]]) h = fill(h, id, esc(t)); h = h.replace('<button id="doorDay" class="row strong" type="button"><span></span>', `<button id="doorDay" class="row strong" type="button"><span>${esc(L.dayRow)}</span>`); h = h.replace(/<nav id="doorMore"([^>]*) hidden><\/nav>/, (m, a) => `<nav id="doorMore"${a}>${doorMore(root)}</nav>`); return h.replace('<section id="door" class="door" hidden>', '<section id="door" class="door">').replace('<div id="gates" class="gates"></div>', `<div id="gates" class="gates">${doors.map((g, k) => `<a class="gate" href="${root}g/${encodeURIComponent(g[14])}/"><b style="font-size:min(${k ? 27 : 30}vw,150px)">${esc(nm(g))}</b><span>${esc(g[1])} 멤버의 생일 자정</span></a>`).join('')}${solo.map((r) => `<a class="gate" href="${root}s/${encodeURIComponent(r[12])}/"><b style="font-size:min(27vw,150px)">${esc(r[0])}</b><span>${esc(r[0])} 생일 자정</span></a>`).join('')}</div>`); } });
 { const g = doors[0], ms = g[11].map((i) => S[i]); const home = ({ id: g[0], name: '스타도 엄마도, 생일 0시에 켜지는 나무', line: 'AI가 부른 이름, 이제 내가 불러요', sub: '', year: 1994, spec: { kind: 'g', members: ms.map((r) => ({ y: r[2], label: r[0] })), fans: [{ y: 1969, label: '엄마' }, { y: 1988, label: '나' }], evY: 1994 } }); putPic('og.jpg', home); putPic('og.png', home, 'png'); }
+// ---------- where a gift arrives: one page for each colour of tree, whose picture in a chat is the envelope, still shut. It tells neither the piece nor a name, and no search engine is led to it
+for (const fam of FAM) { page(`gift/${fam.key}/`, { title: '별조각이 도착했어요 | 동갑내기', desc: '봉투를 눌러서 열어 보세요. 누군가의 생일에 온 별조각이 한마디와 함께 들어 있어요.', og: `gift/${fam.key}.jpg`, field: fam, body: (h) => h.replace('<meta name="root"', '<meta name="robots" content="noindex">\n<meta name="root"') }); pages.pop(); if (PICS) { const W = 1200, H = 630, c = createCanvas(W, H), x = patch(c.getContext('2d')), g = x.createRadialGradient(W / 2, 300, 40, W / 2, 300, 760); g.addColorStop(0, fam.tones[1]); g.addColorStop(1, STAGE[fam.key]); x.fillStyle = g; x.fillRect(0, 0, W, H); drawEnvelope(x, { cx: W / 2, cy: 560, w: 640, h: 896, leak: 0.9, fam, to: '', by: '', F: { gothic: 'G900' }, seed: 0.3 }); put(`gift/${fam.key}.jpg`, c.toBuffer('image/jpeg', 88)); } }
 // ---------- born on the very same day: a finding of its own, with the week's count and the page on GenRank beside every name
 const born = new Map(); for (const [r, i] of called) (born.get(r[2] + r[3]) || born.set(r[2] + r[3], []).get(r[2] + r[3])).push([r, i]);
 // the pair both of whom AI named most comes first: a member counts with the answers their group stands in

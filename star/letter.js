@@ -37,9 +37,11 @@ export function unpack(t) {
     return list.length ? { k, Y, list } : null;
   } catch { return null; }
 }
-// A piece and a few words for anybody: who sends it, which piece (a) and at whose birthday it came (f). Nothing else is in it: no year of birth, no birthday, no count.
-export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t)].join('\n'));
-export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || r.length !== 4 || !n) return null; const G = { n, t: w, ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || (G.a != null && !onlySeen(G.a)) ? G : null; } catch { return null; } }
+// A piece and a few words for somebody: who sends it, to whom (to; empty: to everybody they love), on which day (d, as 20270218), which piece (a) and at whose birthday it came (f);
+// w: on the card the words are the large thing. Nothing else is in it: no year of birth, no birthday, no count. The first links had neither to nor d, and open all the same.
+export const packGift = (G) => code(['p', cleanName(G.n), G.a == null || !fromOk(G.f) ? '' : 'abcdefghijklmnop'[G.a] + G.f, cleanWord(G.t), ...(G.to == null ? [] : [cleanName(G.to), (dayOk(G.d) ? G.d : '') + (G.w ? 'w' : '')])].join('\n'));
+const dayOk = (d) => { const m = /^(20\d\d)(\d\d)(\d\d)$/.exec(d || ''); return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate(); };
+export function unpackGift(t) { try { const s = decode(t); if (s == null) return null; const r = s.split('\n'), m = /^([a-p])(.+)$/.exec(r[2] || ''), n = cleanName(r[1]), w = cleanWord(r[3]); if (r[0] !== 'p' || (r.length !== 4 && r.length !== 6) || !n) return null; const d = r.length === 6 ? /^(\d{8})?(w?)$/.exec(r[5]) || [] : [], G = { n, t: w, ...(r.length === 6 ? { to: cleanName(r[4]), ...(dayOk(d[1]) ? { d: d[1] } : {}), ...(d[2] ? { w: 1 } : {}) } : {}), ...(m && fromOk(m[2]) ? { a: m[1].charCodeAt(0) - 97, f: m[2] } : {}) }; return G.t || (G.a != null && !onlySeen(G.a)) ? G : null; } catch { return null; } }
 const yearOk = (y) => Number.isInteger(y) && y >= 1900 && y <= 2100;
 export const folkKey = (n, y) => `f.${y}.${n}`;
 export const folkOf = (k) => { const m = /^f\.(\d{4})\.(.+)$/.exec(k || ''); return m ? { y: +m[1], n: m[2] } : null; };
