@@ -146,7 +146,7 @@ export function lightOf({ wrap = 0, t = -1, before = 0, still = false, kind = 0,
   let up = sun ? (far ? 0 : ease((T - 2.9) / 1.8) * Math.exp(-Math.max(0, T - 5.2) / 3.4)) : !shut ? 0 : lit ? (far ? 0 : ease(T / 0.42) * Math.exp(-Math.max(0, T - 0.42) / (1.25 * K.slow))) : still ? 0 : 0.34 * ease(age / 0.5) * Math.exp(-Math.max(0, age - 0.5) / 1.1) + 0.16 * (0.5 - 0.5 * Math.cos(age * 1.7)) * clamp((LASTS - age) / 6);      // while it waits the light breathes, slowly
   if (again && lit && !sun) up *= 0.72;      // draw after draw the light swells less, so that the eye can rest
   const rest = lit ? 0.58 + 0.42 * up : 0.6 + 0.4 * up;
-  return { dark, ember: sun && !far ? ease(T / 1.9) * (1 - ease((T - 3.1) / 2.2)) : 0, wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) : 0, now, bloom: up, halo: sun && !far && T < 2.9 ? Math.max(0.02, (1 - ease(T / 1.5)) * 0.8) : shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : sun ? 1 - ease((T - 6.2) / 5) : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
+  return { again, dark, ember: sun && !far ? ease(T / 1.9) * (1 - ease((T - 3.1) / 2.2)) : 0, wrap, kind: lit ? kind : 0, t: shut ? T : -1, u: lit ? T / K.slow : -1, lit, charge: c, calls: shut && !lit && !still ? clamp(age / 0.8) * (1 - c) : 0, now, bloom: up, halo: sun && !far && T < 2.9 ? Math.max(0.02, (1 - ease(T / 1.5)) * 0.8) : shut ? rest + (1 - rest) * c : 0.34 * clamp(wrap * 5), shade: shut ? Math.max(c, lit ? (far ? 0 : sun ? 1 - ease((T - 6.2) / 5) : Math.exp(-T / (1.8 * K.slow))) : 1) : wrap > 0 ? 1 : before,
     rot: (shut ? 1.2 + 2.6 * (far ? 1 : 1 - Math.exp(-(lit ? T : age) / 11)) : 1.2 - 0.9 * (1 - wrap)) + 0.9 * c };
 }
 export const DUSK = '#03040C', duskOf = (L) => (L ? 0.84 * L.dark : 0);      // the page itself goes dark with the rarest: what is laid over it, and how much of it
@@ -173,7 +173,7 @@ export function drawAura(ctx, o) {
   if (L.lit) {
     // the aura that stands round the whole tree: it comes up as the first wave passes the bark and sinks to a breath of light
     const u = L.u, c = L.t === Infinity ? 0 : ease((L.t - 0.25) / 0.8) * Math.exp(-Math.max(0, L.t - 1.05) / (1.9 * K.slow)); soft(R * (0.98 + 0.1 * c), R * (0.5 + 0.55 * c) * (1 + (K.grand - 1) * c), (0.1 + 0.4 * c * K.grand * thin) * (1 - 0.6 * C));
-    if (u < RUN + 1) for (const [d, al] of K.waves) { const t = (u - d) / RUN; if (t <= 0 || t >= 1) continue; const p = go(t), r = mid + (reach * 0.9 - mid) * p; soft(r, R * (0.1 + 0.34 * p) * K.grand, al * 0.8 * thin * (1 - t) ** 1.2 * clamp(t * 14)); }
+    if (u < RUN + 1) for (const [d, al] of L.again ? K.waves.slice(0, 1) : K.waves) { const t = (u - d) / RUN; if (t <= 0 || t >= 1) continue; const p = go(t), r = mid + (reach * 0.9 - mid) * p; soft(r, R * (0.1 + 0.34 * p) * K.grand, al * 0.8 * thin * (1 - t) ** 1.2 * clamp(t * 14)); }
     const t = u / 1.7; if (t < 1 && ri > sc.r0 * 1.5) soft(Math.max(1, ri * (1 - out3(t))), R * 0.09, 0.4 * (1 - t));      // and once inwards, to the heart
     if (L.kind === 2) curtains(ctx, o, g, L, (1 - 0.7 * C) * (L.t === Infinity ? 0.26 : 0.26 * ease(L.t / 3) + 0.74 * ease((L.t - 0.3) / 1) * Math.exp(-Math.max(0, L.t - 3) / 4)));
     // the ring round the moon: it opens out of the lit ring, stands still, and stays as a breath
@@ -399,9 +399,9 @@ export function drawCall(ctx, { id, cx, cy, fam, sc, rings, L }) {
 // From the second draw on: the light goes from the lit ring towards the bark and crosses one line for every step in how rare the piece is (x: how many it has crossed so far, n: how many it will).
 // Where the lit ring is itself the bark it goes inwards, to the heart. The last line it reaches already has the colour of what comes.
 function cross(ctx, g, o, { at, n, kind }) {
-  const sc = o.sc, R = sc.R, k = o.rings.find((r) => r.ev); if (!k) return; const ri = sc.inner(k.y), ro = sc.outer(k.y), inward = ro > R * 0.8, r0 = inward ? ri : ro, r1 = inward ? sc.r0 + R * 0.05 : R * 0.985;
+  const sc = o.sc, R = sc.R, k = o.rings.find((r) => r.ev); if (!k) return; const ri = sc.inner(k.y), ro = sc.outer(k.y), inward = ro > R * 0.8, r0 = inward ? ri : ro, own = inward && o.rings.find((r) => !r.ev && r.st !== 'fan' && r.st !== 'stand'), r1 = own ? sc.outer(own.y) + R * 0.03 : inward ? sc.r0 + R * 0.05 : R * 0.985, pale = !DARK(o.fam);
   ctx.save(); ctx.lineJoin = 'round'; if (o.alone) ctx.globalCompositeOperation = 'source-atop';
-  for (let i = 1; i <= n; i++) { const age = at - (i - 1); if (age < 0) break; const last = i === n, r = r0 + (r1 - r0) * (i / 7) ** 0.92, al = Math.min(1, age * 4) * (last ? 1 : Math.exp(-age * 0.42)), c = last && kind !== 7 ? (KIND[kind].silk || NACRE)[1] : '#FFFFFF'; ctx.strokeStyle = c; ctx.beginPath(); loop(ctx, g, r); if (!o.few) { ctx.globalAlpha = al * 0.22; ctx.lineWidth = R * 0.085; ctx.stroke(); ctx.globalAlpha = al * 0.30; ctx.lineWidth = R * 0.04; ctx.stroke(); } ctx.globalAlpha = al * 0.95; ctx.lineWidth = R * 0.013; ctx.stroke(); }
+  for (let i = 1; i <= n; i++) { const age = at - (i - 1); if (age < 0) break; const last = i === n, r = r0 + (r1 - r0) * (i / 7) ** 0.92, al = Math.min(1, age * 4) * (last ? 1 : Math.exp(-age * 0.42)), c = last && kind !== 7 ? (KIND[kind].silk || NACRE)[1] : '#FFFFFF'; ctx.strokeStyle = c; ctx.beginPath(); loop(ctx, g, r); if (!o.few) { ctx.globalAlpha = al * 0.22; ctx.lineWidth = R * 0.085; ctx.stroke(); ctx.globalAlpha = al * 0.30; ctx.lineWidth = R * 0.04; ctx.stroke(); } ctx.globalAlpha = al * 0.95; ctx.lineWidth = R * (pale ? 0.019 : 0.013); ctx.stroke(); }
   ctx.restore();
 }
 // how much of the tree lies free of names: [the lowest place where something is written near the middle, the foot of the tree]. There the piece shows itself, so that it never covers whose birthday it is
