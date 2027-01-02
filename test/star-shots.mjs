@@ -465,6 +465,17 @@ if (want('slow')) {
   }
   await browser.close();
 }
+// 12. the pages round the tree, about things and not people (a year, a kind, a name, the finds): the same colours and letters as the tree, nothing wider than the screen, nothing too small to read
+if (want('old')) {
+  const PAGES = { year98: 'y/1998/', year85: 'y/1985/', year76: 'y/1976/', year90: 'y/1990/', year2003: 'y/2003/', film: 'k/film/', books: 'k/books/', name: 'n/기생충/', name2: 'n/대부/', find: 'find/', found: 'found/', all: 'all/', about: 'about/', pith: 'pith/' };
+  for (const [label, engine, opts] of [['iphone', webkit, { ...devices['iPhone 14'] }], ['se', webkit, { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', chromium, { viewport: { width: 1440, height: 900 } }]]) {
+    const browser = await engine.launch(), context = await browser.newContext({ ...opts, locale: 'ko-KR', timezoneId: 'Asia/Seoul' }), page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    for (const [k, at] of Object.entries(PAGES)) { if (label !== 'iphone' && !/year98|film|name$|find/.test(k)) continue; try { await page.goto(BASE + encodeURI(at)); await page.evaluate(() => document.fonts.ready); await sleep(700); await page.screenshot({ path: path.join(OUT, `old-${label}-${k}-1.png`) }); await page.evaluate(() => scrollTo(0, innerHeight * 0.96)); await sleep(500); await page.screenshot({ path: path.join(OUT, `old-${label}-${k}-2.png`) });
+      const m = await page.evaluate(() => { const vis = (e) => e.getClientRects().length && !e.closest('.vh,svg,noscript'), small = [...document.querySelectorAll('p,a,li,span,button,h1,h2')].filter((e) => vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)); return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: Math.min(...small), bg: getComputedStyle(document.body).backgroundColor, font: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + f.weight).join(',') }; });
+      check(`old ${label} ${at}: nothing stands wider than the screen and every letter can be read`, m.over <= 1 && m.small >= 11.9, JSON.stringify(m)); } catch (e) { check(`old ${label} ${at}`, false, e.message); } }
+    check(`old ${label}: no script error`, !errors.length, errors.join(' | ')); await browser.close();
+  }
+}
 server.close();
 const ok = checks.filter((c) => c.ok).length;
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ summary: `${ok} of ${checks.length} checks passed`, checks, notes }, null, 1));
